@@ -1,0 +1,12 @@
+schema_version: "0.1"
+workspace: delivery
+business: wpcg
+domain: engagement
+capability_id: contribution-dashboard
+title: Contribution dashboard
+outcome: Give WPCG operators a reviewable view of community contributions.
+status: REFINED
+runtime_evidence_state: UNAVAILABLE
+features:
+  - features/WPCG-EX-004-contribution-dashboard.yaml
+

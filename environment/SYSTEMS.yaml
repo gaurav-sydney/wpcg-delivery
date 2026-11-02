@@ -1,0 +1,95 @@
+version: 0.2
+environment: wpcg
+status: context_ready
+systems:
+  - id: wpcg-wordpress-entry
+    system: WordPress + Deftform
+    environment: wpcg
+    purpose: Public Offer-a-Class EOI intake; feeds the existing Google Sheet register.
+    endpoint_or_resource: Existing WPCG Offer-a-Class entry point; exact public URL is not present in the captured artefacts.
+    auth_mechanism: Public form submission; no operator credential required for intake.
+    credential_reference: none captured
+    required_operations: submit one clearly identified non-public test EOI
+    mutation_authority: test submission only; no public content changes
+    system_of_record: Google Sheets intake register
+    verification_method: confirm accepted submission creates the expected source row
+    current_evidence: Brain WPCG operating context and existing FRA-26 workflow contract
+    invalidators: entry point or form mapping changes
+  - id: wpcg-google-sheets
+    system: Google Sheets
+    environment: wpcg
+    purpose: Intake and workflow state register.
+    endpoint_or_resource: spreadsheet 1MndbTQeUpN4vdwVkFBzoK9QTjT8kXrIGIitYUa54clo, Sheet1
+    auth_mechanism: n8n-managed Google Sheets OAuth2 credential
+    credential_reference: n8n credential "Google Sheets Trigger account" (id hzW4xaueB7YMJ0zE)
+    required_operations: read intake rows; write awaiting-approval, decision and provisioning state
+    mutation_authority: bounded test row and its workflow state only
+    system_of_record: Google Sheets
+    verification_method: inspect row state and booking URL fields
+    current_evidence: infrastructure/n8n/workflows/fra-26/workflow.json; n8n engineering capability checkpoint
+    invalidators: spreadsheet, sheet, headers or credential mapping changes
+  - id: fractedge-n8n
+    system: n8n Nitro
+    environment: wpcg
+    purpose: Existing integration workflow and external-provider boundary.
+    endpoint_or_resource: https://fractedge.apps.n8nitro.com; workflow FRA-26 WPCG Offer a Class - Phase 1
+    auth_mechanism: X-N8N-API-KEY for engineering API; provider credentials remain n8n-managed
+    credential_reference: machine-local N8N_API_KEY; n8n-managed Google Sheets, Slack and TidyCal credentials
+    required_operations: process intake row; send approval notification; process explicit decision; provision/update TidyCal; persist result
+    mutation_authority: existing FRA-26 workflow and one disposable test record only
+    system_of_record: n8n execution evidence plus Google Sheets business record
+    verification_method: headless execution evidence and downstream state inspection
+    current_evidence: runbooks/engineering/n8n-engineering-capability.md; infrastructure/n8n/workflows/fra-26/workflow.json
+    invalidators: workflow inactive/changed, endpoint/auth failure, credential or node changes
+  - id: wpcg-slack
+    system: Slack
+    environment: wpcg
+    purpose: Human approval notification interface.
+    endpoint_or_resource: channel C0BRCEN32KF
+    auth_mechanism: n8n-managed Slack account credential
+    credential_reference: n8n credential "Slack account" (id JOceDZMgVXaiHD97)
+    required_operations: post approval preview containing request, details and approve/reject links
+    mutation_authority: one test approval notification; no public/community communication
+    system_of_record: Slack approval message until human decision
+    verification_method: message receipt and content inspection
+    current_evidence: FRA-26 workflow definition and n8n capability runbook
+    invalidators: channel, bot membership, token scope or message template changes
+  - id: wpcg-tidycal
+    system: TidyCal
+    environment: wpcg
+    purpose: Booking-type provisioning after explicit approval.
+    endpoint_or_resource: n8n TidyCal community node; slug derived as wpcg-class-<unique-id>
+    auth_mechanism: n8n-managed TidyCal credential
+    credential_reference: n8n credential "TidyCal account" (id 0hqhyJj0mhjMe7O1)
+    required_operations: check existing booking type; create only when absent; persist booking id/url
+    mutation_authority: only after explicit human approval; test record must be disposable
+    system_of_record: TidyCal booking type plus Google Sheets result
+    verification_method: n8n node result and persisted booking URL
+    current_evidence: FRA-26 workflow definition; n8n capability checkpoint confirms node discovery and isolated test capability
+    invalidators: provider API/node/credential changes
+  - id: wpcg-robinreach
+    system: RobinReach
+    environment: wpcg
+    purpose: WPCG social-media media library, draft review and approved distribution boundary.
+    endpoint_or_resource: RobinReach WPCG brand 2b921776bbddf97b; Facebook profile 14075; Instagram profile 14081; n8n workflow flo76FbJ4MeMVkD1
+    auth_mechanism: n8n-managed RobinReach API credential
+    credential_reference: n8n credential "RobinReach account" (id M3nKG7cqh3FykotJ)
+    required_operations: upload one image; create a Facebook and/or Instagram draft; read back draft state
+    mutation_authority: draft creation only for the current MVP; no scheduling or publication
+    system_of_record: RobinReach draft and media library; n8n execution evidence
+    verification_method: authenticated n8n chat execution followed by RobinReach post read-back
+    current_evidence: archive/certification/evidence/wpcg-social-publishing-n8n-2026-10-12.md
+    invalidators: workflow, connected profile, credential, official community node or provider API changes
+  - id: wpcg-activepieces-human-review
+    system: Activepieces
+    environment: wpcg
+    purpose: Mobile chat, file intake and resumable human review for social-draft creation.
+    endpoint_or_resource: self-hosted Activepieces; draft flow r2Zt6UI1xRafGg9vC9jpJ
+    auth_mechanism: public hosted chat link for intake; signed-in project membership for Todo decision; encrypted project variable for n8n bridge
+    credential_reference: Activepieces project variable N8N_WPCG_SOCIAL_BRIDGE_TOKEN; value not stored in Git or chat
+    required_operations: accept message and one file; show preview; create and wait on Todo; call n8n commit only after approval
+    mutation_authority: RobinReach draft only after explicit Todo approval; no scheduling or publication
+    system_of_record: Activepieces run and Todo for interaction state; RobinReach for approved draft
+    verification_method: flow validation plus preview, reject, approve and duplicate-commit scenarios
+    current_evidence: archive/certification/evidence/wpcg-social-publishing-activepieces-2026-10-12.md
+    invalidators: flow, project membership, chat-link exposure, project variable, n8n endpoint or Activepieces piece version changes

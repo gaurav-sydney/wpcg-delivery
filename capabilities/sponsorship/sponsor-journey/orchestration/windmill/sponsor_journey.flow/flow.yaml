@@ -1,0 +1,59 @@
+summary: "WPCG Sponsor Journey"
+description: "Native OpenFlow business decisions with a coarse mocked sponsor-activation integration capability."
+value:
+  modules:
+    - id: qualify_sponsor
+      summary: "Qualify sponsor"
+      value: {type: rawscript, language: python3, lock: "# py: 3.12\n", content: "def main(test_case='renewal_ready'):\n    return {'status':'NOT_QUALIFIED' if test_case=='not_qualified' else 'QUALIFIED','sponsor_ref':'SPONSOR-MOCK-001','package_aud':5000,'test_case':test_case}\n", input_transforms: {test_case: {type: javascript, expr: "flow_input.test_case || 'renewal_ready'"}}}
+    - id: qualified_decision
+      summary: "Sponsor qualified?"
+      value:
+        type: branchone
+        branches:
+          - summary: "Qualified — progress sponsorship"
+            expr: "results.qualify_sponsor.status === 'QUALIFIED'"
+            modules:
+              - id: agree_scope
+                summary: "Agree sponsorship scope"
+                value: {type: rawscript, language: python3, lock: "# py: 3.12\n", content: "def main(s):\n    return {**s,'status':'AGREED','benefits':['site_branding','directory_presence','community_event_partner']}\n", input_transforms: {s: {type: javascript, expr: results.qualify_sponsor}}}
+              - id: start_sponsor_activation
+                summary: "START — WPCG | Sponsorship | Activate Benefits"
+                value: {type: rawscript, language: python3, lock: "# py: 3.12\n", content: "def main(a):\n    return {'status':'STARTED','sponsor_ref':a['sponsor_ref'],'package_aud':a['package_aud'],'correlation_id':'SPONSOR-ACT-MOCK-001','capability':'activate-sponsor-benefits','expected_work':['activate website branding','activate directory presence','register event partnership'],'completion_contract':['status','correlation_id','benefit_evidence']}\n", input_transforms: {a: {type: javascript, expr: results.agree_scope}}}
+              - id: mock_activation_result
+                summary: "MOCK RESUME — activation completion"
+                value: {type: rawscript, language: python3, lock: "# py: 3.12\n", content: "def main(s,test_case):\n    ok=test_case!='activation_failed'\n    return {'status':'ACTIVE' if ok else 'FAILED','sponsor_ref':s['sponsor_ref'],'package_aud':s['package_aud'],'correlation_id':s['correlation_id'],'benefit_evidence':{'site_branding':ok,'directory_presence':ok,'community_event_partner':ok}}\n", input_transforms: {s: {type: javascript, expr: results.start_sponsor_activation}, test_case: {type: javascript, expr: "flow_input.test_case || 'renewal_ready'"}}}
+              - id: assess_activation_and_value
+                summary: "Assess activation result and renewal readiness"
+                value:
+                  type: rawscript
+                  language: python3
+                  lock: |
+                    # py: 3.12
+                  content: |
+                    def main(a):
+                        if a["status"] != "ACTIVE":
+                            return {
+                                "status": "ACTIVATION_FAILED",
+                                "sponsor_ref": a["sponsor_ref"],
+                                "management_action_required": True
+                            }
+                        ok = all(a["benefit_evidence"].values())
+                        return {
+                            "status": "RENEWAL_READY" if ok else "EVIDENCE_GAP",
+                            "sponsor_ref": a["sponsor_ref"],
+                            "package_aud": a["package_aud"],
+                            "benefits_delivered": ok
+                        }
+                  input_transforms:
+                    a: {type: javascript, expr: results.mock_activation_result}
+
+        default:
+          - id: close_unqualified
+            summary: "Close or nurture unqualified sponsor"
+            value: {type: rawscript, language: python3, lock: "# py: 3.12\n", content: "def main():\n    return {'status':'NOT_QUALIFIED','sponsor_ref':'SPONSOR-MOCK-001'}\n", input_transforms: {}}
+schema:
+  $schema: https://json-schema.org/draft/2020-12/schema
+  type: object
+  order: [test_case]
+  properties: {test_case: {type: string, enum: [renewal_ready, not_qualified, activation_failed], default: renewal_ready}}
+  required: []

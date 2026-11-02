@@ -1,0 +1,26 @@
+# Which implementation answers each newsletter capability, per tenant. Configuration, not code: serving a client on
+# Brevo or GHL is another workflow plus another binding here. Records validate as ProviderBinding
+# (model/skilled_work.py). Windmill reaches the tenant's endpoint through its resource f/newsletter/<tenant>.
+tenants:
+  wpcg:
+    bindings:
+      - binding_id: wpcg-newsletter-google-workspace
+        port_id: newsletter
+        executor: n8n
+        provider: google-workspace
+        environment_ref: vps-dev
+        implemented_operations: [inbox.mark_done, contributors.list, records.content.list, records.content.add,
+                                 records.issue.get, records.issue.save, records.outbox.has, records.outbox.add,
+                                 files.save_attachment, documents.render_issue, mail.send]
+        evidence_state: DOCUMENTED
+      - binding_id: wpcg-newsletter-sendfox
+        port_id: newsletter
+        executor: n8n
+        provider: sendfox
+        environment_ref: vps-dev
+        implemented_operations: [campaign.send_issue]
+        evidence_state: DOCUMENTED
+    profiles:                       # what the bound vendors can do, so the process never checks vendor names
+      campaign.send_issue: {attachments: false}
+    triggers:                       # each vendor event has one source
+      newsletter.submission.received: {source: n8n/wpcg-newsletter-inbox, delivers_to: f/newsletter/collect}

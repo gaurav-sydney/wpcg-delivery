@@ -1,0 +1,31 @@
+schema_version: '0.1'
+workspace: delivery
+business: wpcg
+domain: events
+capability_id: vendor-participation
+title: Vendor event participation
+outcome: Maintain a reviewable vendor participation lifecycle and linked publicity
+  from one committee register.
+status: REFINED
+runtime_evidence_state: MOCKED
+derived_from: FRACTEDGE-Brain/domains/event-operations/vendor-payment.yaml
+orchestration:
+  engine: windmill
+  source: orchestration/windmill/vendor_participation.flow
+  remote_path: f/studio/delivery/wpcg/capabilities/events/vendor-participation
+integrations:
+- integration_id: ap-vendor-wrappers
+  engine: activepieces
+  source: integrations/activepieces
+  status: REFINED
+  runtime_evidence_state: MOCKED
+  evidence_refs:
+  - evidence/mock-validation.json
+design_artifacts:
+- design/agent.yaml
+- design/kernel.py
+- design/workbook.yaml
+- design/lifecycle.yaml
+- design/continuation.yaml
+evidence_refs:
+- evidence/mock-validation.json

@@ -1,0 +1,1 @@
+{"name":"rejected","input":{"test_case":"rejected"},"expected":{"status":"REJECTED","request_id":"CLASS-MOCK-001","booking_created":false,"verified":true}}

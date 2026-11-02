@@ -1,0 +1,211 @@
+{
+  "source_revision": "79801394a7098ad7761dce1643ebd643aa59d32b",
+  "flow_path": "u/gsagent2026/wpcg_vendor_mock_20261014",
+  "source_readback_equal": true,
+  "native_pause_verified": true,
+  "provider_effects": false,
+  "ap_invocation": "UNBOUND",
+  "spreadsheet": "EXPLICIT_STUB",
+  "business_approver_identity": "UNVERIFIED",
+  "timeout": "Configured 120 seconds; not runtime tested",
+  "failure_handler": "Configured; no provider retry",
+  "preview_runs": [
+    {
+      "scenario": "approved",
+      "id": "01a13a40-0748-30d2-ab1d-21d8badcae57",
+      "success": true,
+      "result": {
+        "error": {
+          "code": "AP_INVOCATION_UNBOUND",
+          "retryable": false
+        },
+        "status": "AWAITING_AP_BINDING",
+        "request": {
+          "payload": {
+            "record": {
+              "payment": "paid",
+              "event_id": "event-demo-001",
+              "insurance": "accepted",
+              "agreed_fee": 215,
+              "allocation": "allocated",
+              "description": "Demonstration vendor",
+              "logo_review": "accepted",
+              "row_version": 1,
+              "logo_file_id": "mock-logo",
+              "logo_version": "1",
+              "business_name": "Demo Crafts",
+              "contact_email": "vendor@example.invalid",
+              "fee_authority": "fixture-operator",
+              "participation": "accepted",
+              "participant_id": "vendor-demo-001",
+              "publicity_permission": true
+            },
+            "checklist": []
+          },
+          "event_id": "event-demo-001",
+          "operation": "prepare_participation_review",
+          "command_id": "demo-command-001",
+          "approval_ref": {
+            "decision": "approve",
+            "proposal_hash": "1d5c7be9bc5ffff0ce915b69e1a80637c61dd67a2d787cd5d11a973adf362159",
+            "review_job_id": "01a13a40-0748-30d2-ab1d-21d8badcae57",
+            "identity_verified": false
+          },
+          "proposal_hash": "1d5c7be9bc5ffff0ce915b69e1a80637c61dd67a2d787cd5d11a973adf362159",
+          "participant_id": "vendor-demo-001",
+          "idempotency_key": "vendor-native-review-001",
+          "contract_version": "1.0",
+          "expected_row_version": 1
+        },
+        "receipts": [],
+        "external_effects": false
+      },
+      "flow_status": {
+        "step": 3,
+        "modules": [
+          {
+            "id": "xls_read_stub",
+            "job": "01a13a40-076b-4602-1b6f-2db66a573b24",
+            "type": "Success",
+            "skipped": false
+          },
+          {
+            "id": "policy",
+            "job": "01a13a40-07ae-8a78-7df9-89e654133032",
+            "type": "Success",
+            "skipped": false
+          },
+          {
+            "id": "route",
+            "job": "01a13a40-0819-5015-8de2-12d80ca3a4d6",
+            "type": "Success",
+            "skipped": false,
+            "branch_chosen": {
+              "type": "default"
+            }
+          }
+        ],
+        "cleanup_module": {},
+        "failure_module": {
+          "id": "failure",
+          "type": "WaitingForPriorSteps"
+        },
+        "preprocessor_module": null
+      }
+    },
+    {
+      "scenario": "rejected",
+      "id": "01a13a3e-f04c-bbd2-c6ad-2cd1c3f8e313",
+      "success": true,
+      "result": {
+        "detail": {
+          "reason": "",
+          "command": {
+            "payload": {
+              "record": {
+                "payment": "paid",
+                "event_id": "event-demo-001",
+                "insurance": "accepted",
+                "agreed_fee": 215,
+                "allocation": "allocated",
+                "description": "Demonstration vendor",
+                "logo_review": "accepted",
+                "row_version": 1,
+                "logo_file_id": "mock-logo",
+                "logo_version": "1",
+                "business_name": "Demo Crafts",
+                "contact_email": "vendor@example.invalid",
+                "fee_authority": "fixture-operator",
+                "participation": "accepted",
+                "participant_id": "vendor-demo-001",
+                "publicity_permission": true
+              },
+              "checklist": []
+            },
+            "event_id": "event-demo-001",
+            "operation": "prepare_participation_review",
+            "command_id": "demo-command-001",
+            "participant_id": "vendor-demo-001",
+            "idempotency_key": "vendor-native-review-001",
+            "contract_version": "1.0",
+            "expected_row_version": 1
+          },
+          "receipt": null,
+          "proposal_hash": "1d5c7be9bc5ffff0ce915b69e1a80637c61dd67a2d787cd5d11a973adf362159",
+          "storage_evidence": "STUBBED_XLS"
+        },
+        "status": "REJECTED",
+        "external_effects": false
+      },
+      "flow_status": {
+        "step": 3,
+        "modules": [
+          {
+            "id": "xls_read_stub",
+            "job": "01a13a3e-f065-ff42-4e33-ef8ea0dfea78",
+            "type": "Success",
+            "skipped": false
+          },
+          {
+            "id": "policy",
+            "job": "01a13a3e-f0a0-ca7c-7d42-2de82e6f750a",
+            "type": "Success",
+            "skipped": false
+          },
+          {
+            "id": "route",
+            "job": "01a13a3e-f10e-37fb-b237-7eda5cae0a3b",
+            "type": "Success",
+            "skipped": false,
+            "branch_chosen": {
+              "type": "default"
+            }
+          }
+        ],
+        "cleanup_module": {},
+        "failure_module": {
+          "id": "failure",
+          "type": "WaitingForPriorSteps"
+        },
+        "preprocessor_module": null
+      }
+    }
+  ],
+  "skill": {
+    "url": "https://github.com/windmill-labs/windmill/blob/v1.811.1/system_prompts/auto-generated/skills/write-flow/SKILL.md",
+    "sha256": "446f0d39919cbd37081d617cdc308d7840ce37939b55773781d9e46471461f51"
+  },
+  "schema_sha256": "143f97d82faeb765cefa7115332f83a5bf5680692cef5d2f356eb61c0daacec4",
+  "wait_evidence": {
+    "root_job_id": "01a13a40-0748-30d2-ab1d-21d8badcae57",
+    "branch_job_id": "01a13a40-0819-5015-8de2-12d80ca3a4d6",
+    "suspend": 1,
+    "flow_status": {
+      "step": 1,
+      "modules": [
+        {
+          "id": "review",
+          "job": "01a13a40-0848-ec01-3211-b3d25ce59348",
+          "type": "Success",
+          "skipped": false
+        },
+        {
+          "id": "review_response",
+          "job": "01a13a40-0848-ec01-3211-b3d25ce59348",
+          "type": "WaitingForEvents",
+          "count": 1
+        },
+        {
+          "id": "review_outcome",
+          "type": "WaitingForPriorSteps"
+        }
+      ],
+      "cleanup_module": {},
+      "failure_module": {
+        "id": "failure-2",
+        "type": "WaitingForPriorSteps"
+      },
+      "preprocessor_module": null
+    }
+  }
+}

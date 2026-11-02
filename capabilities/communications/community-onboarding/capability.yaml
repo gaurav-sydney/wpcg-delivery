@@ -1,0 +1,16 @@
+schema_version: "0.1"
+workspace: delivery
+business: wpcg
+domain: communications
+capability_id: community-onboarding
+title: Community onboarding
+outcome: Turn a new subscriber or contact into an informed WPCG participant.
+status: REFINED
+runtime_evidence_state: UNAVAILABLE
+orchestration:
+  engine: windmill
+  source: orchestration/windmill/community_onboarding.flow
+  remote_path: f/studio/delivery/wpcg/capabilities/communications/community-onboarding
+features:
+  - features/WPCG-EX-003-subscriber-onboarding.yaml
+

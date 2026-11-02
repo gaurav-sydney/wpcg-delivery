@@ -1,0 +1,33 @@
+{
+  "installed_version": "0.82.0",
+  "version_source": "public /api/v1/flags CURRENT_VERSION",
+  "flow_schema_version": "20",
+  "sources": [
+    {
+      "url": "https://github.com/activepieces/activepieces/blob/0.82.0/packages/shared/src/lib/automation/flows/actions/action.ts",
+      "sha256": "da2cda995df9294d5d1b5c8f17c55789fc067d4c43a77aefa025292a8dcaf174"
+    },
+    {
+      "url": "https://github.com/activepieces/activepieces/blob/0.82.0/packages/shared/src/lib/automation/flows/triggers/trigger.ts",
+      "sha256": "8194784f5e598df7d3517de5039888ab6695f0d26f6ac7c779ff7b5d3eb9a635"
+    },
+    {
+      "url": "https://github.com/activepieces/activepieces/blob/0.82.0/packages/shared/src/lib/automation/flows/flow-version.ts",
+      "sha256": "5a83c67b8c1141f74dab49a2bd68259ea545baf0887a95dd1ea0407378ca46d1"
+    },
+    {
+      "url": "https://github.com/activepieces/activepieces/blob/0.82.0/packages/shared/src/lib/management/template/template.ts",
+      "sha256": "e63b5808f7733e5719af4ec199bfeb6365b07b856c41af67df253e6b877608b0"
+    },
+    {
+      "url": "https://github.com/activepieces/activepieces/blob/0.82.0/packages/web/src/features/flows/utils/template-parser.ts",
+      "sha256": "03820f456f0f5165e1b0c1ce9f94e9759ae949cc4913bf77184488cfcf9bb1c8"
+    },
+    {
+      "url": "https://github.com/activepieces/activepieces/blob/0.82.0/packages/shared/src/lib/automation/flows/operations/import-flow.ts",
+      "sha256": "0f920175c3f16e07a999b754e41e821e8c6bddf13bacb5a6450534bd4452cb09"
+    }
+  ],
+  "verification": "Local import-shape and executable code checks; server import untested",
+  "remote_draft_ids": []
+}

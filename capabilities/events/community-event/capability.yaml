@@ -1,0 +1,14 @@
+schema_version: "0.1"
+workspace: delivery
+business: wpcg
+domain: events
+capability_id: community-event
+title: Community event
+outcome: Move a WPCG event from idea through delivery and post-event learning.
+status: REFINED
+runtime_evidence_state: UNAVAILABLE
+orchestration:
+  engine: windmill
+  source: orchestration/windmill/community_event.flow
+  remote_path: f/studio/delivery/wpcg/capabilities/events/community-event
+

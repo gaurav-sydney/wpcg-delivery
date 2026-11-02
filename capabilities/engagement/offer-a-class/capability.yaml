@@ -1,0 +1,22 @@
+schema_version: "0.1"
+workspace: delivery
+business: wpcg
+domain: engagement
+capability_id: offer-a-class
+title: Offer a class
+outcome: Move a community class proposal from intake to approved booking availability.
+status: REFINED
+runtime_evidence_state: UNAVAILABLE
+orchestration:
+  engine: windmill
+  source: orchestration/windmill/offer_a_class.flow
+  remote_path: f/studio/delivery/wpcg/capabilities/engagement/offer-a-class
+integrations:
+  - integration_id: activepieces-offer-a-class
+    engine: activepieces
+    source: integrations/activepieces
+    status: REFINED
+    runtime_evidence_state: UNAVAILABLE
+features:
+  - features/WPCG-EX-001-offer-a-class-ops-view.yaml
+

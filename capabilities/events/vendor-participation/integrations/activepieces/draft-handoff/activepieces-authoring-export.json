@@ -1,0 +1,307 @@
+{
+  "format": "activepieces-mcp-authoring-export-v1",
+  "flowId": "3Eikdd43VRECcgMkT3eF5",
+  "status": "DISABLED",
+  "published": false,
+  "build": {
+    "flowName": "WPCG Vendor Participation — Native Delivery Prototype",
+    "trigger": {
+      "pieceName": "@activepieces/piece-webhook",
+      "pieceVersion": "0.1.42",
+      "triggerName": "catch_webhook",
+      "input": {
+        "authType": "none"
+      }
+    },
+    "steps": [
+      {
+        "type": "ROUTER",
+        "displayName": "Validate contract, decision and record version"
+      }
+    ]
+  },
+  "mutations": [
+    {
+      "tool": "mcp__codex_apps__activepieces_ap_update_branch",
+      "args": {
+        "flowId": "3Eikdd43VRECcgMkT3eF5",
+        "routerStepName": "step_1",
+        "branchIndex": 0,
+        "branchName": "Valid synthetic review request",
+        "conditions": [
+          [
+            {
+              "firstValue": "{{trigger.body.command_id}}",
+              "operator": "EXISTS"
+            },
+            {
+              "firstValue": "{{trigger.body.idempotency_key}}",
+              "operator": "EXISTS"
+            },
+            {
+              "firstValue": "{{trigger.body.event_id}}",
+              "operator": "EXISTS"
+            },
+            {
+              "firstValue": "{{trigger.body.participant_id}}",
+              "operator": "EXISTS"
+            },
+            {
+              "firstValue": "{{trigger.body.proposal_hash}}",
+              "operator": "EXISTS"
+            },
+            {
+              "firstValue": "{{trigger.body.approval_ref.review_job_id}}",
+              "operator": "EXISTS"
+            },
+            {
+              "firstValue": "{{trigger.body.expected_row_version}}",
+              "operator": "EXISTS"
+            },
+            {
+              "firstValue": "{{trigger.body.payload.record.row_version}}",
+              "operator": "EXISTS"
+            },
+            {
+              "firstValue": "{{trigger.body.contract_version}}",
+              "operator": "TEXT_EXACTLY_MATCHES",
+              "secondValue": "1.0",
+              "caseSensitive": true
+            },
+            {
+              "firstValue": "{{trigger.body.approval_ref.decision}}",
+              "operator": "TEXT_EXACTLY_MATCHES",
+              "secondValue": "approve",
+              "caseSensitive": true
+            },
+            {
+              "firstValue": "{{trigger.body.approval_ref.proposal_hash}}",
+              "operator": "TEXT_EXACTLY_MATCHES",
+              "secondValue": "{{trigger.body.proposal_hash}}",
+              "caseSensitive": true
+            },
+            {
+              "firstValue": "{{trigger.body.event_id}}",
+              "operator": "TEXT_EXACTLY_MATCHES",
+              "secondValue": "{{trigger.body.payload.record.event_id}}",
+              "caseSensitive": true
+            },
+            {
+              "firstValue": "{{trigger.body.participant_id}}",
+              "operator": "TEXT_EXACTLY_MATCHES",
+              "secondValue": "{{trigger.body.payload.record.participant_id}}",
+              "caseSensitive": true
+            },
+            {
+              "firstValue": "{{trigger.body.expected_row_version}}",
+              "operator": "TEXT_EXACTLY_MATCHES",
+              "secondValue": "{{trigger.body.payload.record.row_version}}",
+              "caseSensitive": true
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "tool": "mcp__codex_apps__activepieces_ap_add_step",
+      "args": {
+        "flowId": "3Eikdd43VRECcgMkT3eF5",
+        "parentStepName": "step_1",
+        "stepLocationRelativeToParent": "INSIDE_BRANCH",
+        "branchIndex": 1,
+        "stepType": "PIECE",
+        "displayName": "Reject invalid, rejected or stale request",
+        "pieceName": "@activepieces/piece-webhook",
+        "pieceVersion": "0.1.42",
+        "actionName": "return_response",
+        "input": {
+          "responseType": "json",
+          "respond": "stop",
+          "fields": {
+            "status": 200,
+            "body": {
+              "contract_version": "1.0",
+              "command_id": "{{trigger.body.command_id}}",
+              "idempotency_key": "{{trigger.body.idempotency_key}}",
+              "event_id": "{{trigger.body.event_id}}",
+              "participant_id": "{{trigger.body.participant_id}}",
+              "operation": "{{trigger.body.operation}}",
+              "expected_row_version": "{{trigger.body.expected_row_version}}",
+              "proposal_hash": "{{trigger.body.proposal_hash}}",
+              "status": "BLOCKED",
+              "evidence_state": "UNVERIFIED",
+              "records": [],
+              "checklist": [],
+              "draft": null,
+              "external_effects": false,
+              "receipts": [],
+              "error": {
+                "code": "INVALID_REJECTED_OR_STALE_REQUEST",
+                "message": "Contract, required fields, approval proposal or supplied record version did not match. No effects.",
+                "retryable": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "tool": "mcp__codex_apps__activepieces_ap_add_step",
+      "args": {
+        "flowId": "3Eikdd43VRECcgMkT3eF5",
+        "parentStepName": "step_1",
+        "stepLocationRelativeToParent": "INSIDE_BRANCH",
+        "branchIndex": 0,
+        "stepType": "ROUTER",
+        "displayName": "Route supported provider operation"
+      }
+    },
+    {
+      "tool": "mcp__codex_apps__activepieces_ap_update_branch",
+      "args": {
+        "flowId": "3Eikdd43VRECcgMkT3eF5",
+        "routerStepName": "step_3",
+        "branchIndex": 0,
+        "branchName": "prepare_participation_review",
+        "conditions": [
+          [
+            {
+              "firstValue": "{{trigger.body.operation}}",
+              "operator": "TEXT_EXACTLY_MATCHES",
+              "secondValue": "prepare_participation_review",
+              "caseSensitive": true
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "tool": "mcp__codex_apps__activepieces_ap_add_step",
+      "args": {
+        "flowId": "3Eikdd43VRECcgMkT3eF5",
+        "parentStepName": "step_3",
+        "stepLocationRelativeToParent": "INSIDE_BRANCH",
+        "branchIndex": 1,
+        "stepType": "PIECE",
+        "displayName": "Unsupported operation — no effects",
+        "pieceName": "@activepieces/piece-webhook",
+        "pieceVersion": "0.1.42",
+        "actionName": "return_response",
+        "input": {
+          "responseType": "json",
+          "respond": "stop",
+          "fields": {
+            "status": 200,
+            "body": {
+              "contract_version": "1.0",
+              "command_id": "{{trigger.body.command_id}}",
+              "idempotency_key": "{{trigger.body.idempotency_key}}",
+              "event_id": "{{trigger.body.event_id}}",
+              "participant_id": "{{trigger.body.participant_id}}",
+              "operation": "{{trigger.body.operation}}",
+              "expected_row_version": "{{trigger.body.expected_row_version}}",
+              "proposal_hash": "{{trigger.body.proposal_hash}}",
+              "status": "BLOCKED",
+              "evidence_state": "UNVERIFIED",
+              "records": [],
+              "checklist": [],
+              "draft": null,
+              "external_effects": false,
+              "receipts": [],
+              "error": {
+                "code": "UNSUPPORTED_OPERATION",
+                "message": "Only prepare_participation_review is configured.",
+                "retryable": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "tool": "mcp__codex_apps__activepieces_ap_add_step",
+      "args": {
+        "flowId": "3Eikdd43VRECcgMkT3eF5",
+        "parentStepName": "step_3",
+        "stepLocationRelativeToParent": "INSIDE_BRANCH",
+        "branchIndex": 0,
+        "stepType": "PIECE",
+        "displayName": "XLS READ STUB — supplied record, no live read",
+        "pieceName": "@activepieces/piece-data-mapper",
+        "pieceVersion": "0.3.21",
+        "actionName": "advanced_mapping",
+        "input": {
+          "mapping": {
+            "record": "{{trigger.body.payload.record}}",
+            "evidence_state": "MOCKED_XLS",
+            "live_read": false
+          }
+        }
+      }
+    },
+    {
+      "tool": "mcp__codex_apps__activepieces_ap_add_step",
+      "args": {
+        "flowId": "3Eikdd43VRECcgMkT3eF5",
+        "parentStepName": "step_5",
+        "stepLocationRelativeToParent": "AFTER",
+        "stepType": "CODE",
+        "displayName": "Compute exact checklist and readiness — pure transformation",
+        "input": {
+          "command": "{{trigger.body}}",
+          "record": "{{step_5.record}}"
+        },
+        "sourceCode": "export const code = async (inputs) => {\n const c=inputs.command,p=inputs.record;\n const paymentOK=p.payment==='paid'||(p.payment==='waived'&&Boolean(p.fee_authority)&&p.waiver_obligation_met!==false);\n const checklist=[\n {item:'approved logo',satisfied:p.logo_review==='accepted'},\n {item:'reviewed insurance',satisfied:['accepted','not_required'].includes(p.insurance)},\n {item:'payment',satisfied:paymentOK},\n {item:'accepted participation',satisfied:p.participation==='accepted'},\n {item:'allocated space',satisfied:p.allocation==='allocated'}\n ];\n const ready=checklist.slice(1).every(x=>x.satisfied)&&!p.hold;\n return {contract_version:c.contract_version,command_id:c.command_id,idempotency_key:c.idempotency_key,event_id:c.event_id,participant_id:c.participant_id,operation:c.operation,expected_row_version:c.expected_row_version,proposal_hash:c.proposal_hash,status:'SUCCEEDED',evidence_state:'MOCKED_XLS',records:[p],checklist,draft:{kind:'participation_review',ready_for_confirmation:ready,missing_items:checklist.filter(x=>!x.satisfied).map(x=>x.item),approval_identity_verified:false,live_record_verified:false,persisted:false},external_effects:false,receipts:[],error:null};\n};"
+      }
+    },
+    {
+      "tool": "mcp__codex_apps__activepieces_ap_add_step",
+      "args": {
+        "flowId": "3Eikdd43VRECcgMkT3eF5",
+        "parentStepName": "step_6",
+        "stepLocationRelativeToParent": "AFTER",
+        "stepType": "PIECE",
+        "displayName": "XLS WRITE STUB — proposed row only, not persisted",
+        "pieceName": "@activepieces/piece-data-mapper",
+        "pieceVersion": "0.3.21",
+        "actionName": "advanced_mapping",
+        "input": {
+          "mapping": {
+            "proposed_record": "{{step_5.record}}",
+            "operation_key": "{{trigger.body.idempotency_key}}",
+            "expected_row_version": "{{trigger.body.expected_row_version}}",
+            "persisted": false,
+            "receipts": [],
+            "evidence_state": "MOCKED_XLS"
+          }
+        }
+      }
+    },
+    {
+      "tool": "mcp__codex_apps__activepieces_ap_add_step",
+      "args": {
+        "flowId": "3Eikdd43VRECcgMkT3eF5",
+        "parentStepName": "step_7",
+        "stepLocationRelativeToParent": "AFTER",
+        "stepType": "PIECE",
+        "displayName": "Return review result — zero provider effects",
+        "pieceName": "@activepieces/piece-webhook",
+        "pieceVersion": "0.1.42",
+        "actionName": "return_response",
+        "input": {
+          "responseType": "json",
+          "respond": "stop",
+          "fields": {
+            "status": 200,
+            "body": "{{step_6}}"
+          }
+        }
+      }
+    }
+  ],
+  "limitations": [
+    "Exact submitted configuration; not a server-native flow export.",
+    "Installed tools omit full step settings/code readback and native export.",
+    "No live XLS or authenticated caller/approver verification."
+  ]
+}

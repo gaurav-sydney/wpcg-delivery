@@ -1,0 +1,1 @@
+{"name":"happy_path","input":{},"expected":{"status":"RENEWAL_READY","sponsor_ref":"SPONSOR-MOCK-001","package_aud":5000,"benefits_delivered":true}}

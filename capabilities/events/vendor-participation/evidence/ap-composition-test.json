@@ -1,0 +1,53 @@
+{
+  "kind": "operator-mediated synthetic composition",
+  "windmill_job_id": "01a13a40-0748-30d2-ab1d-21d8badcae57",
+  "ap_flow_id": "3Eikdd43VRECcgMkT3eF5",
+  "ap_run_id": "v64xGGZb9qcNXmymC8OSA",
+  "runtime_windmill_to_ap": false,
+  "request": {
+    "payload": {
+      "record": {
+        "payment": "paid",
+        "event_id": "event-demo-001",
+        "insurance": "accepted",
+        "agreed_fee": 215,
+        "allocation": "allocated",
+        "description": "Demonstration vendor",
+        "logo_review": "accepted",
+        "row_version": 1,
+        "logo_file_id": "mock-logo",
+        "logo_version": "1",
+        "business_name": "Demo Crafts",
+        "contact_email": "vendor@example.invalid",
+        "fee_authority": "fixture-operator",
+        "participation": "accepted",
+        "participant_id": "vendor-demo-001",
+        "publicity_permission": true
+      },
+      "checklist": []
+    },
+    "event_id": "event-demo-001",
+    "operation": "prepare_participation_review",
+    "command_id": "demo-command-001",
+    "approval_ref": {
+      "decision": "approve",
+      "proposal_hash": "1d5c7be9bc5ffff0ce915b69e1a80637c61dd67a2d787cd5d11a973adf362159",
+      "review_job_id": "01a13a40-0748-30d2-ab1d-21d8badcae57",
+      "identity_verified": false
+    },
+    "proposal_hash": "1d5c7be9bc5ffff0ce915b69e1a80637c61dd67a2d787cd5d11a973adf362159",
+    "participant_id": "vendor-demo-001",
+    "idempotency_key": "vendor-native-review-001",
+    "contract_version": "1.0",
+    "expected_row_version": 1
+  },
+  "tool_result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "✅ Run v64xGGZb9qcNXmymC8OSA — SUCCEEDED (0.3s)\n  Flow: 3Eikdd43VRECcgMkT3eF5 | Environment: TESTING\n\nSteps:\n  - ✅ trigger\n    Output: {\"body\":{\"payload\":{\"record\":{\"payment\":\"paid\",\"event_id\":\"event-demo-001\",\"insurance\":\"accepted\",\"agreed_fee\":215,\"allocation\":\"allocated\",\"description\":\"Demonstration vendor\",\"logo_review\":\"accepted\",\"row_version\":1,\"logo_file_id\":\"mock-logo\",\"logo_version\":\"1\",\"business_name\":\"Demo Crafts\",\"contact_email\":\"vendor@example.invalid\",\"fee_authority\":\"fixture-operator\",\"participation\":\"accepted\",\"participant_id\":\"vendor-demo-001\",\"publicity_permission\":true},\"checklist\":[]},\"event_id\":\"event-demo-... (truncated)\n  - ✅ step_1 (0.0s)\n    Output: {\"branches\":[{\"branchName\":\"Valid synthetic review request\",\"branchIndex\":1,\"evaluation\":true},{\"branchName\":\"Otherwise\",\"branchIndex\":2,\"evaluation\":false}]}\n  - ✅ step_3 (0.0s)\n    Output: {\"branches\":[{\"branchName\":\"prepare_participation_review\",\"branchIndex\":1,\"evaluation\":true},{\"branchName\":\"Otherwise\",\"branchIndex\":2,\"evaluation\":false}]}\n  - ✅ step_5 (0.2s)\n    Output: {\"record\":{\"payment\":\"paid\",\"event_id\":\"event-demo-001\",\"insurance\":\"accepted\",\"agreed_fee\":215,\"allocation\":\"allocated\",\"description\":\"Demonstration vendor\",\"logo_review\":\"accepted\",\"row_version\":1,\"logo_file_id\":\"mock-logo\",\"logo_version\":\"1\",\"business_name\":\"Demo Crafts\",\"contact_email\":\"vendor@example.invalid\",\"fee_authority\":\"fixture-operator\",\"participation\":\"accepted\",\"participant_id\":\"vendor-demo-001\",\"publicity_permission\":true},\"live_read\":false,\"evidence_state\":\"MOCKED_XLS\"}\n  - ✅ step_6 (0.0s)\n    Output: {\"contract_version\":\"1.0\",\"command_id\":\"demo-command-001\",\"idempotency_key\":\"vendor-native-review-001\",\"event_id\":\"event-demo-001\",\"participant_id\":\"vendor-demo-001\",\"operation\":\"prepare_participation_review\",\"expected_row_version\":1,\"proposal_hash\":\"1d5c7be9bc5ffff0ce915b69e1a80637c61dd67a2d787cd5d11a973adf362159\",\"status\":\"SUCCEEDED\",\"evidence_state\":\"MOCKED_XLS\",\"records\":[{\"payment\":\"paid\",\"event_id\":\"event-demo-001\",\"insurance\":\"accepted\",\"agreed_fee\":215,\"allocation\":\"allocated\",\"descripti... (truncated)\n  - ✅ step_7 (0.0s)\n    Output: {\"receipts\":[],\"persisted\":false,\"operation_key\":\"vendor-native-review-001\",\"evidence_state\":\"MOCKED_XLS\",\"proposed_record\":{\"payment\":\"paid\",\"event_id\":\"event-demo-001\",\"insurance\":\"accepted\",\"agreed_fee\":215,\"allocation\":\"allocated\",\"description\":\"Demonstration vendor\",\"logo_review\":\"accepted\",\"row_version\":1,\"logo_file_id\":\"mock-logo\",\"logo_version\":\"1\",\"business_name\":\"Demo Crafts\",\"contact_email\":\"vendor@example.invalid\",\"fee_authority\":\"fixture-operator\",\"participation\":\"accepted\",\"partici... (truncated)\n  - ✅ step_8 (0.0s)\n    Output: {\"status\":200,\"headers\":{},\"body\":{\"contract_version\":\"1.0\",\"command_id\":\"demo-command-001\",\"idempotency_key\":\"vendor-native-review-001\",\"event_id\":\"event-demo-001\",\"participant_id\":\"vendor-demo-001\",\"operation\":\"prepare_participation_review\",\"expected_row_version\":1,\"proposal_hash\":\"1d5c7be9bc5ffff0ce915b69e1a80637c61dd67a2d787cd5d11a973adf362159\",\"status\":\"SUCCEEDED\",\"evidence_state\":\"MOCKED_XLS\",\"records\":[{\"payment\":\"paid\",\"event_id\":\"event-demo-001\",\"insurance\":\"accepted\",\"agreed_fee\":215,\"... (truncated)"
+      }
+    ],
+    "isError": false
+  }
+}

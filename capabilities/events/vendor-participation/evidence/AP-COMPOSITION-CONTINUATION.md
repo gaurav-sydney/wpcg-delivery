@@ -1,0 +1,11 @@
+# AP draft handoff and composition test
+
+AP flow `3Eikdd43VRECcgMkT3eF5` was independently read back DISABLED/draft before and after this test. The exact builder report, successful authoring calls and five server-test receipts are preserved under `integrations/activepieces/draft-handoff/`. The authoring record is not a native server export; structural readback and test outputs are truncated by the MCP service. Builder reports 9/9 valid steps; no publish/enable operation occurred.
+
+The exact request returned by Windmill approved native review job `01a13a40-0748-30d2-ab1d-21d8badcae57` was supplied as `triggerTestData.body` to the supported AP `ap_test_flow` operation. AP TESTING run `v64xGGZb9qcNXmymC8OSA` succeeded: validation and supported-operation branches matched, XLS read/write remained explicit stubs, review computation and response succeeded. Input and tool receipt are saved in `ap-composition-test.json`.
+
+This is operator-mediated synthetic composition, not deployed Windmill-to-AP invocation. No new secret, URL credential, publication, schedule or provider business effect was used. The test operation saves synthetic trigger sample data and creates an AP TESTING run. Actual provider records, durable receipts, outbox and business approval identity remain unproven.
+
+Remaining runtime gap: the deployed Windmill worker needs an existing approved authenticated AP invocation binding for this bounded operation. The MCP test tool is available to this task, not automatically to a deployed flow. Do not copy its credentials, infer auth from a webhook/UI URL, or publish the AP draft to manufacture a callable endpoint. Additional live prerequisites: verified spreadsheet connection, workbook/tab mapping, serialized version-safe write/outbox and receipt lookup. Drive connection metadata is not spreadsheet proof.
+
+Next authorised step: runtime owner identifies a supported existing authenticated draft/test invocation route accessible to Windmill, or explicitly decides the deployment/activation boundary. Until then leave the native WM approved branch at AWAITING_AP_BINDING and the AP flow disabled. AP rollback for this increment: none beyond retaining synthetic test evidence; source changes are additive handoff/evidence only.

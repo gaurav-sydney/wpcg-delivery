@@ -1,0 +1,32 @@
+schema_version: "0.1"
+workspace: delivery
+business: wpcg
+domain: content
+capability_id: social-publishing
+title: Social publishing
+outcome: Turn one operator message and optional photo into a reviewable WPCG RobinReach draft without copying content between chat surfaces.
+status: IMPLEMENTED
+runtime_evidence_state: ATTACHED
+integrations:
+  - integration_id: n8n-robinreach-social-publishing
+    engine: n8n
+    source: integrations/n8n/wpcg-social-publishing-agent.workflow.json
+    status: IMPLEMENTED
+    runtime_evidence_state: ATTACHED
+    evidence_refs:
+      - archive/certification/evidence/wpcg-social-publishing-n8n-2026-10-12.md
+  - integration_id: activepieces-social-review
+    engine: activepieces
+    source: integrations/activepieces/process.yaml
+    status: IMPLEMENTED
+    runtime_evidence_state: VERIFIED
+    evidence_refs:
+      - archive/certification/evidence/wpcg-social-publishing-activepieces-2026-10-12.md
+features:
+  - features/WPCG-SOC-001-agentic-social-draft.yaml
+  - features/WPCG-SOC-002-activepieces-chat-approval.yaml
+evidence_refs:
+  - archive/certification/evidence/wpcg-social-publishing-n8n-2026-10-12.md
+  - archive/certification/evidence/wpcg-social-publishing-activepieces-2026-10-12.md
+
+

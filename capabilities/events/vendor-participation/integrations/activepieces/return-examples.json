@@ -1,0 +1,302 @@
+{
+  "check_payment": {
+    "request": {
+      "contract_version": "1.0",
+      "command_id": "demo-command-001",
+      "idempotency_key": "a99d6ddbecc4fac1456535d26fe0da07bde64ae6751931b0e2c5aae9b3b9415c",
+      "authority_ref": "mock-policy-checkpoint-only",
+      "operation": "check_payment",
+      "participant_id": "vendor-demo-001",
+      "event_id": "event-demo-001",
+      "expected_row_version": 1,
+      "payload": {}
+    },
+    "response": {
+      "contract_version": "1.0",
+      "command_id": "demo-command-001",
+      "event_id": "event-demo-001",
+      "participant_id": "vendor-demo-001",
+      "operation": "check_payment",
+      "status": "SUCCEEDED",
+      "evidence_state": "MOCKED",
+      "provider_receipt_id": "mock-receipt-b0bdb69fb70b7c9b",
+      "data": {
+        "payment_state": "unmatched",
+        "verified": false,
+        "reference": null
+      },
+      "error": null,
+      "external_effects": false
+    }
+  },
+  "confirm_participation": {
+    "request": {
+      "contract_version": "1.0",
+      "command_id": "demo-command-001",
+      "idempotency_key": "a99d6ddbecc4fac1456535d26fe0da07bde64ae6751931b0e2c5aae9b3b9415c",
+      "authority_ref": "mock-policy-checkpoint-only",
+      "operation": "confirm_participation",
+      "participant_id": "vendor-demo-001",
+      "event_id": "event-demo-001",
+      "expected_row_version": 1,
+      "payload": {}
+    },
+    "response": {
+      "contract_version": "1.0",
+      "command_id": "demo-command-001",
+      "event_id": "event-demo-001",
+      "participant_id": "vendor-demo-001",
+      "operation": "confirm_participation",
+      "status": "SUCCEEDED",
+      "evidence_state": "MOCKED",
+      "provider_receipt_id": "mock-receipt-b8424bc63f4c211f",
+      "data": {
+        "message_id": "mock-message-b8424bc63f4c211f",
+        "delivery_state": "simulated"
+      },
+      "error": null,
+      "external_effects": false
+    }
+  },
+  "create_upload_folder": {
+    "request": {
+      "contract_version": "1.0",
+      "command_id": "demo-command-001",
+      "idempotency_key": "a99d6ddbecc4fac1456535d26fe0da07bde64ae6751931b0e2c5aae9b3b9415c",
+      "authority_ref": "mock-policy-checkpoint-only",
+      "operation": "create_upload_folder",
+      "participant_id": "vendor-demo-001",
+      "event_id": "event-demo-001",
+      "expected_row_version": 1,
+      "payload": {}
+    },
+    "response": {
+      "contract_version": "1.0",
+      "command_id": "demo-command-001",
+      "event_id": "event-demo-001",
+      "participant_id": "vendor-demo-001",
+      "operation": "create_upload_folder",
+      "status": "SUCCEEDED",
+      "evidence_state": "MOCKED",
+      "provider_receipt_id": "mock-receipt-34f9de6c65c12874",
+      "data": {
+        "folder_id": "mock-folder-34f9de6c65c12874",
+        "upload_url": "https://upload.invalid/34f9de6c65c12874",
+        "access_scope": "participant-only"
+      },
+      "error": null,
+      "external_effects": false
+    }
+  },
+  "generate_poster": {
+    "request": {
+      "contract_version": "1.0",
+      "command_id": "demo-command-001",
+      "idempotency_key": "a99d6ddbecc4fac1456535d26fe0da07bde64ae6751931b0e2c5aae9b3b9415c",
+      "authority_ref": "mock-policy-checkpoint-only",
+      "operation": "generate_poster",
+      "participant_id": "vendor-demo-001",
+      "event_id": "event-demo-001",
+      "expected_row_version": 1,
+      "payload": {
+        "template_version": "wpcg-poster-v1",
+        "event": {
+          "name": "DEMO EVENT \u2014 not public",
+          "date": "2026-10-17",
+          "location": "Fixture venue"
+        },
+        "participants": [
+          {
+            "participant_id": "vendor-demo-001",
+            "business_name": "Demo Crafts",
+            "description": "Demonstration vendor",
+            "logo_file_id": "mock-logo",
+            "logo_version": "1"
+          }
+        ],
+        "publicity_permission": true
+      }
+    },
+    "response": {
+      "contract_version": "1.0",
+      "command_id": "demo-command-001",
+      "event_id": "event-demo-001",
+      "participant_id": "vendor-demo-001",
+      "operation": "generate_poster",
+      "status": "SUCCEEDED",
+      "evidence_state": "MOCKED",
+      "provider_receipt_id": "mock-receipt-30b8c71ea9b05011",
+      "data": {
+        "asset_id": "mock-asset-30b8c71ea9b05011",
+        "asset_url": "https://assets.invalid/30b8c71ea9b05011",
+        "source_hash": "6cd432640fa9a31c0f9520fcae0453330e22cc637dfeb98daf0fff466bfffe1a",
+        "rendered": false
+      },
+      "error": null,
+      "external_effects": false
+    }
+  },
+  "prepare_offer": {
+    "request": {
+      "contract_version": "1.0",
+      "command_id": "demo-command-001",
+      "idempotency_key": "a99d6ddbecc4fac1456535d26fe0da07bde64ae6751931b0e2c5aae9b3b9415c",
+      "authority_ref": "mock-policy-checkpoint-only",
+      "operation": "prepare_offer",
+      "participant_id": "vendor-demo-001",
+      "event_id": "event-demo-001",
+      "expected_row_version": 1,
+      "payload": {
+        "fee": 215,
+        "payment_waived": false
+      }
+    },
+    "response": {
+      "contract_version": "1.0",
+      "command_id": "demo-command-001",
+      "event_id": "event-demo-001",
+      "participant_id": "vendor-demo-001",
+      "operation": "prepare_offer",
+      "status": "SUCCEEDED",
+      "evidence_state": "MOCKED",
+      "provider_receipt_id": "mock-receipt-264689ec80860104",
+      "data": {
+        "invoice_id": "mock-invoice-264689ec80860104",
+        "payment_url": "https://payment.invalid/264689ec80860104",
+        "message_id": "mock-message-264689ec80860104"
+      },
+      "error": null,
+      "external_effects": false
+    }
+  },
+  "request_missing_items": {
+    "request": {
+      "contract_version": "1.0",
+      "command_id": "demo-command-001",
+      "idempotency_key": "a99d6ddbecc4fac1456535d26fe0da07bde64ae6751931b0e2c5aae9b3b9415c",
+      "authority_ref": "mock-policy-checkpoint-only",
+      "operation": "request_missing_items",
+      "participant_id": "vendor-demo-001",
+      "event_id": "event-demo-001",
+      "expected_row_version": 1,
+      "payload": {
+        "missing_items": []
+      }
+    },
+    "response": {
+      "contract_version": "1.0",
+      "command_id": "demo-command-001",
+      "event_id": "event-demo-001",
+      "participant_id": "vendor-demo-001",
+      "operation": "request_missing_items",
+      "status": "SUCCEEDED",
+      "evidence_state": "MOCKED",
+      "provider_receipt_id": "mock-receipt-7098baa952cd86f4",
+      "data": {
+        "message_id": "mock-message-7098baa952cd86f4",
+        "delivery_state": "simulated"
+      },
+      "error": null,
+      "external_effects": false
+    }
+  },
+  "schedule_social": {
+    "request": {
+      "contract_version": "1.0",
+      "command_id": "demo-command-001",
+      "idempotency_key": "a99d6ddbecc4fac1456535d26fe0da07bde64ae6751931b0e2c5aae9b3b9415c",
+      "authority_ref": "mock-policy-checkpoint-only",
+      "operation": "schedule_social",
+      "participant_id": "vendor-demo-001",
+      "event_id": "event-demo-001",
+      "expected_row_version": 1,
+      "payload": {}
+    },
+    "response": {
+      "contract_version": "1.0",
+      "command_id": "demo-command-001",
+      "event_id": "event-demo-001",
+      "participant_id": "vendor-demo-001",
+      "operation": "schedule_social",
+      "status": "SUCCEEDED",
+      "evidence_state": "MOCKED",
+      "provider_receipt_id": "mock-receipt-1b6e8c929ca008f2",
+      "data": {
+        "schedule_id": "mock-schedule-1b6e8c929ca008f2",
+        "published": false
+      },
+      "error": null,
+      "external_effects": false
+    }
+  },
+  "send_instructions": {
+    "request": {
+      "contract_version": "1.0",
+      "command_id": "demo-command-001",
+      "idempotency_key": "a99d6ddbecc4fac1456535d26fe0da07bde64ae6751931b0e2c5aae9b3b9415c",
+      "authority_ref": "mock-policy-checkpoint-only",
+      "operation": "send_instructions",
+      "participant_id": "vendor-demo-001",
+      "event_id": "event-demo-001",
+      "expected_row_version": 1,
+      "payload": {
+        "instructions": {
+          "version": "1",
+          "arrival_window": "Fixture arrival",
+          "departure_window": "Fixture departure",
+          "access_point": "Fixture gate",
+          "contact": "Fixture coordinator",
+          "map_ref": "mock-map"
+        }
+      }
+    },
+    "response": {
+      "contract_version": "1.0",
+      "command_id": "demo-command-001",
+      "event_id": "event-demo-001",
+      "participant_id": "vendor-demo-001",
+      "operation": "send_instructions",
+      "status": "SUCCEEDED",
+      "evidence_state": "MOCKED",
+      "provider_receipt_id": "mock-receipt-23fe6c06e23ae1d1",
+      "data": {
+        "message_id": "mock-message-23fe6c06e23ae1d1",
+        "delivery_state": "simulated"
+      },
+      "error": null,
+      "external_effects": false
+    }
+  },
+  "failed": {
+    "contract_version": "1.0",
+    "command_id": "demo-command-001",
+    "event_id": "event-demo-001",
+    "participant_id": "vendor-demo-001",
+    "operation": "create_upload_folder",
+    "status": "FAILED",
+    "evidence_state": "MOCKED",
+    "provider_receipt_id": null,
+    "data": {},
+    "error": {
+      "code": "MOCK_FAILED",
+      "retryable": true
+    },
+    "external_effects": false
+  },
+  "unknown": {
+    "contract_version": "1.0",
+    "command_id": "demo-command-001",
+    "event_id": "event-demo-001",
+    "participant_id": "vendor-demo-001",
+    "operation": "create_upload_folder",
+    "status": "UNKNOWN",
+    "evidence_state": "MOCKED",
+    "provider_receipt_id": null,
+    "data": {},
+    "error": {
+      "code": "MOCK_UNKNOWN",
+      "retryable": false
+    },
+    "external_effects": false
+  }
+}

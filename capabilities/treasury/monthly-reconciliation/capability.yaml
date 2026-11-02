@@ -1,0 +1,20 @@
+schema_version: "0.1"
+workspace: delivery
+business: wpcg
+domain: treasury
+capability_id: monthly-reconciliation
+title: Monthly reconciliation
+outcome: Prepare an auditable WPCG treasury reconciliation with explicit human review.
+status: REFINED
+runtime_evidence_state: UNAVAILABLE
+orchestration:
+  engine: windmill
+  source: orchestration/windmill/monthly_reconciliation.flow
+  remote_path: f/studio/delivery/wpcg/capabilities/treasury/monthly-reconciliation
+integrations:
+  - integration_id: activepieces-treasury
+    engine: activepieces
+    source: integrations/activepieces
+    status: REFINED
+    runtime_evidence_state: UNAVAILABLE
+

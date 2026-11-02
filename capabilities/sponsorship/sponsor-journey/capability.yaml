@@ -1,0 +1,14 @@
+schema_version: "0.1"
+workspace: delivery
+business: wpcg
+domain: sponsorship
+capability_id: sponsor-journey
+title: Sponsor journey
+outcome: Move sponsor interest from prospect through activation, value evidence and renewal or close.
+status: REFINED
+runtime_evidence_state: UNAVAILABLE
+orchestration:
+  engine: windmill
+  source: orchestration/windmill/sponsor_journey.flow
+  remote_path: f/studio/delivery/wpcg/capabilities/sponsorship/sponsor-journey
+

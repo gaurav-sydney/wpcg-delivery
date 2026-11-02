@@ -1,0 +1,24 @@
+version: 0.1
+default_mock:
+  status: MOCK_OK
+  process: "{{process}}"
+  step: "{{step}}"
+  correlation_id: MOCK-001
+  next: "{{next}}"
+rules:
+  - mocks never perform provider writes
+  - approval steps return explicit APPROVED or REJECTED fixtures
+  - provider steps return representative provider IDs/URLs only as MOCK values
+  - every process must be executable end-to-end in mock mode before real binding
+  - branches must be tested with at least one representative path before binding
+fixtures:
+  approved:
+    decision: APPROVED
+  rejected:
+    decision: REJECTED
+  provider_success:
+    provider_status: SUCCESS
+    resource_id: MOCK-RESOURCE-001
+  provider_failure:
+    provider_status: FAILED
+    error: MOCK_PROVIDER_FAILURE

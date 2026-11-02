@@ -1,0 +1,31 @@
+feature_id: WPCG-EX-002
+status: EXAMPLE
+outcome: Allow a community guest author submission to move through review/approval and become a WordPress post without giving the contributor administrative access.
+acceptance:
+  - contributor can submit article content and required metadata
+  - reviewer can approve or reject
+  - approved content is created in WordPress through a supported programmatic surface
+  - rejection does not publish content
+explicit_constraints: [reuse WordPress as public publishing surface, prefer existing form/integration capabilities before a new WordPress plugin]
+classification: business-process
+resolved_defaults:
+  - decision: publication_surface
+    value: WordPress
+    reason: current WPCG public content surface
+    source_refs: [factory/config/design-defaults.yaml]
+  - decision: integration_executor
+    value: n8n
+    reason: default provider/event choreography
+    source_refs: [factory/config/design-defaults.yaml]
+capabilities_required:
+  - capability: content-submission
+    operations: [submit-article]
+  - capability: approval
+    operations: [approve, reject]
+  - capability: wordpress-content
+    operations: [create-draft, publish-if-authorised]
+    preferred_provider: WordPress
+worker_local_discretion: [form/view implementation using adopted capabilities, reversible mapping details]
+forbidden_material_changes: [new identity provider, new datastore without demonstrated need, direct contributor administrative WordPress access]
+blocking_questions: []
+evidence_required: [test submission, approval/rejection evidence, WordPress authoritative read-back]

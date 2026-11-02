@@ -1,0 +1,253 @@
+summary: WPCG Vendor Participation — native review prototype
+description: Native branches and real suspend/resume; XLS reads/receipts explicit
+  stubs. AP invocation unbound, no provider writes. Approval links do not prove business
+  identity.
+schema:
+  type: object
+  required:
+  - request
+  properties:
+    request:
+      type: object
+value:
+  modules:
+  - id: xls_read_stub
+    summary: XLS STUB — supplied register row, no provider read
+    value:
+      type: rawscript
+      language: python3
+      lock: '# py: 3.12
+
+        '
+      content: '!inline xls_read_stub.py'
+      input_transforms:
+        request:
+          type: javascript
+          expr: flow_input.request
+    retry:
+      constant:
+        attempts: 1
+        seconds: 1
+  - id: policy
+    summary: Validate participant, version and operation key
+    value:
+      type: rawscript
+      language: python3
+      lock: '# py: 3.12
+
+        '
+      content: '!inline policy.py'
+      input_transforms:
+        request:
+          type: javascript
+          expr: flow_input.request
+        sheet:
+          type: javascript
+          expr: results.xls_read_stub
+  - id: route
+    summary: Native replay / blocked / review branches
+    value:
+      type: branchone
+      branches:
+      - expr: results.policy.reason === "REPLAYED"
+        summary: Duplicate returns stored receipt; no wait or effect
+        modules:
+        - id: replayed
+          summary: REPLAYED
+          value:
+            type: rawscript
+            language: python3
+            lock: '# py: 3.12
+
+              '
+            content: '!inline replayed.py'
+            input_transforms:
+              detail:
+                type: javascript
+                expr: results.policy
+        parallel: true
+        skip_failure: true
+      - expr: results.policy.reason !== ""
+        summary: Stale, inactive, or conflicting operation key
+        modules:
+        - id: blocked
+          summary: BLOCKED
+          value:
+            type: rawscript
+            language: python3
+            lock: '# py: 3.12
+
+              '
+            content: '!inline blocked.py'
+            input_transforms:
+              detail:
+                type: javascript
+                expr: results.policy
+        parallel: true
+        skip_failure: true
+      default:
+      - id: review
+        summary: Native pause — synthetic review only, identity unverified
+        suspend:
+          required_events: 1
+          timeout: 120
+          continue_on_disapprove_timeout: true
+          resume_form:
+            schema:
+              type: object
+              properties:
+                decision:
+                  type: string
+                  enum:
+                  - approve
+                  - reject
+                proposal_hash:
+                  type: string
+              required:
+              - decision
+              - proposal_hash
+        value:
+          type: rawscript
+          language: bun
+          content: '!inline review.ts'
+          input_transforms:
+            proposal:
+              type: javascript
+              expr: results.policy
+          lock: "{\n  \"dependencies\": {\n    \"windmill-client\": \"latest\"\n \
+            \ }\n}\n//bun.lock\n{\n  \"lockfileVersion\": 2,\n  \"configVersion\"\
+            : 1,\n  \"workspaces\": {\n    \"\": {\n      \"dependencies\": {\n  \
+            \      \"windmill-client\": \"latest\",\n      },\n    },\n  },\n  \"\
+            packages\": {\n    \"windmill-client\": [\"windmill-client@1.833.0\",\
+            \ \"\", {}, \"sha512-VF6SqOsiU/M0Pwt2cHkUmJPq40/8QP3/o82+BynyJ35oCx8aulIT1hbT9zU+FTs4Vi4z5NGAC4yP0ylNITlp9A==\"\
+            ],\n  }\n}\n"
+      - id: review_response
+        summary: Capture native resume payload at wait boundary
+        value:
+          type: rawscript
+          language: python3
+          lock: '# py: 3.12
+
+            '
+          content: '!inline review_response.py'
+          input_transforms:
+            decision:
+              type: javascript
+              expr: resume ?? null
+      - id: review_outcome
+        summary: Native decision routing
+        value:
+          type: branchone
+          branches:
+          - summary: Review rejected
+            expr: results.review_response != null && results.review_response.decision
+              === "reject"
+            modules:
+            - id: rejected
+              summary: REJECTED
+              value:
+                type: rawscript
+                language: python3
+                lock: '# py: 3.12
+
+                  '
+                content: '!inline rejected.py'
+                input_transforms:
+                  detail:
+                    type: javascript
+                    expr: results.policy
+            parallel: true
+            skip_failure: true
+          - summary: Timeout or cancellation
+            expr: results.review_response == null
+            modules:
+            - id: timed_out
+              summary: TIMED_OUT
+              value:
+                type: rawscript
+                language: python3
+                lock: '# py: 3.12
+
+                  '
+                content: '!inline timed_out.py'
+                input_transforms:
+                  detail:
+                    type: javascript
+                    expr: results.policy
+            parallel: true
+            skip_failure: true
+          default:
+          - id: revalidate
+            summary: Check exact reviewed proposal against XLS STUB current version
+            value:
+              type: rawscript
+              language: python3
+              lock: '# py: 3.12
+
+                '
+              content: '!inline revalidate.py'
+              input_transforms:
+                policy:
+                  type: javascript
+                  expr: results.policy
+                decision:
+                  type: javascript
+                  expr: results.review_response
+                current_record:
+                  type: javascript
+                  expr: flow_input.request.post_review_record ?? flow_input.request.record
+          - id: version_gate
+            summary: Native stale approval gate
+            value:
+              type: branchone
+              branches:
+              - expr: '!results.revalidate.valid'
+                summary: Stale or mismatched approval
+                modules:
+                - id: stale
+                  summary: STALE_APPROVAL
+                  value:
+                    type: rawscript
+                    language: python3
+                    lock: '# py: 3.12
+
+                      '
+                    content: '!inline stale.py'
+                    input_transforms:
+                      detail:
+                        type: javascript
+                        expr: results.policy
+                parallel: true
+                skip_failure: true
+              default:
+              - id: ap_request
+                summary: Prepare bounded AP contract — no provider invocation
+                value:
+                  type: rawscript
+                  language: python3
+                  lock: '# py: 3.12
+
+                    '
+                  content: '!inline ap_request.py'
+                  input_transforms:
+                    policy:
+                      type: javascript
+                      expr: results.policy
+  failure_module:
+    id: failure
+    summary: Native failure handler — no retries of effects
+    value:
+      type: rawscript
+      language: python3
+      lock: '# py: 3.12
+
+        '
+      content: '!inline failure.py'
+      input_transforms:
+        message:
+          type: javascript
+          expr: error.message
+        step:
+          type: javascript
+          expr: error.step_id
+  concurrent_limit: 1

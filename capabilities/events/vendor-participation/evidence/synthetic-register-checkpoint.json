@@ -1,0 +1,203 @@
+{
+  "Activity": [
+    {
+      "command_id": "fixture-folder-checkpoint",
+      "proposal_hash": "4cd48a4d918b92485a9eb84e69aaa66203206d133b560677d5562490cba2c83e",
+      "receipt": {
+        "command_id": "fixture-folder-checkpoint",
+        "contract_version": "1.0",
+        "data": {
+          "access_scope": "participant-only",
+          "folder_id": "mock-folder-4cd48a4d918b9248",
+          "upload_url": "https://upload.invalid/4cd48a4d918b9248"
+        },
+        "error": null,
+        "event_id": "event-demo-001",
+        "evidence_state": "MOCKED",
+        "external_effects": false,
+        "operation": "create_upload_folder",
+        "participant_id": "vendor-demo-001",
+        "provider_receipt_id": "mock-receipt-4cd48a4d918b9248",
+        "status": "SUCCEEDED"
+      },
+      "row_version": 2
+    },
+    {
+      "evidence_state": "MOCKED",
+      "file_id": "fixture-insurance-received",
+      "kind": "insurance",
+      "operation": "receive_upload",
+      "participant_id": "vendor-demo-001",
+      "row_version": 3
+    }
+  ],
+  "Content": [],
+  "Events": {
+    "event-demo-001": {
+      "event_id": "event-demo-001",
+      "instructions": {
+        "access_point": "Fixture gate",
+        "arrival_window": "Fixture arrival",
+        "contact": "Fixture coordinator",
+        "departure_window": "Fixture departure",
+        "map_ref": "mock-map",
+        "version": "1"
+      },
+      "public": {
+        "date": "2026-10-17",
+        "location": "Fixture venue",
+        "name": "DEMO EVENT \u2014 not public"
+      },
+      "template_version": "wpcg-poster-v1"
+    }
+  },
+  "Participants": {
+    "2318d262c357ed341fbd598636929b2121ef56a784c8f2367159c1c0256bdd9c": {
+      "agreed_fee": 215,
+      "allocation": "allocated",
+      "business_name": "Demo Crafts",
+      "contact_email": "vendor@example.invalid",
+      "description": "Demonstration vendor",
+      "event_id": "event-demo-001",
+      "fee_authority": "fixture-operator",
+      "folder_id": "mock-folder-4cd48a4d918b9248",
+      "insurance": "received",
+      "insurance_file_id": "fixture-insurance-received",
+      "logo_file_id": "mock-logo",
+      "logo_review": "accepted",
+      "logo_version": "1",
+      "next_action": "review_documents",
+      "participant_id": "vendor-demo-001",
+      "participation": "accepted",
+      "payment": "paid",
+      "publicity_permission": true,
+      "row_version": 3,
+      "upload_boundary": {
+        "event_id": "event-demo-001",
+        "namespace": "wpcg-vendor-synthetic-20261014",
+        "participant_id": "vendor-demo-001",
+        "private_documents": true,
+        "public_sharing": false
+      },
+      "upload_link": "https://upload.invalid/4cd48a4d918b9248"
+    }
+  },
+  "evidence_state": "MOCKED",
+  "namespace": "wpcg-vendor-synthetic-20261014",
+  "outbox": {
+    "fixture-folder-checkpoint": {
+      "command": {
+        "authority_ref": "mock-policy-checkpoint-only",
+        "command_id": "fixture-folder-checkpoint",
+        "contract_version": "1.0",
+        "event_id": "event-demo-001",
+        "expected_row_version": 1,
+        "idempotency_key": "ce345954e855d9c7714b6635cd4091267f4028da2061e9255c1a369135831a42",
+        "operation": "create_upload_folder",
+        "participant_id": "vendor-demo-001",
+        "payload": {}
+      },
+      "fingerprint": "fde592495e5f41035acc397a50a490b748c32acb9126295fc67b2999c81d19a1",
+      "proposal_hash": "4cd48a4d918b92485a9eb84e69aaa66203206d133b560677d5562490cba2c83e",
+      "result": {
+        "agent_id": "wpcg.vendor-event-participation",
+        "command_id": "fixture-folder-checkpoint",
+        "contract_version": "1.0",
+        "decision_request": null,
+        "event_id": "event-demo-001",
+        "evidence_state": "MOCKED",
+        "external_effects": false,
+        "gate": {
+          "eligible": true,
+          "reasons": [],
+          "status": "READY"
+        },
+        "limitation": "State is caller-carried simulation; no live agent, AP flow, poster rendering or provider write.",
+        "next_action": "review_publicity",
+        "participant_id": "vendor-demo-001",
+        "planner_evidence": "MOCKED",
+        "receipt": {
+          "command_id": "fixture-folder-checkpoint",
+          "contract_version": "1.0",
+          "data": {
+            "access_scope": "participant-only",
+            "folder_id": "mock-folder-4cd48a4d918b9248",
+            "upload_url": "https://upload.invalid/4cd48a4d918b9248"
+          },
+          "error": null,
+          "event_id": "event-demo-001",
+          "evidence_state": "MOCKED",
+          "external_effects": false,
+          "operation": "create_upload_folder",
+          "participant_id": "vendor-demo-001",
+          "provider_receipt_id": "mock-receipt-4cd48a4d918b9248",
+          "status": "SUCCEEDED"
+        },
+        "record": {
+          "agreed_fee": 215,
+          "allocation": "allocated",
+          "business_name": "Demo Crafts",
+          "contact_email": "vendor@example.invalid",
+          "description": "Demonstration vendor",
+          "event_id": "event-demo-001",
+          "fee_authority": "fixture-operator",
+          "folder_id": "mock-folder-4cd48a4d918b9248",
+          "insurance": "accepted",
+          "logo_file_id": "mock-logo",
+          "logo_review": "accepted",
+          "logo_version": "1",
+          "next_action": "review_publicity",
+          "participant_id": "vendor-demo-001",
+          "participation": "accepted",
+          "payment": "paid",
+          "publicity_permission": true,
+          "row_version": 2,
+          "upload_boundary": {
+            "event_id": "event-demo-001",
+            "namespace": "wpcg-vendor-synthetic-20261014",
+            "participant_id": "vendor-demo-001",
+            "private_documents": true,
+            "public_sharing": false
+          },
+          "upload_link": "https://upload.invalid/4cd48a4d918b9248"
+        },
+        "session_id": "demo-session-001",
+        "state": {
+          "activity": [
+            {
+              "command_id": "fixture-folder-checkpoint",
+              "evidence_state": "MOCKED",
+              "operation": "create_upload_folder",
+              "status": "SUCCEEDED"
+            }
+          ],
+          "content": [],
+          "receipts": {
+            "ce345954e855d9c7714b6635cd4091267f4028da2061e9255c1a369135831a42": {
+              "proposal_hash": "4cd48a4d918b92485a9eb84e69aaa66203206d133b560677d5562490cba2c83e",
+              "receipt": {
+                "command_id": "fixture-folder-checkpoint",
+                "contract_version": "1.0",
+                "data": {
+                  "access_scope": "participant-only",
+                  "folder_id": "mock-folder-4cd48a4d918b9248",
+                  "upload_url": "https://upload.invalid/4cd48a4d918b9248"
+                },
+                "error": null,
+                "event_id": "event-demo-001",
+                "evidence_state": "MOCKED",
+                "external_effects": false,
+                "operation": "create_upload_folder",
+                "participant_id": "vendor-demo-001",
+                "provider_receipt_id": "mock-receipt-4cd48a4d918b9248",
+                "status": "SUCCEEDED"
+              }
+            }
+          }
+        },
+        "status": "SUCCEEDED"
+      },
+      "status": "SUCCEEDED"
+    }
+  }
+}

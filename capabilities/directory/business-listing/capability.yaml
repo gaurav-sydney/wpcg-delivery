@@ -1,0 +1,16 @@
+schema_version: "0.1"
+workspace: delivery
+business: wpcg
+domain: directory
+capability_id: business-listing
+title: Business listing
+outcome: Turn a local-business submission into an approved directory listing and onboarding opportunity.
+status: REFINED
+runtime_evidence_state: UNAVAILABLE
+orchestration:
+  engine: windmill
+  source: orchestration/windmill/business_listing.flow
+  remote_path: f/studio/delivery/wpcg/capabilities/directory/business-listing
+features:
+  - features/WPCG-EX-005-business-listing-approval.yaml
+

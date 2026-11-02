@@ -1,0 +1,27 @@
+{
+  "properties": {
+    "title": "FIXTURE WPCG vendor participation 20261014"
+  },
+  "sheets": [
+    {
+      "properties": {
+        "title": "Participants"
+      }
+    },
+    {
+      "properties": {
+        "title": "Events"
+      }
+    },
+    {
+      "properties": {
+        "title": "Activity"
+      }
+    },
+    {
+      "properties": {
+        "title": "Content"
+      }
+    }
+  ]
+}

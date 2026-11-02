@@ -1,0 +1,153 @@
+schema_version: "1.0"
+process_id: wpcg.offer-a-class
+display_name: "WPCG Offer a Class"
+business: wpcg
+runtime: activepieces
+status: DEFINED
+
+purpose: >
+  Accept a community class proposal, persist a lightweight intake record,
+  require an explicit WPCG human decision, provision the approved class in
+  TidyCal, and persist the result.
+
+source_contract:
+  prior_runtime: "n8n FRA-26 + Slack approval"
+  preserved_boundary: >
+    Offer-a-Class entry point -> Google Sheets intake -> explicit human
+    approval -> TidyCal provisioning -> Google Sheets result.
+  reference_skill: "factory/skills/wpcg-offer-a-class/SKILL.md"
+
+systems_of_record:
+  submission: deftform
+  process_register: google_sheets
+  booking: tidycal
+  notification: gmail_or_existing_wpcg_channel
+  workflow_runtime: activepieces
+
+connections_required:
+  - google_sheets
+  - tidycal
+  - notification_provider
+connections_optional:
+  - deftform
+  - slack
+
+trigger:
+  preferred: webhook
+  source: deftform
+  contract:
+    method: POST
+    content_type: application/json
+    idempotency_key: submission_id
+
+input:
+  required:
+    - submission_id
+    - provider_name
+    - provider_email
+    - class_name
+    - class_description
+  optional:
+    - preferred_schedule
+    - age_group
+    - capacity
+    - venue_requirements
+    - notes
+
+states:
+  - RECEIVED
+  - INVALID
+  - PENDING_APPROVAL
+  - REJECTED
+  - APPROVED
+  - PROVISIONING
+  - PROVISIONED
+  - FAILED
+
+steps:
+  - id: receive_submission
+    type: trigger
+    action: receive_deftform_webhook
+
+  - id: validate_submission
+    type: deterministic
+    action: validate_required_fields
+    on_failure:
+      set_status: INVALID
+      terminate: true
+
+  - id: idempotency_check
+    type: lookup
+    system: google_sheets
+    key: submission_id
+    duplicate_behavior: return_existing_result_without_side_effects
+
+  - id: record_intake
+    type: write
+    system: google_sheets
+    set_status: RECEIVED
+
+  - id: request_approval
+    type: human_approval
+    set_status: PENDING_APPROVAL
+    options:
+      - APPROVE
+      - REJECT
+    requirement: explicit_human_decision
+    rule: "TidyCal must not be called before APPROVE."
+
+  - id: rejection_branch
+    when: decision == REJECT
+    actions:
+      - update_google_sheet_status_to_REJECTED
+      - notify_provider_of_rejection
+    terminate: true
+
+  - id: approval_branch
+    when: decision == APPROVE
+    actions:
+      - update_google_sheet_status_to_APPROVED
+      - set_status_PROVISIONING
+      - provision_tidycal
+      - persist_tidycal_identifiers
+      - update_google_sheet_status_to_PROVISIONED
+      - notify_provider_of_approval
+
+failure_policy:
+  tidycal_failure:
+    set_status: FAILED
+    preserve_submission: true
+    preserve_approval: true
+    notify_operator: true
+    retry_rule: "Retry provisioning only; never create a second intake record."
+  notification_failure:
+    preserve_business_result: true
+    mark_notification_exception: true
+
+security:
+  secrets_in_git: forbidden
+  connections: activepieces_managed
+  approval_required_before_external_provisioning: true
+  destructive_actions: none
+  test_payload_must_be_non_public: true
+
+agent_surface:
+  build_via:
+    - activepieces_mcp
+    - activepieces_api
+  desired_operations:
+    - inspect_flow
+    - test_flow
+    - inspect_run
+    - diagnose_failure
+    - retry_failed_provisioning
+  future_business_tools:
+    - list_pending_class_offers
+    - get_class_offer
+    - approve_class_offer
+    - reject_class_offer
+
+activation_gate:
+  default_enabled: false
+  require_all_acceptance_tests_pass: true
+  require_connection_bindings_resolved: true

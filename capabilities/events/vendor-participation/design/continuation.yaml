@@ -1,0 +1,84 @@
+profile: appointed-builder-prototype
+appointed_builder: Codex
+control_owner: Gaurav + ChatGPT
+authority: 'User request 2026-10-14: complete Windmill design or check in flow; mock
+  AP wrappers with return objects'
+source_prd: FRACTEDGE-Brain/domains/event-operations/vendor-payment.yaml revision
+  0.2
+source_blob: 9d712ceaad2a598006044535c624a63cbdfa1e35
+outcome: Reviewable native Windmill design and executable mocked provider seams
+permitted:
+- repository design prototype
+- fixture execution
+- design branch and reviewable PR
+prohibited:
+- live provider messages/payments/publication
+- production activation
+- secret persistence
+- claim mock evidence as integration proof
+continuation:
+- inspect native flow and README
+- run tests
+- attach one agent reasoning seam and AP read/write ports
+- prove one representative end-to-end pilot
+- return criterion evidence before production activation
+open_gates:
+- runtime access
+- actual operator policy
+- authenticated approvals
+- provider connections
+- persistent outbox and versioned writer
+- poster renderer/template
+synthetic_increment_20261014:
+  owner: Codex vendor-only appointed builder
+  source_revision: 9744dd6943f281e3ce63c38135cb806fc9eeeccd
+  namespace: wpcg-vendor-synthetic-20261014
+  implementation: design/durable_fixture.py
+  evidence: evidence/durable-validation.json
+  checkpoint: evidence/synthetic-register-checkpoint.json
+  native_request_drafts: integrations/google-workspace/
+  evidence_state: MOCKED
+  deployed: false
+  next_action: >-
+    Runtime owner supplies verified existing AP authoring binding, installed native
+    piece schemas/versions, intended project and deployed Google connection references.
+    Then create/read back disabled synthetic drafts and prove a private upload folder
+    plus versioned Sheet outbox/receipt operation in the isolated namespace.
+  blocked_operation: create and read back native AP drafts
+  blocker: no callable AP tools or approved authoring credential binding
+  blocker_status: unavailable; not attempted; no uncertain external effect
+  preserve: Studio read-only boundary; no shared infrastructure or onboarding edits
+runtime_increment_20261014:
+  flow_path: u/gsagent2026/wpcg_vendor_mock_20261014
+  workspace: hermes-workspace
+  flow_version: '0000000000000027'
+  runtime_execution: VERIFIED for fixture pending/approved/stale scenarios
+  provider_boundary: MOCKED
+  durable_adapter_deployed: false
+  native_approval_suspension: false
+  receipt: evidence/REMOTE-RESUME.md
+  evidence: evidence/windmill-runtime-verification.json
+  ap_local_native_templates: integrations/activepieces/native/
+  ap_remote_draft_ids: []
+  next_action: Import and read back inert AP templates using verified existing authoring binding; do not publish.
+native_review_increment:
+  active_source: orchestration/windmill/vendor_participation.flow/flow.yaml
+  skill: https://github.com/windmill-labs/windmill/blob/v1.811.1/system_prompts/auto-generated/skills/write-flow/SKILL.md
+  receipt: evidence/NATIVE-REVIEW-CONTINUATION.md
+  evidence: evidence/native-review-verification.json
+  rollback: evidence/pre-native-flow-rollback.json
+  operation: prepare_participation_review
+  native_wait_resume: VERIFIED synthetic only
+  spreadsheet: STUBBED
+  ap_invocation: UNBOUND
+  consequential_effects: disabled
+ap_composition_increment:
+  draft_id: 3Eikdd43VRECcgMkT3eF5
+  status: DISABLED unpublished
+  handoff: integrations/activepieces/draft-handoff/
+  test_run_id: v64xGGZb9qcNXmymC8OSA
+  evidence: evidence/ap-composition-test.json
+  receipt: evidence/AP-COMPOSITION-CONTINUATION.md
+  composition: operator-mediated synthetic request passed via AP test tool
+  deployed_windmill_to_ap: false
+  spreadsheet: STUBBED

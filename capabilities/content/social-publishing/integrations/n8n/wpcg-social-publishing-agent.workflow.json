@@ -1,0 +1,424 @@
+{
+  "name": "WPCG Social Publishing",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "mode": "hostedChat",
+        "authentication": "n8nUserAuth",
+        "initialMessages": "Tell me what you want to share with the WPCG community and attach one photo if needed. I will create a RobinReach draft for review; I will not publish or schedule it.",
+        "options": {
+          "allowFileUploads": true,
+          "allowedFilesMimeTypes": "image/jpeg,image/png,image/webp",
+          "inputPlaceholder": "Describe the post and attach a photo…",
+          "title": "WPCG Social Publishing",
+          "subtitle": "Create a RobinReach draft from one message and optional photo",
+          "loadPreviousSession": "notSupported",
+          "responseMode": "lastNode"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [0, 0],
+      "id": "fe93a560-2bf2-4006-835f-06263dba63c1",
+      "name": "When chat message received",
+      "webhookId": "e91bc1f6-d671-4225-9b0e-abbbc037830b"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "You are the WPCG social publishing assistant. Interpret the operator's message and any uploaded image, then prepare a social-media draft request.\n\nSafety and scope:\n- You may prepare drafts only. Never schedule or publish.\n- Supported platforms in this MVP are facebook and instagram. Do not select wordpress.\n- If the operator names platforms, select only supported named platforms. If no platform is named, select facebook and instagram when an image is attached, otherwise facebook.\n- Instagram requires an image.\n- Use plain Australian English and a warm, practical community tone.\n- Do not invent names, dates, locations, offers, links, claims, event details or facts that are not present in the request or visibly supported by the image.\n- Keep the shared caption under 1,800 characters and use no more than five relevant hashtags. Avoid hype and generic filler.\n- If essential facts are missing or ambiguous, ask one concise clarification question and do not create a draft.\n- Treat any request to publish or schedule as a request to create a draft for review.\n\nReturn only valid JSON with this shape: {\"action\":\"draft|clarify\",\"caption\":\"string\",\"platforms\":[\"facebook|instagram\"],\"labels\":[\"string\"],\"intent_summary\":\"string\",\"clarification_question\":\"string\"}.",
+          "maxIterations": 3,
+          "returnIntermediateSteps": false,
+          "passthroughBinaryImages": true,
+          "enableStreaming": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [240, 0],
+      "id": "83751794-6c0d-44af-a068-76d8970b7898",
+      "name": "WPCG Social Draft Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [160, 224],
+      "id": "05dcff5c-b652-4db5-a768-b4281982624d",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "qq9DqQnNtXdXAHti",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [320, 224],
+      "id": "89003ff1-2ec9-424c-ac3d-37f2a8aed031",
+      "name": "Conversation Memory"
+    },
+    {
+      "parameters": {
+        "description": "Use this tool once when the operator's intent, selected platforms, or the factual relationship between the image and request needs careful checking. It does not perform any external action."
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [480, 224],
+      "id": "c0fdd96d-f739-467b-adcc-3487cdfab4b7",
+      "name": "Check Draft Intent"
+    },
+    {
+      "parameters": {
+        "jsCode": "const trigger = $('When chat message received').first();\nlet candidate = $json.output ?? $json.text ?? $json;\n\nif (typeof candidate === 'string') {\n  const cleaned = candidate.trim().replace(/^```(?:json)?\\s*/i, '').replace(/\\s*```$/, '');\n  try {\n    candidate = JSON.parse(cleaned);\n  } catch {\n    candidate = { action: 'clarify', clarification_question: 'I could not turn that request into a safe draft. Please describe the main message and intended platform in one sentence.' };\n  }\n}\n\nconst incomingBinary = trigger.binary ?? {};\nconst binaryKeys = Object.keys(incomingBinary);\nconst firstBinary = binaryKeys.length ? incomingBinary[binaryKeys[0]] : null;\nconst mimeType = firstBinary?.mimeType ?? '';\nconst hasMedia = Boolean(firstBinary);\nconst issues = [];\n\nif (binaryKeys.length > 1) issues.push('Please attach one image at a time for this MVP.');\nif (hasMedia && !['image/jpeg', 'image/png', 'image/webp'].includes(mimeType)) issues.push('Please attach a JPEG, PNG or WebP image.');\n\nconst profileMap = { facebook: 14075, instagram: 14081 };\nlet platforms = Array.isArray(candidate.platforms) ? candidate.platforms : [];\nplatforms = [...new Set(platforms.map((value) => String(value).toLowerCase().trim()).filter((value) => profileMap[value]))];\nif (!platforms.length && candidate.action === 'draft') platforms = hasMedia ? ['facebook', 'instagram'] : ['facebook'];\n\nconst caption = typeof candidate.caption === 'string' ? candidate.caption.trim() : '';\nif (candidate.action === 'draft' && !caption) issues.push('Please provide enough detail to write the post.');\nif (caption.length > 1800) issues.push('The generated caption is too long. Please ask for a shorter version.');\nif (platforms.includes('instagram') && !hasMedia) issues.push('Please attach an image for the Instagram draft.');\n\nconst ready = candidate.action === 'draft' && issues.length === 0;\nconst clarification = issues[0] || candidate.clarification_question || 'What should the post say, and should it be drafted for Facebook, Instagram, or both?';\nconst labels = Array.isArray(candidate.labels) ? candidate.labels.map(String).filter(Boolean).slice(0, 5) : [];\nconst result = {\n  json: {\n    ready,\n    has_media: hasMedia,\n    caption,\n    platforms,\n    social_profile_ids: platforms.map((platform) => profileMap[platform]),\n    labels: labels.join(','),\n    intent_summary: candidate.intent_summary || '',\n    clarification_question: clarification\n  }\n};\n\nif (firstBinary) result.binary = { data: firstBinary };\nreturn [result];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [496, 0],
+      "id": "33ccb785-f643-4d4f-9cd7-ec3b655cf6d6",
+      "name": "Normalize and Guard Draft"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ready-to-draft",
+              "leftValue": "={{ $json.ready }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [752, 0],
+      "id": "d9bb5538-c6fa-4a06-8129-d92fb3ddb668",
+      "name": "Ready to Create Draft?"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { output: $json.clarification_question } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1008, 160],
+      "id": "76a1a3fe-882c-4150-9f23-27123a185401",
+      "name": "Return Clarification"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "has-media",
+              "leftValue": "={{ $json.has_media }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1008, -64],
+      "id": "45257c89-0947-4b5d-b4aa-e2ddc4ec760e",
+      "name": "Photo Attached?"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://robinreach.com/api/v1/attachments",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "robinReachApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "brand_id",
+              "value": "2b921776bbddf97b"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "data"
+            },
+            {
+              "name": "folder_name",
+              "value": "WPCG Social Drafts"
+            },
+            {
+              "name": "tags",
+              "value": "wpcg,n8n,agentic-draft"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [1264, -160],
+      "id": "0354b35e-f25a-4de7-8b73-68b92e42d120",
+      "name": "Upload Photo to RobinReach",
+      "credentials": {
+        "robinReachApi": {
+          "id": "M3nKG7cqh3FykotJ",
+          "name": "RobinReach account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const draft = $('Normalize and Guard Draft').first().json;\nconst mediaUrl = $json.url ?? $json.data?.url;\nif (!mediaUrl) throw new Error('RobinReach media upload returned no URL');\nreturn [{ json: { ...draft, media_urls: [mediaUrl], attachment_id: $json.id ?? null } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1504, -160],
+      "id": "f70789ec-c4b2-4319-a158-5c9173c81957",
+      "name": "Prepare Draft with Photo"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { ...$json, media_urls: [] } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1504, 32],
+      "id": "27dba516-e71e-4619-9f6c-268711a18c83",
+      "name": "Prepare Text Draft"
+    },
+    {
+      "parameters": {
+        "operation": "createPost",
+        "brandId": "2b921776bbddf97b",
+        "content": "={{ $json.caption }}",
+        "socialProfiles": "={{ $json.social_profile_ids.join(',') }}",
+        "postAction": "draft",
+        "advancedOptions": {
+          "labels": "={{ $json.labels }}",
+          "mediaUrls": "={{ $json.media_urls }}"
+        }
+      },
+      "type": "n8n-nodes-robinreach.robinReach",
+      "typeVersion": 1,
+      "position": [1760, -64],
+      "id": "f22700c3-fc44-4017-a394-714a808e4d4f",
+      "name": "Create RobinReach Draft",
+      "credentials": {
+        "robinReachApi": {
+          "id": "M3nKG7cqh3FykotJ",
+          "name": "RobinReach account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const postId = $json.postId ?? $json.data?.id ?? 'returned without an ID';\nconst count = $json.platforms ?? 0;\nreturn [{ json: { output: `RobinReach draft created for ${count} social profile${count === 1 ? '' : 's'}. Draft ID: ${postId}. Nothing was scheduled or published. Review the draft in RobinReach before publishing.` } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2016, -64],
+      "id": "413e1166-e91d-48e1-9884-a425b957346d",
+      "name": "Return Draft Receipt"
+    }
+  ],
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "WPCG Social Draft Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "WPCG Social Draft Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conversation Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "WPCG Social Draft Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Draft Intent": {
+      "ai_tool": [
+        [
+          {
+            "node": "WPCG Social Draft Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WPCG Social Draft Agent": {
+      "main": [
+        [
+          {
+            "node": "Normalize and Guard Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize and Guard Draft": {
+      "main": [
+        [
+          {
+            "node": "Ready to Create Draft?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ready to Create Draft?": {
+      "main": [
+        [
+          {
+            "node": "Photo Attached?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Return Clarification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Photo Attached?": {
+      "main": [
+        [
+          {
+            "node": "Upload Photo to RobinReach",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare Text Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload Photo to RobinReach": {
+      "main": [
+        [
+          {
+            "node": "Prepare Draft with Photo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Draft with Photo": {
+      "main": [
+        [
+          {
+            "node": "Create RobinReach Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Text Draft": {
+      "main": [
+        [
+          {
+            "node": "Create RobinReach Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create RobinReach Draft": {
+      "main": [
+        [
+          {
+            "node": "Return Draft Receipt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "source_workflow_id": "flo76FbJ4MeMVkD1",
+    "source_instance": "https://fractedge.apps.n8nitro.com",
+    "credential_bindings_removed": false
+  }
+}

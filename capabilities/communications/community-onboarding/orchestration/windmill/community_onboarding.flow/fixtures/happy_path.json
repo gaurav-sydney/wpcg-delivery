@@ -1,0 +1,1 @@
+{"name":"happy_path","input":{},"expected":{"status":"COMPLETED","contact_ref":"CONTACT-MOCK-001","available_journeys":["guest_author","offer_a_class","volunteer"]}}

@@ -1,0 +1,51 @@
+schema_version: '1.0'
+process_id: wpcg.vendor-participation.create_upload_folder
+runtime: activepieces
+status: REFINED
+runtime_evidence_state: MOCKED
+artifact_kind: wrapper_design_not_importable_ap_export
+enabled: false
+trigger:
+  type: authenticated_webhook
+  method: POST
+request:
+  required:
+  - contract_version
+  - command_id
+  - idempotency_key
+  - event_id
+  - participant_id
+  - operation
+  - expected_row_version
+  - payload
+  - authority_ref
+  operation: create_upload_folder
+steps:
+- id: validate_scope
+  action: verify caller identity, operation, authority and tenant/event/participant
+    scope
+- id: lookup_receipt
+  action: return prior result; conflict if same key has different payload; hold unknown
+    outcomes
+- id: provider_operation
+  action: create_upload_folder
+  binding: UNAVAILABLE
+  mock: design/kernel.py#ap_mock
+- id: receipt
+  action: record provider IDs or explicit unknown; return response envelope
+return:
+  contract_version: '1.0'
+  operation: create_upload_folder
+  status: SUCCEEDED | FAILED | UNKNOWN
+  evidence_state: MOCKED | ATTACHED | VERIFIED
+  provider_receipt_id: string | null
+  data: operation-specific object
+  error: null | {code,retryable}
+  external_effects: boolean
+activation_gate:
+- attach existing provider connections
+- resolve approved policy and authority
+- verify source read-back
+- live idempotency ledger and outbox
+- replace mock, preserve contract
+- authenticated approvals and event verification

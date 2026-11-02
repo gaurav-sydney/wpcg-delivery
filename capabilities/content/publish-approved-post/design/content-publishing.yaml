@@ -1,0 +1,53 @@
+version: 0.1
+status: DESIGN
+capabilities:
+  publish-approved-post:
+    outcome: create/update approved WordPress content through one reusable publication boundary
+    callers:
+      - automated-content
+      - committee-content
+      - guest-author
+    windmill_design_path: f/studio/delivery/wpcg/capabilities/content/publish-approved-post
+    input_contract:
+      request_id: string
+      actor_ref: string
+      title: string
+      content_ref: string
+      requested_status: draft-or-publish
+      approval_ref: optional-string
+      categories: optional-list
+      tags: optional-list
+      featured_image_ref: optional-string
+    output_contract:
+      status: DRAFTED-or-PUBLISHED-or-FAILED
+      request_id: string
+      wordpress_post_id: optional-id
+      url: optional-url
+      verified: boolean
+    mock_fixtures:
+      - approved_contributor_post
+      - committee_post
+      - automated_post
+      - wordpress_failure
+    candidate_implementation:
+      executor: n8n
+      provider: WordPress
+      surface: WordPress REST API
+      steps:
+        - validate_normalized_request
+        - enforce_idempotency
+        - build_wordpress_payload
+        - create_or_update_post
+        - read_back_post
+        - return_normalized_result
+    design_rule: caller-specific authorization happens before this capability; do not duplicate publication workflow per caller
+  resolve-contributor:
+    outcome: resolve a known contributor profile and contribution capability
+    windmill_design_path: f/studio/delivery/wpcg/capabilities/content/resolve-contributor
+    input_contract: {email: string}
+    output_contract: {actor_ref: string, status: string, capabilities: list}
+  authorize-content-action:
+    outcome: determine whether actor may request the content action and whether approval is required
+    windmill_design_path: f/studio/delivery/wpcg/capabilities/content/authorize-content-action
+    input_contract: {actor_ref: string, requested_action: string}
+    output_contract: {authorised: boolean, approval_required: boolean, capability: string}

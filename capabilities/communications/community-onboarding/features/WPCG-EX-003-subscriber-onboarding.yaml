@@ -1,0 +1,23 @@
+feature_id: WPCG-EX-003
+status: EXAMPLE
+outcome: Give a new WPCG newsletter subscriber an onboarding sequence covering welcome, social channels and ways to contribute.
+acceptance:
+  - new subscriber enters the intended onboarding lifecycle
+  - sequence includes welcome, social introduction and contribution options
+  - contribution links can route to guest author, Offer-a-Class or volunteer journeys
+  - custom orchestration is not introduced for sequencing SendFox can own natively
+explicit_constraints: [newsletter lifecycle defaults to SendFox]
+classification: provider-native-lifecycle
+resolved_defaults:
+  - decision: newsletter_provider
+    value: SendFox
+    reason: current WPCG newsletter design binding
+    source_refs: [delivery/wpcg/wpcg-engagement.yaml]
+capabilities_required:
+  - capability: newsletter-sequence
+    operations: [subscribe, sequence, route-contribution-links]
+    preferred_provider: SendFox
+worker_local_discretion: [provider-supported sequence implementation details]
+forbidden_material_changes: [replacement email platform, custom process engine solely for email sequencing]
+blocking_questions: []
+evidence_required: [provider capability read-back, test subscriber lifecycle evidence]

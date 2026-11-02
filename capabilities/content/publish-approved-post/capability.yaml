@@ -1,0 +1,12 @@
+schema_version: "0.1"
+workspace: delivery
+business: wpcg
+domain: content
+capability_id: publish-approved-post
+title: Publish approved post
+outcome: Create or update approved WordPress content through one reusable publication boundary.
+status: REFINED
+runtime_evidence_state: UNAVAILABLE
+design_artifacts:
+  - design/content-publishing.yaml
+

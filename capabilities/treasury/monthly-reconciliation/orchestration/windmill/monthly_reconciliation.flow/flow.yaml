@@ -1,0 +1,31 @@
+summary: "WPCG Monthly Treasury Reconciliation"
+description: "Native business decision for close-ready versus management exception; reconciliation remains deterministic rather than inventing an integration boundary."
+value:
+  modules:
+    - id: collect_period_evidence
+      summary: "Collect period evidence"
+      value: {type: rawscript, language: python3, lock: "# py: 3.12\n", content: "def main(test_case='complete'):\n    return {'status':'EVIDENCE_COLLECTED','period':'2026-09','receipts':12 if test_case=='complete' else 11,'expected_receipts':12}\n", input_transforms: {test_case: {type: javascript, expr: "flow_input.test_case || 'complete'"}}}
+    - id: reconcile_evidence
+      summary: "Reconcile transactions and evidence"
+      value: {type: rawscript, language: python3, lock: "# py: 3.12\n", content: "def main(e):\n    missing=e['expected_receipts']-e['receipts']\n    return {**e,'status':'RECONCILED','matched_transactions':42-missing,'exceptions':missing}\n", input_transforms: {e: {type: javascript, expr: results.collect_period_evidence}}}
+    - id: close_decision
+      summary: "Evidence complete for period close?"
+      value:
+        type: branchone
+        branches:
+          - summary: "Complete — close ready"
+            expr: "results.reconcile_evidence.exceptions === 0"
+            modules:
+              - id: close_ready
+                summary: "Update audit report — close ready"
+                value: {type: rawscript, language: python3, lock: "# py: 3.12\n", content: "def main(r):\n    return {'status':'CLOSE_READY','period':r['period'],'exceptions':0,'audit_report_updated':True,'management_action_required':False}\n", input_transforms: {r: {type: javascript, expr: results.reconcile_evidence}}}
+        default:
+          - id: open_exceptions
+            summary: "Update audit report — exceptions require management"
+            value: {type: rawscript, language: python3, lock: "# py: 3.12\n", content: "def main(r):\n    return {'status':'EXCEPTIONS_OPEN','period':r['period'],'exceptions':r['exceptions'],'audit_report_updated':True,'management_action_required':True}\n", input_transforms: {r: {type: javascript, expr: results.reconcile_evidence}}}
+schema:
+  $schema: https://json-schema.org/draft/2020-12/schema
+  type: object
+  order: [test_case]
+  properties: {test_case: {type: string, enum: [complete, missing_evidence], default: complete}}
+  required: []

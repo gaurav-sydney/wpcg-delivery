@@ -1,0 +1,64 @@
+{
+  "name": "WPCG fixture read_register",
+  "description": "Unpublished synthetic fixture only; no provider bindings.",
+  "type": "CUSTOM",
+  "summary": "WPCG isolated provider seam fixture",
+  "tags": [],
+  "blogUrl": null,
+  "metadata": null,
+  "author": "WPCG prototype",
+  "categories": [],
+  "pieces": [],
+  "platformId": null,
+  "flows": [
+    {
+      "displayName": "WPCG fixture read_register",
+      "valid": false,
+      "schemaVersion": "20",
+      "notes": [],
+      "trigger": {
+        "name": "trigger",
+        "type": "EMPTY",
+        "valid": false,
+        "displayName": "Unbound trigger \u2014 do not publish",
+        "lastUpdatedDate": "2026-10-14T00:00:00.000Z",
+        "settings": {},
+        "nextAction": {
+          "name": "step_1",
+          "type": "CODE",
+          "valid": true,
+          "displayName": "Fixture read_register",
+          "lastUpdatedDate": "2026-10-14T00:00:00.000Z",
+          "settings": {
+            "input": {
+              "command": {
+                "contract_version": "1.0",
+                "command_id": "fixture-read_register",
+                "idempotency_key": "fixture-read_register",
+                "event_id": "event-demo-001",
+                "participant_id": "vendor-demo-001",
+                "operation": "read_register",
+                "expected_row_version": 1,
+                "authority_ref": "fixture-only",
+                "payload": {}
+              }
+            },
+            "sourceCode": {
+              "code": "export const code = async (inputs) => {\n  const c = inputs.command;\n  if (!c || c.contract_version !== '1.0' || c.operation !== 'read_register') throw new Error('INVALID_COMMAND');\n  for (const key of ['command_id','idempotency_key','event_id','participant_id','authority_ref']) {\n    if (typeof c[key] !== 'string' || !c[key]) throw new Error('MISSING_' + key);\n  }\n  if (c.authority_ref !== 'fixture-only' || !Number.isInteger(c.expected_row_version)) throw new Error('FIXTURE_ONLY');\n  if (c.event_id !== 'event-demo-001' || c.participant_id !== 'vendor-demo-001') throw new Error('SCOPE_MISMATCH');\n  return {contract_version:'1.0',command_id:c.command_id,event_id:c.event_id,\n    participant_id:c.participant_id,operation:c.operation,status:'SUCCEEDED',\n    evidence_state:'MOCKED',external_effects:false,provider_receipt_id:null,\n    data:{row_version:c.expected_row_version, tabs:['Participants','Events','Activity','Content'], source:'fixture', participant_id:c.participant_id,event_id:c.event_id}, limitation:'Local native draft fixture. No provider operation, durable claim or authentication.'};\n};",
+              "packageJson": "{\"dependencies\":{}}"
+            },
+            "errorHandlingOptions": {
+              "retryOnFailure": {
+                "value": false
+              },
+              "continueOnFailure": {
+                "value": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "tables": []
+}

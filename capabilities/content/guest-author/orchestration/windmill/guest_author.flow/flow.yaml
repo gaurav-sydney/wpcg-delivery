@@ -1,0 +1,86 @@
+summary: "WPCG Local Guide Article Intake"
+description: "P2 real integration: WPCG content request calls authenticated n8n Local Guide article workflow and asserts a WordPress draft result."
+value:
+  modules:
+    - id: prepare_article_request
+      summary: "Prepare Local Guide article request"
+      value:
+        type: rawscript
+        language: python3
+        lock: |
+          # py: 3.12
+        content: |
+          def main():
+              return {
+                  "topic": "Wentworth Point parks and playgrounds integration test",
+                  "hub": "Parks & Things to Do",
+                  "target_keyword": "Wentworth Point parks and playgrounds",
+                  "brief": "Integration test. Create a practical factual Local Guide draft for residents and families.",
+                  "source_urls": [],
+                  "contributor_name": "WPCG"
+              }
+        input_transforms: {}
+    - id: create_local_guide_article_draft
+      summary: "Call real n8n Local Guide draft capability"
+      value:
+        type: rawscript
+        language: python3
+        lock: |
+          # py: 3.12
+        content: |
+          import json, urllib.request, urllib.error
+          import wmill
+
+          def main(request: dict):
+              url = wmill.get_variable("u/hermes/wpcg_local_guide_article_webhook_url")
+              token = wmill.get_variable("u/hermes/wpcg_local_guide_article_webhook_token")
+              req = urllib.request.Request(
+                  url,
+                  data=json.dumps(request).encode("utf-8"),
+                  method="POST",
+                  headers={
+                      "Content-Type": "application/json",
+                      "Accept": "application/json",
+                      "X-WPCG-Internal-Token": token,
+                  },
+              )
+              try:
+                  with urllib.request.urlopen(req, timeout=180) as resp:
+                      raw = resp.read().decode("utf-8")
+                      return {"http_status": resp.status, "body": json.loads(raw) if raw else {}}
+              except urllib.error.HTTPError as e:
+                  detail = e.read().decode("utf-8")[:3000]
+                  raise Exception(f"n8n Local Guide HTTP {e.code}: {detail}")
+        input_transforms:
+          request: {type: javascript, expr: results.prepare_article_request}
+    - id: verify_wordpress_draft
+      summary: "Assert n8n/WordPress business outcome"
+      value:
+        type: rawscript
+        language: python3
+        lock: |
+          # py: 3.12
+        content: |
+          def main(result):
+              assert result["http_status"] == 201, f"Expected HTTP 201, got {result['http_status']}"
+              body = result["body"]
+              assert body.get("success") is True, "n8n did not report success"
+              assert body.get("status") == "draft_created", f"Unexpected status: {body.get('status')}"
+              assert body.get("wordpress_post_id"), "Missing wordpress_post_id"
+              assert body.get("wordpress_status") == "draft", f"Expected WordPress draft, got {body.get('wordpress_status')}"
+              assert body.get("draft_url"), "Missing draft_url"
+              return {
+                  "status": "DRAFT_CREATED",
+                  "wordpress_post_id": body["wordpress_post_id"],
+                  "wordpress_status": body["wordpress_status"],
+                  "draft_url": body["draft_url"],
+                  "verified": True
+              }
+        input_transforms:
+          result: {type: javascript, expr: results.create_local_guide_article_draft}
+schema:
+  $schema: https://json-schema.org/draft/2020-12/schema
+  type: object
+  order: []
+  properties: {}
+  required: []

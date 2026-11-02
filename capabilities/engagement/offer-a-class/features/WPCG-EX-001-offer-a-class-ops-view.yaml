@@ -1,0 +1,35 @@
+feature_id: WPCG-EX-001
+status: READY_FOR_DELIVERY
+outcome: Provide a read-only Windmill operational view of the existing Offer-a-Class lifecycle without redesigning the proven n8n workflow.
+acceptance:
+  - Windmill app/view exists for Offer-a-Class
+  - lifecycle stages SUBMITTED, AWAITING_APPROVAL, APPROVED/REJECTED, PROVISIONING, ACTIVE/FAILED are represented clearly
+  - existing FRA-26 n8n workflow is not materially changed
+  - no new datastore, provider, authentication system or WordPress plugin is introduced
+  - implementation returns evidence identifying the Windmill artifact and n8n resources read
+  - missing data for real state mapping is reported rather than invented
+explicit_constraints:
+  - existing Offer-a-Class to n8n to Slack approval boundary is PROVEN and must not be reopened
+  - n8n remains integration executor
+  - Windmill is a process visibility/control experiment, not a replacement integration engine
+classification: presentation
+resolved_defaults:
+  - decision: integration_executor
+    value: n8n
+    reason: existing proven FRA-26 business boundary
+    source_refs: [delivery/wpcg/environment/SYSTEMS.yaml]
+  - decision: operational_view
+    value: Windmill
+    reason: test process-centric visibility without changing business execution
+    source_refs: [factory/config/design-defaults.yaml]
+capabilities_required:
+  - capability: windmill-internal-app
+    operations: [create-read-only-operational-view]
+    preferred_provider: Windmill
+  - capability: n8n-workflow-read
+    operations: [inspect-existing-workflow-runtime-information]
+    preferred_provider: n8n
+worker_local_discretion: [Windmill component/layout structure, reversible view scripts]
+forbidden_material_changes: [new datastore, new provider, replacement of FRA-26, credential architecture change]
+blocking_questions: []
+evidence_required: [Windmill artifact read-back, AC-level result, changed-resource list, confirmation FRA-26 was not materially changed]

@@ -1,0 +1,14 @@
+schema_version: "0.1"
+workspace: delivery
+business: wpcg
+domain: engagement
+capability_id: volunteer
+title: Volunteer
+outcome: Turn volunteer interest into an appropriate WPCG contribution or activity.
+status: REFINED
+runtime_evidence_state: UNAVAILABLE
+orchestration:
+  engine: windmill
+  source: orchestration/windmill/volunteer.flow
+  remote_path: f/studio/delivery/wpcg/capabilities/engagement/volunteer
+

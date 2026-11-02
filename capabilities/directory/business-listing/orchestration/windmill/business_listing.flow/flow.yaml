@@ -1,0 +1,31 @@
+summary: "WPCG Business Listing"
+description: "Native approval/rejection decision with a coarse directory-publication capability contract."
+value:
+  modules:
+    - id: receive_listing
+      summary: "Receive listing"
+      value: {type: rawscript, language: python3, lock: "# py: 3.12\n", content: "def main(test_case='approved'):\n    return {'status':'SUBMITTED','listing_ref':'LISTING-MOCK-001','business_name':'Mock Local Business','test_case':test_case}\n", input_transforms: {test_case: {type: javascript, expr: "flow_input.test_case || 'approved'"}}}
+    - id: listing_decision
+      summary: "Listing approved?"
+      value:
+        type: branchone
+        branches:
+          - summary: "Approved — publish directory listing"
+            expr: "results.receive_listing.test_case === 'approved'"
+            modules:
+              - id: start_directory_publication
+                summary: "START — WPCG | Directory | Publish Listing"
+                value: {type: rawscript, language: python3, lock: "# py: 3.12\n", content: "def main(x):\n    return {'status':'STARTED','listing_ref':x['listing_ref'],'correlation_id':'DIRECTORY-MOCK-001','capability':'publish-directory-listing','expected_work':['create/update Directorist listing','apply approved category and metadata','return publication reference'],'completion_contract':['status','correlation_id','publication_ref']}\n", input_transforms: {x: {type: javascript, expr: results.receive_listing}}}
+              - id: mock_directory_result
+                summary: "MOCK RESUME — listing published"
+                value: {type: rawscript, language: python3, lock: "# py: 3.12\n", content: "def main(x):\n    return {'status':'COMPLETED','listing_ref':x['listing_ref'],'correlation_id':x['correlation_id'],'publication':'MOCK_WORDPRESS_DIRECTORY','verified':True}\n", input_transforms: {x: {type: javascript, expr: results.start_directory_publication}}}
+        default:
+          - id: reject_listing
+            summary: "Reject listing — no publication side effect"
+            value: {type: rawscript, language: python3, lock: "# py: 3.12\n", content: "def main(x):\n    return {'status':'REJECTED','listing_ref':x['listing_ref'],'published':False,'verified':True}\n", input_transforms: {x: {type: javascript, expr: results.receive_listing}}}
+schema:
+  $schema: https://json-schema.org/draft/2020-12/schema
+  type: object
+  order: [test_case]
+  properties: {test_case: {type: string, enum: [approved, rejected], default: approved}}
+  required: []

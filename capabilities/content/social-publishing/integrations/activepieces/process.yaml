@@ -1,0 +1,112 @@
+schema_version: "1.0"
+process_id: wpcg.social-publishing-review
+display_name: "WPCG Social Draft - Chat + Human Approval"
+business: wpcg
+runtime: activepieces
+status: IMPLEMENTED
+
+purpose: >
+  Provide the mobile chat and resumable human review surface around n8n-owned
+  social preview and RobinReach draft operations.
+
+runtime_binding:
+  flow_id: r2Zt6UI1xRafGg9vC9jpJ
+  state: published_enabled
+  published_chat_url: https://activepieces-ytey.srv1972770.hstgr.cloud/chats/r2Zt6UI1xRafGg9vC9jpJ
+  project_context: current Activepieces MCP project
+  runtime_version_observed: 0.82.0
+
+trigger:
+  piece: "@activepieces/piece-forms"
+  action: chat_submission
+  surface: hosted_chat
+  inputs: [message, sessionId, files]
+  limits:
+    files: 1
+    response_window_seconds: 30
+
+steps:
+  - id: load_pending_review
+    executor: activepieces
+    type: flow_scoped_storage_get
+    key: wpcg-social:{sessionId}
+  - id: process_chat_turn
+    executor: activepieces
+    type: code
+    encrypted_connection_reference: "{{connections['LbZC2I61dXQy1ertCmHoK']}}"
+    commands:
+      new_or_revision:
+        endpoint: /webhook/wpcg-social-preview
+        provider_effect: none
+        image_intelligence: evidence_first_openai_vision_in_n8n
+      approve:
+        endpoint: /webhook/wpcg-social-commit
+        provider_effect: robinreach_draft_only
+      reject:
+        provider_effect: none
+  - id: route_chat_outcome
+    executor: activepieces
+    outcomes: [draft_ready, committed, rejected, clarification, error]
+  - id: persist_review_boundary
+    executor: activepieces
+    type: flow_scoped_storage
+    behavior:
+      draft_ready: save_preview_then_respond_with_approve_reject_revision_commands
+      committed: clear_pending_preview_then_respond
+      rejected: clear_pending_preview_then_respond
+      clarification: save_partial_brief_and_attachment_then_respond
+      error: respond_without_provider_effect
+
+approval_surfaces:
+  hosted_chat:
+    state: active
+    decision_input: exact_approve_or_reject_chat_command
+    limitation: Human Input 0.5.0 only returns markdown or files and cannot render decision buttons
+  slack:
+    state: blocked_pending_connection_and_target
+    piece: "@activepieces/piece-slack"
+    version_observed: 0.17.4
+    preferred_action: request_approval_direct_message
+    alternative_action: request_approval_message
+    required_user_configuration: [Slack OAuth connection, approver user or channel]
+    intended_result: native_approve_reject_buttons_then_existing_commit_or_reject_branch
+
+connections_required:
+  - activepieces_connection: WPCG n8n bridge token
+    compatibility_piece: "@activepieces/piece-activepieces"
+    compatibility_field: apiKey
+    external_id: LbZC2I61dXQy1ertCmHoK
+    value_source: machine-local FRACTEDGE secret store
+    value_in_git: forbidden
+    reason: >
+      The deployed Activepieces 0.82.0 runtime predates encrypted project
+      variables. Replace this compatibility connection with a native project
+      variable after a tested upgrade to a release that supports variables.
+  - n8n_header_credential: WPCG Social Bridge Header
+  - n8n_openai_credential: OpenAI account
+  - n8n_robinreach_credential: RobinReach account
+
+security:
+  public_chat_link: true
+  public_link_is_authentication: false
+  effect_gate: same_chat_session_pending_preview_plus_explicit_approve_command
+  provider_credentials_in_activepieces: false
+  secrets_in_git: forbidden
+  schedule_or_publish: forbidden
+
+activation_gate:
+  default_enabled: true
+  require_encrypted_bridge_connection: true
+  verified_scenarios:
+    - text_preview_no_provider_effect
+    - mobile_image_preview_no_provider_effect
+    - image_facts_extracted_without_retyping_visible_details
+    - clarification_returns_to_chat
+    - clarification_retains_original_brief_and_attachment
+    - reject_clears_pending_review_without_robinreach_effect
+    - revision_replaces_pending_preview_without_robinreach_effect
+    - approve_creates_one_draft
+    - duplicate_commit_returns_existing_receipt
+  remaining_regression:
+    - approved_media_draft_and_provider_readback
+

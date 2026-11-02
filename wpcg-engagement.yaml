@@ -1,0 +1,47 @@
+version: 0.1
+status: DESIGN_CONTEXT
+capabilities:
+  newsletter:
+    provider: SendFox
+    purpose: newsletter distribution and subscriber onboarding/sequencing
+    design_rule: prefer provider-native sequencing when it owns the subscriber lifecycle
+    verification: provider binding/features still require evidence capture
+  transactional-notification:
+    provider: binding-selected
+    candidates: [Stripe, WordPress, TidyCal, Brevo, Gmail]
+    purpose: event-specific transactional communication
+    design_rule: process emits notification intent; provider binding depends on message/source/lifecycle
+  public-content:
+    provider: WordPress
+    purpose: public publishing surface
+  booking:
+    provider: TidyCal
+    purpose: approved booking-type provisioning
+  integration-automation:
+    provider: n8n
+    purpose: event/provider choreography
+  process-orchestration:
+    provider: Windmill
+    purpose: process-centric state/control/internal-app view across multiple independent flows
+  structured-operations-data:
+    provider: Directus
+    purpose: structured operational/configuration data when adopted
+processes:
+  subscriber-onboarding:
+    stages: [subscribe, welcome, social-introduction, contribution-options]
+    provider_native_candidate: SendFox
+  guest-author:
+    stages: [submit, review, approve, publish]
+    publication_surface: WordPress
+    process_owner_candidate: Windmill
+  offer-a-class:
+    stages: [submit, review, approve, provision-booking, notify]
+    integration_executor: n8n
+    booking_provider: TidyCal
+    approval_surface_current: Slack
+    process_owner_candidate: Windmill
+  volunteer:
+    stages: [intake, qualify, route, participate]
+    process_owner_candidate: Windmill
+learning:
+  rule: verified process/provider observations return CapabilityLearning records for reviewed promotion

@@ -1,0 +1,42 @@
+feature_id: WPCG-SOC-001
+status: IMPLEMENTED
+outcome: Let an authenticated WPCG operator describe a post once, optionally attach one image, and receive a reviewable RobinReach draft.
+acceptance:
+  - the n8n hosted chat accepts one operator message and an optional JPEG, PNG or WebP image
+  - the agent can inspect an uploaded image and produce a concise WPCG caption without requiring ChatGPT copy and paste
+  - Facebook and Instagram resolve only to the currently connected WPCG RobinReach profile IDs
+  - an uploaded image is stored in the WPCG RobinReach media library before draft creation
+  - Instagram is rejected when no image is supplied
+  - the integration action is hard-coded to RobinReach draft and cannot schedule or publish
+  - ambiguous input returns one clarification question without calling RobinReach post creation
+  - the final chat response identifies the draft and states that nothing was scheduled or published
+  - deployed workflow and credential bindings are read back from n8n
+  - one authenticated draft execution and RobinReach read-back are required before runtime evidence is VERIFIED
+explicit_constraints:
+  - n8n owns the RobinReach integration execution
+  - Windmill will orchestrate this capability when it is attached to the wider Studio process
+  - provider credentials remain in n8n
+  - WordPress publishing remains outside this MVP
+  - no schedule or publish operation is permitted
+classification: integration
+resolved_defaults:
+  - decision: integration_executor
+    value: n8n
+    reason: RobinReach is an external API integration and the official community node is installed
+    source_refs: [factory/skills/n8n-community-node-engineering/SKILL.md]
+  - decision: provider_effect
+    value: draft-only
+    reason: operator review is retained while the interaction is being validated
+    source_refs: [delivery/wpcg/capabilities/content/social-publishing/README.md]
+capabilities_required:
+  - capability: n8n-ai-agent
+    operations: [interpret-request, inspect-image, compose-caption]
+    preferred_provider: OpenAI
+  - capability: robinreach-social-draft
+    operations: [upload-media, create-draft]
+    preferred_provider: RobinReach
+worker_local_discretion: [node placement, prompt wording within recorded safety and output contract, reversible UI copy]
+forbidden_material_changes: [publishing, scheduling, replacement provider, credential extraction, WordPress posting]
+blocking_questions: []
+evidence_required: [workflow read-back, authentication-gate probe, authenticated execution, RobinReach draft read-back]
+

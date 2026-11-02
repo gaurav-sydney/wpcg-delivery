@@ -1,0 +1,426 @@
+{
+  "name": "WPCG Social Approved Draft API",
+  "nodes": [
+    {
+      "parameters": {
+        "authentication": "headerAuth",
+        "httpMethod": "POST",
+        "path": "wpcg-social-commit",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "30826f2b-4dc0-4e0d-bf37-f9cf90345296",
+      "name": "Receive Approved Draft",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -900,
+        0
+      ],
+      "webhookId": "acf6a5f9-c7cd-4c0e-993b-5b76a981d648",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "mGR6BXXDKMBQTNmu",
+          "name": "WPCG Social Bridge Header"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $json.body ?? {};\nif (body.approved !== true) throw new Error('approved must be true');\nconst requestId = typeof body.request_id === 'string' ? body.request_id.trim() : '';\nconst caption = typeof body.caption === 'string' ? body.caption.trim() : '';\nconst fileUrl = typeof body.file_url === 'string' ? body.file_url.trim() : '';\nconst profileMap = { facebook: 14075, instagram: 14081 };\nlet platforms = Array.isArray(body.platforms) ? body.platforms : [];\nplatforms = [...new Set(platforms.map(v => String(v).toLowerCase().trim()).filter(v => profileMap[v]))];\nif (!requestId) throw new Error('request_id is required');\nif (!caption || caption.length > 1800) throw new Error('caption must contain 1 to 1800 characters');\nif (!platforms.length) throw new Error('at least one supported platform is required');\nif (platforms.includes('instagram') && !fileUrl) throw new Error('Instagram requires an image');\nif (fileUrl && new URL(fileUrl).protocol !== 'https:') throw new Error('Image URL must use HTTPS');\nconst store = $getWorkflowStaticData('global');\nstore.receipts = store.receipts || {};\nconst prior = store.receipts[requestId] || null;\nreturn [{ json: { request_id: requestId, caption, platforms, social_profile_ids: platforms.map(p => profileMap[p]), labels: Array.isArray(body.labels) ? body.labels.map(String).filter(Boolean).slice(0,5).join(',') : '', file_url: fileUrl, has_media: Boolean(fileUrl), duplicate: Boolean(prior), prior_receipt: prior } }];"
+      },
+      "id": "20c41930-2f17-4cdf-b322-79127526839c",
+      "name": "Validate Approved Draft",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -680,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a680a41c-8017-479d-a5a8-f56a5ddd1287",
+              "leftValue": "={{ $json.duplicate }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "83bfd1f1-9456-4b5d-9bdb-96ce66533af4",
+      "name": "Already Committed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -460,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { ...$json.prior_receipt, duplicate: true } }];"
+      },
+      "id": "7881225a-f1a4-451f-a9a2-cbe4d06ff678",
+      "name": "Return Existing Receipt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -240,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ce7db17d-af86-4add-94ec-56fd8c213036",
+              "leftValue": "={{ $json.has_media }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "3c78e24c-4ba4-4624-8539-08bb0dac8ebb",
+      "name": "Photo Approved?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -240,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Validate Approved Draft').first().json.file_url }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "data"
+            }
+          }
+        }
+      },
+      "id": "458a9898-7c73-4f28-a656-9c8f31cb68fa",
+      "name": "Download Approved Photo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -20,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 1000
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://robinreach.com/api/v1/attachments",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "robinReachApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "brand_id",
+              "value": "2b921776bbddf97b"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "data"
+            },
+            {
+              "name": "folder_name",
+              "value": "WPCG Social Drafts"
+            },
+            {
+              "name": "tags",
+              "value": "wpcg,activepieces,approved-draft"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        200,
+        0
+      ],
+      "id": "e45e8a20-23e0-4a9d-b4a1-2ea9be15d0ad",
+      "name": "Upload Approved Photo",
+      "credentials": {
+        "robinReachApi": {
+          "id": "M3nKG7cqh3FykotJ",
+          "name": "RobinReach account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const draft = $('Validate Approved Draft').first().json;\nconst mediaUrl = $json.url ?? $json.data?.url;\nif (!mediaUrl) throw new Error('RobinReach media upload returned no URL');\nreturn [{ json: { ...draft, media_urls: [mediaUrl], attachment_id: $json.id ?? null } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        420,
+        0
+      ],
+      "id": "1f2f991e-5e56-43f2-afe1-08192cfc34ce",
+      "name": "Prepare Approved Draft with Photo"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { ...$json, media_urls: [] } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        200,
+        180
+      ],
+      "id": "54bd5536-519f-4761-b532-a26f85ae4bfb",
+      "name": "Prepare Approved Text Draft"
+    },
+    {
+      "parameters": {
+        "operation": "createPost",
+        "brandId": "2b921776bbddf97b",
+        "content": "={{ $json.caption }}",
+        "socialProfiles": "={{ $json.social_profile_ids.join(',') }}",
+        "postAction": "draft",
+        "advancedOptions": {
+          "labels": "={{ $json.labels }}",
+          "mediaUrls": "={{ $json.media_urls }}"
+        }
+      },
+      "type": "n8n-nodes-robinreach.robinReach",
+      "typeVersion": 1,
+      "position": [
+        640,
+        100
+      ],
+      "id": "01a09d11-d8c4-4ec5-bdf1-d0441a33b078",
+      "name": "Create Approved RobinReach Draft",
+      "credentials": {
+        "robinReachApi": {
+          "id": "M3nKG7cqh3FykotJ",
+          "name": "RobinReach account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const approved = $('Validate Approved Draft').first().json;\nconst postId = $json.postId ?? $json.data?.id ?? null;\nconst receipt = { status: 'draft_created', request_id: approved.request_id, robinreach_draft_id: postId, platforms: approved.platforms, provider_effect: 'draft_only', scheduled: false, published: false, duplicate: false };\nconst store = $getWorkflowStaticData('global');\nstore.receipts = store.receipts || {};\nstore.receipts[approved.request_id] = receipt;\nconst keys = Object.keys(store.receipts);\nif (keys.length > 500) delete store.receipts[keys[0]];\nreturn [{ json: receipt }];"
+      },
+      "id": "d8f4a595-0c9d-46fb-a0cb-f856e0bb5959",
+      "name": "Record Draft Receipt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        860,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "3311b33a-49a9-4315-ae92-28ac91f5bb78",
+      "name": "Return Commit Receipt",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1080,
+        100
+      ]
+    }
+  ],
+  "connections": {
+    "Receive Approved Draft": {
+      "main": [
+        [
+          {
+            "node": "Validate Approved Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Approved Draft": {
+      "main": [
+        [
+          {
+            "node": "Already Committed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Already Committed?": {
+      "main": [
+        [
+          {
+            "node": "Return Existing Receipt",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Photo Approved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Return Existing Receipt": {
+      "main": [
+        [
+          {
+            "node": "Return Commit Receipt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Photo Approved?": {
+      "main": [
+        [
+          {
+            "node": "Download Approved Photo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare Approved Text Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Approved Photo": {
+      "main": [
+        [
+          {
+            "node": "Upload Approved Photo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload Approved Photo": {
+      "main": [
+        [
+          {
+            "node": "Prepare Approved Draft with Photo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Approved Draft with Photo": {
+      "main": [
+        [
+          {
+            "node": "Create Approved RobinReach Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Approved Text Draft": {
+      "main": [
+        [
+          {
+            "node": "Create Approved RobinReach Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Approved RobinReach Draft": {
+      "main": [
+        [
+          {
+            "node": "Record Draft Receipt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record Draft Receipt": {
+      "main": [
+        [
+          {
+            "node": "Return Commit Receipt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "source_instance": "https://fractedge.apps.n8nitro.com",
+    "credential_values_included": false,
+    "purpose": "Activepieces-approved RobinReach draft creation; never schedule or publish",
+    "source_workflow_id": "bqKhlX4b8PHpHO99",
+    "deployment_state": "active"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "request": {
+    "mode": "mock",
+    "command_id": "demo-command-001",
+    "session_id": "demo-session-001",
+    "event_id": "event-demo-001",
+    "participant_id": "vendor-demo-001",
+    "operation": "prepare_participation_review",
+    "expected_row_version": 1,
+    "record": {
+      "participant_id": "vendor-demo-001",
+      "event_id": "event-demo-001",
+      "business_name": "Demo Crafts",
+      "contact_email": "vendor@example.invalid",
+      "participation": "accepted",
+      "payment": "paid",
+      "insurance": "accepted",
+      "allocation": "allocated",
+      "fee_authority": "fixture-operator",
+      "agreed_fee": 215,
+      "logo_review": "accepted",
+      "logo_file_id": "mock-logo",
+      "logo_version": "1",
+      "description": "Demonstration vendor",
+      "publicity_permission": true,
+      "row_version": 1
+    },
+    "event": {
+      "event_id": "event-demo-001",
+      "public": {
+        "name": "DEMO EVENT \u2014 not public",
+        "date": "2026-10-17",
+        "location": "Fixture venue"
+      },
+      "template_version": "wpcg-poster-v1",
+      "instructions": {
+        "version": "1",
+        "arrival_window": "Fixture arrival",
+        "departure_window": "Fixture departure",
+        "access_point": "Fixture gate",
+        "contact": "Fixture coordinator",
+        "map_ref": "mock-map"
+      }
+    },
+    "contract_version": "1.0",
+    "idempotency_key": "vendor-native-review-001"
+  }
+}

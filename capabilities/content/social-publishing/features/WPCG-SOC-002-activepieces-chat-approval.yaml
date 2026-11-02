@@ -1,0 +1,45 @@
+feature_id: WPCG-SOC-002
+status: IMPLEMENTED
+outcome: Let a WPCG operator submit text and one photo from a mobile Activepieces chat, preview generated copy, and require a resumable human decision before a RobinReach draft can be created.
+acceptance:
+  - the Activepieces Human Input Chat UI accepts a message and zero or one uploaded file
+  - Activepieces sends message, file URL and chat session ID to the authenticated n8n preview endpoint
+  - the preview endpoint can inspect an image and returns caption, platforms, labels, clarification and request ID
+  - uploaded JPEG, PNG and WebP files are normalised to an image MIME type before OpenAI vision receives them
+  - the agent extracts clearly visible event facts from the image and does not ask the operator to retype them
+  - the returned preview displays the extracted image facts for operator verification
+  - the preview endpoint has no RobinReach upload, draft, schedule or publish node
+  - a clarification response stores the partial brief and attachment against the chat session without creating a provider draft
+  - a details-only reply after clarification reuses the retained attachment in the completed preview
+  - a ready preview is returned to chat and saved against the chat session
+  - a subsequent exact approve command with a pending preview calls the authenticated n8n commit endpoint
+  - a subsequent reject command clears the pending preview without any RobinReach call
+  - any other subsequent message is treated as revision guidance, returns a replacement preview and makes no RobinReach call
+  - the commit endpoint revalidates caption, platform and Instagram image requirements
+  - repeated commit of the same request ID returns the stored receipt without a second RobinReach draft
+  - the RobinReach action is hard-coded to draft and cannot schedule or publish
+  - the chat flow remains unpublished until its encrypted bridge connection and text-path regression scenarios pass
+explicit_constraints:
+  - Activepieces owns mobile chat, file intake and resumable human approval
+  - n8n owns OpenAI and RobinReach integration execution
+  - Windmill owns capability registration and later process orchestration
+  - credentials remain in provider runtimes or encrypted project variables
+  - no schedule or publish operation is permitted
+classification: integration
+capabilities_required:
+  - capability: activepieces-human-input
+    operations: [chat-submit, file-upload, respond-on-ui]
+    preferred_provider: Activepieces Human Input
+  - capability: activepieces-human-approval
+    operations: [persist-pending-preview, approve, reject, request-revision]
+    preferred_provider: Activepieces Human Input and flow-scoped Storage
+  - capability: n8n-social-preview
+    operations: [interpret-request, inspect-image, compose-preview]
+    preferred_provider: OpenAI
+  - capability: n8n-robinreach-draft
+    operations: [upload-media, create-idempotent-draft]
+    preferred_provider: RobinReach
+worker_local_discretion: [copy formatting, reversible UI wording]
+forbidden_material_changes: [publishing, scheduling, unauthenticated commit endpoint, provider replacement, credential extraction]
+blocking_questions: []
+evidence_required: [Activepieces structure validation, authenticated preview execution, clarification response, revision no-effect proof, rejection no-effect proof, approved text-draft read-back, duplicate commit proof, mobile image preview, approved media-draft read-back]

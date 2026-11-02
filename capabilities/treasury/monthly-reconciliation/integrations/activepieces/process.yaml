@@ -1,0 +1,201 @@
+schema_version: "1.0"
+process_id: wpcg.treasury
+display_name: "WPCG Treasury Operations"
+business: wpcg
+runtime: activepieces
+status: DEFINED
+
+purpose: >
+  Maintain a lightweight, auditable WPCG treasury operating flow using bank
+  statement uploads, Stripe invoice/payment data, reimbursement receipts and
+  a human reconciliation checkpoint without introducing a separate document
+  management platform or custom banking integration.
+
+principles:
+  - bank_access_is_manual_statement_upload
+  - stripe_is_authoritative_for_stripe_invoices_and_payments
+  - drive_is_authoritative_for_uploaded_financial_documents
+  - google_sheets_is_the_human_readable_treasury_register
+  - activepieces_orchestrates_but_is_not_the_financial_system_of_record
+  - human_review_required_for_unmatched_or_ambiguous_transactions
+  - no_payment_or_refund_is_executed_without_explicit_authority
+
+systems_of_record:
+  bank_transactions: uploaded_bank_statement
+  stripe_invoices_and_payments: stripe
+  financial_documents: google_drive
+  treasury_register: google_sheets
+  reimbursement_submission: deftform_or_email
+  workflow_runtime: activepieces
+
+connections_required:
+  - google_drive
+  - google_sheets
+  - stripe
+  - gmail
+connections_optional:
+  - deftform
+  - slack
+
+document_intake:
+  bank_statement:
+    primary: google_drive_upload
+    accepted_initial_formats:
+      - csv
+      - xlsx
+    pdf_policy: >
+      Do not require OCR for the first implementation. If the bank only
+      supplies PDF, preserve it in Drive and treat structured extraction as
+      a later bounded capability.
+  reimbursement_receipt:
+    primary: deftform_file_upload_to_google_drive
+    alternative: gmail_attachment_to_google_drive
+    experimental: chat_file_upload
+    chat_rule: >
+      Enable only if the chosen Activepieces chat/human-input surface exposes
+      uploaded files to the flow with stable metadata. Do not make first
+      release dependent on this path.
+
+registers:
+  treasury_transactions:
+    required_fields:
+      - transaction_id
+      - transaction_date
+      - description
+      - amount
+      - direction
+      - source
+      - reconciliation_status
+      - category
+      - counterparty
+      - evidence_url
+      - stripe_reference
+      - notes
+  reimbursements:
+    required_fields:
+      - reimbursement_id
+      - submitted_by
+      - submitted_at
+      - amount
+      - purpose
+      - receipt_url
+      - status
+      - approval_actor
+      - approval_at
+  stripe_invoice_register:
+    required_fields:
+      - stripe_invoice_id
+      - counterparty
+      - amount
+      - status
+      - issued_at
+      - paid_at
+      - stripe_url
+
+states:
+  transaction:
+    - IMPORTED
+    - MATCHED
+    - UNMATCHED
+    - REVIEW_REQUIRED
+    - RECONCILED
+  reimbursement:
+    - SUBMITTED
+    - REVIEW_REQUIRED
+    - APPROVED
+    - REJECTED
+    - PAID_EXTERNALLY
+  reporting:
+    - DRAFT
+    - REVIEWED
+    - FINAL
+
+flows:
+  - id: import_bank_statement
+    trigger: google_drive_new_statement_or_manual_run
+    actions:
+      - validate_file_and_period
+      - preserve_source_document_in_drive
+      - parse_structured_rows
+      - derive_stable_transaction_id
+      - upsert_transactions_idempotently
+      - compare_against_stripe_and_existing_register
+      - mark_matches_and_exceptions
+      - produce_reconciliation_summary
+
+  - id: sync_stripe
+    trigger: scheduled_or_manual
+    actions:
+      - read_stripe_invoices
+      - read_stripe_payments
+      - upsert_stripe_invoice_register
+      - match_bank_transactions_where_confident
+      - leave_ambiguous_matches_for_human_review
+
+  - id: reimbursement_intake_deftform
+    trigger: deftform_submission
+    actions:
+      - validate_required_fields
+      - ensure_receipt_is_stored_in_drive
+      - create_reimbursement_register_row
+      - set_status_REVIEW_REQUIRED
+      - request_human_approval
+      - persist_decision
+    rule: >
+      Approval records entitlement to reimbursement; it does not initiate a
+      bank payment in the initial implementation.
+
+  - id: reimbursement_intake_email
+    trigger: gmail_message_or_label
+    actions:
+      - capture_sender_subject_and_attachment
+      - store_attachment_in_drive
+      - create_or_link_reimbursement_record
+      - flag_missing_metadata_for_human_review
+
+  - id: treasury_report
+    trigger: manual_or_monthly
+    actions:
+      - read_reconciled_transactions_for_period
+      - read_unmatched_transactions
+      - read_stripe_invoice_register
+      - read_reimbursement_register
+      - calculate_income_expense_and_exception_summary
+      - generate_draft_report
+      - require_treasurer_review_before_FINAL
+
+reconciliation_rules:
+  automatic_match_requires:
+    - amount_match
+    - plausible_date_window
+    - stable_reference_or_high_confidence_counterparty
+  ambiguous_match:
+    status: REVIEW_REQUIRED
+    no_automatic_reconciliation: true
+  duplicate_statement_import:
+    behavior: upsert_without_duplicate_transactions
+
+security:
+  secrets_in_git: forbidden
+  connections: activepieces_managed
+  bank_credentials: none
+  bank_payment_execution: forbidden
+  stripe_refund_or_money_movement: forbidden_without_future_explicit_capability
+  financial_report_finalisation_requires_human_review: true
+
+agent_surface:
+  desired_operations:
+    - treasury_summary
+    - list_unmatched_transactions
+    - find_stripe_invoice
+    - list_outstanding_invoices
+    - list_reimbursements_needing_review
+    - prepare_treasurer_report
+    - inspect_reconciliation_run
+  future_chat_file_intake:
+    - submit_reimbursement_receipt
+
+activation_gate:
+  default_enabled: false
+  require_all_applicable_acceptance_tests_pass: true
+  require_connection_bindings_resolved: true

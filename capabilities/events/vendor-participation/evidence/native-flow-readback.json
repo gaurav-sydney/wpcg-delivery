@@ -1,0 +1,334 @@
+{
+  "path": "u/gsagent2026/wpcg_vendor_mock_20261014",
+  "summary": "WPCG Vendor Participation \u2014 native review prototype",
+  "description": "Native branches and real suspend/resume; XLS reads/receipts explicit stubs. AP invocation unbound, no provider writes. Approval links do not prove business identity.",
+  "value": {
+    "modules": [
+      {
+        "id": "xls_read_stub",
+        "retry": {
+          "constant": {
+            "seconds": 1,
+            "attempts": 1
+          }
+        },
+        "value": {
+          "lock": "# py: 3.12\n",
+          "type": "rawscript",
+          "content": "def main(request):\n    return {'record': request['record'], 'receipts': request.get('receipts', {}), 'storage_evidence': 'STUBBED_XLS'}\n",
+          "language": "python3",
+          "input_transforms": {
+            "request": {
+              "expr": "flow_input.request",
+              "type": "javascript"
+            }
+          }
+        },
+        "summary": "XLS STUB \u2014 supplied register row, no provider read"
+      },
+      {
+        "id": "policy",
+        "value": {
+          "lock": "# py: 3.12\n",
+          "type": "rawscript",
+          "content": "import hashlib,json\ndef main(request, sheet):\n    p=sheet['record']\n    for name in ('event_id','participant_id'):\n        if request[name] != p[name]: raise ValueError('IDENTITY_MISMATCH')\n    if request['operation'] != 'prepare_participation_review': raise ValueError('UNSUPPORTED_OPERATION')\n    command={k:request[k] for k in ('contract_version','command_id','idempotency_key','event_id','participant_id','operation','expected_row_version')}\n    command['payload']={'record':p,'checklist':[]}\n    proposal=hashlib.sha256(json.dumps(command,sort_keys=True,separators=(',',':')).encode()).hexdigest()\n    old=sheet['receipts'].get(request['idempotency_key'])\n    reason=''\n    if old: reason='REPLAYED' if old.get('proposal_hash')==proposal else 'IDEMPOTENCY_CONFLICT'\n    elif request['expected_row_version'] != p['row_version']: reason='STALE_RECORD'\n    elif p.get('participation') in ('cancelled','declined') or p.get('hold'): reason='INACTIVE'\n    return {'reason':reason,'proposal_hash':proposal,'command':command,'receipt':old,'storage_evidence':'STUBBED_XLS'}\n",
+          "language": "python3",
+          "input_transforms": {
+            "sheet": {
+              "expr": "results.xls_read_stub",
+              "type": "javascript"
+            },
+            "request": {
+              "expr": "flow_input.request",
+              "type": "javascript"
+            }
+          }
+        },
+        "summary": "Validate participant, version and operation key"
+      },
+      {
+        "id": "route",
+        "value": {
+          "type": "branchone",
+          "default": [
+            {
+              "id": "review",
+              "value": {
+                "lock": "{\n  \"dependencies\": {\n    \"windmill-client\": \"latest\"\n  }\n}\n//bun.lock\n{\n  \"lockfileVersion\": 2,\n  \"configVersion\": 1,\n  \"workspaces\": {\n    \"\": {\n      \"dependencies\": {\n        \"windmill-client\": \"latest\",\n      },\n    },\n  },\n  \"packages\": {\n    \"windmill-client\": [\"windmill-client@1.833.0\", \"\", {}, \"sha512-VF6SqOsiU/M0Pwt2cHkUmJPq40/8QP3/o82+BynyJ35oCx8aulIT1hbT9zU+FTs4Vi4z5NGAC4yP0ylNITlp9A==\"],\n  }\n}\n",
+                "type": "rawscript",
+                "content": "import * as wmill from \"windmill-client\";\nexport async function main(proposal: object) {\n const urls = await wmill.getResumeUrls();\n return {proposal, urls, identity_verified:false, consequential_effects_enabled:false};\n}\n",
+                "language": "bun",
+                "input_transforms": {
+                  "proposal": {
+                    "expr": "results.policy",
+                    "type": "javascript"
+                  }
+                }
+              },
+              "summary": "Native pause \u2014 synthetic review only, identity unverified",
+              "suspend": {
+                "timeout": 120,
+                "resume_form": {
+                  "schema": {
+                    "type": "object",
+                    "required": [
+                      "decision",
+                      "proposal_hash"
+                    ],
+                    "properties": {
+                      "decision": {
+                        "enum": [
+                          "approve",
+                          "reject"
+                        ],
+                        "type": "string"
+                      },
+                      "proposal_hash": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "required_events": 1,
+                "continue_on_disapprove_timeout": true
+              }
+            },
+            {
+              "id": "review_response",
+              "value": {
+                "lock": "# py: 3.12\n",
+                "type": "rawscript",
+                "content": "def main(decision):\n    return decision\n",
+                "language": "python3",
+                "input_transforms": {
+                  "decision": {
+                    "expr": "resume ?? null",
+                    "type": "javascript"
+                  }
+                }
+              },
+              "summary": "Capture native resume payload at wait boundary"
+            },
+            {
+              "id": "review_outcome",
+              "value": {
+                "type": "branchone",
+                "default": [
+                  {
+                    "id": "revalidate",
+                    "value": {
+                      "lock": "# py: 3.12\n",
+                      "type": "rawscript",
+                      "content": "def main(policy, decision, current_record):\n    if not decision: return {'valid':False,'reason':'TIMEOUT_OR_CANCEL'}\n    if decision.get('decision') != 'approve': return {'valid':False,'reason':'REJECTED'}\n    valid=decision.get('proposal_hash')==policy['proposal_hash'] and current_record['row_version']==policy['command']['expected_row_version'] and current_record['participant_id']==policy['command']['participant_id'] and current_record['event_id']==policy['command']['event_id']\n    return {'valid':valid,'reason':'' if valid else 'STALE_APPROVAL','identity_verified':False}\n",
+                      "language": "python3",
+                      "input_transforms": {
+                        "policy": {
+                          "expr": "results.policy",
+                          "type": "javascript"
+                        },
+                        "decision": {
+                          "expr": "results.review_response",
+                          "type": "javascript"
+                        },
+                        "current_record": {
+                          "expr": "flow_input.request.post_review_record ?? flow_input.request.record",
+                          "type": "javascript"
+                        }
+                      }
+                    },
+                    "summary": "Check exact reviewed proposal against XLS STUB current version"
+                  },
+                  {
+                    "id": "version_gate",
+                    "value": {
+                      "type": "branchone",
+                      "default": [
+                        {
+                          "id": "ap_request",
+                          "value": {
+                            "lock": "# py: 3.12\n",
+                            "type": "rawscript",
+                            "content": "import os\ndef main(policy):\n    c=dict(policy['command'])\n    c['proposal_hash']=policy['proposal_hash']\n    c['approval_ref']={'decision':'approve','proposal_hash':policy['proposal_hash'],'review_job_id':os.environ.get('WM_ROOT_FLOW_JOB_ID'),'identity_verified':False}\n    return {'status':'AWAITING_AP_BINDING','request':c,'external_effects':False,'receipts':[],'error':{'code':'AP_INVOCATION_UNBOUND','retryable':False}}\n",
+                            "language": "python3",
+                            "input_transforms": {
+                              "policy": {
+                                "expr": "results.policy",
+                                "type": "javascript"
+                              }
+                            }
+                          },
+                          "summary": "Prepare bounded AP contract \u2014 no provider invocation"
+                        }
+                      ],
+                      "branches": [
+                        {
+                          "expr": "!results.revalidate.valid",
+                          "modules": [
+                            {
+                              "id": "stale",
+                              "value": {
+                                "lock": "# py: 3.12\n",
+                                "type": "rawscript",
+                                "content": "def main(detail):\n    return {'status': 'STALE_APPROVAL', 'detail': detail, 'external_effects': False}\n",
+                                "language": "python3",
+                                "input_transforms": {
+                                  "detail": {
+                                    "expr": "results.policy",
+                                    "type": "javascript"
+                                  }
+                                }
+                              },
+                              "summary": "STALE_APPROVAL"
+                            }
+                          ],
+                          "summary": "Stale or mismatched approval",
+                          "parallel": true,
+                          "skip_failure": true
+                        }
+                      ]
+                    },
+                    "summary": "Native stale approval gate"
+                  }
+                ],
+                "branches": [
+                  {
+                    "expr": "results.review_response != null && results.review_response.decision === \"reject\"",
+                    "modules": [
+                      {
+                        "id": "rejected",
+                        "value": {
+                          "lock": "# py: 3.12\n",
+                          "type": "rawscript",
+                          "content": "def main(detail):\n    return {'status': 'REJECTED', 'detail': detail, 'external_effects': False}\n",
+                          "language": "python3",
+                          "input_transforms": {
+                            "detail": {
+                              "expr": "results.policy",
+                              "type": "javascript"
+                            }
+                          }
+                        },
+                        "summary": "REJECTED"
+                      }
+                    ],
+                    "summary": "Review rejected",
+                    "parallel": true,
+                    "skip_failure": true
+                  },
+                  {
+                    "expr": "results.review_response == null",
+                    "modules": [
+                      {
+                        "id": "timed_out",
+                        "value": {
+                          "lock": "# py: 3.12\n",
+                          "type": "rawscript",
+                          "content": "def main(detail):\n    return {'status': 'TIMED_OUT', 'detail': detail, 'external_effects': False}\n",
+                          "language": "python3",
+                          "input_transforms": {
+                            "detail": {
+                              "expr": "results.policy",
+                              "type": "javascript"
+                            }
+                          }
+                        },
+                        "summary": "TIMED_OUT"
+                      }
+                    ],
+                    "summary": "Timeout or cancellation",
+                    "parallel": true,
+                    "skip_failure": true
+                  }
+                ]
+              },
+              "summary": "Native decision routing"
+            }
+          ],
+          "branches": [
+            {
+              "expr": "results.policy.reason === \"REPLAYED\"",
+              "modules": [
+                {
+                  "id": "replayed",
+                  "value": {
+                    "lock": "# py: 3.12\n",
+                    "type": "rawscript",
+                    "content": "def main(detail):\n    return {'status': 'REPLAYED', 'detail': detail, 'external_effects': False}\n",
+                    "language": "python3",
+                    "input_transforms": {
+                      "detail": {
+                        "expr": "results.policy",
+                        "type": "javascript"
+                      }
+                    }
+                  },
+                  "summary": "REPLAYED"
+                }
+              ],
+              "summary": "Duplicate returns stored receipt; no wait or effect",
+              "parallel": true,
+              "skip_failure": true
+            },
+            {
+              "expr": "results.policy.reason !== \"\"",
+              "modules": [
+                {
+                  "id": "blocked",
+                  "value": {
+                    "lock": "# py: 3.12\n",
+                    "type": "rawscript",
+                    "content": "def main(detail):\n    return {'status': 'BLOCKED', 'detail': detail, 'external_effects': False}\n",
+                    "language": "python3",
+                    "input_transforms": {
+                      "detail": {
+                        "expr": "results.policy",
+                        "type": "javascript"
+                      }
+                    }
+                  },
+                  "summary": "BLOCKED"
+                }
+              ],
+              "summary": "Stale, inactive, or conflicting operation key",
+              "parallel": true,
+              "skip_failure": true
+            }
+          ]
+        },
+        "summary": "Native replay / blocked / review branches"
+      }
+    ],
+    "failure_module": {
+      "id": "failure",
+      "value": {
+        "lock": "# py: 3.12\n",
+        "type": "rawscript",
+        "content": "def main(message, step):\n    return {'status':'FAILED','error':{'message':message,'step':step,'retryable':False},'external_effects':False}\n",
+        "language": "python3",
+        "input_transforms": {
+          "step": {
+            "expr": "error.step_id",
+            "type": "javascript"
+          },
+          "message": {
+            "expr": "error.message",
+            "type": "javascript"
+          }
+        }
+      },
+      "summary": "Native failure handler \u2014 no retries of effects"
+    },
+    "concurrent_limit": 1
+  },
+  "schema": {
+    "type": "object",
+    "required": [
+      "request"
+    ],
+    "properties": {
+      "request": {
+        "type": "object"
+      }
+    }
+  }
+}

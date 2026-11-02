@@ -1,0 +1,28 @@
+{
+  "identity_verified": false,
+  "child_jobs": {
+    "route": "01a13f48-997d-f932-696d-c96b92480efb",
+    "review": "01a13f48-99a9-c4aa-b913-a396868f1d06"
+  },
+  "resumed": false,
+  "command_id": "fra20-1423c4a2-37de-41c5-afd6-0be231d331eb",
+  "root_job_id": "01a13f48-985d-fdd9-d78e-a5373942af59",
+  "proposal_hash": "dcbad1f282f25ad4cebbaa9064fb6098ce64a796bdc73ccaa4433c3292f90933",
+  "storage_evidence": "STUBBED_XLS",
+  "failure_type": "AssertionError",
+  "assertion_failure": "RESUME_ORIGIN_MISMATCH",
+  "assertions_passed": false,
+  "elapsed_seconds": 1.164,
+  "paperclip_run_id": "30e8a6e4-4f1d-4e53-a889-bbda0c765778",
+  "source_parent": "16a914fbc061143ca7c72ae165a24d65b3d4df53",
+  "flow_version_before": 42,
+  "flow_version_after": 43,
+  "tests": {
+    "python_passed": 23,
+    "ap_shapes_passed": 2,
+    "ap_fixture_checks_passed": 6
+  },
+  "ap_invoked": false,
+  "final_root_status": "NOT_READ_AFTER_STOP",
+  "rollback": "Restore only baseline42 path/summary/description/value/schema after checking no drift from version43 captured after readback; source revert this commit. Private baseline: .fra20/resume-baseline42.json. No rollback executed."
+}

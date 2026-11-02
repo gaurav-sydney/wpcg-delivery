@@ -1,0 +1,104 @@
+version: 0.1
+status: DESIGN_PILOT
+surface: Windmill
+runtime_policy: mock-first
+journeys:
+  community_onboarding:
+    path: f/studio/delivery/wpcg/capabilities/communications/community-onboarding
+    outcome: turn a new subscriber/contact into an informed participant
+    steps:
+      - capture_or_receive_contact
+      - welcome
+      - introduce_social_channels
+      - present_contribution_options
+      - route_selected_journey
+    known_bindings:
+      newsletter_sequence: SendFox
+    runtime_note: provider-native sequencing may remain in SendFox
+  offer_a_class:
+    path: f/studio/delivery/wpcg/capabilities/engagement/offer-a-class
+    outcome: move a proposed community class from submission to approved booking availability
+    steps:
+      - submit
+      - validate
+      - request_approval
+      - await_decision
+      - branch_approve_reject
+      - provision_booking
+      - persist_result
+      - notify
+    known_bindings:
+      intake: WordPress + Deftform
+      integration: n8n
+      approval_surface: Slack
+      booking: TidyCal
+      current_record: Google Sheets
+    evidence_ref: archive/certification/evidence/wpcg-offer-a-class-submission-to-slack-approval-2026-09-20.md
+  guest_author:
+    path: f/studio/delivery/wpcg/capabilities/content/guest-author
+    outcome: turn a community article submission into reviewed WordPress content
+    steps:
+      - submit_article
+      - validate_content
+      - editorial_review
+      - branch_approve_reject
+      - create_wordpress_draft
+      - final_publish
+      - notify_contributor
+    known_bindings:
+      publication: WordPress
+  volunteer:
+    path: f/studio/delivery/wpcg/capabilities/engagement/volunteer
+    outcome: turn volunteer interest into an appropriate contribution/activity
+    steps:
+      - submit_interest
+      - capture_skills_interests
+      - qualify_or_route
+      - assign_opportunity
+      - confirm_participation
+      - follow_up
+  business_listing:
+    path: f/studio/delivery/wpcg/capabilities/directory/business-listing
+    outcome: turn a local-business submission into an approved directory listing and onboarding opportunity
+    steps:
+      - submit_listing
+      - validate_listing
+      - create_reviewable_draft
+      - review
+      - branch_approve_reject
+      - publish_listing
+      - onboarding_or_featured_offer
+    known_bindings:
+      publication: WordPress
+      directory: Directorist
+      integration_candidate: n8n
+  sponsorship:
+    path: f/studio/delivery/wpcg/capabilities/sponsorship/sponsor-journey
+    outcome: move sponsor interest from prospect through agreement, activation and evidence of value
+    steps:
+      - capture_lead
+      - qualify
+      - discuss_package
+      - agree_scope
+      - invoice_or_payment
+      - activate_benefits
+      - track_delivery
+      - report_value
+      - renew_or_close
+    known_context:
+      sponsorship_entry_price_aud: 499
+      exclusive_example_aud: 5000
+  community_event:
+    path: f/studio/delivery/wpcg/capabilities/events/community-event
+    outcome: move a WPCG event from idea through delivery and post-event engagement
+    steps:
+      - propose_event
+      - define_activities_and_capacity
+      - confirm_partners_venue
+      - create_event_content
+      - open_registration
+      - monitor_capacity
+      - deliver_event
+      - collect_photos_feedback
+      - publish_recap
+      - capture_learning

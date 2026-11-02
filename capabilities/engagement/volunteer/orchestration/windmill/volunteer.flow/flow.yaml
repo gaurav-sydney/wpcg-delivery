@@ -1,0 +1,31 @@
+summary: "WPCG Volunteer Journey"
+description: "Native opportunity decision with a coarse volunteer-coordination capability boundary."
+value:
+  modules:
+    - id: capture_interest
+      summary: "Capture volunteer interest"
+      value: {type: rawscript, language: python3, lock: "# py: 3.12\n", content: "def main(test_case='matched'):\n    return {'status':'INTEREST_CAPTURED','volunteer_ref':'VOLUNTEER-MOCK-001','interests':['events','community-content'],'test_case':test_case}\n", input_transforms: {test_case: {type: javascript, expr: "flow_input.test_case || 'matched'"}}}
+    - id: opportunity_decision
+      summary: "Suitable opportunity available?"
+      value:
+        type: branchone
+        branches:
+          - summary: "Matched — coordinate participation"
+            expr: "results.capture_interest.test_case === 'matched'"
+            modules:
+              - id: start_volunteer_coordination
+                summary: "START — WPCG | Engagement | Coordinate Volunteer"
+                value: {type: rawscript, language: python3, lock: "# py: 3.12\n", content: "def main(v):\n    return {'status':'STARTED','volunteer_ref':v['volunteer_ref'],'correlation_id':'VOL-MOCK-001','capability':'coordinate-volunteer','opportunity':'Community Event Support','expected_work':['notify volunteer','confirm opportunity','record participation response'],'completion_contract':['status','correlation_id','opportunity']}\n", input_transforms: {v: {type: javascript, expr: results.capture_interest}}}
+              - id: mock_coordination_result
+                summary: "MOCK RESUME — participation confirmed"
+                value: {type: rawscript, language: python3, lock: "# py: 3.12\n", content: "def main(s):\n    return {'status':'COMPLETED','volunteer_ref':s['volunteer_ref'],'opportunity':s['opportunity'],'correlation_id':s['correlation_id']}\n", input_transforms: {s: {type: javascript, expr: results.start_volunteer_coordination}}}
+        default:
+          - id: wait_for_opportunity
+            summary: "No current match — retain interest"
+            value: {type: rawscript, language: python3, lock: "# py: 3.12\n", content: "def main(v):\n    return {'status':'WAITING_FOR_OPPORTUNITY','volunteer_ref':v['volunteer_ref']}\n", input_transforms: {v: {type: javascript, expr: results.capture_interest}}}
+schema:
+  $schema: https://json-schema.org/draft/2020-12/schema
+  type: object
+  order: [test_case]
+  properties: {test_case: {type: string, enum: [matched, no_match], default: matched}}
+  required: []

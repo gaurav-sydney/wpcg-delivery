@@ -1,0 +1,49 @@
+{
+  "gate": {
+    "status": "AWAITING_APPROVAL",
+    "reasons": [],
+    "eligible": true
+  },
+  "state": {
+    "content": [],
+    "activity": [],
+    "receipts": {}
+  },
+  "record": {
+    "payment": "paid",
+    "event_id": "event-demo-001",
+    "insurance": "accepted",
+    "agreed_fee": 215,
+    "allocation": "allocated",
+    "description": "Demonstration vendor",
+    "logo_review": "accepted",
+    "row_version": 1,
+    "logo_file_id": "mock-logo",
+    "logo_version": "1",
+    "business_name": "Demo Crafts",
+    "contact_email": "vendor@example.invalid",
+    "fee_authority": "fixture-operator",
+    "participation": "accepted",
+    "participant_id": "vendor-demo-001",
+    "publicity_permission": true
+  },
+  "status": "AWAITING_APPROVAL",
+  "receipt": null,
+  "agent_id": "wpcg.vendor-event-participation",
+  "event_id": "event-demo-001",
+  "command_id": "demo-command-001",
+  "limitation": "State is caller-carried simulation; no live agent, AP flow, poster rendering or provider write.",
+  "session_id": "demo-session-001",
+  "next_action": "review_decision",
+  "evidence_state": "MOCKED",
+  "participant_id": "vendor-demo-001",
+  "contract_version": "1.0",
+  "decision_request": {
+    "command_id": "demo-command-001",
+    "proposal_hash": "b8424bc63f4c211f21b98b6a27775bd44aebdd256861650cc161275b4e65b20e",
+    "required_decision": "approve_or_reject",
+    "expected_row_version": 1
+  },
+  "external_effects": false,
+  "planner_evidence": "MOCKED"
+}

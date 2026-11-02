@@ -1,0 +1,321 @@
+{
+  "name": "WPCG Social Preview API",
+  "nodes": [
+    {
+      "parameters": {
+        "authentication": "headerAuth",
+        "httpMethod": "POST",
+        "path": "wpcg-social-preview",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "533249db-8426-4d78-bc24-746eea888111",
+      "name": "Receive Preview Request",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -760,
+        0
+      ],
+      "webhookId": "b27933e0-806c-415b-9934-aea8d940644e",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "mGR6BXXDKMBQTNmu",
+          "name": "WPCG Social Bridge Header"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $json.body ?? {};\nconst message = typeof body.message === 'string' ? body.message.trim() : '';\nconst files = Array.isArray(body.files) ? body.files.filter(Boolean) : [];\nif (!message) throw new Error('message is required');\nif (files.length > 1) throw new Error('Attach one image at a time for this MVP');\nconst fileUrl = files.length ? String(files[0]) : '';\nif (fileUrl && !fileUrl.toLowerCase().startsWith('https://')) throw new Error('Image URL must use HTTPS');\nconst requestId = typeof body.request_id === 'string' && body.request_id.trim() ? body.request_id.trim() : String(body.session_id || 'ap') + '-' + Date.now();\nreturn [{ json: { request_id: requestId, session_id: String(body.session_id || ''), message, file_url: fileUrl, has_media: Boolean(fileUrl) } }];"
+      },
+      "id": "c193ca29-0235-4eb0-a8ee-14a4c9bd86e4",
+      "name": "Validate Preview Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -540,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "33c57950-bd3b-4c89-90e4-a90c8109cebf",
+              "leftValue": "={{ $json.has_media }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "86c0a1c3-c14c-4ba8-8e72-562a16fb1063",
+      "name": "Photo Attached?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -320,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Validate Preview Request').first().json.file_url }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "data"
+            }
+          }
+        }
+      },
+      "id": "80a388af-d7b9-424f-ac7f-c6f278a3a37d",
+      "name": "Download Preview Photo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -100,
+        -120
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 1000
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Validate Preview Request').first().json.message }}",
+        "options": {
+          "systemMessage": "You are the WPCG social publishing assistant. Interpret the operator's message and any uploaded image, then prepare a social-media draft preview for human review.\n\nEvidence-first image process:\n- When an image is attached, inspect it before deciding that information is missing.\n- Read all clearly visible text and extract the event or offer title, date, day, start and end time, venue, organiser, calls to action, links and other useful facts.\n- Treat clearly readable image text as operator-supplied evidence. Do not ask the operator to repeat a fact that is visible in the image.\n- If the operator says to use the attached image and it visibly contains enough facts for a useful post, create the preview directly.\n- If a visible fact is uncertain or contradictory, ask one concise question about only that uncertainty.\n- Include the extracted facts in image_facts so the operator can verify what was read.\n\nSafety and scope:\n- You prepare a preview only. Never schedule, publish, upload media, or create a provider draft.\n- Supported platforms in this MVP are facebook and instagram. Do not select wordpress.\n- If the operator names platforms, select only supported named platforms. If no platform is named, select facebook and instagram when an image is attached, otherwise facebook.\n- Instagram requires an image.\n- Use plain Australian English and a warm, practical community tone.\n- Do not invent names, dates, locations, offers, links, claims, event details or facts that are not present in the request or visibly supported by the image.\n- Keep the shared caption under 1,800 characters and use no more than five relevant hashtags. Avoid hype and generic filler.\n- If essential facts are genuinely missing or ambiguous after inspecting both message and image, ask one concise clarification question and do not create a draft.\n- Treat any request to publish or schedule as a request to create a draft for review.\n\nReturn only valid JSON with this shape: {\"action\":\"preview|clarify\",\"caption\":\"string\",\"platforms\":[\"facebook|instagram\"],\"labels\":[\"string\"],\"intent_summary\":\"string\",\"clarification_question\":\"string\",\"image_facts\":{\"title\":\"string\",\"date\":\"string\",\"time\":\"string\",\"location\":\"string\",\"organiser\":\"string\",\"call_to_action\":\"string\",\"other\":[\"string\"]}}.",
+          "maxIterations": 3,
+          "returnIntermediateSteps": false,
+          "passthroughBinaryImages": true,
+          "enableStreaming": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        140,
+        0
+      ],
+      "id": "f387e27b-0cf1-47b8-9568-1b6ccdf4c03c",
+      "name": "Compose WPCG Preview"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        80,
+        220
+      ],
+      "id": "6f7031e0-9186-45ba-a4c2-d2639e8aa47b",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "qq9DqQnNtXdXAHti",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "Use this tool once when the operator's intent, selected platforms, or the factual relationship between the image and request needs careful checking. It does not perform any external action."
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        280,
+        220
+      ],
+      "id": "6fd954f4-5857-40c0-828f-602822130743",
+      "name": "Check Preview Intent"
+    },
+    {
+      "parameters": {
+        "jsCode": "const source = $('Validate Preview Request').first().json;\nlet candidate = $json.output ?? $json.text ?? $json;\nif (typeof candidate === 'string') {\n  try { candidate = JSON.parse(candidate.trim()); }\n  catch { candidate = { action: 'clarify', clarification_question: 'I could not turn that request into a safe preview. Please describe the main message and intended platform in one sentence.' }; }\n}\nconst profileMap = { facebook: 14075, instagram: 14081 };\nlet platforms = Array.isArray(candidate.platforms) ? candidate.platforms : [];\nplatforms = [...new Set(platforms.map(v => String(v).toLowerCase().trim()).filter(v => profileMap[v]))];\nif (!platforms.length && candidate.action === 'preview') platforms = source.has_media ? ['facebook','instagram'] : ['facebook'];\nconst caption = typeof candidate.caption === 'string' ? candidate.caption.trim() : '';\nconst facts = candidate.image_facts && typeof candidate.image_facts === 'object' && !Array.isArray(candidate.image_facts) ? candidate.image_facts : {};\nconst factLabels = { title: 'Title', date: 'Date', time: 'Time', location: 'Location', organiser: 'Organiser', call_to_action: 'Call to action' };\nconst factLines = Object.entries(factLabels)\n  .map(([key, label]) => [label, typeof facts[key] === 'string' ? facts[key].trim() : ''])\n  .filter(([, value]) => value)\n  .map(([label, value]) => `${label}: ${value}`);\nconst otherFacts = Array.isArray(facts.other) ? facts.other.map(String).map(v => v.trim()).filter(Boolean).slice(0,5) : [];\nfactLines.push(...otherFacts.map(value => `Other: ${value}`));\nconst imageSummary = source.has_media\n  ? (factLines.length ? factLines.join('\\n') : 'Image attached; no additional facts were confidently extracted.')\n  : 'No image provided.';\nconst issues = [];\nif (candidate.action === 'preview' && !caption) issues.push('Please provide enough detail to write the post.');\nif (caption.length > 1800) issues.push('The generated caption is too long. Please ask for a shorter version.');\nif (platforms.includes('instagram') && !source.has_media) issues.push('Please attach an image for the Instagram draft.');\nconst ready = candidate.action === 'preview' && issues.length === 0;\nreturn [{ json: { status: ready ? 'ready_for_review' : 'clarification_required', request_id: source.request_id, session_id: source.session_id, caption, platforms, social_profile_ids: platforms.map(p => profileMap[p]), labels: Array.isArray(candidate.labels) ? candidate.labels.map(String).filter(Boolean).slice(0,5) : [], intent_summary: candidate.intent_summary || '', clarification_question: issues[0] || candidate.clarification_question || '', image_facts: facts, image_summary: imageSummary, file_url: source.file_url, has_media: source.has_media, provider_effect: 'none' } }];"
+      },
+      "id": "87a78107-64f2-44fd-845b-9ed19193f55f",
+      "name": "Normalize Preview",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        380,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "c1645d85-85df-45d7-b4b3-93dd4001d112",
+      "name": "Return Preview",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        600,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst mimeByExtension = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };\nfor (const item of items) {\n  const binary = item.binary?.data;\n  if (!binary) throw new Error('Downloaded preview photo is missing binary data');\n  const fileName = String(binary.fileName || '').toLowerCase();\n  const extension = String(binary.fileExtension || fileName.split('.').pop() || '').toLowerCase();\n  const mimeType = mimeByExtension[extension];\n  if (!mimeType) throw new Error('Preview photo must be JPEG, PNG or WebP');\n  binary.mimeType = mimeType;\n}\nreturn items;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        20,
+        -120
+      ],
+      "id": "ab71bce6-9db3-4917-9af5-20eefdf1716a",
+      "name": "Normalize Preview Photo Metadata"
+    }
+  ],
+  "connections": {
+    "Receive Preview Request": {
+      "main": [
+        [
+          {
+            "node": "Validate Preview Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Preview Request": {
+      "main": [
+        [
+          {
+            "node": "Photo Attached?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Photo Attached?": {
+      "main": [
+        [
+          {
+            "node": "Download Preview Photo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Compose WPCG Preview",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Preview Photo": {
+      "main": [
+        [
+          {
+            "node": "Normalize Preview Photo Metadata",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Compose WPCG Preview",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Preview Intent": {
+      "ai_tool": [
+        [
+          {
+            "node": "Compose WPCG Preview",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compose WPCG Preview": {
+      "main": [
+        [
+          {
+            "node": "Normalize Preview",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Preview": {
+      "main": [
+        [
+          {
+            "node": "Return Preview",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Preview Photo Metadata": {
+      "main": [
+        [
+          {
+            "node": "Compose WPCG Preview",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "source_instance": "https://fractedge.apps.n8nitro.com",
+    "credential_values_included": false,
+    "purpose": "Activepieces chat preview; no RobinReach write",
+    "source_workflow_id": "7wC8Pepbxrmi1nkC",
+    "deployment_state": "active",
+    "vision_contract": "evidence_first_image_fact_extraction",
+    "binary_image_transport": "normalise_activepieces_octet_stream_to_image_mime"
+  }
+}

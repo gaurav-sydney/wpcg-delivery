@@ -1,0 +1,22 @@
+{
+  "source_revision": "9744dd6943f281e3ce63c38135cb806fc9eeeccd",
+  "evidence_state": "MOCKED",
+  "checks": {
+    "baseline_initial": "15 passed; native module test unavailable under system Python (missing PyYAML)",
+    "final": "20 passed using existing Python venv with PyYAML",
+    "new_tests": 4
+  },
+  "native_AP_draft_id": null,
+  "native_Windmill_run_id": null,
+  "external_effects": false,
+  "namespace": "wpcg-vendor-synthetic-20261014",
+  "boundaries_not_proven": [
+    "authenticated approvals",
+    "deployed AP authoring and connections",
+    "live Sheet master and serialized writes",
+    "Drive ACL and upload ingress",
+    "XLSX export",
+    "live reasoning agent"
+  ],
+  "checkpoint": "synthetic-register-checkpoint.json"
+}

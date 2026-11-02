@@ -1,0 +1,31 @@
+summary: "WPCG Offer a Class"
+description: "Native approval decision plus mocked long-running n8n/TidyCal provisioning capability."
+value:
+  modules:
+    - id: receive_submission
+      summary: "Receive class proposal"
+      value: {type: rawscript, language: python3, lock: "# py: 3.12\n", content: "def main(test_case='approved'):\n    return {'status':'SUBMITTED','request_id':'CLASS-MOCK-001','test_case':test_case,'title':'Community Yoga','provider_ref':'PROVIDER-MOCK-001','capacity':12}\n", input_transforms: {test_case: {type: javascript, expr: "flow_input.test_case || 'approved'"}}}
+    - id: approval_decision
+      summary: "Class approved?"
+      value:
+        type: branchone
+        branches:
+          - summary: "Approved — provision class"
+            expr: "results.receive_submission.test_case === 'approved'"
+            modules:
+              - id: start_class_provisioning
+                summary: "START — WPCG | Booking | Provision Approved Class"
+                value: {type: rawscript, language: python3, lock: "# py: 3.12\n", content: "def main(r):\n    return {'status':'STARTED','request_id':r['request_id'],'correlation_id':'PROVISION-MOCK-001','capability':'provision-approved-class','expected_work':['create or resolve TidyCal booking','persist booking reference','return normalized result'],'completion_contract':['status','correlation_id','booking_ref','booking_url']}\n", input_transforms: {r: {type: javascript, expr: results.receive_submission}}}
+              - id: mock_provisioning_result
+                summary: "MOCK RESUME — provisioning completion"
+                value: {type: rawscript, language: python3, lock: "# py: 3.12\n", content: "def main(s):\n    return {'status':'ACTIVE','request_id':s['request_id'],'correlation_id':s['correlation_id'],'booking_created':True,'booking_ref':'MOCK-TIDYCAL-001','booking_url':'mock://tidycal/MOCK-TIDYCAL-001','verified':True}\n", input_transforms: {s: {type: javascript, expr: results.start_class_provisioning}}}
+        default:
+            - id: reject_class
+              summary: "Reject proposal — no provisioning side effect"
+              value: {type: rawscript, language: python3, lock: "# py: 3.12\n", content: "def main(r):\n    return {'status':'REJECTED','request_id':r['request_id'],'booking_created':False,'verified':True}\n", input_transforms: {r: {type: javascript, expr: results.receive_submission}}}
+schema:
+  $schema: https://json-schema.org/draft/2020-12/schema
+  type: object
+  order: [test_case]
+  properties: {test_case: {type: string, enum: [approved, rejected], default: approved}}
+  required: []

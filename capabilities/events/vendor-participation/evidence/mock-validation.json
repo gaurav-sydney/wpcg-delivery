@@ -1,0 +1,20 @@
+{
+  "date": "2026-10-14",
+  "scope": "local executable mock and embedded Windmill scripts",
+  "runtime_evidence_state": "MOCKED",
+  "windmill_attachment": "UNAVAILABLE",
+  "activepieces_attachment": "UNAVAILABLE",
+  "real_agent_attachment": "UNAVAILABLE",
+  "test_command": "python3 -m unittest discover -s tests -v",
+  "tests_passed": 16,
+  "yaml_files_parsed": 14,
+  "external_effects": false,
+  "limitations": [
+    "No Windmill import/deployment test",
+    "No actual AP-native export/import",
+    "No LLM execution",
+    "No rendered poster",
+    "No persistent business write",
+    "No complete live lifecycle trial"
+  ]
+}

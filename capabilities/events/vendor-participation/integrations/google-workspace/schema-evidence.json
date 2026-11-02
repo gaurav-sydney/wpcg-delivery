@@ -1,0 +1,21 @@
+{
+  "evidence_state": "SCHEMA_INSPECTED_NOT_EXECUTED",
+  "activepieces": {
+    "callable_tools": 0,
+    "binding": "UNAVAILABLE",
+    "native_draft_id": null
+  },
+  "deployment_run_ids": [],
+  "schemas": [
+    {
+      "name": "sheets",
+      "revision": "20261007",
+      "sha256": "469993dc71b023dc4f3b0269021c3fc1f7b2aca9768202c29296e6849e8155d7"
+    },
+    {
+      "name": "drive",
+      "revision": "20261005",
+      "sha256": "9ac721b646e6c8bdf27c6a7f2eac7e6ebec9f714995d9ff10c715bcf1d8dfb26"
+    }
+  ]
+}

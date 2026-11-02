@@ -1,0 +1,50 @@
+summary: "WPCG Community Event Lifecycle"
+description: "Native OpenFlow readiness decision plus parallel preparation and explicit registration capability boundary."
+value:
+  modules:
+    - id: define_event
+      summary: "Define event"
+      value: {type: rawscript, language: python3, lock: "# py: 3.12\n", content: "def main(test_case='ready'):\n    return {'status':'PLANNING','event_ref':'EVENT-MOCK-001','test_case':test_case,'activities':2}\n", input_transforms: {test_case: {type: javascript, expr: "flow_input.test_case || 'ready'"}}}
+    - id: prepare_event
+      summary: "Prepare independent event workstreams"
+      value:
+        type: branchall
+        parallel: true
+        branches:
+          - summary: "Venue and partner readiness"
+            modules:
+              - id: prepare_delivery
+                summary: "Confirm venue and partners"
+                value: {type: rawscript, language: python3, lock: "# py: 3.12\n", content: "def main(e):\n    ok=e['test_case']!='not_ready'\n    return {'event_ref':e['event_ref'],'venue_confirmed':ok,'partners_confirmed':ok}\n", input_transforms: {e: {type: javascript, expr: results.define_event}}}
+          - summary: "Event content readiness"
+            modules:
+              - id: prepare_content
+                summary: "Prepare event content"
+                value: {type: rawscript, language: python3, lock: "# py: 3.12\n", content: "def main(e):\n    return {'event_ref':e['event_ref'],'event_content_ready':True}\n", input_transforms: {e: {type: javascript, expr: results.define_event}}}
+    - id: readiness_decision
+      summary: "Ready to open registration?"
+      value:
+        type: branchone
+        branches:
+          - summary: "Ready — open registration"
+            expr: "results.prepare_event[0].venue_confirmed === true && results.prepare_event[0].partners_confirmed === true && results.prepare_event[1].event_content_ready === true"
+            modules:
+              - id: start_registration
+                summary: "START — WPCG | Events | Open Registration"
+                value: {type: rawscript, language: python3, lock: "# py: 3.12\n", content: "def main():\n    return {'status':'STARTED','event_ref':'EVENT-MOCK-001','correlation_id':'REG-MOCK-001','capability':'open-event-registration','expected_work':['create registration surface','apply activity capacities','return registration reference'],'completion_contract':['status','correlation_id','registration_ref']}\n", input_transforms: {}}
+              - id: mock_registration_result
+                summary: "MOCK RESUME — registration ready"
+                value: {type: rawscript, language: python3, lock: "# py: 3.12\n", content: "def main(s):\n    return {'status':'REGISTRATION_OPEN','event_ref':s['event_ref'],'registration_ref':'MOCK-REG-001','correlation_id':s['correlation_id']}\n", input_transforms: {s: {type: javascript, expr: results.start_registration}}}
+              - id: close_event
+                summary: "Close event with recap evidence"
+                value: {type: rawscript, language: python3, lock: "# py: 3.12\n", content: "def main(e):\n    return {'status':'COMPLETED','event_ref':e['event_ref'],'photos_collected':True,'recap_published':True,'learning_captured':True}\n", input_transforms: {e: {type: javascript, expr: results.mock_registration_result}}}
+        default:
+          - id: readiness_gap
+            summary: "Hold event — readiness gap"
+            value: {type: rawscript, language: python3, lock: "# py: 3.12\n", content: "def main():\n    return {'status':'READINESS_GAP','event_ref':'EVENT-MOCK-001','management_action_required':True}\n", input_transforms: {}}
+schema:
+  $schema: https://json-schema.org/draft/2020-12/schema
+  type: object
+  order: [test_case]
+  properties: {test_case: {type: string, enum: [ready, not_ready], default: ready}}
+  required: []

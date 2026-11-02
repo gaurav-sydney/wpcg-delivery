@@ -1,0 +1,42 @@
+{
+  "source_revision": "8c4f41ed8d09b82f871cb66ead55173b22678c9d",
+  "flow_path": "u/gsagent2026/wpcg_vendor_mock_20261014",
+  "workspace": "hermes-workspace",
+  "source_value_equal": true,
+  "source_schema_equal": true,
+  "readback_sha256": "44c19878a0d7d6333366cdc9d99a508eb00ca0d08a09b416a9bc1c68b8138878",
+  "runs": [
+    {
+      "scenario": "pending",
+      "job_id": "01a139d3-15bb-ce7b-43bc-0373507c5d04",
+      "status": "AWAITING_APPROVAL",
+      "success": true,
+      "flow_version": "0000000000000027",
+      "completed_at": "2026-10-14T09:51:38.070057Z",
+      "provider_effects": false
+    },
+    {
+      "scenario": "approved",
+      "job_id": "01a139d3-3177-e043-f65b-223dacbbdceb",
+      "status": "SUCCEEDED",
+      "success": true,
+      "flow_version": "0000000000000027",
+      "completed_at": "2026-10-14T09:51:45.027369Z",
+      "provider_effects": false
+    },
+    {
+      "scenario": "stale",
+      "job_id": "01a139d3-4c49-3bb9-6ae9-87df60fc0115",
+      "status": "BLOCKED",
+      "success": true,
+      "flow_version": "0000000000000027",
+      "completed_at": "2026-10-14T09:51:52.020368Z",
+      "provider_effects": false
+    }
+  ],
+  "runtime_execution": "VERIFIED for fixtures",
+  "provider_boundary": "MOCKED",
+  "durable_adapter_deployed": false,
+  "native_approval_suspension": false,
+  "ap_remote_draft_ids": []
+}

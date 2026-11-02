@@ -1,0 +1,30 @@
+feature_id: WPCG-EX-005
+status: EXAMPLE
+outcome: Turn a submitted local-business listing into a reviewable draft and publish it only after approval while preserving listing metadata.
+acceptance:
+  - submission creates or maps to a reviewable draft
+  - reviewer can approve or reject
+  - approval publishes through the existing WordPress directory capability
+  - rejection leaves no public listing
+  - required directory and SEO metadata is preserved
+explicit_constraints: [WordPress remains public listing surface, reuse existing directory capability before custom plugin work]
+classification: business-process
+resolved_defaults:
+  - decision: publication_surface
+    value: WordPress
+    reason: existing WPCG site/directory surface
+    source_refs: [factory/config/design-defaults.yaml]
+  - decision: integration_executor
+    value: n8n
+    reason: default integration/event choreography
+    source_refs: [factory/config/design-defaults.yaml]
+capabilities_required:
+  - capability: business-listing
+    operations: [create-draft, map-metadata, publish-approved, reject]
+    preferred_provider: WordPress
+  - capability: approval
+    operations: [approve, reject]
+worker_local_discretion: [reversible field mappings, implementation using existing directory APIs/plugins]
+forbidden_material_changes: [replacement directory platform, new datastore without demonstrated need]
+blocking_questions: []
+evidence_required: [draft read-back, approval/rejection evidence, public listing read-back after approval]

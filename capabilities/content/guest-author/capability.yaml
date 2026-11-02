@@ -1,0 +1,18 @@
+schema_version: "0.1"
+workspace: delivery
+business: wpcg
+domain: content
+capability_id: guest-author
+title: Guest author
+outcome: Turn a community article submission into reviewed WPCG content.
+status: REFINED
+runtime_evidence_state: UNAVAILABLE
+orchestration:
+  engine: windmill
+  source: orchestration/windmill/guest_author.flow
+  remote_path: f/studio/delivery/wpcg/capabilities/content/guest-author
+features:
+  - features/WPCG-EX-002-guest-author.yaml
+design_artifacts:
+  - design/guest-author-deep-mock.yaml
+

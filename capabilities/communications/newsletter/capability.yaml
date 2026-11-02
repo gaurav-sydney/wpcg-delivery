@@ -1,0 +1,18 @@
+schema_version: "0.1"
+workspace: delivery
+business: wpcg
+domain: communications
+capability_id: newsletter
+title: WPCG monthly newsletter
+outcome: WPCG's subscription to the Factory newsletter capability, configured for its vendors and its monthly schedule.
+status: REFINED
+runtime_evidence_state: UNAVAILABLE
+derived_from: capabilities/communications/newsletter
+integrations:
+  - integration_id: wpcg-newsletter-bindings
+    engine: n8n
+    source: integrations/n8n/bindings.yaml
+    status: REFINED
+    runtime_evidence_state: UNAVAILABLE
+design_artifacts:
+  - orchestration/monthly_issue.schedule.yaml

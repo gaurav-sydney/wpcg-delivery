@@ -1,0 +1,1 @@
+{"name":"approved","input":{"test_case":"approved"},"expected":{"status":"ACTIVE","request_id":"CLASS-MOCK-001","booking_created":true,"booking_ref":"MOCK-TIDYCAL-001","verified":true}}

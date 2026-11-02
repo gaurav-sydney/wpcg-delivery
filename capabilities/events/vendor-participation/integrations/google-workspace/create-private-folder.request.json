@@ -1,0 +1,10 @@
+{
+  "name": "FIXTURE vendor-demo-001 private uploads",
+  "mimeType": "application/vnd.google-apps.folder",
+  "appProperties": {
+    "namespace": "wpcg-vendor-synthetic-20261014",
+    "event_id": "event-demo-001",
+    "participant_id": "vendor-demo-001",
+    "classification": "private-compliance"
+  }
+}

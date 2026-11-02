@@ -1,0 +1,23 @@
+feature_id: WPCG-EX-004
+status: EXAMPLE
+outcome: Give a WPCG participant one view of their submissions and pending actions across contribution journeys.
+acceptance:
+  - participant can see their own relevant submissions
+  - current status and pending action are visible
+  - other participants cannot see private records
+  - existing provider-native and integration flows continue to operate
+explicit_constraints: [start with existing identity and records, do not add Directus or Windmill merely because multiple data sources exist]
+classification: presentation
+resolved_defaults:
+  - decision: presentation_surface
+    value: WordPress
+    reason: default member/public presentation surface
+    source_refs: [factory/config/design-defaults.yaml]
+capabilities_required:
+  - capability: participant-dashboard
+    operations: [read-own-submissions, read-status, read-pending-actions]
+    preferred_provider: WordPress
+worker_local_discretion: [presentation implementation, reversible adapters over existing sources]
+forbidden_material_changes: [new identity authority, new datastore or process engine unless existing sources cannot satisfy acceptance]
+blocking_questions: []
+evidence_required: [own-record visibility test, negative cross-user access test, status and pending-action read-back]

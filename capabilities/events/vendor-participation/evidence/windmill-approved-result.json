@@ -1,0 +1,87 @@
+{
+  "gate": {
+    "status": "READY",
+    "reasons": [],
+    "eligible": true
+  },
+  "state": {
+    "content": [],
+    "activity": [
+      {
+        "status": "SUCCEEDED",
+        "operation": "confirm_participation",
+        "command_id": "demo-command-001",
+        "evidence_state": "MOCKED"
+      }
+    ],
+    "receipts": {
+      "a99d6ddbecc4fac1456535d26fe0da07bde64ae6751931b0e2c5aae9b3b9415c": {
+        "receipt": {
+          "data": {
+            "message_id": "mock-message-b8424bc63f4c211f",
+            "delivery_state": "simulated"
+          },
+          "error": null,
+          "status": "SUCCEEDED",
+          "event_id": "event-demo-001",
+          "operation": "confirm_participation",
+          "command_id": "demo-command-001",
+          "evidence_state": "MOCKED",
+          "participant_id": "vendor-demo-001",
+          "contract_version": "1.0",
+          "external_effects": false,
+          "provider_receipt_id": "mock-receipt-b8424bc63f4c211f"
+        },
+        "proposal_hash": "b8424bc63f4c211f21b98b6a27775bd44aebdd256861650cc161275b4e65b20e"
+      }
+    }
+  },
+  "record": {
+    "payment": "paid",
+    "event_id": "event-demo-001",
+    "insurance": "accepted",
+    "agreed_fee": 215,
+    "allocation": "allocated",
+    "description": "Demonstration vendor",
+    "logo_review": "accepted",
+    "row_version": 2,
+    "logo_file_id": "mock-logo",
+    "logo_version": "1",
+    "business_name": "Demo Crafts",
+    "contact_email": "vendor@example.invalid",
+    "fee_authority": "fixture-operator",
+    "participation": "accepted",
+    "participant_id": "vendor-demo-001",
+    "publicity_permission": true,
+    "confirmation_delivery": "simulated"
+  },
+  "status": "SUCCEEDED",
+  "receipt": {
+    "data": {
+      "message_id": "mock-message-b8424bc63f4c211f",
+      "delivery_state": "simulated"
+    },
+    "error": null,
+    "status": "SUCCEEDED",
+    "event_id": "event-demo-001",
+    "operation": "confirm_participation",
+    "command_id": "demo-command-001",
+    "evidence_state": "MOCKED",
+    "participant_id": "vendor-demo-001",
+    "contract_version": "1.0",
+    "external_effects": false,
+    "provider_receipt_id": "mock-receipt-b8424bc63f4c211f"
+  },
+  "agent_id": "wpcg.vendor-event-participation",
+  "event_id": "event-demo-001",
+  "command_id": "demo-command-001",
+  "limitation": "State is caller-carried simulation; no live agent, AP flow, poster rendering or provider write.",
+  "session_id": "demo-session-001",
+  "next_action": "review_publicity",
+  "evidence_state": "MOCKED",
+  "participant_id": "vendor-demo-001",
+  "contract_version": "1.0",
+  "decision_request": null,
+  "external_effects": false,
+  "planner_evidence": "MOCKED"
+}

@@ -1,0 +1,31 @@
+{
+  "request": {
+    "contract_version": "1.0",
+    "command_id": "string",
+    "idempotency_key": "string",
+    "event_id": "string",
+    "participant_id": "string",
+    "operation": "prepare_participation_review",
+    "expected_row_version": "integer",
+    "proposal_hash": "sha256",
+    "approval_ref": {
+      "decision": "approve",
+      "proposal_hash": "sha256",
+      "review_job_id": "uuid",
+      "identity_verified": false
+    },
+    "payload": {
+      "record": "versioned participant row",
+      "checklist": []
+    }
+  },
+  "response": {
+    "status": "SUCCEEDED|FAILED|UNKNOWN|BLOCKED",
+    "records": [],
+    "checklist": [],
+    "draft": null,
+    "external_effects": false,
+    "receipts": [],
+    "error": null
+  }
+}

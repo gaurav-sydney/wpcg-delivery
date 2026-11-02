@@ -1,0 +1,1 @@
+{"name":"happy_path","input":{},"expected":{"status":"COMPLETED","listing_ref":"LISTING-MOCK-001","publication":"MOCK_WORDPRESS_DIRECTORY","verified":true}}

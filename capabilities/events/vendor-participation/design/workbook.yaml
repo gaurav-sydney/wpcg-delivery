@@ -1,0 +1,62 @@
+master: google_sheets
+export: xlsx
+write_owner: serialized Windmill process through AP adapter
+tabs:
+  Participants:
+  - participant_id
+  - event_id
+  - business_name
+  - contact_email
+  - participation
+  - agreed_fee
+  - fee_authority
+  - payment
+  - insurance
+  - allocation
+  - hold
+  - logo_file_id
+  - logo_version
+  - logo_review
+  - description
+  - publicity_permission
+  - instruction_version_sent
+  - next_action
+  - next_action_due
+  - row_version
+  Events:
+  - event_id
+  - public_wordpress_ref
+  - public_version
+  - capacity_owner
+  - fee_policy
+  - reservation_policy
+  - document_requirements
+  - instructions
+  - template_version
+  - reminder_policy
+  Activity:
+  - command_id
+  - proposal_hash
+  - operation
+  - status
+  - evidence_state
+  - provider_receipt_id
+  - actor
+  - occurred_at
+  Content:
+  - asset_id
+  - source_hash
+  - selected_participants
+  - template_version
+  - status
+  - approval
+  - schedule_id
+live_invariants:
+- stable IDs, never row positions
+- optimistic version checks and one allocator
+- outbox before provider effect; receipt after effect
+- preserve committee notes
+- upload folder per participant; compliance never publicly shared
+- provider event verification and dedup before payment updates
+- due-work re-read and cancellation suppression
+- scheduled stale assets cancel/replace with verified provider operations

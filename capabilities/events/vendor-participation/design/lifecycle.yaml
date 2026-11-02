@@ -1,0 +1,75 @@
+source: FRACTEDGE-Brain/domains/event-operations/vendor-payment.yaml#domain
+mode: DESIGN
+record_load: AP read_register -> source facts, current row_version, activity receipts;
+  fixture-supplied in prototype
+events:
+- trigger: eoi_received
+  actions:
+  - normalise source and deduplicate application
+  - upsert participant by stable event/vendor identity
+  - acknowledge review without promise of stall
+- trigger: offer_decision
+  actions:
+  - record approved fee/waiver authority
+  - reserve capacity with expiry through one allocator, or obtain external organiser
+    reference
+  - prepare_offer
+  - create_upload_folder
+- trigger: vendor_reply_or_upload
+  actions:
+  - verify participant-scoped token/thread
+  - store logo and documents separately
+  - mark document received, never accepted
+  - agent proposes missing-item response
+- trigger: payment_event
+  actions:
+  - verify provider signature/deduplicate event
+  - check_payment
+  - evaluate confirmation eligibility
+- trigger: human_review
+  actions:
+  - record exact approved insurance/logo/price/allocation decision with actor and
+    source
+  - recompute eligibility
+  - confirm_participation if eligible
+- trigger: due_check
+  actions:
+  - read current due records
+  - recheck cancellation, holds, caps and last-contact times
+  - request_missing_items or send_instructions
+- trigger: publicity_request
+  actions:
+  - select eligible, permissioned participants
+  - snapshot approved public data only
+  - generate_poster
+  - review exact asset/caption/channel/time
+  - schedule_social
+- trigger: record_or_event_changed
+  actions:
+  - invalidate affected instructions/content
+  - cancel or replace queued publication through verified operation
+  - escalate published correction
+- trigger: withdrawal
+  actions:
+  - stop reminders
+  - release allocation according to policy
+  - hold finance for authorised human resolution
+  - invalidate public assets and queued schedules
+- trigger: event_closed
+  actions:
+  - record attendance and unresolved obligations
+  - reconcile finances
+  - archive; new event creates new participation row
+checkpoint_contract: Every event is a short resumable run over durable business state;
+  no reliance on open chat or a forever-running process.
+approval_owner: Windmill authenticated checkpoint; mock returns decision_request only
+production_ports:
+- read_register
+- upsert_register
+- record_review
+- reserve_allocation
+- capture_submission_files
+- verify_payment_event
+- cancel_social_schedule
+prototype_scope: Supplied context and eight end-user operations executable; ingestion/storage/allocation
+  provider ports are designed, not attached.

@@ -1,0 +1,39 @@
+version: 0.1
+process_id: wpcg.guest-author
+domain: content
+outcome: move a recognised contributor article through editorial approval into the reusable publication capability
+windmill_path: f/studio/delivery/wpcg/capabilities/content/guest-author
+maturity: P1
+steps:
+  - step_id: submit_interest
+    kind: mock
+    expected_result: {status: MOCK_OK, next: capture_contributor_profile}
+  - step_id: capture_contributor_profile
+    kind: mock
+    expected_result: {actor_ref: CONTRIBUTOR-MOCK-001, email: contributor@example.invalid, status: ACTIVE}
+  - step_id: resolve_contributor
+    kind: capability
+    capability: {capability_id: resolve-contributor, contract_ref: ../../publish-approved-post/design/content-publishing.yaml}
+    expected_result: {actor_ref: CONTRIBUTOR-MOCK-001, status: ACTIVE, capabilities: [SUBMIT_ARTICLE]}
+  - step_id: submit_article
+    kind: mock
+    expected_result: {request_id: POST-MOCK-001, requested_action: PUBLISH}
+  - step_id: authorize
+    kind: capability
+    capability: {capability_id: authorize-content-action, contract_ref: ../../publish-approved-post/design/content-publishing.yaml}
+    expected_result: {authorised: true, approval_required: true, capability: SUBMIT_ARTICLE}
+  - step_id: editorial_review
+    kind: human
+    fixtures:
+      - {fixture_id: approved, input: {}, expected: {approved: true, approval_ref: APPROVAL-MOCK-001}, branch: approved}
+      - {fixture_id: rejected, input: {}, expected: {approved: false}, branch: rejected}
+  - step_id: publish
+    kind: capability
+    capability: {capability_id: publish-approved-post, contract_ref: ../../publish-approved-post/design/content-publishing.yaml}
+    expected_result: {status: PUBLISHED, request_id: POST-MOCK-001, wordpress_post_id: MOCK-WP-001, verified: true}
+acceptance:
+  - unknown/unrecognised contributor cannot bypass contributor resolution
+  - recognised contributor can submit
+  - publication requires editorial approval for this journey
+  - rejected content does not call publish-approved-post
+  - approved content calls the shared publication capability rather than a guest-specific publisher

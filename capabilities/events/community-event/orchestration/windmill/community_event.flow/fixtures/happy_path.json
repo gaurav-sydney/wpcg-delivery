@@ -1,0 +1,1 @@
+{"name":"happy_path","input":{},"expected":{"status":"COMPLETED","event_ref":"EVENT-MOCK-001","photos_collected":true,"recap_published":true,"learning_captured":true}}

@@ -1,0 +1,34 @@
+summary: "WPCG Community Onboarding"
+description: "Native contribution-interest decision; provider-native welcome sequencing remains one capability."
+value:
+  modules:
+    - id: receive_contact
+      summary: "Receive new community contact"
+      value: {type: rawscript, language: python3, lock: "# py: 3.12\n", content: "def main(test_case='contribute'):\n    return {'status':'RECEIVED','contact_ref':'CONTACT-MOCK-001','test_case':test_case}\n", input_transforms: {test_case: {type: javascript, expr: "flow_input.test_case || 'contribute'"}}}
+    - id: start_welcome_sequence
+      summary: "START — WPCG | Communications | Community Welcome"
+      value: {type: rawscript, language: python3, lock: "# py: 3.12\n", content: "def main(c):\n    return {'status':'STARTED','contact_ref':c['contact_ref'],'correlation_id':'WELCOME-MOCK-001','capability':'community-welcome-sequence','expected_work':['welcome message','social channels introduction','contribution options'],'completion_contract':['status','correlation_id']}\n", input_transforms: {c: {type: javascript, expr: results.receive_contact}}}
+    - id: mock_welcome_result
+      summary: "MOCK RESUME — welcome sequence active"
+      value: {type: rawscript, language: python3, lock: "# py: 3.12\n", content: "def main(s):\n    return {'status':'WELCOME_ACTIVE','contact_ref':s['contact_ref'],'correlation_id':s['correlation_id']}\n", input_transforms: {s: {type: javascript, expr: results.start_welcome_sequence}}}
+    - id: contribution_decision
+      summary: "Interested in contributing?"
+      value:
+        type: branchone
+        branches:
+          - summary: "Yes — expose contribution journeys"
+            expr: "results.receive_contact.test_case === 'contribute'"
+            modules:
+              - id: expose_contribution_journeys
+                summary: "Expose contribution journeys"
+                value: {type: rawscript, language: python3, lock: "# py: 3.12\n", content: "def main():\n    return {'status':'COMPLETED','contact_ref':'CONTACT-MOCK-001','available_journeys':['guest_author','offer_a_class','volunteer']}\n", input_transforms: {}}
+        default:
+          - id: onboarding_complete
+            summary: "Complete standard onboarding"
+            value: {type: rawscript, language: python3, lock: "# py: 3.12\n", content: "def main():\n    return {'status':'COMPLETED','contact_ref':'CONTACT-MOCK-001','available_journeys':[]}\n", input_transforms: {}}
+schema:
+  $schema: https://json-schema.org/draft/2020-12/schema
+  type: object
+  order: [test_case]
+  properties: {test_case: {type: string, enum: [contribute, standard], default: contribute}}
+  required: []

@@ -1,0 +1,95 @@
+{
+  "identity_verified": false,
+  "child_jobs": {
+    "route": "01a13f58-b60a-581d-4dcb-65f1e8e3d089",
+    "review": "01a13f58-b634-df6d-332f-8a21a5b53481"
+  },
+  "resumed": true,
+  "command_id": "fra20-58a8faec-5eb5-45d9-a50b-b37ce383550e",
+  "root_job_id": "01a13f58-b4e9-e9fb-2260-0a0f619efe04",
+  "proposal_hash": "8646ef9563ede10e9f1d56bcfe78ea7d6b086dfa1f6fc76ce1da857f22ef3cf4",
+  "storage_evidence": "STUBBED_XLS",
+  "resume_http": 201,
+  "runtime_success": true,
+  "result": {
+    "draft": {
+      "kind": "participation_review",
+      "persisted": false,
+      "missing_items": [],
+      "live_record_verified": false,
+      "ready_for_confirmation": true,
+      "approval_identity_verified": false
+    },
+    "error": null,
+    "status": "SUCCEEDED",
+    "records": [
+      {
+        "payment": "paid",
+        "event_id": "event-demo-001",
+        "insurance": "accepted",
+        "agreed_fee": 215,
+        "allocation": "allocated",
+        "description": "Demonstration vendor",
+        "logo_review": "accepted",
+        "row_version": 1,
+        "logo_file_id": "mock-logo",
+        "logo_version": "1",
+        "business_name": "Demo Crafts",
+        "contact_email": "vendor@example.invalid",
+        "fee_authority": "fixture-operator",
+        "participation": "accepted",
+        "participant_id": "vendor-demo-001",
+        "publicity_permission": true
+      }
+    ],
+    "event_id": "event-demo-001",
+    "receipts": [],
+    "checklist": [
+      {
+        "item": "approved logo",
+        "satisfied": true
+      },
+      {
+        "item": "reviewed insurance",
+        "satisfied": true
+      },
+      {
+        "item": "payment",
+        "satisfied": true
+      },
+      {
+        "item": "accepted participation",
+        "satisfied": true
+      },
+      {
+        "item": "allocated space",
+        "satisfied": true
+      }
+    ],
+    "operation": "prepare_participation_review",
+    "command_id": "fra20-58a8faec-5eb5-45d9-a50b-b37ce383550e",
+    "proposal_hash": "8646ef9563ede10e9f1d56bcfe78ea7d6b086dfa1f6fc76ce1da857f22ef3cf4",
+    "evidence_state": "MOCKED_XLS",
+    "participant_id": "vendor-demo-001",
+    "idempotency_key": "fra20-58a8faec-5eb5-45d9-a50b-b37ce383550e",
+    "contract_version": "1.0",
+    "external_effects": false,
+    "expected_row_version": 1
+  },
+  "assertions_passed": true,
+  "elapsed_seconds": 6.293,
+  "paperclip_run_id": "59865a4f-c15a-461b-a9f8-4043c7b4f952",
+  "worker_id": "46bbcb78-62b3-4dcf-a163-cc6dd4921ff8",
+  "model": "gpt-6-astra",
+  "provider": "openai-codex",
+  "source_revision": "fc2ef5a08eceb5fc2f51590256c1c0e2fd623f76",
+  "flow_version": 43,
+  "flow_readback_unchanged": true,
+  "ap_run_id": null,
+  "ap_run_id_status": "Supervisor independent correlation pending",
+  "local_tests": {
+    "python_passed": 23,
+    "ap_shapes_passed": 2,
+    "ap_fixture_checks_passed": 6
+  }
+}

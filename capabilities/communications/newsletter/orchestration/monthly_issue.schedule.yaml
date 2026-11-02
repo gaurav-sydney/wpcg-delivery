@@ -1,0 +1,8 @@
+summary: Open the WPCG newsletter issue at 9am on the 1st of each month
+schedule: 0 0 9 1 * *
+timezone: Australia/Sydney
+script_path: f/newsletter/issue
+is_flow: true
+args:
+  tenant: wpcg
+enabled: false   # switched on at the weekend with Gaurav, after the real integration endpoint is bound
