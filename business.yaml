@@ -1,0 +1,17 @@
+# Business parent manifest. Children are domains. Checked by factory/studio/repo_tree.py.
+schema_version: '0.1'
+kind: business
+business: wpcg
+title: WPCG
+domains:
+- communications
+- content
+- directory
+- engagement
+- events
+- sponsorship
+- treasury
+design_artifacts:
+- wpcg-engagement.yaml
+- journeys.yaml
+config: config/manifest.json
