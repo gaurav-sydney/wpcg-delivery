@@ -1,0 +1,15 @@
+# Process design work package (DP-023 X6) for offer a class, WPCG (FE-106 B). Same as the X6 fixture.
+schema_version: '0.1'
+kind: process-design-work-package
+work_package: pd-wpcg-offer-a-class
+title: Offer a class, designed as a process
+business: wpcg
+vertical: not-for-profit
+capability:
+  domain: engagement
+  capability_id: offer-a-class
+journey: offer_a_class
+outcome: A proposed community class moves from submission to approved booking availability.
+acceptance:
+  - A submitted class proposal reaches the approver, and an approval makes the class bookable.
+  - A rejection notifies the proposer and makes nothing bookable.
