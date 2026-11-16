@@ -1,0 +1,24 @@
+# FE-114 thin flow (workflow-assembly Decision 3): one crossing, no retry. Build: python3 factory/workflow_factory/build_flow.py --thin <this file> [--deploy]
+thin: true
+workspace: hermes-workspace
+windmill_path: f/wpcg/content/local_guide_article_intake
+summary: WPCG Local Guide article intake to a WordPress draft (thin flow over n8n)
+description: n8n takes a local guide article request and creates a WordPress draft on WPCG's site.
+owner: n8n
+provider_flow:
+  engine: n8n
+  id: KKKqXc692vz4yFzk
+  name: WPCG Local Guide Article Intake → WordPress Draft
+second_run: creates another WordPress draft for the same article.
+inputs:
+  payload:
+    type: object
+    default: {}
+    description: what the provider flow's webhook takes, as JSON
+steps:
+- id: intake
+  kind: n8n
+  summary: 'n8n wpcg-local-guide-article-intake: create the WordPress draft'
+  webhook: wpcg-local-guide-article-intake
+  payload: flow_input.payload
+  secret_variable: u/gsagent2026/wpcg_local_guide_header

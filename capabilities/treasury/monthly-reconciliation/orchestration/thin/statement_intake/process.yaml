@@ -1,0 +1,25 @@
+# FE-114 thin flow (workflow-assembly Decision 3): one crossing, no retry. Build: python3 factory/workflow_factory/build_flow.py --thin <this file> [--deploy]
+thin: true
+workspace: hermes-workspace
+windmill_path: f/wpcg/treasury/statement_intake
+summary: 'WPCG Treasury: statement intake (thin flow over Activepieces; waits on Atlas)'
+description: Activepieces takes in bank statements from Google Drive for the treasury report. Its trigger is a Google Drive
+  event, so there is no webhook yet; Atlas adds a webhook-triggered sibling flow that calls it once it is published.
+owner: activepieces
+provider_flow:
+  engine: activepieces
+  id: laJguSpoXbo6Jygb0NIok
+  name: WPCG Treasury Report — Statement Intake (Draft)
+second_run: takes in the statements again.
+inputs:
+  payload:
+    type: object
+    default: {}
+    description: what the provider flow's webhook takes, as JSON
+steps:
+- id: intake
+  kind: activepieces
+  summary: Activepieces laJguSpoXbo6Jygb0NIok (no webhook yet)
+  payload: flow_input.payload
+  waits_on: Atlas adds a webhook-triggered sibling of Activepieces flow laJguSpoXbo6Jygb0NIok once it is published (FE-114
+    Atlas issue)

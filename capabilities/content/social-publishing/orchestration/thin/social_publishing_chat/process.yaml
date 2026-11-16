@@ -1,0 +1,24 @@
+# FE-114 thin flow (workflow-assembly Decision 3): one crossing, no retry. Build: python3 factory/workflow_factory/build_flow.py --thin <this file> [--deploy]
+thin: true
+workspace: hermes-workspace
+windmill_path: f/wpcg/content/social_publishing_chat
+summary: WPCG Social Publishing agent (thin flow over n8n; waits on Atlas)
+description: An n8n chat agent; its operation is inside the chat flow, so there is no webhook to call yet. Atlas adds a webhook
+  entry beside the chat trigger (FE-114 Atlas issue).
+owner: n8n
+provider_flow:
+  engine: n8n
+  id: flo76FbJ4MeMVkD1
+  name: WPCG Social Publishing
+second_run: runs the publishing agent again on the same message.
+inputs:
+  payload:
+    type: object
+    default: {}
+    description: what the provider flow's webhook takes, as JSON
+steps:
+- id: publish
+  kind: n8n
+  summary: n8n WPCG Social Publishing (no webhook yet)
+  payload: flow_input.payload
+  waits_on: Atlas adds a webhook entry beside the chat trigger of n8n flo76FbJ4MeMVkD1 (FE-114 Atlas issue)

@@ -1,0 +1,25 @@
+# FE-114 thin flow (workflow-assembly Decision 3): one crossing, no retry. Build: python3 factory/workflow_factory/build_flow.py --thin <this file> [--deploy]
+thin: true
+workspace: hermes-workspace
+windmill_path: f/wpcg/content/social_commit
+summary: 'WPCG Social: create the approved RobinReach draft (thin flow over n8n)'
+description: 'The operation behind the Activepieces social chat (wpcg-activepieces-human-review, r2Zt6UI1xRafGg9vC9jpJ): n8n
+  creates the approved Facebook and Instagram draft in RobinReach. payload is the approved draft as the chat sends it.'
+owner: n8n
+provider_flow:
+  engine: n8n
+  id: bqKhlX4b8PHpHO99
+  name: WPCG Social Approved Draft API
+second_run: creates another RobinReach draft.
+inputs:
+  payload:
+    type: object
+    default: {}
+    description: what the provider flow's webhook takes, as JSON
+steps:
+- id: commit
+  kind: n8n
+  summary: 'n8n wpcg-social-commit: create the approved draft in RobinReach'
+  webhook: wpcg-social-commit
+  payload: flow_input.payload
+  secret_variable: u/gsagent2026/wpcg_social_bridge_header
