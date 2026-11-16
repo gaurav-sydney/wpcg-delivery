@@ -1,10 +1,14 @@
-# Offer a class as a Windmill process (FE-106 B). Format: factory/workflow_factory/build_flow.py.
+# Offer a class as a Windmill process (FE-106 B), an ExecutableProcess (model/process.py) that the workflow factory
+# (factory/workflow_factory/build_flow.py, DP-031) turns into its flow.
 # Windmill owns the trigger, the order, the wait for the approver and the errors. n8n FRA-26 owns the Google Sheets,
 # Slack and TidyCal credentials, as three short webhook subflows (Atlas, the FE-106 Paperclip issue):
 #   wpcg-offer-a-class-record     upsert the request's row in WPCG's sheet by Unique ID; return {row}
 #   wpcg-offer-a-class-preview    post the approval preview to Slack C0BRCEN32KF with approve_url and reject_url; return {ts}
 #   wpcg-offer-a-class-provision  check, else create, the TidyCal booking type; return {booking_id, booking_url}
 # Approve resumes the run; reject cancels it (nothing is provisioned).
+process_id: offer_a_class
+domain: engagement
+outcome: A proposed community class moves from submission to approved booking availability.
 workspace: hermes-workspace
 windmill_path: f/wpcg/engagement/offer_a_class
 summary: "WPCG Offer a Class (workflow factory, FE-106)"
@@ -17,23 +21,23 @@ inputs:
   duration_minutes: {type: integer}
   max_participants: {type: integer}
 steps:
-  - id: record_submission
-    kind: n8n
+  - step_id: record_submission
+    kind: capability
+    capability: {capability_id: offer-a-class, implementation_surface: n8n, operation: wpcg-offer-a-class-record}
     summary: Record the request in WPCG's sheet as awaiting approval
-    webhook: wpcg-offer-a-class-record
     payload: "({...flow_input, request_id: 'WPCG-CLASS-' + flow_input.unique_id, status: 'AWAITING_APPROVAL', provisioning: 'NOT_STARTED'})"
-  - id: approval
-    kind: approval
+  - step_id: approval
+    kind: human
+    capability: {capability_id: offer-a-class, implementation_surface: n8n, operation: wpcg-offer-a-class-preview}
     summary: Ask the approver in Slack; the run waits here in Windmill
-    webhook: wpcg-offer-a-class-preview
     payload: "({...flow_input, request_id: 'WPCG-CLASS-' + flow_input.unique_id})"
-  - id: provision
-    kind: n8n
+  - step_id: provision
+    kind: capability
+    capability: {capability_id: offer-a-class, implementation_surface: n8n, operation: wpcg-offer-a-class-provision}
     summary: Create the TidyCal booking type (only after approval)
-    webhook: wpcg-offer-a-class-provision
     payload: "({...flow_input, request_id: 'WPCG-CLASS-' + flow_input.unique_id})"
-  - id: record_result
-    kind: n8n
+  - step_id: record_result
+    kind: capability
+    capability: {capability_id: offer-a-class, implementation_surface: n8n, operation: wpcg-offer-a-class-record}
     summary: Record PROVISIONED with the booking id and URL in the sheet
-    webhook: wpcg-offer-a-class-record
     payload: "({...flow_input, request_id: 'WPCG-CLASS-' + flow_input.unique_id, status: 'PROVISIONED', provisioning: 'DONE', booking_id: results.provision.booking_id, booking_url: results.provision.booking_url})"
