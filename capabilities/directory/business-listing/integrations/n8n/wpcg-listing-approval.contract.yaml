@@ -1,0 +1,10 @@
+# wpcg-listing-approval: WPCG's adapter for listing-approval (DP-033). Workflow generated from directorist.adapter.yaml.
+workflow_name: wpcg-listing-approval
+webhook: wpcg-listing-approval
+request: ../../../../../../../capabilities/directory/listing-management/contracts/schemas/ApprovalRequest.schema.json
+response: ../../../../../../../capabilities/directory/listing-management/contracts/schemas/ApprovalPosted.schema.json
+credentials:
+- Slack account
+- WPCG Internal Workflow Header
+effectful: true
+test_marker: FX-TEST

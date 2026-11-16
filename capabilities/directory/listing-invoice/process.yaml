@@ -1,0 +1,31 @@
+# Invoice a listing (DP-033), an ExecutableProcess generated into its Windmill flow. Ports only; bindings say who answers.
+process_id: listing_invoice
+domain: directory
+outcome: A listing's business receives an invoice it can pay online.
+workspace: hermes-workspace
+windmill_path: f/wpcg/directory/listing_invoice
+summary: "WPCG directory: invoice a listing (workflow factory, DP-033)"
+inputs:
+  listing_id: {type: integer}
+  reference: {type: string, description: "what this invoice is for, e.g. featured-2027; one invoice per listing and reference"}
+  description: {type: string}
+  amount_cents: {type: integer}
+  customer_email: {type: string}
+  customer_name: {type: string, default: ""}
+steps:
+  - step_id: current
+    kind: capability
+    capability: {capability_id: listing-management, port_operation: directory-listing.get_listing}
+    summary: Read the listing
+    payload: {set: {listing_id: flow_input.listing_id}}
+  - step_id: invoice
+    kind: capability
+    capability: {capability_id: listing-management, port_operation: invoicing.send_invoice}
+    summary: Send the invoice
+    payload:
+      set:
+        reference: {join: [wpcg-invoice-, flow_input.listing_id, "-", flow_input.reference]}
+        customer_email: flow_input.customer_email
+        customer_name: flow_input.customer_name
+        description: {join: [flow_input.description, " | ", results.current.title]}
+        amount_cents: flow_input.amount_cents

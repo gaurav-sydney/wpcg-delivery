@@ -1,0 +1,98 @@
+{
+ "connections": {
+  "Webhook": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "read",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "read": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Respond",
+      "type": "main"
+     }
+    ]
+   ]
+  }
+ },
+ "name": "wpcg-directory-get-listing",
+ "nodes": [
+  {
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "sZ3APAs45Vf6onBo",
+     "name": "WPCG Internal Workflow Header"
+    }
+   },
+   "id": "2a50504e-c868-54fe-bb49-e5a3625858a3",
+   "name": "Webhook",
+   "parameters": {
+    "authentication": "headerAuth",
+    "httpMethod": "POST",
+    "options": {},
+    "path": "wpcg-directory-get-listing",
+    "responseMode": "responseNode"
+   },
+   "position": [
+    0,
+    0
+   ],
+   "type": "n8n-nodes-base.webhook",
+   "typeVersion": 2,
+   "webhookId": "777f4551-506f-54dd-8879-76e3d9563475"
+  },
+  {
+   "credentials": {
+    "wordpressApi": {
+     "id": "swHinrCL8h9KtCsb",
+     "name": "Wordpress account"
+    }
+   },
+   "id": "a25bd8ee-c713-55d2-9042-5d0b6ab87e13",
+   "name": "read",
+   "parameters": {
+    "authentication": "predefinedCredentialType",
+    "method": "GET",
+    "nodeCredentialType": "wordpressApi",
+    "options": {
+     "timeout": 60000
+    },
+    "url": "=https://wentworthpointcommunitygroup.com.au/wp-json/directorist/v2/listings/{{ $('Webhook').first().json.body.listing_id }}?context=edit"
+   },
+   "position": [
+    240,
+    0
+   ],
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.3
+  },
+  {
+   "id": "915463b1-daeb-5eec-905f-eaea0ab69fbd",
+   "name": "Respond",
+   "parameters": {
+    "options": {},
+    "respondWith": "json",
+    "responseBody": "={{ { listing_id: $json.id, slug: $json.slug, status: $json.status, title: ($json.fields || {}).title || '',\n  email: ($json.fields || {}).email || '', date_expired: $json.date_expired || null, permalink: $json.permalink || '' } }}"
+   },
+   "position": [
+    480,
+    0
+   ],
+   "type": "n8n-nodes-base.respondToWebhook",
+   "typeVersion": 1.4
+  }
+ ],
+ "settings": {
+  "callerPolicy": "workflowsFromSameOwner",
+  "executionOrder": "v1",
+  "timezone": "Australia/Sydney"
+ }
+}

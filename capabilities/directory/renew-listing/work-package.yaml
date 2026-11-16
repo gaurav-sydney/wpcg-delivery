@@ -1,0 +1,15 @@
+# Process design work package, WPCG (DP-033).
+schema_version: '0.1'
+kind: process-design-work-package
+work_package: pd-wpcg-renew-listing
+title: Renew a listing, designed as a process
+business: wpcg
+vertical: not-for-profit
+capability:
+  domain: directory
+  capability_id: renew-listing
+journey: listing_renewal
+outcome: A listing's paid period is extended once its renewal invoice is paid.
+acceptance:
+  - The renewal is invoiced once, and the expiry moves on only after the treasurer confirms payment.
+  - No confirmation leaves the expiry unchanged.

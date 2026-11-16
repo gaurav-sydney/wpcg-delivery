@@ -1,0 +1,10 @@
+schema_version: "0.1"
+workspace: delivery
+business: wpcg
+domain: directory
+capability_id: update-listing
+title: Update a listing
+outcome: A listing's details change only after the committee approves the change.
+status: REFINED
+runtime_evidence_state: UNAVAILABLE
+# The process is process.yaml, generated into its Windmill flow by factory/workflow_factory/build_flow.py (DP-033).

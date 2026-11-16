@@ -1,0 +1,64 @@
+# Renew a listing (DP-033), an ExecutableProcess generated into its Windmill flow. Ports only; bindings say who answers.
+process_id: renew_listing
+domain: directory
+outcome: A listing's paid period is extended once its renewal invoice is paid.
+workspace: hermes-workspace
+windmill_path: f/wpcg/directory/renew_listing
+summary: "WPCG directory: renew a listing (workflow factory, DP-033)"
+inputs:
+  listing_id: {type: integer}
+  renewal_ref: {type: string, description: "the renewal period, e.g. 2027; one invoice per listing and period"}
+  renewal_fee_cents: {type: integer}
+  customer_email: {type: string}
+  customer_name: {type: string, default: ""}
+  months: {type: integer, default: 12}
+steps:
+  - step_id: current
+    kind: capability
+    capability: {capability_id: listing-management, port_operation: directory-listing.get_listing}
+    summary: Read the listing
+    payload: {set: {listing_id: flow_input.listing_id}}
+  - step_id: invoice
+    kind: capability
+    capability: {capability_id: listing-management, port_operation: invoicing.send_invoice}
+    summary: Send the renewal invoice
+    payload:
+      set:
+        reference: {join: [wpcg-renewal-, flow_input.listing_id, "-", flow_input.renewal_ref]}
+        customer_email: flow_input.customer_email
+        customer_name: flow_input.customer_name
+        description: {join: ["WPCG directory listing renewal: ", results.current.title]}
+        amount_cents: flow_input.renewal_fee_cents
+  - step_id: payment
+    kind: human
+    capability: {capability_id: listing-management, port_operation: approval.request}
+    summary: The treasurer confirms payment; the run waits here (up to 30 days)
+    continue_on_disapproval: true
+    timeout_seconds: 2592000
+    payload:
+      set:
+        request_id: {join: [WPCG-RENEWAL-, flow_input.listing_id, "-", flow_input.renewal_ref]}
+        kind: renewal payment
+        title: results.current.title
+        summary: {join: ["Invoice ", results.invoice.invoice_id, ": ", results.invoice.hosted_url, " | approve once it is paid"]}
+  - step_id: decide
+    kind: decision
+    summary: Paid extends the listing; not paid or no answer leaves it to expire
+    branches:
+      - summary: not paid
+        when: {resume.error.name: SuspendedDisapproved}
+        steps: []
+      - summary: no answer in time
+        when: {resume.error.name: SuspendedTimedOut}
+        steps: []
+    otherwise:
+      - step_id: extend
+        kind: capability
+        capability: {capability_id: listing-management, port_operation: directory-listing.extend_listing}
+        summary: Extend the expiry from its current date, or today if it has passed
+        payload: {set: {listing_id: flow_input.listing_id, months: flow_input.months}}
+      - step_id: show
+        kind: capability
+        capability: {capability_id: listing-management, port_operation: directory-listing.set_visibility}
+        summary: Make sure the listing is public
+        payload: {set: {listing_id: flow_input.listing_id, visible: true}}

@@ -1,0 +1,21 @@
+{
+ "request": {
+  "external_ref": "fx-test-orange-painting",
+  "title": "FX-TEST Orange Painting",
+  "email": "fx-test@example.org",
+  "months": 12
+ },
+ "expect": {
+  "status": "private"
+ },
+ "response": {
+  "listing_id": 4321,
+  "slug": "fx-test-orange-painting",
+  "status": "private",
+  "title": "FX-TEST Orange Painting",
+  "email": "fx-test@example.org",
+  "date_expired": "2027-11-16T10:00:00",
+  "permalink": "",
+  "created": true
+ }
+}

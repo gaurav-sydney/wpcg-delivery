@@ -1,0 +1,100 @@
+# WPCG's adapters for the listing-management ports (DP-033): Directorist on the WPCG WordPress site, through n8n,
+# which holds the WordPress credential ("Wordpress account", the one the Local Guide intake already uses).
+# Generated into <name>.workflow.json by factory/n8n/rest_adapter.py; deployed by factory/n8n/tools/process.py.
+# Routes: apis/directorist/routes.json (captured from the site's public REST index, 16 Nov 2026).
+adapter_id: wpcg-directorist
+provider: directorist
+base_url: https://wentworthpointcommunitygroup.com.au/wp-json
+credential: {type: wordpressApi, id: swHinrCL8h9KtCsb, name: Wordpress account}
+slack_credential: {type: slackApi, id: JOceDZMgVXaiHD97, name: Slack account}
+webhook_auth: {type: httpHeaderAuth, id: sZ3APAs45Vf6onBo, name: WPCG Internal Workflow Header}
+workflows:
+  - name: wpcg-directory-create-listing
+    operation: directory-listing.create_listing
+    calls:
+      - id: find
+        url: "{base}/wp/v2/at_biz_dir?slug={{ B.external_ref }}&status=publish,private,draft,pending&context=edit&_fields=id,slug,status,link"
+        always_output: true
+        return_if: "!!$json.id"
+        returns: "{ listing_id: $json.id, slug: $json.slug, status: $json.status, permalink: $json.link || '', created: false }"
+      - id: create
+        method: POST
+        url: "{base}/directorist/v2/listings"
+        body: >-
+          { slug: B.external_ref, directory: 3,
+            date_expired: $now.plus({ months: B.months || 12 }).toFormat("yyyy-MM-dd'T'HH:mm:ss"),
+            fields: { title: B.title, description: B.description || '', email: B.email || '', phone: B.phone || '',
+                      website: B.website || '', address: B.address || '', categories: B.category_id ? [B.category_id] : [] } }
+      - id: hide
+        method: POST
+        url: "{base}/directorist/v1/listings/{{ R.create.id }}/update-status"
+        body: "{ status: 'private' }"
+    respond: >-
+      { listing_id: R.create.id, slug: R.create.slug, status: 'private', title: B.title, email: B.email || '',
+        date_expired: R.create.date_expired || null, permalink: R.create.permalink || '', created: true }
+
+  - name: wpcg-directory-get-listing
+    operation: directory-listing.get_listing
+    calls:
+      - id: read
+        url: "{base}/directorist/v2/listings/{{ B.listing_id }}?context=edit"
+    respond: >-
+      { listing_id: $json.id, slug: $json.slug, status: $json.status, title: ($json.fields || {}).title || '',
+        email: ($json.fields || {}).email || '', date_expired: $json.date_expired || null, permalink: $json.permalink || '' }
+
+  - name: wpcg-directory-update-listing
+    operation: directory-listing.update_listing
+    calls:
+      - id: update
+        method: PATCH
+        url: "{base}/directorist/v2/listings/{{ B.listing_id }}"
+        body: >-
+          { fields: Object.fromEntries(Object.entries({ title: B.title, description: B.description, email: B.email,
+            phone: B.phone, website: B.website, address: B.address }).filter(([k, v]) => v)) }
+      - id: read
+        url: "{base}/directorist/v2/listings/{{ B.listing_id }}?context=edit"
+    respond: >-
+      { listing_id: $json.id, slug: $json.slug, status: $json.status, title: ($json.fields || {}).title || '',
+        email: ($json.fields || {}).email || '', date_expired: $json.date_expired || null, permalink: $json.permalink || '' }
+
+  - name: wpcg-directory-set-visibility
+    operation: directory-listing.set_visibility
+    calls:
+      - id: status
+        method: POST
+        url: "{base}/directorist/v1/listings/{{ B.listing_id }}/update-status"
+        body: "{ status: B.visible ? 'publish' : 'private' }"
+      - id: read
+        url: "{base}/directorist/v2/listings/{{ B.listing_id }}?context=edit"
+    respond: >-
+      { listing_id: $json.id, slug: $json.slug, status: $json.status, title: ($json.fields || {}).title || '',
+        email: ($json.fields || {}).email || '', date_expired: $json.date_expired || null, permalink: $json.permalink || '' }
+
+  - name: wpcg-directory-extend-listing
+    operation: directory-listing.extend_listing
+    calls:
+      - id: current
+        url: "{base}/directorist/v2/listings/{{ B.listing_id }}?context=edit"
+      - id: extend
+        method: PATCH
+        url: "{base}/directorist/v2/listings/{{ B.listing_id }}"
+        body: >-
+          { date_expired: DateTime.max(DateTime.fromISO(R.current.date_expired || $now.toISO()), $now)
+              .plus({ months: B.months }).toFormat("yyyy-MM-dd'T'HH:mm:ss") }
+      - id: read
+        url: "{base}/directorist/v2/listings/{{ B.listing_id }}?context=edit"
+    respond: >-
+      { listing_id: $json.id, slug: $json.slug, status: $json.status, title: ($json.fields || {}).title || '',
+        email: ($json.fields || {}).email || '', date_expired: $json.date_expired || null, permalink: $json.permalink || '' }
+
+  - name: wpcg-listing-approval
+    operation: approval.request
+    calls:
+      - id: post
+        kind: slack
+        channel: C0BRCEN32KF
+        text: >-
+          '*:clipboard: WPCG directory: ' + B.kind + '*\n*Request:* ' + B.request_id + '\n*' + B.title + '*\n' +
+          (B.summary || '') + '\n\n*Review and decide:* ' + (B.approval_page || B.approve_url) +
+          '\n\nOpening the link changes nothing; the page needs a button press.'
+    respond: "{ posted: true, ts: String($json.ts || ($json.message || {}).ts || '') }"

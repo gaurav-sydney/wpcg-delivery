@@ -1,0 +1,10 @@
+schema_version: "0.1"
+workspace: delivery
+business: wpcg
+domain: directory
+capability_id: renew-listing
+title: Renew a listing
+outcome: A listing's paid period is extended once its renewal invoice is paid.
+status: REFINED
+runtime_evidence_state: UNAVAILABLE
+# The process is process.yaml, generated into its Windmill flow by factory/workflow_factory/build_flow.py (DP-033).

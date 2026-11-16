@@ -1,0 +1,16 @@
+# Process design work package for adding a listing, WPCG (DP-033).
+schema_version: '0.1'
+kind: process-design-work-package
+work_package: pd-wpcg-add-listing
+title: Add a directory listing, designed as a process
+business: wpcg
+vertical: not-for-profit
+capability:
+  domain: directory
+  capability_id: business-listing
+journey: business_listing
+outcome: A local business's submission becomes a published directory listing, invoiced, once the committee approves.
+acceptance:
+  - An approved submission is published and invoiced once.
+  - A rejected submission stays hidden and is not invoiced.
+  - A free listing is published and not invoiced.

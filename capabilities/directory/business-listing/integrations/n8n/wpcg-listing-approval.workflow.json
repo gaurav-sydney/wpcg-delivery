@@ -1,0 +1,100 @@
+{
+ "connections": {
+  "Webhook": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "post",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "post": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Respond",
+      "type": "main"
+     }
+    ]
+   ]
+  }
+ },
+ "name": "wpcg-listing-approval",
+ "nodes": [
+  {
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "sZ3APAs45Vf6onBo",
+     "name": "WPCG Internal Workflow Header"
+    }
+   },
+   "id": "f4c1bed4-c6c7-5ea2-b6d1-882c7e7a2ebb",
+   "name": "Webhook",
+   "parameters": {
+    "authentication": "headerAuth",
+    "httpMethod": "POST",
+    "options": {},
+    "path": "wpcg-listing-approval",
+    "responseMode": "responseNode"
+   },
+   "position": [
+    0,
+    0
+   ],
+   "type": "n8n-nodes-base.webhook",
+   "typeVersion": 2,
+   "webhookId": "0cfe4688-35ea-5293-8dff-32d33730b337"
+  },
+  {
+   "credentials": {
+    "slackApi": {
+     "id": "JOceDZMgVXaiHD97",
+     "name": "Slack account"
+    }
+   },
+   "id": "a4d9c5a8-1e6a-572a-93e5-76ec72b75368",
+   "name": "post",
+   "parameters": {
+    "channelId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "C0BRCEN32KF"
+    },
+    "otherOptions": {},
+    "select": "channel",
+    "text": "={{ '*:clipboard: WPCG directory: ' + $('Webhook').first().json.body.kind + '*\\n*Request:* ' + $('Webhook').first().json.body.request_id + '\\n*' + $('Webhook').first().json.body.title + '*\\n' + ($('Webhook').first().json.body.summary || '') + '\\n\\n*Review and decide:* ' + ($('Webhook').first().json.body.approval_page || $('Webhook').first().json.body.approve_url) + '\\n\\nOpening the link changes nothing; the page needs a button press.' }}"
+   },
+   "position": [
+    240,
+    0
+   ],
+   "type": "n8n-nodes-base.slack",
+   "typeVersion": 2.4,
+   "webhookId": "a4d9c5a8-1e6a-572a-93e5-76ec72b75368"
+  },
+  {
+   "id": "27fd6d93-ae14-51c3-b700-1dc4ca7059b8",
+   "name": "Respond",
+   "parameters": {
+    "options": {},
+    "respondWith": "json",
+    "responseBody": "={{ { posted: true, ts: String($json.ts || ($json.message || {}).ts || '') } }}"
+   },
+   "position": [
+    480,
+    0
+   ],
+   "type": "n8n-nodes-base.respondToWebhook",
+   "typeVersion": 1.4
+  }
+ ],
+ "settings": {
+  "callerPolicy": "workflowsFromSameOwner",
+  "executionOrder": "v1",
+  "timezone": "Australia/Sydney"
+ }
+}

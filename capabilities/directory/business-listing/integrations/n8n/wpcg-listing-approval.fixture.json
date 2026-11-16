@@ -1,0 +1,16 @@
+{
+ "request": {
+  "request_id": "WPCG-LISTING-FX-TEST",
+  "kind": "new listing",
+  "title": "FX-TEST probe",
+  "summary": "DP-033 probe, please ignore",
+  "approval_page": "https://example.org/fx-test"
+ },
+ "expect": {
+  "posted": true
+ },
+ "response": {
+  "posted": true,
+  "ts": "1.2"
+ }
+}
