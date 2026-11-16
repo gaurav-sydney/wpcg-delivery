@@ -5,7 +5,8 @@
 #   wpcg-offer-a-class-record     upsert the request's row in WPCG's sheet by Unique ID; return {row}
 #   wpcg-offer-a-class-preview    post the approval preview to Slack C0BRCEN32KF with approve_url and reject_url; return {ts}
 #   wpcg-offer-a-class-provision  check, else create, the TidyCal booking type; return {booking_id, booking_url}
-# Approve resumes the run; reject cancels it (nothing is provisioned).
+# Approve goes on to provision. Reject records REJECTED and provisions nothing (DP-031 S3; telling the proposer is an n8n
+# change for Atlas). No answer in time ends the run with nothing provisioned or recorded, as before.
 process_id: offer_a_class
 domain: engagement
 outcome: A proposed community class moves from submission to approved booking availability.
@@ -32,25 +33,44 @@ steps:
     kind: human
     capability: {capability_id: offer-a-class, implementation_surface: n8n, operation: wpcg-offer-a-class-preview}
     summary: Ask the approver in Slack; the run waits here in Windmill
+    continue_on_disapproval: true
     payload:
       from: flow_input
       set: {request_id: {join: [WPCG-CLASS-, flow_input.unique_id]}}
-  - step_id: provision
-    kind: capability
-    capability: {capability_id: offer-a-class, implementation_surface: n8n, operation: wpcg-offer-a-class-provision}
-    summary: Create the TidyCal booking type (only after approval)
-    payload:
-      from: flow_input
-      set: {request_id: {join: [WPCG-CLASS-, flow_input.unique_id]}}
-  - step_id: record_result
-    kind: capability
-    capability: {capability_id: offer-a-class, implementation_surface: n8n, operation: wpcg-offer-a-class-record}
-    summary: Record PROVISIONED with the booking id and URL in the sheet
-    payload:
-      from: flow_input
-      set:
-        request_id: {join: [WPCG-CLASS-, flow_input.unique_id]}
-        status: PROVISIONED
-        provisioning: DONE
-        booking_id: results.provision.booking_id
-        booking_url: results.provision.booking_url
+  - step_id: decide
+    kind: decision
+    summary: Approved goes on to provision; rejected records REJECTED; no answer in time ends the run
+    branches:
+      - summary: rejected
+        when: {resume.error.name: SuspendedDisapproved}
+        steps:
+          - step_id: record_rejection
+            kind: capability
+            capability: {capability_id: offer-a-class, implementation_surface: n8n, operation: wpcg-offer-a-class-record}
+            summary: Record REJECTED in the sheet; nothing is provisioned
+            payload:
+              from: flow_input
+              set: {request_id: {join: [WPCG-CLASS-, flow_input.unique_id]}, status: REJECTED, provisioning: NOT_STARTED}
+      - summary: no answer in time
+        when: {resume.error.name: SuspendedTimedOut}
+        steps: []
+    otherwise:
+      - step_id: provision
+        kind: capability
+        capability: {capability_id: offer-a-class, implementation_surface: n8n, operation: wpcg-offer-a-class-provision}
+        summary: Create the TidyCal booking type (only after approval)
+        payload:
+          from: flow_input
+          set: {request_id: {join: [WPCG-CLASS-, flow_input.unique_id]}}
+      - step_id: record_result
+        kind: capability
+        capability: {capability_id: offer-a-class, implementation_surface: n8n, operation: wpcg-offer-a-class-record}
+        summary: Record PROVISIONED with the booking id and URL in the sheet
+        payload:
+          from: flow_input
+          set:
+            request_id: {join: [WPCG-CLASS-, flow_input.unique_id]}
+            status: PROVISIONED
+            provisioning: DONE
+            booking_id: results.provision.booking_id
+            booking_url: results.provision.booking_url
