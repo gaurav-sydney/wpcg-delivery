@@ -1,0 +1,43 @@
+# WPCG staging environment bindings. DOCUMENTED — credential_refs name secrets; no values here.
+# Aligns with the in-flight listing-management work (handoffs/verify-listing-management-staging.md): staging only,
+# Slack to a test channel, Stripe in test mode. Mirrors the WordPress-site-factory EnvironmentBinding shape.
+schema_version: "0.1"
+kind: site-environment-bindings
+business: wpcg
+bindings:
+  - environment_id: staging
+    system_id: wpcg-wordpress
+    kind: wordpress-site
+    role: executor
+    access_requirement: required
+    credential_refs:
+      - {store: hermes-profile, reference: WP_WPCG_STAGING_APP_PASSWORD, resolver_kind: runtime-env, environment: staging, role: executor}
+    state: DOCUMENTED
+    settings:
+      site_url: https://<wpcg-staging-host>
+      directorist_base: https://<wpcg-staging-host>/wp-json
+      executor: philip
+      mutation_authority: staging listings and dummy data only; never the live site
+    invalidators: [host, Directorist field names, or executor change]
+  - environment_id: staging
+    system_id: wpcg-slack
+    kind: slack
+    role: notifier
+    access_requirement: required
+    credential_refs:
+      - {store: hermes-profile, reference: SLACK_APPROVAL_WEBHOOK, resolver_kind: runtime-env, environment: staging, role: notifier}
+    state: DOCUMENTED
+    settings:
+      channel: "#<test-approval-channel>"
+    invalidators: [channel or token change]
+  - environment_id: staging
+    system_id: wpcg-stripe
+    kind: stripe
+    role: billing
+    access_requirement: optional
+    credential_refs:
+      - {store: hermes-profile, reference: STRIPE_TEST_KEY, resolver_kind: runtime-env, environment: staging, role: billing}
+    state: DOCUMENTED
+    settings:
+      mode: test
+    invalidators: [key or mode change]

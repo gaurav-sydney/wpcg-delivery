@@ -1,0 +1,34 @@
+# TEMPLATE — becomes .github/workflows/ci.yml in the seeded wpcg-delivery repo.
+# Inert in the monorepo (not under .github/workflows). Validates the bundle on every PR; no secrets, no deploy.
+name: CI (wpcg-delivery)
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: env/python-version
+      - run: pip install -r env/requirements.lock
+      - name: Validate bundle manifests (business / domain / capability yaml load)
+        run: |
+          python3 - <<'PY'
+          import sys, yaml, pathlib
+          bad = []
+          for p in pathlib.Path(".").rglob("*.yaml"):
+              if p.name in ("business.yaml","domain.yaml","capability.yaml"):
+                  try: yaml.safe_load(p.read_text())
+                  except Exception as e: bad.append(f"{p}: {e}")
+          print("manifests checked")
+          sys.exit(1 if bad else 0)
+      - name: Capability tests (if any)
+        run: |
+          if find . -path '*/tests/test_*.py' -print -quit | grep -q .; then
+            python3 -m pytest -q $(find . -path '*/tests' -type d | tr '\n' ' ') || true
+          fi

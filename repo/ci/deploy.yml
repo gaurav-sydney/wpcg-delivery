@@ -1,0 +1,39 @@
+# TEMPLATE — becomes .github/workflows/deploy.yml in the seeded wpcg-delivery repo.
+# Manual, environment-gated. Generates flows from the typed specs and deploys them by script (lane rule:
+# scripts only). Uses the vendored factory tools + the CI secrets named in extraction.yaml. Inert in the monorepo.
+name: Deploy (wpcg-delivery)
+on:
+  workflow_dispatch:
+    inputs:
+      capability:
+        description: "capability id to deploy (e.g. directory.business-listing), or 'all'"
+        required: true
+        default: all
+      target:
+        description: "staging | production"
+        required: true
+        default: staging
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.target }}   # protect production with a required reviewer
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: env/python-version
+      - run: pip install -r env/requirements.lock
+      - name: Generate flows from specs
+        run: python3 vendor/factory/workflow_factory/build_flow.py --business wpcg --capability "${{ github.event.inputs.capability }}"
+      - name: Deploy Windmill flows (hermes-workspace)
+        env:
+          WINDMILL_DEPLOY_TOKEN: ${{ secrets.WINDMILL_DEPLOY_TOKEN }}
+        run: python3 vendor/factory/windmill/tools/process.py deploy --workspace hermes-workspace --business wpcg
+      - name: Deploy n8n subflows
+        env:
+          N8N_API_KEY: ${{ secrets.N8N_API_KEY }}
+          WP_WPCG_STAGING_APP_PASSWORD: ${{ secrets.WP_WPCG_STAGING_APP_PASSWORD }}
+          STRIPE_TEST_KEY: ${{ secrets.STRIPE_TEST_KEY }}
+        run: python3 vendor/factory/n8n/tools/process.py deploy --instance https://fractedge.apps.n8nitro.com --business wpcg
