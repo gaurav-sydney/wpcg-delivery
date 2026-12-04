@@ -1,0 +1,10 @@
+schema_version: "0.1"
+workspace: delivery
+business: wpcg
+domain: directory
+capability_id: listing-invoice
+title: Invoice a listing
+outcome: A listing's business receives an invoice it can pay online.
+status: REFINED
+runtime_evidence_state: UNAVAILABLE
+# The process is process.yaml, generated into its Windmill flow by factory/workflow_factory/build_flow.py (DP-033).

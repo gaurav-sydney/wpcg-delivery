@@ -1,0 +1,173 @@
+{
+ "connections": {
+  "Webhook": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "current",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "current": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "extend",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "extend": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "read",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "read": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Respond",
+      "type": "main"
+     }
+    ]
+   ]
+  }
+ },
+ "name": "wpcg-directory-extend-listing",
+ "nodes": [
+  {
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "sZ3APAs45Vf6onBo",
+     "name": "WPCG Internal Workflow Header"
+    }
+   },
+   "id": "954149cc-067e-55cf-9274-a5499d6e625f",
+   "name": "Webhook",
+   "parameters": {
+    "authentication": "headerAuth",
+    "httpMethod": "POST",
+    "options": {},
+    "path": "wpcg-directory-extend-listing",
+    "responseMode": "responseNode"
+   },
+   "position": [
+    0,
+    0
+   ],
+   "type": "n8n-nodes-base.webhook",
+   "typeVersion": 2,
+   "webhookId": "8e5a0609-0062-5185-8376-3b693e615503"
+  },
+  {
+   "credentials": {
+    "wordpressApi": {
+     "id": "swHinrCL8h9KtCsb",
+     "name": "Wordpress account"
+    }
+   },
+   "id": "66005c4c-4939-559d-b206-b5da03c568bc",
+   "name": "current",
+   "parameters": {
+    "authentication": "predefinedCredentialType",
+    "method": "GET",
+    "nodeCredentialType": "wordpressApi",
+    "options": {
+     "timeout": 60000
+    },
+    "url": "=https://wentworthpointcommunitygroup.com.au/wp-json/directorist/v2/listings/{{ $('Webhook').first().json.body.listing_id }}?context=edit"
+   },
+   "position": [
+    240,
+    0
+   ],
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.3
+  },
+  {
+   "credentials": {
+    "wordpressApi": {
+     "id": "swHinrCL8h9KtCsb",
+     "name": "Wordpress account"
+    }
+   },
+   "id": "84aa0a76-b4c0-54b5-9b2d-4e5fd8accca7",
+   "name": "extend",
+   "parameters": {
+    "authentication": "predefinedCredentialType",
+    "jsonBody": "={{ { date_expired: DateTime.max(DateTime.fromISO($('current').first().json.date_expired || $now.toISO()), $now)\n    .plus({ months: $('Webhook').first().json.body.months }).toFormat(\"yyyy-MM-dd'T'HH:mm:ss\") } }}",
+    "method": "PATCH",
+    "nodeCredentialType": "wordpressApi",
+    "options": {
+     "timeout": 60000
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "url": "=https://wentworthpointcommunitygroup.com.au/wp-json/directorist/v2/listings/{{ $('Webhook').first().json.body.listing_id }}"
+   },
+   "position": [
+    480,
+    0
+   ],
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.3
+  },
+  {
+   "credentials": {
+    "wordpressApi": {
+     "id": "swHinrCL8h9KtCsb",
+     "name": "Wordpress account"
+    }
+   },
+   "id": "188a2b3f-d692-5ebd-aa92-f6e890b47328",
+   "name": "read",
+   "parameters": {
+    "authentication": "predefinedCredentialType",
+    "method": "GET",
+    "nodeCredentialType": "wordpressApi",
+    "options": {
+     "timeout": 60000
+    },
+    "url": "=https://wentworthpointcommunitygroup.com.au/wp-json/directorist/v2/listings/{{ $('Webhook').first().json.body.listing_id }}?context=edit"
+   },
+   "position": [
+    720,
+    0
+   ],
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.3
+  },
+  {
+   "id": "789cbfa5-7ebb-579e-b6ad-c812c6443b93",
+   "name": "Respond",
+   "parameters": {
+    "options": {},
+    "respondWith": "json",
+    "responseBody": "={{ { listing_id: $json.id, slug: $json.slug, status: $json.status, title: ($json.fields || {}).title || '',\n  email: ($json.fields || {}).email || '', date_expired: $json.date_expired || null, permalink: $json.permalink || '' } }}"
+   },
+   "position": [
+    960,
+    0
+   ],
+   "type": "n8n-nodes-base.respondToWebhook",
+   "typeVersion": 1.4
+  }
+ ],
+ "settings": {
+  "callerPolicy": "workflowsFromSameOwner",
+  "executionOrder": "v1",
+  "timezone": "Australia/Sydney"
+ }
+}

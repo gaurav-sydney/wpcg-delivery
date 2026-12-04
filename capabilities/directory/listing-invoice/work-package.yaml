@@ -1,0 +1,14 @@
+# Process design work package, WPCG (DP-033).
+schema_version: '0.1'
+kind: process-design-work-package
+work_package: pd-wpcg-listing-invoice
+title: Invoice a listing, designed as a process
+business: wpcg
+vertical: not-for-profit
+capability:
+  domain: directory
+  capability_id: listing-invoice
+journey: listing_invoice
+outcome: A listing's business receives an invoice it can pay online.
+acceptance:
+  - One invoice per reference, whatever the number of runs.

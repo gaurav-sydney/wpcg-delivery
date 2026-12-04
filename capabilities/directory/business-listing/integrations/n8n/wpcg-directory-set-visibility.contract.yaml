@@ -1,0 +1,11 @@
+# wpcg-directory-set-visibility: WPCG's adapter for directory-set-visibility (DP-033). Workflow generated from directorist.adapter.yaml.
+workflow_name: wpcg-directory-set-visibility
+webhook: wpcg-directory-set-visibility
+request: ../../../../../../../capabilities/directory/listing-management/contracts/schemas/SetVisibilityInput.schema.json
+response: ../../../../../../../capabilities/directory/listing-management/contracts/schemas/Listing.schema.json
+credentials:
+- WPCG Internal Workflow Header
+- Wordpress account
+effectful: true
+test_marker: fx-test
+live_probe: false

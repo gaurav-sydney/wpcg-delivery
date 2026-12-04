@@ -1,0 +1,18 @@
+{
+ "request": {
+  "listing_id": 4321,
+  "title": "FX-TEST Orange Painting Co"
+ },
+ "expect": {
+  "title": "FX-TEST Orange Painting Co"
+ },
+ "response": {
+  "listing_id": 4321,
+  "slug": "fx-test-orange-painting",
+  "status": "private",
+  "title": "FX-TEST Orange Painting Co",
+  "email": "fx-test@example.org",
+  "date_expired": "2027-11-16T10:00:00",
+  "permalink": ""
+ }
+}

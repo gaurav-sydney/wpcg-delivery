@@ -1,0 +1,11 @@
+# wpcg-directory-update-listing: WPCG's adapter for directory-update-listing (DP-033). Workflow generated from directorist.adapter.yaml.
+workflow_name: wpcg-directory-update-listing
+webhook: wpcg-directory-update-listing
+request: ../../../../../../../capabilities/directory/listing-management/contracts/schemas/UpdateListingInput.schema.json
+response: ../../../../../../../capabilities/directory/listing-management/contracts/schemas/Listing.schema.json
+credentials:
+- WPCG Internal Workflow Header
+- Wordpress account
+effectful: true
+test_marker: fx-test
+live_probe: false

@@ -1,0 +1,87 @@
+# Add a listing (DP-033), an ExecutableProcess (model/process.py) the workflow factory turns into its Windmill flow.
+# Steps name port operations (listing-management ports); delivery/wpcg/bindings/<workspace>.yaml says who answers.
+# Windmill owns the order, the wait for the committee and the branches; the adapters own Directorist and Stripe.
+process_id: add_listing
+domain: directory
+outcome: A local business's submission becomes a published directory listing, invoiced, once the committee approves.
+workspace: hermes-workspace
+windmill_path: f/wpcg/directory/add_listing
+summary: "WPCG directory: add a listing (workflow factory, DP-033)"
+inputs:
+  submission_id: {type: string, description: "lowercase, letters, digits and hyphens; the listing is wpcg-listing-<submission_id>"}
+  business_name: {type: string}
+  email: {type: string}
+  description: {type: string, default: ""}
+  phone: {type: string, default: ""}
+  website: {type: string, default: ""}
+  address: {type: string, default: ""}
+  category_id: {type: integer, default: 0, description: "Directorist category id; 0 for none"}
+  annual_fee_cents: {type: integer, description: "the first year's fee in cents, e.g. 9900"}
+  send_invoice: {type: string, enum: ["yes", "no"], default: "yes", description: "no for a free listing"}
+steps:
+  - step_id: create_listing
+    kind: capability
+    capability: {capability_id: listing-management, port_operation: directory-listing.create_listing}
+    summary: Create the listing, hidden, expiring in 12 months (an existing one is reused)
+    payload:
+      set:
+        external_ref: {join: [wpcg-listing-, flow_input.submission_id]}
+        title: flow_input.business_name
+        description: flow_input.description
+        email: flow_input.email
+        phone: flow_input.phone
+        website: flow_input.website
+        address: flow_input.address
+        category_id: flow_input.category_id
+        months: 12
+  - step_id: approval
+    kind: human
+    capability: {capability_id: listing-management, port_operation: approval.request}
+    summary: Ask the committee in Slack; the run waits here in Windmill
+    continue_on_disapproval: true
+    payload:
+      set:
+        request_id: {join: [WPCG-LISTING-, flow_input.submission_id]}
+        kind: new listing
+        title: flow_input.business_name
+        summary: {join: [flow_input.email, " | ", flow_input.website, " | ", flow_input.description]}
+  - step_id: decide
+    kind: decision
+    summary: Approved publishes and invoices; rejected keeps it hidden; no answer in time ends the run
+    branches:
+      - summary: rejected
+        when: {resume.error.name: SuspendedDisapproved}
+        steps:
+          - step_id: keep_hidden
+            kind: capability
+            capability: {capability_id: listing-management, port_operation: directory-listing.set_visibility}
+            summary: Keep the listing hidden
+            payload: {set: {listing_id: results.create_listing.listing_id, visible: false}}
+      - summary: no answer in time
+        when: {resume.error.name: SuspendedTimedOut}
+        steps: []
+    otherwise:
+      - step_id: publish
+        kind: capability
+        capability: {capability_id: listing-management, port_operation: directory-listing.set_visibility}
+        summary: Publish the listing
+        payload: {set: {listing_id: results.create_listing.listing_id, visible: true}}
+      - step_id: invoice_or_not
+        kind: decision
+        summary: A free listing sends no invoice
+        branches:
+          - summary: free listing
+            when: {flow_input.send_invoice: "no"}
+            steps: []
+        otherwise:
+          - step_id: invoice
+            kind: capability
+            capability: {capability_id: listing-management, port_operation: invoicing.send_invoice}
+            summary: Send the first year's invoice
+            payload:
+              set:
+                reference: {join: [wpcg-listing-, flow_input.submission_id, -year-1]}
+                customer_email: flow_input.email
+                customer_name: flow_input.business_name
+                description: {join: ["WPCG directory listing, 12 months: ", flow_input.business_name]}
+                amount_cents: flow_input.annual_fee_cents

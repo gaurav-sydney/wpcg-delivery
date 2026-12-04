@@ -1,0 +1,244 @@
+{
+ "connections": {
+  "Webhook": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "find",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "create": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "hide",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "find": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "find returns early",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "find returns early": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Respond find",
+      "type": "main"
+     }
+    ],
+    [
+     {
+      "index": 0,
+      "node": "create",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "hide": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Respond",
+      "type": "main"
+     }
+    ]
+   ]
+  }
+ },
+ "name": "wpcg-directory-create-listing",
+ "nodes": [
+  {
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "sZ3APAs45Vf6onBo",
+     "name": "WPCG Internal Workflow Header"
+    }
+   },
+   "id": "d5193fd5-eee6-5ccb-9508-9aa0f6df10ca",
+   "name": "Webhook",
+   "parameters": {
+    "authentication": "headerAuth",
+    "httpMethod": "POST",
+    "options": {},
+    "path": "wpcg-directory-create-listing",
+    "responseMode": "responseNode"
+   },
+   "position": [
+    0,
+    0
+   ],
+   "type": "n8n-nodes-base.webhook",
+   "typeVersion": 2,
+   "webhookId": "961eacb0-8aa9-5d12-b8a9-e08ef8e2387f"
+  },
+  {
+   "alwaysOutputData": true,
+   "credentials": {
+    "wordpressApi": {
+     "id": "swHinrCL8h9KtCsb",
+     "name": "Wordpress account"
+    }
+   },
+   "id": "78d80005-2fca-5fba-883b-3ca9cd348cd6",
+   "name": "find",
+   "parameters": {
+    "authentication": "predefinedCredentialType",
+    "method": "GET",
+    "nodeCredentialType": "wordpressApi",
+    "options": {
+     "timeout": 60000
+    },
+    "url": "=https://wentworthpointcommunitygroup.com.au/wp-json/wp/v2/at_biz_dir?slug={{ $('Webhook').first().json.body.external_ref }}&status=publish,private,draft,pending&context=edit&_fields=id,slug,status,link"
+   },
+   "position": [
+    240,
+    0
+   ],
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.3
+  },
+  {
+   "id": "3c760be6-93d3-5d45-9ba3-b5372e0948ae",
+   "name": "find returns early",
+   "parameters": {
+    "conditions": {
+     "combinator": "and",
+     "conditions": [
+      {
+       "id": "8582e159-4da0-50a9-b815-7131b8cf84a2",
+       "leftValue": "={{ !!$json.id }}",
+       "operator": {
+        "operation": "true",
+        "singleValue": true,
+        "type": "boolean"
+       },
+       "rightValue": ""
+      }
+     ],
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     }
+    },
+    "options": {}
+   },
+   "position": [
+    480,
+    0
+   ],
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2
+  },
+  {
+   "id": "e91fedad-b8e9-5766-b077-24d5d4542aa0",
+   "name": "Respond find",
+   "parameters": {
+    "options": {},
+    "respondWith": "json",
+    "responseBody": "={{ { listing_id: $json.id, slug: $json.slug, status: $json.status, permalink: $json.link || '', created: false } }}"
+   },
+   "position": [
+    720,
+    0
+   ],
+   "type": "n8n-nodes-base.respondToWebhook",
+   "typeVersion": 1.4
+  },
+  {
+   "credentials": {
+    "wordpressApi": {
+     "id": "swHinrCL8h9KtCsb",
+     "name": "Wordpress account"
+    }
+   },
+   "id": "60a2512c-f22d-593c-8f31-7f8933b07543",
+   "name": "create",
+   "parameters": {
+    "authentication": "predefinedCredentialType",
+    "jsonBody": "={{ { slug: $('Webhook').first().json.body.external_ref, directory: 3,\n  date_expired: $now.plus({ months: $('Webhook').first().json.body.months || 12 }).toFormat(\"yyyy-MM-dd'T'HH:mm:ss\"),\n  fields: { title: $('Webhook').first().json.body.title, description: $('Webhook').first().json.body.description || '', email: $('Webhook').first().json.body.email || '', phone: $('Webhook').first().json.body.phone || '',\n            website: $('Webhook').first().json.body.website || '', address: $('Webhook').first().json.body.address || '', categories: $('Webhook').first().json.body.category_id ? [$('Webhook').first().json.body.category_id] : [] } } }}",
+    "method": "POST",
+    "nodeCredentialType": "wordpressApi",
+    "options": {
+     "timeout": 60000
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "url": "https://wentworthpointcommunitygroup.com.au/wp-json/directorist/v2/listings"
+   },
+   "position": [
+    960,
+    0
+   ],
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.3
+  },
+  {
+   "credentials": {
+    "wordpressApi": {
+     "id": "swHinrCL8h9KtCsb",
+     "name": "Wordpress account"
+    }
+   },
+   "id": "aa23d54b-31b4-5258-a79c-8972e9e8374a",
+   "name": "hide",
+   "parameters": {
+    "authentication": "predefinedCredentialType",
+    "jsonBody": "={{ { status: 'private' } }}",
+    "method": "POST",
+    "nodeCredentialType": "wordpressApi",
+    "options": {
+     "timeout": 60000
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "url": "=https://wentworthpointcommunitygroup.com.au/wp-json/directorist/v1/listings/{{ $('create').first().json.id }}/update-status"
+   },
+   "position": [
+    1200,
+    0
+   ],
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.3
+  },
+  {
+   "id": "e8b2e62f-fd32-5604-a59e-ee45aed04617",
+   "name": "Respond",
+   "parameters": {
+    "options": {},
+    "respondWith": "json",
+    "responseBody": "={{ { listing_id: $('create').first().json.id, slug: $('create').first().json.slug, status: 'private', title: $('Webhook').first().json.body.title, email: $('Webhook').first().json.body.email || '',\n  date_expired: $('create').first().json.date_expired || null, permalink: $('create').first().json.permalink || '', created: true } }}"
+   },
+   "position": [
+    1440,
+    0
+   ],
+   "type": "n8n-nodes-base.respondToWebhook",
+   "typeVersion": 1.4
+  }
+ ],
+ "settings": {
+  "callerPolicy": "workflowsFromSameOwner",
+  "executionOrder": "v1",
+  "timezone": "Australia/Sydney"
+ }
+}

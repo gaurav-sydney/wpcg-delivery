@@ -1,0 +1,137 @@
+{
+ "connections": {
+  "Webhook": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "update",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "read": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Respond",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "update": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "read",
+      "type": "main"
+     }
+    ]
+   ]
+  }
+ },
+ "name": "wpcg-directory-update-listing",
+ "nodes": [
+  {
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "sZ3APAs45Vf6onBo",
+     "name": "WPCG Internal Workflow Header"
+    }
+   },
+   "id": "6409c61a-2fa7-5c17-a6df-363fc513b4c0",
+   "name": "Webhook",
+   "parameters": {
+    "authentication": "headerAuth",
+    "httpMethod": "POST",
+    "options": {},
+    "path": "wpcg-directory-update-listing",
+    "responseMode": "responseNode"
+   },
+   "position": [
+    0,
+    0
+   ],
+   "type": "n8n-nodes-base.webhook",
+   "typeVersion": 2,
+   "webhookId": "d0df7d73-5d3b-5de8-80dc-a58d10c947e3"
+  },
+  {
+   "credentials": {
+    "wordpressApi": {
+     "id": "swHinrCL8h9KtCsb",
+     "name": "Wordpress account"
+    }
+   },
+   "id": "dc2763e2-d891-5600-b2a5-8d3ba885fb54",
+   "name": "update",
+   "parameters": {
+    "authentication": "predefinedCredentialType",
+    "jsonBody": "={{ { fields: Object.fromEntries(Object.entries({ title: $('Webhook').first().json.body.title, description: $('Webhook').first().json.body.description, email: $('Webhook').first().json.body.email,\n  phone: $('Webhook').first().json.body.phone, website: $('Webhook').first().json.body.website, address: $('Webhook').first().json.body.address }).filter(([k, v]) => v)) } }}",
+    "method": "PATCH",
+    "nodeCredentialType": "wordpressApi",
+    "options": {
+     "timeout": 60000
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "url": "=https://wentworthpointcommunitygroup.com.au/wp-json/directorist/v2/listings/{{ $('Webhook').first().json.body.listing_id }}"
+   },
+   "position": [
+    240,
+    0
+   ],
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.3
+  },
+  {
+   "credentials": {
+    "wordpressApi": {
+     "id": "swHinrCL8h9KtCsb",
+     "name": "Wordpress account"
+    }
+   },
+   "id": "8ec0169b-dfd5-5ace-be5c-fa31a05591e3",
+   "name": "read",
+   "parameters": {
+    "authentication": "predefinedCredentialType",
+    "method": "GET",
+    "nodeCredentialType": "wordpressApi",
+    "options": {
+     "timeout": 60000
+    },
+    "url": "=https://wentworthpointcommunitygroup.com.au/wp-json/directorist/v2/listings/{{ $('Webhook').first().json.body.listing_id }}?context=edit"
+   },
+   "position": [
+    480,
+    0
+   ],
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.3
+  },
+  {
+   "id": "7defc23b-cb55-5bd7-be54-c62d1b30bd4d",
+   "name": "Respond",
+   "parameters": {
+    "options": {},
+    "respondWith": "json",
+    "responseBody": "={{ { listing_id: $json.id, slug: $json.slug, status: $json.status, title: ($json.fields || {}).title || '',\n  email: ($json.fields || {}).email || '', date_expired: $json.date_expired || null, permalink: $json.permalink || '' } }}"
+   },
+   "position": [
+    720,
+    0
+   ],
+   "type": "n8n-nodes-base.respondToWebhook",
+   "typeVersion": 1.4
+  }
+ ],
+ "settings": {
+  "callerPolicy": "workflowsFromSameOwner",
+  "executionOrder": "v1",
+  "timezone": "Australia/Sydney"
+ }
+}

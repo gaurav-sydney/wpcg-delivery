@@ -7,3 +7,6 @@ domain: directory
 title: Directory
 capabilities:
 - business-listing
+- listing-invoice
+- renew-listing
+- update-listing

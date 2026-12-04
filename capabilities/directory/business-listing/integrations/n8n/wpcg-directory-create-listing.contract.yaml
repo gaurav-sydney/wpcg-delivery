@@ -1,0 +1,10 @@
+# wpcg-directory-create-listing: WPCG's adapter for directory-create-listing (DP-033). Workflow generated from directorist.adapter.yaml.
+workflow_name: wpcg-directory-create-listing
+webhook: wpcg-directory-create-listing
+request: ../../../../../../../capabilities/directory/listing-management/contracts/schemas/CreateListingInput.schema.json
+response: ../../../../../../../capabilities/directory/listing-management/contracts/schemas/Listing.schema.json
+credentials:
+- WPCG Internal Workflow Header
+- Wordpress account
+effectful: true
+test_marker: fx-test

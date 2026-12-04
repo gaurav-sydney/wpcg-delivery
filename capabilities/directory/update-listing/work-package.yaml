@@ -1,0 +1,15 @@
+# Process design work package, WPCG (DP-033).
+schema_version: '0.1'
+kind: process-design-work-package
+work_package: pd-wpcg-update-listing
+title: Update a listing, designed as a process
+business: wpcg
+vertical: not-for-profit
+capability:
+  domain: directory
+  capability_id: update-listing
+journey: listing_update
+outcome: A listing's details change only after the committee approves the change.
+acceptance:
+  - An approved change is applied and read back; fields left empty are unchanged.
+  - A rejected change changes nothing.

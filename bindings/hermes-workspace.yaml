@@ -1,0 +1,41 @@
+# WPCG's provider bindings in hermes-workspace (live), DP-033. Model: model/skilled_work.py EnvironmentBindings.
+# Processes name port operations only; the workflow factory fills each call from here (factory/workflow_factory/binding.py).
+environment: hermes-workspace
+business: wpcg
+bindings:
+  - binding_id: wpcg-directorist-n8n
+    port_id: directory-listing
+    executor: n8n
+    provider: directorist
+    environment_ref: hermes-workspace
+    implemented_operations: [directory-listing.create_listing, directory-listing.get_listing, directory-listing.update_listing,
+                             directory-listing.set_visibility, directory-listing.extend_listing]
+    targets:
+      directory-listing.create_listing: wpcg-directory-create-listing
+      directory-listing.get_listing: wpcg-directory-get-listing
+      directory-listing.update_listing: wpcg-directory-update-listing
+      directory-listing.set_visibility: wpcg-directory-set-visibility
+      directory-listing.extend_listing: wpcg-directory-extend-listing
+    webhook_auth_ref: f/workflow_factory/wpcg_n8n_webhook_header
+    evidence_state: DOCUMENTED
+    evidence_refs: [delivery/wpcg/capabilities/directory/business-listing/integrations/n8n/directorist.adapter.yaml]
+  - binding_id: wpcg-approval-slack-n8n
+    port_id: approval
+    executor: n8n
+    provider: slack
+    environment_ref: hermes-workspace
+    implemented_operations: [approval.request]
+    targets: {approval.request: wpcg-listing-approval}
+    webhook_auth_ref: f/workflow_factory/wpcg_n8n_webhook_header
+    evidence_state: DOCUMENTED
+  - binding_id: wpcg-stripe-activepieces
+    port_id: invoicing
+    executor: activepieces
+    provider: stripe
+    environment_ref: hermes-workspace
+    implemented_operations: [invoicing.send_invoice]
+    # The Activepieces flow id of "WPCG listing invoice" (connection "WPCG Stripe"). Until the flow is created this
+    # placeholder makes the invoice step stop with an access error naming it; nothing else in the process changes.
+    targets: {invoicing.send_invoice: PENDING-wpcg-listing-invoice}
+    evidence_state: UNAVAILABLE
+    invalidators: [the flow is created; replace the placeholder with its id]

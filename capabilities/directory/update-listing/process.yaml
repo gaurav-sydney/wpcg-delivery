@@ -1,0 +1,58 @@
+# Update a listing (DP-033), an ExecutableProcess generated into its Windmill flow. Ports only; bindings say who answers.
+process_id: update_listing
+domain: directory
+outcome: A listing's details change only after the committee approves the change.
+workspace: hermes-workspace
+windmill_path: f/wpcg/directory/update_listing
+summary: "WPCG directory: update a listing (workflow factory, DP-033)"
+inputs:
+  listing_id: {type: integer}
+  requested_by: {type: string}
+  title: {type: string, default: ""}
+  description: {type: string, default: ""}
+  email: {type: string, default: ""}
+  phone: {type: string, default: ""}
+  website: {type: string, default: ""}
+  address: {type: string, default: ""}
+steps:
+  - step_id: current
+    kind: capability
+    capability: {capability_id: listing-management, port_operation: directory-listing.get_listing}
+    summary: Read the listing as it is
+    payload: {set: {listing_id: flow_input.listing_id}}
+  - step_id: approval
+    kind: human
+    capability: {capability_id: listing-management, port_operation: approval.request}
+    summary: Ask the committee to approve the change; the run waits here
+    continue_on_disapproval: true
+    payload:
+      set:
+        request_id: {join: [WPCG-LISTING-CHANGE-, flow_input.listing_id]}
+        kind: listing change
+        title: results.current.title
+        summary: {join: ["Requested by ", flow_input.requested_by, " | title: ", flow_input.title, " | email: ", flow_input.email,
+                         " | phone: ", flow_input.phone, " | website: ", flow_input.website, " | address: ", flow_input.address]}
+  - step_id: decide
+    kind: decision
+    summary: Approved applies the change; rejected or no answer changes nothing
+    branches:
+      - summary: rejected
+        when: {resume.error.name: SuspendedDisapproved}
+        steps: []
+      - summary: no answer in time
+        when: {resume.error.name: SuspendedTimedOut}
+        steps: []
+    otherwise:
+      - step_id: update
+        kind: capability
+        capability: {capability_id: listing-management, port_operation: directory-listing.update_listing}
+        summary: Apply the change (empty fields stay as they are) and read it back
+        payload:
+          set:
+            listing_id: flow_input.listing_id
+            title: flow_input.title
+            description: flow_input.description
+            email: flow_input.email
+            phone: flow_input.phone
+            website: flow_input.website
+            address: flow_input.address

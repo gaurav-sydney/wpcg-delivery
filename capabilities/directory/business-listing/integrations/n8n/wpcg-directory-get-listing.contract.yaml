@@ -1,0 +1,10 @@
+# wpcg-directory-get-listing: WPCG's adapter for directory-get-listing (DP-033). Workflow generated from directorist.adapter.yaml.
+workflow_name: wpcg-directory-get-listing
+webhook: wpcg-directory-get-listing
+request: ../../../../../../../capabilities/directory/listing-management/contracts/schemas/ListingRef.schema.json
+response: ../../../../../../../capabilities/directory/listing-management/contracts/schemas/Listing.schema.json
+credentials:
+- WPCG Internal Workflow Header
+- Wordpress account
+effectful: false
+test_marker: fx-test

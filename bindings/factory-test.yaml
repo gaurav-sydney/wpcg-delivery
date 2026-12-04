@@ -1,0 +1,43 @@
+# WPCG's provider bindings in factory-test (the factory's test workspace), DP-033. Model: model/skilled_work.py EnvironmentBindings.
+# The layer that differs from hermes-workspace is invoicing: Stripe in test mode, so a test run bills no one. The
+# directory adapters are the same n8n subflows (WPCG has no staging site yet); test runs use fx-test references only.
+# Processes name port operations only; the workflow factory fills each call from here (factory/workflow_factory/binding.py).
+environment: factory-test
+business: wpcg
+bindings:
+  - binding_id: wpcg-directorist-n8n
+    port_id: directory-listing
+    executor: n8n
+    provider: directorist
+    environment_ref: factory-test
+    implemented_operations: [directory-listing.create_listing, directory-listing.get_listing, directory-listing.update_listing,
+                             directory-listing.set_visibility, directory-listing.extend_listing]
+    targets:
+      directory-listing.create_listing: wpcg-directory-create-listing
+      directory-listing.get_listing: wpcg-directory-get-listing
+      directory-listing.update_listing: wpcg-directory-update-listing
+      directory-listing.set_visibility: wpcg-directory-set-visibility
+      directory-listing.extend_listing: wpcg-directory-extend-listing
+    webhook_auth_ref: f/workflow_factory/wpcg_n8n_webhook_header
+    evidence_state: DOCUMENTED
+    evidence_refs: [delivery/wpcg/capabilities/directory/business-listing/integrations/n8n/directorist.adapter.yaml]
+  - binding_id: wpcg-approval-slack-n8n
+    port_id: approval
+    executor: n8n
+    provider: slack
+    environment_ref: factory-test
+    implemented_operations: [approval.request]
+    targets: {approval.request: wpcg-listing-approval}
+    webhook_auth_ref: f/workflow_factory/wpcg_n8n_webhook_header
+    evidence_state: DOCUMENTED
+  - binding_id: wpcg-stripe-activepieces
+    port_id: invoicing
+    executor: activepieces
+    provider: stripe
+    environment_ref: factory-test
+    implemented_operations: [invoicing.send_invoice]
+    # The Activepieces flow id of "WPCG listing invoice" (a Stripe test-mode connection). Until the flow is created this
+    # placeholder makes the invoice step stop with an access error naming it; nothing else in the process changes.
+    targets: {invoicing.send_invoice: PENDING-wpcg-listing-invoice-stripe-test-mode}
+    evidence_state: UNAVAILABLE
+    invalidators: [the flow is created; replace the placeholder with its id]
