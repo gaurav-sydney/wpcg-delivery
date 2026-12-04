@@ -92,6 +92,7 @@ value:
           required_events: 1
           timeout: 120
           continue_on_disapprove_timeout: true
+          user_auth_required: true   # FE-110; ignored by Windmill CE, kept for EE
           resume_form:
             schema:
               type: object

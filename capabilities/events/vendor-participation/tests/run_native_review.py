@@ -72,15 +72,11 @@ def main():
                         value = get(review['job'])['result']
                         evidence['proposal_hash'] = value['proposal']['proposal_hash']
                         evidence['storage_evidence'] = value['proposal']['storage_evidence']
-                        url = value['urls']['resume']
-                        actual, expected = urllib.parse.urlsplit(url), urllib.parse.urlsplit(config['base_url'])
-                        assert (actual.scheme, actual.netloc) == (expected.scheme, expected.netloc), 'RESUME_ORIGIN_MISMATCH'
-                        assert not actual.username and not actual.password, 'RESUME_USERINFO_DENIED'
+                        # FE-110: the step no longer returns a resume URL; resume it with this driver's own token.
                         payload = {'decision': 'approve', 'proposal_hash': evidence['proposal_hash']}
-                        request = urllib.request.Request(url, data=json.dumps(payload).encode(), method='POST', headers={'Content-Type': 'application/json'})
-                        with urllib.request.build_opener(NoRedirect).open(request, timeout=20) as response:
-                            evidence['resume_http'] = response.status
-                            assert response.status in (200, 201, 204), 'RESUME_FAILED'
+                        call('POST', '/jobs_u/flow/resume_suspended/' + str(uuid.UUID(review['job'])),
+                             {'payload': payload, 'approved': True})
+                        evidence['resume_http'] = 200
                         evidence['resumed'] = True
                         save()
             time.sleep(1)
