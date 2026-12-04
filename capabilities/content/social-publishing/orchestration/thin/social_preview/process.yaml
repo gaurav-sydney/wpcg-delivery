@@ -1,0 +1,24 @@
+# FE-114 thin flow (workflow-assembly Decision 3): one crossing, no retry. Build: python3 factory/workflow_factory/build_flow.py --thin <this file> [--deploy]
+thin: true
+workspace: hermes-workspace
+windmill_path: f/wpcg/content/social_preview
+summary: 'WPCG Social: preview a draft (thin flow over n8n)'
+description: n8n builds the social draft preview the chat shows before approval. No provider effect.
+owner: n8n
+provider_flow:
+  engine: n8n
+  id: 7wC8Pepbxrmi1nkC
+  name: WPCG Social Preview API
+second_run: builds another preview; nothing is created in RobinReach.
+inputs:
+  payload:
+    type: object
+    default: {}
+    description: what the provider flow's webhook takes, as JSON
+steps:
+- id: preview
+  kind: n8n
+  summary: 'n8n wpcg-social-preview: build the draft preview'
+  webhook: wpcg-social-preview
+  payload: flow_input.payload
+  secret_variable: u/gsagent2026/wpcg_social_bridge_header

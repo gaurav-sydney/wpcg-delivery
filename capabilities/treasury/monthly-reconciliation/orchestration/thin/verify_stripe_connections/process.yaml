@@ -1,0 +1,24 @@
+# FE-114 thin flow (workflow-assembly Decision 3): one crossing, no retry. Build: python3 factory/workflow_factory/build_flow.py --thin <this file> [--deploy]
+thin: true
+workspace: hermes-workspace
+windmill_path: f/wpcg/treasury/verify_stripe_connections
+summary: 'WPCG Treasury: verify both live Stripe connections (thin flow over Activepieces)'
+description: 'Activepieces reads both WPCG Stripe accounts to confirm the connections. The flow is a draft and disabled: it
+  cannot answer until it is published.'
+owner: activepieces
+provider_flow:
+  engine: activepieces
+  id: XmcOjFCA0CLW4cCD73tKt
+  name: WPCG Treasury — Verify both live Stripe connections (Manual)
+second_run: reads both Stripe accounts again; nothing is written.
+inputs:
+  payload:
+    type: object
+    default: {}
+    description: what the provider flow's webhook takes, as JSON
+steps:
+- id: verify
+  kind: activepieces
+  summary: 'Activepieces XmcOjFCA0CLW4cCD73tKt: verify the Stripe connections'
+  flow_id: XmcOjFCA0CLW4cCD73tKt
+  payload: flow_input.payload
