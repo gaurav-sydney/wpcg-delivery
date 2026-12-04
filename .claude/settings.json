@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "deny": [
+      "Edit(//home/gauravsingh/fractedge/**)",
+      "Write(//home/gauravsingh/fractedge/**)",
+      "Bash(git -C /home/gauravsingh/fractedge commit:*)",
+      "Bash(git -C /home/gauravsingh/fractedge push:*)",
+      "Bash(git -C ~/fractedge commit:*)",
+      "Bash(git -C ~/fractedge push:*)"
+    ]
+  }
+}
