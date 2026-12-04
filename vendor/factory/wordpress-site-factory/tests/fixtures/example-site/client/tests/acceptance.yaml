@@ -1,0 +1,2 @@
+review_widths: [375, 768, 1440]
+must_not_contain: [lorem ipsum]

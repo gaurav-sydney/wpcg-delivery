@@ -1,0 +1,47 @@
+version: 0.1
+principle: start-concrete-default-aggressively-escalate-material-decisions-abstract-after-evidence
+resolution_order:
+  - explicit-user-boundary
+  - proven-business-binding
+  - platform-default
+  - existing-adopted-capability
+  - worker-local-choice
+  - material-question
+material_decisions:
+  - business-outcome
+  - externally-visible-unspecified-behaviour
+  - destructive-or-irreversible-change
+  - system-of-record
+  - identity-authority
+  - security-privacy-trust-boundary
+  - new-provider-or-platform
+  - meaningful-recurring-cost
+  - public-exposure-or-domain
+  - legal-or-compliance
+  - expensive-to-reverse-architecture
+platform_defaults:
+  presentation:
+    public_or_member_content: WordPress
+  integration:
+    event_provider_choreography: n8n
+  process:
+    multi_flow_long_running_or_operational_control: Windmill
+  data:
+    shared_structured_operational_configuration: Directus
+  autonomous_org:
+    management_assurance: Paperclip
+    execution: Hermes
+  communication:
+    newsletter_and_subscriber_sequence: SendFox
+    custom_transactional: Brevo
+    payment_native: Stripe
+    booking_native: TidyCal
+  booking:
+    provider: TidyCal
+rules:
+  - reuse provider-native lifecycle before recreating it
+  - do not add Windmill merely because a workflow has multiple steps
+  - do not add Directus merely because data exists
+  - do not create a WordPress plugin if existing platform capability can satisfy the outcome cleanly
+  - implementation worker cannot introduce material architecture silently
+  - repeated proven patterns may be promoted to reusable capabilities

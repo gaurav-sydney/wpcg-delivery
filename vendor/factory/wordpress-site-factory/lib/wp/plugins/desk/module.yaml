@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "wp-plugins-desk",
+  "group": "fe.wp.plugins",
+  "artifact": "desk",
+  "version": "0.3.0",
+  "kind": "wordpress-plugin",
+  "source": "src/main/php",
+  "wp_slug": "fx-desk",
+  "state": "separated (DP-022 W7): the shell, save checkpoint, list-and-form engine and details form; sections, roles and name come from an industry pack plugin",
+  "built_from": {
+    "package": "fx-desk-0.3.0.zip",
+    "tree_sha256": "e105ec7c7bc208dce49e06c413540123bcb1c28d5f6e9c4d34e36f743cc268fa",
+    "separated_from": "wpsc-club-desk 0.2.1 (package sha256 966240b5ed1015751faa146aa41b54cb0fbb7e82c690d5cb167188de9cdedf9d)",
+    "received": "2026-11-20"
+  }
+}

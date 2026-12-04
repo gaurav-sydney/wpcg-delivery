@@ -1,0 +1,187 @@
+{
+  "$defs": {
+    "SiteRequestResult": {
+      "additionalProperties": false,
+      "description": "What a create request produced, read back from the provider. Never a password: the admin password is\ngenerated, used once and not kept, and the record says so.",
+      "properties": {
+        "admin_password": {
+          "default": "generated, used once, not kept",
+          "title": "Admin Password",
+          "type": "string"
+        },
+        "created_by": {
+          "title": "Created By",
+          "type": "string"
+        },
+        "domain": {
+          "pattern": "^[a-z0-9.-]+\\.[a-z]{2,}$",
+          "title": "Domain",
+          "type": "string"
+        },
+        "root_directory": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Root Directory"
+        },
+        "setup_completed_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Setup Completed At"
+        },
+        "setup_started_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Setup Started At"
+        },
+        "wordpress_installation_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Wordpress Installation Id"
+        }
+      },
+      "required": [
+        "created_by",
+        "domain"
+      ],
+      "title": "SiteRequestResult",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "delivery/<business>/environment/site-requests/<id>.yaml: one founder-approved request to create or remove a\nsandbox WordPress site on the agent's hosting account (DP-022 W3B). The chat writes it from the founder's\napproval; `factory sandbox` acts only on a request `site_request_problems` admits. A draft (no approval yet)\nloads, and is refused.",
+  "properties": {
+    "account": {
+      "pattern": "^u\\d+$",
+      "title": "Account",
+      "type": "string"
+    },
+    "approval_quote": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Approval Quote"
+    },
+    "approved_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Approved At"
+    },
+    "approved_by": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Approved By"
+    },
+    "domain": {
+      "anyOf": [
+        {
+          "pattern": "^[a-z0-9.-]+\\.[a-z]{2,}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Domain"
+    },
+    "id": {
+      "pattern": "^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$",
+      "title": "Id",
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "create",
+        "remove"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "order_id": {
+      "title": "Order Id",
+      "type": "integer"
+    },
+    "purpose": {
+      "minLength": 1,
+      "title": "Purpose",
+      "type": "string"
+    },
+    "result": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SiteRequestResult"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "until": {
+      "minLength": 1,
+      "title": "Until",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "kind",
+    "account",
+    "order_id",
+    "purpose",
+    "until"
+  ],
+  "title": "SiteRequest",
+  "type": "object"
+}

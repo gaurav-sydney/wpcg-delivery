@@ -1,0 +1,25 @@
+# Fixture client package: a complete, final package for a fictional club. Used only by the tests.
+schema_version: '0.1'
+kind: client-package
+factory: wordpress-site-factory
+business: example-club
+pack: sports-club
+site_manifest: ../design/site.yaml
+record_types:
+  chapter: fx_chapter
+details_option: fx_details
+items:
+  brand.tokens: {status: final}
+  brand.logos: {status: final}
+  brand.guidelines: {status: final}
+  design.mockup: {status: final, path: ../design/mockup.html}
+  media.index: {status: final}
+  site.pages: {status: final}
+  site.menus: {status: final}
+  site.seo: {status: final}
+  content.pages: {status: final}
+  content.posts: {status: final}
+  content.records: {status: final}
+  org.details: {status: final}
+  org.legal: {status: final}
+  tests.acceptance: {status: final}

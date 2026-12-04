@@ -1,0 +1,226 @@
+# Client package specification. The file-level form of layer 2 (site-pack) of the WordPress site factory.
+#
+# client-site.template.yaml says WHAT a business must tell the factory. This file says WHERE each thing is
+# kept in Git, what it becomes in WordPress, how the executor applies it with WP-CLI, and whether a later
+# run may overwrite it. One package per site, at:
+#
+#   delivery/<business>/capabilities/<domain>/<capability>/client/
+#
+# The package is input, not a snapshot. Themes, plugins, uploads and database dumps are never stored in it:
+# code comes from the kit and the pack, and the handoff folder (files + SQL + brand kit) is an output of the
+# last pipeline stage.
+#
+# Read by tools/client_package.py (validate, compile, runbook). Status: IDEA; not run against a WordPress.
+schema_version: '0.1'
+kind: client-package-spec
+factory: wordpress-site-factory
+version: 0.1.0
+
+layout: |
+  client/
+  ├── package.yaml              index: every item below, its path and its status
+  ├── brand/
+  │   ├── tokens.json           colours, fonts, type scale, radii, spacing
+  │   ├── logos/                primary.(svg|png) required; mark, favicon, og-default optional
+  │   ├── fonts/                woff2 files + LICENCE, only when fonts are self-hosted
+  │   └── guidelines.md
+  ├── media/
+  │   ├── media.csv             slot,file,alt,credit  (file is under media/files/ or an https URL)
+  │   └── files/
+  ├── site/
+  │   ├── pages.yaml            the sitemap: slug, title, parent, template, sections, copy, seo
+  │   ├── menus.yaml
+  │   ├── seo.yaml
+  │   └── redirects.csv         from,to,code
+  ├── content/
+  │   ├── pages/<slug>.md       front matter + editable body for one page
+  │   ├── posts/<slug>.md       seed posts: title, slug, date, category, featured (media slot)
+  │   └── records/<type>.csv    one file per pack content type; first column is key
+  ├── org/
+  │   ├── details.yaml          contact details, opening hours, social links
+  │   └── legal/legal.yaml      entity facts + which page or file is each legal document
+  └── tests/acceptance.yaml     client-specific expectations checked at the verify stage
+
+# status values an item may carry in package.yaml.
+statuses:
+  missing: "Not supplied. Never blocks a run (FE-106); the item's default is used and the run lists it as defaulted."
+  placeholder: Supplied as dummy or draft. Allowed up to and including staging. Blocks promote.
+  final: Approved by the client. Required for promote.
+
+# mode decides what a re-run does once the site exists.
+modes:
+  managed: Git is the owner. Every run enforces it; a manual change in wp-admin is overwritten.
+  seeded: WordPress is the owner after first creation. A run creates it when absent and never updates it.
+
+# Every created object carries the meta key _fx_key (pages: page:<slug>, posts: post:<slug>,
+# records: <type>:<key>, media: media:<slot>). The key is how a re-run finds what it made.
+identity_meta_key: _fx_key
+
+items:
+  - id: brand.tokens
+    default: "the kit theme's default palette (the pack's base theme colours)"
+    default_path: brand/tokens.json
+    format: json
+    required: true
+    needed_by: intake
+    mode: managed
+    wordpress: "Child theme CSS variables by role (DP-022 W7): a `color` map, a `roles` map from each theme colour role to one of its colour names, and a `font` map by role (display, label, body) with family and weights."
+    applied_by: "build phase: compile writes assets/brand.css and assets/brand.json into the theme's zip from the tokens; not written by the executor."
+  - id: brand.logos
+    default: "the business name as text (site title; no custom_logo)"
+    default_path: brand/logos
+    format: directory
+    required: true
+    needed_by: build
+    mode: managed
+    wordpress: Media Library; Site Identity (custom_logo, site_icon).
+    applied_by: apply-package.php (media), then wp theme mod set custom_logo <id> and wp option update site_icon <id>.
+  - id: brand.fonts
+    default: "the theme's system font stack"
+    default_path: brand/fonts
+    format: directory
+    required: false
+    needed_by: build
+    mode: managed
+    wordpress: Child theme assets/fonts.
+    applied_by: build phase.
+  - id: brand.guidelines
+    default: "none (design input only)"
+    default_path: brand/guidelines.md
+    format: markdown
+    required: true
+    needed_by: intake
+    mode: managed
+    wordpress: none (design input).
+    applied_by: none.
+  - id: design.mockup
+    default: "none (design input only)"
+    default_path: design/mockup.html
+    format: file
+    required: true
+    needed_by: intake
+    mode: managed
+    wordpress: none (design input; never deployed).
+    applied_by: none.
+  - id: media.index
+    default: "no media; every media reference renders the placeholder image"
+    default_path: media/media.csv
+    format: csv
+    columns: [slot, file, alt, credit]
+    required: true
+    needed_by: build
+    mode: seeded
+    wordpress: wp-content/uploads via the Media Library, alt text set; option fx_media_map records slot to attachment id.
+    applied_by: apply-package.php.
+  - id: site.pages
+    default: "one front page titled with the business name, placeholder copy"
+    default_path: site/pages.yaml
+    format: yaml
+    required: true
+    needed_by: build
+    mode: managed
+    note: Existence, slug, parent and template are managed. Title and body are seeded.
+    wordpress: Pages.
+    applied_by: apply-package.php.
+  - id: site.menus
+    default: "no menus; the theme's page list"
+    default_path: site/menus.yaml
+    format: yaml
+    required: true
+    needed_by: build
+    mode: managed
+    wordpress: Appearance, Menus and their theme locations.
+    applied_by: apply-package.php.
+  - id: site.seo
+    default: "site title from the business name; WordPress's default tagline"
+    default_path: site/seo.yaml
+    format: yaml
+    required: true
+    needed_by: promote
+    mode: managed
+    wordpress: Site title and tagline; organisation schema and social profiles in the SEO owner named by the pack.
+    applied_by: wp option update blogname / blogdescription; the rest is pack-specific and not yet defined.
+  - id: site.redirects
+    default: "no redirects"
+    default_path: site/redirects.csv
+    format: csv
+    columns: [from, to, code]
+    required: false
+    needed_by: promote
+    mode: managed
+    wordpress: Redirect owner named by the pack or the host.
+    applied_by: not yet defined.
+  - id: content.pages
+    default: "placeholder copy per page"
+    default_path: content/pages
+    format: directory
+    required: false
+    needed_by: build
+    mode: seeded
+    wordpress: Body of the matching page. Passed through as written (block markup or HTML).
+    applied_by: apply-package.php.
+  - id: content.posts
+    default: "no posts"
+    default_path: content/posts
+    format: directory
+    required: false
+    needed_by: build
+    mode: seeded
+    wordpress: Posts.
+    applied_by: apply-package.php.
+  - id: content.records
+    default: "no records"
+    default_path: content/records
+    format: directory
+    required: false
+    needed_by: build
+    mode: seeded
+    wordpress: The pack's content types. package.yaml record_types maps each file to a post type.
+    applied_by: apply-package.php.
+  - id: org.details
+    default: "no details record"
+    default_path: org/details.yaml
+    format: yaml
+    required: true
+    needed_by: stage
+    mode: seeded
+    wordpress: The single details record. package.yaml details_option names the option.
+    applied_by: apply-package.php.
+  - id: org.legal
+    default: "WordPress's default privacy page"
+    default_path: org/legal/legal.yaml
+    format: yaml
+    required: true
+    needed_by: promote
+    mode: managed
+    wordpress: Privacy and terms pages; wp_page_for_privacy_policy.
+    applied_by: wp option update wp_page_for_privacy_policy <id> once the page exists.
+  - id: tests.acceptance
+    default: "no client-specific checks"
+    default_path: tests/acceptance.yaml
+    format: yaml
+    required: true
+    needed_by: stage
+    mode: managed
+    wordpress: none (read by verify-package.php and the HTTP smoke check).
+    applied_by: none.
+
+# What the offline validator checks. Each is a finding code printed by tools/client_package.py validate.
+checks:
+  - {code: PKG-INDEX, rule: package.yaml parses and names only items defined here.}
+  - {code: PKG-PATH, rule: Every item that is not missing exists at its path and stays inside the capability bundle.}
+  - {code: PKG-PAGES, rule: Page slugs are unique; parents exist; a copy file exists for every page that names one.}
+  - {code: PKG-MENUS, rule: Every menu item points at a page slug in site/pages.yaml or at a url.}
+  - {code: PKG-MEDIA, rule: 'Slots are unique; local files exist; every row has alt text; every media:<slot> reference resolves.'}
+  - {code: PKG-POSTS, rule: 'Every seed post has title, slug and date; slugs are unique.'}
+  - {code: PKG-RECORDS, rule: 'Every records file has a key column with unique values and a post type in record_types.'}
+  - {code: PKG-TOKENS, rule: Colour tokens are hex values.}
+  - {code: PKG-SECRET, rule: 'No file in the package contains a credential (password, API key, payment key).'}
+  - {code: PKG-READY, rule: 'For promote, no item is a placeholder. A missing item is a WARN PKG-DEFAULT with its default (FE-106).'}
+
+# The handoff folder is generated at the end of the pipeline and kept outside Git.
+handoff_export:
+  01-wordpress-files: wp-content/themes/<child theme>, wp-content/plugins/<kit plugins>, wp-config-sample.php
+  02-database: wp db export, gzipped, dated
+  03-brand-kit: client/brand copied as supplied
+  04-sitemap-and-docs: site/pages.yaml rendered, sitemap URL, the runbook that built the site, build lock

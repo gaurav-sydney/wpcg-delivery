@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "wp-plugins-content",
+  "group": "fe.wp.plugins",
+  "artifact": "content",
+  "version": "0.2.0",
+  "kind": "wordpress-plugin",
+  "source": "src/main/php",
+  "wp_slug": "fx-content",
+  "state": "separated (DP-022 W7): the engine only; the schema comes from an industry pack plugin",
+  "built_from": {
+    "package": "fx-content-0.2.0.zip",
+    "tree_sha256": "5a67e1445671791eff93553422bf51fa80e71862e185b1f32c5e9605d59bcac6",
+    "separated_from": "wpsc-content 0.1.1 (package sha256 12e9a8ec3d4ff1332953f065054c5da0a0d1a5d15798a783ce059fa6ac40eee5)",
+    "received": "2026-11-20"
+  }
+}

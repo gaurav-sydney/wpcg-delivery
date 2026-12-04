@@ -1,0 +1,26 @@
+{
+  "additionalProperties": false,
+  "description": "A failure that cost a round trip on the worked example, and the guard that prevents it.",
+  "properties": {
+    "failure": {
+      "title": "Failure",
+      "type": "string"
+    },
+    "guard": {
+      "title": "Guard",
+      "type": "string"
+    },
+    "id": {
+      "pattern": "^G\\d+$",
+      "title": "Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "failure",
+    "guard"
+  ],
+  "title": "Guard",
+  "type": "object"
+}

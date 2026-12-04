@@ -1,0 +1,5 @@
+# Fixture site manifest. Fictional business used only by the tests.
+schema_version: '0.1'
+kind: site-manifest
+factory: wordpress-site-factory
+pack: sports-club

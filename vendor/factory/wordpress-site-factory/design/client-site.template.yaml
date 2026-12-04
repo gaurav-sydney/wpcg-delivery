@@ -1,0 +1,70 @@
+# Site manifest template: what a business in the delivery lane must supply before the factory can start.
+# Copy to delivery/<business>/capabilities/<domain>/<capability>/design/site.yaml and fill it in.
+# Every "required: true" item blocks the phase named in needed_by. A missing fact is an open question, never a guess.
+schema_version: '0.1'
+kind: site-manifest
+factory: wordpress-site-factory
+pack: <pack id>            # required. Which industry pack this site is assembled from.
+
+business:                  # needed_by: intake
+  id: <business id>        # required. Matches delivery/<business>/.
+  legal_name:              # required
+  short_name:              # required. Used in the header and footer.
+  tagline:                 # required
+  location:                # required
+  not_for_profit:          # required. true or false.
+  audience:                # required. Who the site is for, in one line each.
+  owner_contact:           # required. Person who approves gates. Reference only; no private details in Git.
+
+brand:                     # needed_by: intake
+  kit: <path to brand kit> # required
+  logo: <path or media ref> # required. Transparent background; vector if available.
+  colours: {}              # required. Named tokens with hex values and contrast pairs.
+  fonts: {}                # required. Display and body families, with licence.
+  voice:                   # required. Tone rules and words to avoid.
+  photography:             # required: false. Source and usage rights for images.
+
+design:                    # needed_by: intake
+  mockup: <path>           # required. Approved HTML or design file.
+  approved_by:             # required
+  approved_on:             # required
+  known_gaps: []           # e.g. no mobile layouts, no single-item pages.
+
+pages:                     # needed_by: intake. Start from the pack's default_pages; list only differences.
+  add: []
+  remove: []
+  rename: []
+  copy: <path to page copy> # required: false. Headings, intros and banners per page.
+
+content_decisions:         # needed_by: intake. Answers the pack cannot assume.
+  publish_names_of_minors: # required when the pack shows people. full, first-name-initial or none.
+  seed_data_is_dummy:      # required. true means existing data may be replaced.
+  existing_data_to_keep: []
+  sports_or_service_lines: [] # pack-specific list, e.g. chapters to create.
+
+people_and_roles:          # needed_by: stage
+  site_owner:              # required. Holds wp-admin.
+  desk_roles: []           # required. One entry per pack role: who holds it. References only.
+
+commerce:                  # needed_by: promote
+  sells_products:          # required. true or false.
+  payment_provider:        # required when selling.
+  currency:                # required when selling.
+  tax_and_shipping_rules:  # required when selling.
+  membership_plans: []     # name, price, period, what it includes.
+
+legal:                     # needed_by: promote
+  privacy_policy:          # required. Page or document.
+  terms_and_conditions:    # required when selling or hiring.
+  child_safety_statement:  # required when the audience includes minors.
+
+integrations: []           # needed_by: build. Each: purpose, system, direction. Credentials go in the secret store.
+
+environment: delivery/<business>/environment/SYSTEMS.yaml  # required. needed_by: preflight.
+  # Must describe, for staging and production: site URL, hosting account, executor and its access method,
+  # deploy channel, backup method, mutation authority, and credential references.
+
+acceptance:                # needed_by: every gate
+  approver:                # required
+  staging_review_devices: [375, 768, 1440]
+  go_live_date:            # required: false

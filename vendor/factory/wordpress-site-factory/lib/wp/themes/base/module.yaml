@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "id": "wp-themes-base",
+  "group": "fe.wp.themes",
+  "artifact": "base",
+  "version": "0.4.0",
+  "kind": "wordpress-theme",
+  "source": "src/main/php",
+  "test": "src/test/php",
+  "wp_slug": "wpsc-kadence",
+  "parent_theme": "kadence",
+  "state": "separated (DP-022 W7 slices 3a to 3d): colours and fonts are roles built from the client's brand tokens at compile; the sports-club helpers, sections, templates and section styles are in the pack; setup.php's copy and menus and update-0.1.2.php are in WPSC's client package; its names are the kit's (fx_theme_, fx-). Only the WordPress folder keeps the worked example's name",
+  "built_from": {
+    "package": "wpsc-kadence-0.4.0.zip",
+    "tree_sha256": "5cdfb33df232056f48869f1ceddd33802e33d0df69ae9660733e3af3ff85a7ea",
+    "separated_from": "wpsc-kadence 0.1.3 (package sha256 a7a75f23e58be9e599b475568cb46321c96b5b441d616c5c720f7b771756334d)",
+    "received": "2026-11-21"
+  }
+}

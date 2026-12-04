@@ -1,0 +1,146 @@
+{
+  "$defs": {
+    "PipelineRule": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^R\\d+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "rule": {
+          "title": "Rule",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "rule"
+      ],
+      "title": "PipelineRule",
+      "type": "object"
+    },
+    "PipelineStage": {
+      "additionalProperties": false,
+      "description": "One stage of the executor's pipeline, bound to a lifecycle phase of the manifest.",
+      "properties": {
+        "command": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Command"
+        },
+        "does": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Does",
+          "type": "array"
+        },
+        "gate": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gate"
+        },
+        "id": {
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "passes_when": {
+          "title": "Passes When",
+          "type": "string"
+        },
+        "phase": {
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Phase",
+          "type": "string"
+        },
+        "where": {
+          "title": "Where",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "phase",
+        "where",
+        "passes_when"
+      ],
+      "title": "PipelineStage",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "design/deploy-pipeline.yaml: the executor-owned phases broken into stages run in order.",
+  "properties": {
+    "factory": {
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "title": "Factory",
+      "type": "string"
+    },
+    "kind": {
+      "const": "deploy-pipeline",
+      "title": "Kind",
+      "type": "string"
+    },
+    "not_yet_defined": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Not Yet Defined",
+      "type": "array"
+    },
+    "rules": {
+      "items": {
+        "$ref": "#/$defs/PipelineRule"
+      },
+      "minItems": 1,
+      "title": "Rules",
+      "type": "array"
+    },
+    "schema_version": {
+      "const": "0.1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "stages": {
+      "items": {
+        "$ref": "#/$defs/PipelineStage"
+      },
+      "minItems": 1,
+      "title": "Stages",
+      "type": "array"
+    },
+    "version": {
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "title": "Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "kind",
+    "factory",
+    "version",
+    "rules",
+    "stages"
+  ],
+  "title": "DeployPipeline",
+  "type": "object"
+}

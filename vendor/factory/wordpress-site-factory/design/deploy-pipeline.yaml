@@ -1,0 +1,103 @@
+# Deploy pipeline. The executor's part of the site-factory lifecycle, written as CI/CD stages.
+#
+# site-factory.yaml owns the phases and their gates. This file breaks the executor-owned phases
+# (preflight, stage, promote) into stages a WP-CLI agent runs in order. The agent does not compose
+# commands: tools/client_package.py runbook prints them, one single-line command per step (guard G4),
+# and the agent stops at the first non-zero exit.
+#
+# Status: IDEA. The stage scripts have been syntax-checked and exercised against stubbed WordPress
+# functions only. Nothing here has run on a WordPress site.
+schema_version: '0.1'
+kind: deploy-pipeline
+factory: wordpress-site-factory
+version: 0.1.0
+
+rules:
+  - id: R1
+    rule: Idempotent. Everything the pipeline creates carries _fx_key; a second run changes nothing.
+  - id: R2
+    rule: Managed items are enforced on every run. Seeded items are created once and then left to WordPress.
+  - id: R3
+    rule: One single-line command per call. Multi-statement work is a script run with wp eval-file.
+  - id: R4
+    rule: Stop at the first failure. A stage that fails is reported with its output; nothing after it runs.
+  - id: R5
+    rule: Back up before the first mutation. The backup path is printed and kept for rollback.
+  - id: R6
+    rule: The compiled package and its sha256 are the unit of deployment. The lock records what was applied.
+  - id: R7
+    rule: Production is never written without the promote gate in site-factory.yaml.
+
+stages:
+  - id: validate
+    phase: build
+    where: repository (no WordPress; runs in CI on every push)
+    command: python3 capabilities/experience/wordpress-site-factory/tools/client_package.py validate <package dir> --phase <stage|promote>
+    passes_when: exit 0, zero ERROR findings for the target phase.
+  - id: compile
+    phase: build
+    where: repository
+    command: python3 capabilities/experience/wordpress-site-factory/tools/client_package.py compile <package dir> --out dist/<business>/package.json
+    passes_when: package.json written; its sha256 printed.
+  - id: preflight
+    phase: preflight
+    where: target site
+    does:
+      - wp core version
+      - wp plugin list --format=json
+      - wp theme list --status=active --format=json
+    passes_when: stack matches the pack, or each difference is a recorded decision (guards G1, G10).
+  - id: backup
+    phase: stage
+    where: target site
+    does:
+      - wp db export <backup dir>/pre-<sha>.sql
+    passes_when: file exists and is not empty.
+  - id: provision
+    phase: stage
+    where: target site
+    does:
+      - wp plugin install <slug> --version=<pinned> --activate, per required pack plugin
+      - wp theme install <parent> --version=<pinned>; install and activate the child theme package
+    passes_when: every required plugin active at its pinned version.
+  - id: apply
+    phase: stage
+    where: target site
+    does:
+      - wp eval-file pipeline/wp/apply-package.php <package.json> dry-run
+      - wp eval-file pipeline/wp/apply-package.php <package.json>
+    passes_when: zero FAIL lines; SKIP lines reviewed.
+  - id: verify
+    phase: stage
+    where: target site
+    does:
+      - wp eval-file pipeline/wp/verify-package.php <package.json>
+      - HTTP 200 for every page in the package (executor or QA)
+    passes_when: zero FAIL lines.
+  - id: lock
+    phase: stage
+    where: repository
+    does:
+      - Record package sha256, pack version, plugin versions, commit and environment in the capability's evidence folder.
+    passes_when: lock filed with the run output.
+  - id: promote
+    phase: promote
+    where: production
+    gate: human (site-factory.yaml promote gate)
+    does:
+      - validate --phase promote (no placeholder left)
+      - backup, provision, apply, verify against the production binding
+      - wp search-replace <staging url> <production url> --skip-columns=guid, only when content was copied from staging
+    passes_when: verify passes on production; rollback path recorded.
+  - id: handoff
+    phase: promote
+    where: production
+    does:
+      - Export the handoff folder described in client-package.yaml. Kept outside Git.
+    passes_when: folder delivered to the client.
+
+not_yet_defined:
+  - Applying brand tokens, fonts, SEO settings and redirects on the server (build phase or pack-specific).
+  - HTTP smoke check script.
+  - Lock file model.
+  - Rollback command sequence.

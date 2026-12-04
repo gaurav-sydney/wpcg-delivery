@@ -1,0 +1,457 @@
+{
+  "$defs": {
+    "ContentType": {
+      "additionalProperties": false,
+      "properties": {
+        "fields": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Fields",
+          "type": "array"
+        },
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Kind"
+        },
+        "public": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Public"
+        }
+      },
+      "required": [
+        "id",
+        "fields"
+      ],
+      "title": "ContentType",
+      "type": "object"
+    },
+    "DefaultPage": {
+      "additionalProperties": false,
+      "properties": {
+        "intro_link": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Intro Link"
+        },
+        "kind": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Kind"
+        },
+        "sections": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Sections",
+          "type": "array"
+        },
+        "slug": {
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Slug",
+          "type": "string"
+        }
+      },
+      "required": [
+        "slug"
+      ],
+      "title": "DefaultPage",
+      "type": "object"
+    },
+    "DeskSection": {
+      "additionalProperties": false,
+      "properties": {
+        "engine": {
+          "title": "Engine",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "layout": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Layout"
+        },
+        "writes": {
+          "title": "Writes",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "writes",
+        "engine"
+      ],
+      "title": "DeskSection",
+      "type": "object"
+    },
+    "PackRole": {
+      "additionalProperties": false,
+      "properties": {
+        "can": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Can",
+          "type": "array"
+        },
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "can"
+      ],
+      "title": "PackRole",
+      "type": "object"
+    },
+    "PluginPin": {
+      "additionalProperties": false,
+      "properties": {
+        "owns": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Owns",
+          "type": "array"
+        },
+        "required": {
+          "title": "Required",
+          "type": "boolean"
+        },
+        "slug": {
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Slug",
+          "type": "string"
+        },
+        "state": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "State"
+        },
+        "version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Version"
+        }
+      },
+      "required": [
+        "slug",
+        "owns",
+        "required"
+      ],
+      "title": "PluginPin",
+      "type": "object"
+    },
+    "Rejected": {
+      "additionalProperties": false,
+      "properties": {
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "slug": {
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Slug",
+          "type": "string"
+        }
+      },
+      "required": [
+        "slug",
+        "reason"
+      ],
+      "title": "Rejected",
+      "type": "object"
+    },
+    "Seed": {
+      "additionalProperties": false,
+      "properties": {
+        "rule": {
+          "title": "Rule",
+          "type": "string"
+        },
+        "sets": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Sets",
+          "type": "array"
+        }
+      },
+      "required": [
+        "rule",
+        "sets"
+      ],
+      "title": "Seed",
+      "type": "object"
+    },
+    "Stack": {
+      "additionalProperties": false,
+      "properties": {
+        "parent_theme": {
+          "$ref": "#/$defs/ThemePin"
+        },
+        "plugins": {
+          "items": {
+            "$ref": "#/$defs/PluginPin"
+          },
+          "minItems": 1,
+          "title": "Plugins",
+          "type": "array"
+        },
+        "rejected": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Rejected"
+          },
+          "title": "Rejected",
+          "type": "array"
+        },
+        "wordpress": {
+          "title": "Wordpress",
+          "type": "string"
+        }
+      },
+      "required": [
+        "wordpress",
+        "parent_theme",
+        "plugins"
+      ],
+      "title": "Stack",
+      "type": "object"
+    },
+    "ThemePin": {
+      "additionalProperties": false,
+      "properties": {
+        "slug": {
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Slug",
+          "type": "string"
+        },
+        "type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Type"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "slug",
+        "version"
+      ],
+      "title": "ThemePin",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Layer 1: one industry's pinned third-party stack, content types, desk sections, pages and rules.",
+  "properties": {
+    "capability_sheet": {
+      "additionalProperties": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "default": {},
+      "title": "Capability Sheet",
+      "type": "object"
+    },
+    "configuration_left_for_owner": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Configuration Left For Owner",
+      "type": "array"
+    },
+    "content_types": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ContentType"
+      },
+      "title": "Content Types",
+      "type": "array"
+    },
+    "default_pages": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/DefaultPage"
+      },
+      "title": "Default Pages",
+      "type": "array"
+    },
+    "desk_sections": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/DeskSection"
+      },
+      "title": "Desk Sections",
+      "type": "array"
+    },
+    "factory": {
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "title": "Factory",
+      "type": "string"
+    },
+    "kind": {
+      "const": "industry-pack",
+      "title": "Kind",
+      "type": "string"
+    },
+    "modules": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Modules",
+      "type": "array"
+    },
+    "operating_rules": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Operating Rules",
+      "type": "array"
+    },
+    "pack_id": {
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "title": "Pack Id",
+      "type": "string"
+    },
+    "required_records": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Required Records",
+      "type": "array"
+    },
+    "roles": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/PackRole"
+      },
+      "title": "Roles",
+      "type": "array"
+    },
+    "schema_version": {
+      "const": "0.1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "sections": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Sections",
+      "type": "array"
+    },
+    "seed": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Seed"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "stack": {
+      "$ref": "#/$defs/Stack"
+    },
+    "version": {
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "title": "Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "kind",
+    "pack_id",
+    "version",
+    "factory",
+    "stack"
+  ],
+  "title": "IndustryPack",
+  "type": "object"
+}

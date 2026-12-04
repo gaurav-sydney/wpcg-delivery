@@ -1,0 +1,82 @@
+{
+  "additionalProperties": false,
+  "description": "One lifecycle phase: who owns it, what it needs and makes, and the gate that ends it.\n\nDP-022 W1 names it Phase; it is LifecyclePhase because client_package_contracts.Phase (the package's four-step\nenum) already holds that name, and check_design refuses a new duplicate model name.",
+  "properties": {
+    "does": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Does",
+      "type": "array"
+    },
+    "environment": {
+      "anyOf": [
+        {
+          "enum": [
+            "local",
+            "staging",
+            "production"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Environment"
+    },
+    "gate": {
+      "title": "Gate",
+      "type": "string"
+    },
+    "id": {
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "title": "Id",
+      "type": "string"
+    },
+    "inputs": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Inputs",
+      "type": "array"
+    },
+    "outputs": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Outputs",
+      "type": "array"
+    },
+    "owner": {
+      "title": "Owner",
+      "type": "string"
+    },
+    "prompt": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "string"
+        }
+      ],
+      "title": "Prompt"
+    }
+  },
+  "required": [
+    "id",
+    "prompt",
+    "owner",
+    "inputs",
+    "does",
+    "outputs",
+    "gate"
+  ],
+  "title": "LifecyclePhase",
+  "type": "object"
+}

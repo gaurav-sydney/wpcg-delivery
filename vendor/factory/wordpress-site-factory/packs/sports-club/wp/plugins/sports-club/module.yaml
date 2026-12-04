@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "id": "packs-sports-club-wp-plugins-sports-club",
+  "group": "fe.wp.packs",
+  "artifact": "sports-club",
+  "version": "0.4.0",
+  "kind": "wordpress-plugin",
+  "source": "src/main/php",
+  "test": "src/test/php",
+  "wp_slug": "fx-sports-club",
+  "state": "pack code (DP-022 W7): the sports-club pack's definitions for the kit modules, and its site sections, helpers and content-type pages and their styles for the kit theme; its post types, meta, roles, options, shortcodes and classes carry its own names (fxsc_, fxsc-; 0.4.0)",
+  "built_from": {
+    "package": "fx-sports-club-0.4.0.zip",
+    "tree_sha256": "ee477e8efcadbdaab40d5618b21881650ca8164cea2db5661b5c77fe0a4a9666",
+    "separated_from": "wpsc-content 0.1.1 (its schema list and details fields), wpsc-club-desk 0.2.1 (its sections, Match Desk and roles) and wpsc-kadence 0.2.0 (inc/data.php's match and ladder helpers, the sports sections of inc/shortcodes.php, the chapter and opportunity templates, the chapter menu filter)",
+    "received": "2026-11-20"
+  }
+}

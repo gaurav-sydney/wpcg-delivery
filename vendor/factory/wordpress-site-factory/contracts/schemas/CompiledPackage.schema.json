@@ -1,0 +1,178 @@
+{
+  "$defs": {
+    "Brand": {
+      "additionalProperties": false,
+      "description": "The brand the kit theme is built with: colours and fonts by role, from brand.tokens (DP-022 W7).",
+      "properties": {
+        "colors": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Colors",
+          "type": "object"
+        },
+        "fonts": {
+          "additionalProperties": {
+            "$ref": "#/$defs/BrandFont"
+          },
+          "title": "Fonts",
+          "type": "object"
+        }
+      },
+      "title": "Brand",
+      "type": "object"
+    },
+    "BrandFont": {
+      "additionalProperties": false,
+      "properties": {
+        "family": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9 \\-]*$",
+          "title": "Family",
+          "type": "string"
+        },
+        "weights": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Weights",
+          "type": "array"
+        }
+      },
+      "required": [
+        "family"
+      ],
+      "title": "BrandFont",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "What the executor receives: one JSON file, no YAML or CSV parsing needed on the server.",
+  "properties": {
+    "acceptance": {
+      "additionalProperties": true,
+      "title": "Acceptance",
+      "type": "object"
+    },
+    "brand": {
+      "$ref": "#/$defs/Brand"
+    },
+    "business": {
+      "title": "Business",
+      "type": "string"
+    },
+    "defaulted": {
+      "items": {
+        "additionalProperties": {
+          "type": "string"
+        },
+        "type": "object"
+      },
+      "title": "Defaulted",
+      "type": "array"
+    },
+    "details": {
+      "additionalProperties": true,
+      "title": "Details",
+      "type": "object"
+    },
+    "details_option": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Details Option"
+    },
+    "identity_meta_key": {
+      "title": "Identity Meta Key",
+      "type": "string"
+    },
+    "kind": {
+      "const": "compiled-client-package",
+      "title": "Kind",
+      "type": "string"
+    },
+    "media": {
+      "items": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Media",
+      "type": "array"
+    },
+    "menus": {
+      "items": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Menus",
+      "type": "array"
+    },
+    "pack": {
+      "title": "Pack",
+      "type": "string"
+    },
+    "pages": {
+      "items": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Pages",
+      "type": "array"
+    },
+    "placeholders": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Placeholders",
+      "type": "array"
+    },
+    "posts": {
+      "items": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Posts",
+      "type": "array"
+    },
+    "records": {
+      "items": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Records",
+      "type": "array"
+    },
+    "schema_version": {
+      "const": "0.1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "site_title": {
+      "default": "",
+      "title": "Site Title",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "kind",
+    "business",
+    "pack",
+    "identity_meta_key",
+    "placeholders",
+    "details_option",
+    "details",
+    "media",
+    "pages",
+    "menus",
+    "posts",
+    "records",
+    "acceptance"
+  ],
+  "title": "CompiledPackage",
+  "type": "object"
+}

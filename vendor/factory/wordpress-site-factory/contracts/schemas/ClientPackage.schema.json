@@ -1,0 +1,121 @@
+{
+  "$defs": {
+    "ItemStatus": {
+      "enum": [
+        "missing",
+        "placeholder",
+        "final"
+      ],
+      "title": "ItemStatus",
+      "type": "string"
+    },
+    "PackageItem": {
+      "additionalProperties": false,
+      "description": "One entry of a client's package.yaml `items`.",
+      "properties": {
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        },
+        "path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Path"
+        },
+        "status": {
+          "$ref": "#/$defs/ItemStatus"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "title": "PackageItem",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "A client's package.yaml: the index of what the business has supplied.",
+  "properties": {
+    "business": {
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "title": "Business",
+      "type": "string"
+    },
+    "details_option": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Details Option"
+    },
+    "factory": {
+      "const": "wordpress-site-factory",
+      "title": "Factory",
+      "type": "string"
+    },
+    "items": {
+      "additionalProperties": {
+        "$ref": "#/$defs/PackageItem"
+      },
+      "title": "Items",
+      "type": "object"
+    },
+    "kind": {
+      "const": "client-package",
+      "title": "Kind",
+      "type": "string"
+    },
+    "pack": {
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "title": "Pack",
+      "type": "string"
+    },
+    "record_types": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Record Types",
+      "type": "object"
+    },
+    "schema_version": {
+      "const": "0.1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "site_manifest": {
+      "title": "Site Manifest",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "kind",
+    "factory",
+    "business",
+    "pack",
+    "site_manifest",
+    "items"
+  ],
+  "title": "ClientPackage",
+  "type": "object"
+}

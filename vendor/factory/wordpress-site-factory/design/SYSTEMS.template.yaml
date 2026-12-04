@@ -1,0 +1,55 @@
+# Template: delivery/<business>/environment/SYSTEMS.yaml for a site the WordPress site factory builds (DP-022 W2).
+# Copy it, replace every <...>, and keep only the environments that exist. Check it with:
+#   python3 capabilities/experience/wordpress-site-factory/tools/site_factory.py validate-binding <file> [--phase stage]
+#
+# Each binding is the canonical model.core.EnvironmentBinding (kind wordpress-site). `settings` holds the facts the
+# environment's spec in design/site-factory.yaml names under `binding`; secrets go in the secret store and are named
+# in `credential_refs`, never written here. `validate` checks this template, so it stays loadable.
+schema_version: "0.1"
+kind: site-environment-bindings
+business: example-business
+factory: wordpress-site-factory
+bindings:
+  - environment_id: staging
+    system_id: example-business-wordpress
+    kind: wordpress-site
+    role: executor
+    access_requirement: required
+    credential_refs:
+      - store: <secret store, e.g. hermes-profile>
+        reference: <the secret's name in that store, e.g. WP_STAGING_SSH_KEY>
+        resolver_kind: runtime-env
+        environment: staging
+        role: executor
+    state: DOCUMENTED
+    settings:
+      site_url: https://<staging-host>
+      wordpress_path: <absolute WordPress path on the host>
+      hosting_account: <hosting account name, no credential>
+      executor: <the executor agent's key, e.g. philip>
+      deploy_channel: <how the package reaches the host, e.g. ssh+scp>
+      backup_path: <where the pre-install backup is written on the host>
+      mutation_authority: <what the executor may change here, e.g. staging install and dummy data only>
+    invalidators: [host, path or executor change]
+  - environment_id: production
+    system_id: example-business-wordpress
+    kind: wordpress-site
+    role: executor
+    access_requirement: required
+    credential_refs:
+      - store: <secret store>
+        reference: <the secret's name, e.g. WP_PRODUCTION_SSH_KEY>
+        resolver_kind: runtime-env
+        environment: production
+        role: executor
+    state: DOCUMENTED
+    settings:
+      site_url: https://<production-host>
+      wordpress_path: <absolute WordPress path on the host>
+      hosting_account: <hosting account name, no credential>
+      executor: <the executor agent's key>
+      deploy_channel: <how the package reaches the host>
+      backup_path: <where the pre-cutover backup is written>
+      rollback_path: <the rollback script or backup the cutover restores from>
+      mutation_authority: <what the executor may change here, on the owner's acceptance only>
+    invalidators: [host, path, executor or owner acceptance change]

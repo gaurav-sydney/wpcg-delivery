@@ -1,0 +1,6 @@
+pages:
+  - {slug: home, title: Home, front_page: true, template: templates/landing.php, copy: home.md}
+  - {slug: news, title: Club news, posts_page: true}
+  - {slug: about, title: About}
+  - {slug: committee, title: Committee, parent: about}
+  - {slug: contact, title: Contact}

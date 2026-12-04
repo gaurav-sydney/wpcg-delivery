@@ -1,0 +1,653 @@
+{
+  "$defs": {
+    "Configuration": {
+      "additionalProperties": false,
+      "properties": {
+        "from_environment": {
+          "items": {
+            "type": "string"
+          },
+          "title": "From Environment",
+          "type": "array"
+        },
+        "from_pack": {
+          "items": {
+            "type": "string"
+          },
+          "title": "From Pack",
+          "type": "array"
+        },
+        "from_site_manifest": {
+          "items": {
+            "type": "string"
+          },
+          "title": "From Site Manifest",
+          "type": "array"
+        },
+        "never_in_git": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Never In Git",
+          "type": "array"
+        }
+      },
+      "required": [
+        "from_pack",
+        "from_site_manifest",
+        "from_environment",
+        "never_in_git"
+      ],
+      "title": "Configuration",
+      "type": "object"
+    },
+    "Dependencies": {
+      "additionalProperties": false,
+      "properties": {
+        "declared_in": {
+          "title": "Declared In",
+          "type": "string"
+        },
+        "installed_by": {
+          "title": "Installed By",
+          "type": "string"
+        },
+        "vendored": {
+          "const": "never",
+          "title": "Vendored",
+          "type": "string"
+        }
+      },
+      "required": [
+        "declared_in",
+        "installed_by",
+        "vendored"
+      ],
+      "title": "Dependencies",
+      "type": "object"
+    },
+    "EnvironmentSpec": {
+      "additionalProperties": false,
+      "description": "What an environment is for and what it needs. Its facts (URLs, executor, secret references) are a binding (W2).\n\n`binding` names the settings a business's binding for this environment must hold (BINDING_SETTINGS).",
+      "properties": {
+        "binding": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Binding",
+          "type": "array"
+        },
+        "needs": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Needs",
+          "type": "array"
+        },
+        "purpose": {
+          "title": "Purpose",
+          "type": "string"
+        },
+        "state": {
+          "anyOf": [
+            {
+              "enum": [
+                "not built",
+                "built"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "State"
+        }
+      },
+      "required": [
+        "purpose",
+        "needs"
+      ],
+      "title": "EnvironmentSpec",
+      "type": "object"
+    },
+    "Guard": {
+      "additionalProperties": false,
+      "description": "A failure that cost a round trip on the worked example, and the guard that prevents it.",
+      "properties": {
+        "failure": {
+          "title": "Failure",
+          "type": "string"
+        },
+        "guard": {
+          "title": "Guard",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^G\\d+$",
+          "title": "Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "failure",
+        "guard"
+      ],
+      "title": "Guard",
+      "type": "object"
+    },
+    "KitModule": {
+      "additionalProperties": false,
+      "description": "One reusable module of the platform kit. A library module has Maven-style coordinates; a pipeline one has a home.",
+      "properties": {
+        "artifact": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Artifact"
+        },
+        "group": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Group"
+        },
+        "home": {
+          "title": "Home",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "role": {
+          "title": "Role",
+          "type": "string"
+        },
+        "state": {
+          "title": "State",
+          "type": "string"
+        },
+        "version": {
+          "anyOf": [
+            {
+              "pattern": "^\\d+\\.\\d+\\.\\d+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Version"
+        },
+        "worked_example": {
+          "title": "Worked Example",
+          "type": "string"
+        },
+        "wp_slug": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Wp Slug"
+        }
+      },
+      "required": [
+        "id",
+        "role",
+        "worked_example",
+        "home",
+        "state"
+      ],
+      "title": "KitModule",
+      "type": "object"
+    },
+    "Layer": {
+      "additionalProperties": false,
+      "description": "One layer of a site: 0 the kit, 1 the industry pack, 2 the site pack, 3 the environment.",
+      "properties": {
+        "changes_per": {
+          "title": "Changes Per",
+          "type": "string"
+        },
+        "contents": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Contents",
+          "type": "array"
+        },
+        "lane": {
+          "default": "factory",
+          "enum": [
+            "factory",
+            "delivery"
+          ],
+          "title": "Lane",
+          "type": "string"
+        },
+        "layer": {
+          "maximum": 3,
+          "minimum": 0,
+          "title": "Layer",
+          "type": "integer"
+        },
+        "modules": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/KitModule"
+          },
+          "title": "Modules",
+          "type": "array"
+        },
+        "name": {
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Name",
+          "type": "string"
+        },
+        "packs": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/PackRef"
+          },
+          "title": "Packs",
+          "type": "array"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source"
+        }
+      },
+      "required": [
+        "layer",
+        "name",
+        "changes_per"
+      ],
+      "title": "Layer",
+      "type": "object"
+    },
+    "LayoutEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "holds": {
+          "title": "Holds",
+          "type": "string"
+        },
+        "home": {
+          "title": "Home",
+          "type": "string"
+        },
+        "kind": {
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Kind",
+          "type": "string"
+        },
+        "lane": {
+          "default": "factory",
+          "enum": [
+            "factory",
+            "delivery"
+          ],
+          "title": "Lane",
+          "type": "string"
+        },
+        "maven": {
+          "title": "Maven",
+          "type": "string"
+        },
+        "state": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "State"
+        },
+        "tracked": {
+          "default": true,
+          "title": "Tracked",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "kind",
+        "maven",
+        "home",
+        "holds"
+      ],
+      "title": "LayoutEntry",
+      "type": "object"
+    },
+    "LifecyclePhase": {
+      "additionalProperties": false,
+      "description": "One lifecycle phase: who owns it, what it needs and makes, and the gate that ends it.\n\nDP-022 W1 names it Phase; it is LifecyclePhase because client_package_contracts.Phase (the package's four-step\nenum) already holds that name, and check_design refuses a new duplicate model name.",
+      "properties": {
+        "does": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Does",
+          "type": "array"
+        },
+        "environment": {
+          "anyOf": [
+            {
+              "enum": [
+                "local",
+                "staging",
+                "production"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Environment"
+        },
+        "gate": {
+          "title": "Gate",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "inputs": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Inputs",
+          "type": "array"
+        },
+        "outputs": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Outputs",
+          "type": "array"
+        },
+        "owner": {
+          "title": "Owner",
+          "type": "string"
+        },
+        "prompt": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Prompt"
+        }
+      },
+      "required": [
+        "id",
+        "prompt",
+        "owner",
+        "inputs",
+        "does",
+        "outputs",
+        "gate"
+      ],
+      "title": "LifecyclePhase",
+      "type": "object"
+    },
+    "PackRef": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "state": {
+          "title": "State",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "source",
+        "state"
+      ],
+      "title": "PackRef",
+      "type": "object"
+    },
+    "Packaging": {
+      "additionalProperties": false,
+      "properties": {
+        "artefacts": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Artefacts",
+          "type": "array"
+        },
+        "namespace_prefix": {
+          "pattern": "^[a-z]+_$",
+          "title": "Namespace Prefix",
+          "type": "string"
+        },
+        "note": {
+          "title": "Note",
+          "type": "string"
+        }
+      },
+      "required": [
+        "namespace_prefix",
+        "note",
+        "artefacts"
+      ],
+      "title": "Packaging",
+      "type": "object"
+    },
+    "Principle": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^P\\d+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "rule": {
+          "title": "Rule",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "rule"
+      ],
+      "title": "Principle",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "design/site-factory.yaml: the parent descriptor of every site the factory assembles.",
+  "properties": {
+    "configuration": {
+      "$ref": "#/$defs/Configuration"
+    },
+    "dependencies": {
+      "$ref": "#/$defs/Dependencies"
+    },
+    "environments": {
+      "additionalProperties": {
+        "$ref": "#/$defs/EnvironmentSpec"
+      },
+      "propertyNames": {
+        "enum": [
+          "local",
+          "staging",
+          "production"
+        ]
+      },
+      "title": "Environments",
+      "type": "object"
+    },
+    "factory_id": {
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "title": "Factory Id",
+      "type": "string"
+    },
+    "guards": {
+      "items": {
+        "$ref": "#/$defs/Guard"
+      },
+      "minItems": 1,
+      "title": "Guards",
+      "type": "array"
+    },
+    "kind": {
+      "const": "site-factory",
+      "title": "Kind",
+      "type": "string"
+    },
+    "layers": {
+      "items": {
+        "$ref": "#/$defs/Layer"
+      },
+      "minItems": 1,
+      "title": "Layers",
+      "type": "array"
+    },
+    "layout": {
+      "items": {
+        "$ref": "#/$defs/LayoutEntry"
+      },
+      "minItems": 1,
+      "title": "Layout",
+      "type": "array"
+    },
+    "open_items": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Open Items",
+      "type": "array"
+    },
+    "owners": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Owners",
+      "type": "object"
+    },
+    "packaging": {
+      "$ref": "#/$defs/Packaging"
+    },
+    "phases": {
+      "items": {
+        "$ref": "#/$defs/LifecyclePhase"
+      },
+      "minItems": 1,
+      "title": "Phases",
+      "type": "array"
+    },
+    "principles": {
+      "items": {
+        "$ref": "#/$defs/Principle"
+      },
+      "minItems": 1,
+      "title": "Principles",
+      "type": "array"
+    },
+    "resolution_order": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Resolution Order",
+      "type": "array"
+    },
+    "schema_version": {
+      "const": "0.1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "section_types": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Section Types",
+      "type": "array"
+    },
+    "version": {
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "title": "Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "kind",
+    "factory_id",
+    "version",
+    "principles",
+    "layers",
+    "layout",
+    "dependencies",
+    "phases",
+    "resolution_order",
+    "section_types",
+    "guards",
+    "environments",
+    "configuration",
+    "packaging",
+    "owners"
+  ],
+  "title": "SiteFactory",
+  "type": "object"
+}

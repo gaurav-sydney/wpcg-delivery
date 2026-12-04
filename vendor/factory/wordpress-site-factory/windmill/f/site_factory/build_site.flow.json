@@ -1,0 +1,42 @@
+{
+  "summary": "Site factory: build a business's WordPress site on the sandbox (FE-106)",
+  "description": "compile + upload, provision, apply, verify. Each step runs capabilities/experience/wordpress-site-factory/tools/lifecycle.py at the given commit. Stops only on access, reachability or a technical fault; missing content is defaulted and listed.",
+  "schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "commit": {"type": "string", "description": "the claude-factory (or branch) commit to build from"},
+      "business": {"type": "string", "default": "wpsc"}
+    },
+    "required": ["commit"],
+    "order": ["commit", "business"]
+  },
+  "value": {
+    "modules": [
+      {"id": "build", "summary": "Compile the package and copy it to the sandbox",
+       "retry": {"constant": {"attempts": 2, "seconds": 20}},
+       "value": {"type": "script", "path": "f/site_factory/step",
+                 "input_transforms": {"commit": {"type": "javascript", "expr": "flow_input.commit"},
+                                      "business": {"type": "javascript", "expr": "flow_input.business"},
+                                      "step": {"type": "static", "value": "build"}}}},
+      {"id": "provision", "summary": "Back up, then install the pack's stack and the kit",
+       "retry": {"constant": {"attempts": 2, "seconds": 20}},
+       "value": {"type": "script", "path": "f/site_factory/step",
+                 "input_transforms": {"commit": {"type": "javascript", "expr": "flow_input.commit"},
+                                      "business": {"type": "javascript", "expr": "flow_input.business"},
+                                      "step": {"type": "static", "value": "provision"}}}},
+      {"id": "apply", "summary": "Apply the package (apply-package.php)",
+       "retry": {"constant": {"attempts": 2, "seconds": 20}},
+       "value": {"type": "script", "path": "f/site_factory/step",
+                 "input_transforms": {"commit": {"type": "javascript", "expr": "flow_input.commit"},
+                                      "business": {"type": "javascript", "expr": "flow_input.business"},
+                                      "step": {"type": "static", "value": "apply"}}}},
+      {"id": "verify", "summary": "Verify the site (verify-package.php); content findings are warnings",
+       "retry": {"constant": {"attempts": 2, "seconds": 20}},
+       "value": {"type": "script", "path": "f/site_factory/step",
+                 "input_transforms": {"commit": {"type": "javascript", "expr": "flow_input.commit"},
+                                      "business": {"type": "javascript", "expr": "flow_input.business"},
+                                      "step": {"type": "static", "value": "verify"}}}}
+    ]
+  }
+}

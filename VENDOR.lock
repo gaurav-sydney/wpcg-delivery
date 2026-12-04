@@ -1,0 +1,50 @@
+{
+  "business": "wpcg",
+  "pin": "444e70ee15aa4d5d609e5fb483cabb9b3562df4b",
+  "seeded_at": "2026-12-04T01:02:55.738099+00:00",
+  "vendored": [
+    {
+      "src": "factory/workflow_factory/build_flow.py",
+      "dest": "vendor/factory/workflow_factory/"
+    },
+    {
+      "src": "factory/windmill/tools/process.py",
+      "dest": "vendor/factory/windmill/tools/"
+    },
+    {
+      "src": "factory/config/design-defaults.yaml",
+      "dest": "vendor/factory/config/"
+    },
+    {
+      "src": "capabilities/experience/wordpress-site-factory",
+      "dest": "vendor/factory/wordpress-site-factory"
+    },
+    {
+      "src": "env/requirements.lock",
+      "dest": "env/requirements.lock"
+    },
+    {
+      "src": "env/python-version",
+      "dest": "env/python-version"
+    },
+    {
+      "src": "factory/n8n/tools/process.py",
+      "dest": "vendor/factory/n8n/tools/",
+      "pending_merge": "claude/dp032-n8n-listings",
+      "vendored_from": {
+        "branch": "claude/dp032-n8n-listings",
+        "commit": "2fc42391d90988f88cee77ea33c63acd32247514"
+      }
+    },
+    {
+      "src": "apis/directorist/routes.json",
+      "dest": "vendor/apis/directorist/",
+      "pending_merge": "claude/dp032-n8n-listings",
+      "vendored_from": {
+        "branch": "claude/dp032-n8n-listings",
+        "commit": "2fc42391d90988f88cee77ea33c63acd32247514"
+      }
+    }
+  ],
+  "skipped": []
+}

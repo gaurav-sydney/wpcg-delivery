@@ -1,0 +1,96 @@
+# Industry pack: community sports club. Layer 1 of the WordPress site factory.
+# State: worked example from one site (WPSC staging, 11 Nov 2026). Versions were the ones running there; WooCommerce
+# and Kadence moved to the versions WordPress.org serves (DP-022 W6's run, 20 Nov 2026: 11.2.2 and 1.6.0 are gone).
+schema_version: '0.1'
+kind: industry-pack
+pack_id: sports-club
+version: 0.2.0
+factory: wordpress-site-factory
+
+stack:
+  wordpress: '7.1'
+  parent_theme: {slug: kadence, version: 1.6.0.1, type: classic with theme.json}
+  plugins:
+    - {slug: wp-club-manager, version: 2.4.0, owns: [clubs, matches, league tables, staff, sponsors, players], required: true}
+    - {slug: woocommerce, version: 11.3.1, owns: [products, cart, checkout, orders], required: true}
+    - {slug: advanced-custom-fields, version: 6.8.11, owns: [wp-admin field boxes for club content types], required: false}
+    - {slug: profilepress, owns: [login pages, memberships, page protection], required: false, state: not installed; owner configures}
+  rejected:
+    - {slug: surecart, reason: replaced by WooCommerce for automation support}
+    - {slug: classic-editor, reason: disables the block editor the pages rely on}
+
+# The pack's own WordPress code (DP-022 W7): its definitions for the kit modules, installed after the kit.
+# fx-sports-club gives fx-content this pack's content types and the club details record.
+modules:
+  - wp/plugins/sports-club
+
+capability_sheet:
+  wp-club-manager:
+    read_from: plugin source 2.4.0
+    post_types: [wpcm_club, wpcm_match, wpcm_player, wpcm_staff, wpcm_sponsor, wpcm_table, wpcm_roster]
+    taxonomies: [wpcm_comp, wpcm_season, wpcm_team, wpcm_venue, wpcm_jobs, wpcm_position]
+    template_override_dir: wpclubmanager/
+    theme_support_flag: wpclubmanager
+    match_fields: [wpcm_home_club, wpcm_away_club, wpcm_home_goals, wpcm_away_goals, wpcm_goals, wpcm_played, _wpcm_postponed, _wpcm_walkover, _wpcm_match_datetime]
+    ladder: calculated at display time from matches, via get_wpcm_club_auto_stats and wpcm_sort_table_clubs
+    quirks:
+      - wpcm_comp is registered without object types, so WP-CLI post term commands reject it; read terms with wp_get_object_terms.
+      - One sport setting (wpcm_sport) applies to the whole site and the ladder reads it at display time.
+      - The built-in Staff role can edit users and delete pages; never grant it to volunteers.
+      - Tennis is not a supported sport.
+
+content_types:
+  - {id: chapter, public: true, fields: [sport, audience, ages, status, order]}
+  - {id: program, public: false, fields: [ages, stage, summary, cta_label, cta_url, order]}
+  - {id: session, public: false, fields: [day, start, end, ages, venue]}
+  - {id: venue_space, public: false, fields: [description, capacity, rate, rate_unit, booking_url, photo, order]}
+  - {id: opportunity, public: true, fields: [kind, summary, body, commitment, pay, requirements, open, link, order]}
+  - {id: club_details, kind: single-record, fields: [email, phone, address, hours, tagline, register_label, register_url, facebook, instagram]}
+
+roles:
+  - {id: match_admin, can: [match-desk]}
+  - {id: club_admin, can: [all desk sections]}
+
+desk_sections:
+  - {id: matches, writes: wpcm_match, engine: custom}
+  - {id: chapters, writes: chapter, engine: list-and-form, layout: three steps}
+  - {id: timetable, writes: session, engine: list-and-form}
+  - {id: venues, writes: venue_space, engine: list-and-form}
+  - {id: jobs, writes: opportunity, engine: list-and-form}
+  - {id: people, writes: wpcm_staff, engine: list-and-form}
+  - {id: sponsors, writes: wpcm_sponsor, engine: list-and-form}
+  - {id: details, writes: club_details, engine: single form}
+
+sections:
+  [sponsors, next_match, ladder, fixtures, stats, programs, news, chapters, timetable, venues, people, opportunities, contact_list, contact_form, register_button]
+
+default_pages:
+  - {slug: home, sections: [hero, sponsors, next_match, ladder, stats, programs, news, cta]}
+  - {slug: programs, intro_link: timetable, sections: [programs, pathway-rows]}
+  - {slug: news, kind: posts-page}
+  - {slug: sports, intro_link: start-a-chapter, sections: [chapters, start-a-chapter-cards]}
+  - {slug: schedules, sections: [timetable]}
+  - {slug: competition, sections: [stats, ladder, fixtures, results]}
+  - {slug: shop, kind: woocommerce-shop}
+  - {slug: memberships, intro_link: register_url, sections: [plan-cards]}
+  - {slug: bookings, intro_link: terms-and-conditions, sections: [venues]}
+  - {slug: about, sections: [story, people]}
+  - {slug: contact, sections: [contact_list, contact_form]}
+  - {slug: volunteer, sections: [opportunities, cta]}
+
+required_records:
+  - A league table (wpcm_table) for the live competition and season, listing every club with a match in it.
+  - Live competition and season set for the match desk.
+  - At least one job role term (wpcm_jobs) for staff.
+
+operating_rules:
+  - One live competition across the club at a time.
+  - Freeze a finished competition's ladder into a static page before the sport setting changes.
+  - What is published about juniors follows the client's publish_names_of_minors answer; the pack hides nothing by itself.
+
+seed:
+  rule: Sample content comes from the mockup, is loaded through setup scripts, and is labelled dummy data.
+  sets: [chapters, programs, sessions, venue spaces, opportunities, sponsors, staff, news posts, products, club details]
+
+configuration_left_for_owner:
+  [payment gateway keys, ProfilePress login and membership plans, email delivery, real product photos, real copy]

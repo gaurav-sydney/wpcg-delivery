@@ -1,0 +1,185 @@
+{
+  "$defs": {
+    "KitModule": {
+      "additionalProperties": false,
+      "description": "One reusable module of the platform kit. A library module has Maven-style coordinates; a pipeline one has a home.",
+      "properties": {
+        "artifact": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Artifact"
+        },
+        "group": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Group"
+        },
+        "home": {
+          "title": "Home",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "role": {
+          "title": "Role",
+          "type": "string"
+        },
+        "state": {
+          "title": "State",
+          "type": "string"
+        },
+        "version": {
+          "anyOf": [
+            {
+              "pattern": "^\\d+\\.\\d+\\.\\d+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Version"
+        },
+        "worked_example": {
+          "title": "Worked Example",
+          "type": "string"
+        },
+        "wp_slug": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Wp Slug"
+        }
+      },
+      "required": [
+        "id",
+        "role",
+        "worked_example",
+        "home",
+        "state"
+      ],
+      "title": "KitModule",
+      "type": "object"
+    },
+    "PackRef": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "state": {
+          "title": "State",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "source",
+        "state"
+      ],
+      "title": "PackRef",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "One layer of a site: 0 the kit, 1 the industry pack, 2 the site pack, 3 the environment.",
+  "properties": {
+    "changes_per": {
+      "title": "Changes Per",
+      "type": "string"
+    },
+    "contents": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Contents",
+      "type": "array"
+    },
+    "lane": {
+      "default": "factory",
+      "enum": [
+        "factory",
+        "delivery"
+      ],
+      "title": "Lane",
+      "type": "string"
+    },
+    "layer": {
+      "maximum": 3,
+      "minimum": 0,
+      "title": "Layer",
+      "type": "integer"
+    },
+    "modules": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/KitModule"
+      },
+      "title": "Modules",
+      "type": "array"
+    },
+    "name": {
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "title": "Name",
+      "type": "string"
+    },
+    "packs": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/PackRef"
+      },
+      "title": "Packs",
+      "type": "array"
+    },
+    "source": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Source"
+    }
+  },
+  "required": [
+    "layer",
+    "name",
+    "changes_per"
+  ],
+  "title": "Layer",
+  "type": "object"
+}

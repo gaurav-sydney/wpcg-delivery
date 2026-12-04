@@ -1,0 +1,397 @@
+{
+  "$defs": {
+    "EnvironmentBinding": {
+      "additionalProperties": false,
+      "properties": {
+        "access_requirement": {
+          "anyOf": [
+            {
+              "enum": [
+                "required",
+                "not_applicable"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Access Requirement"
+        },
+        "credential_refs": {
+          "items": {
+            "$ref": "#/$defs/SecretRef"
+          },
+          "title": "Credential Refs",
+          "type": "array"
+        },
+        "endpoint_ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Endpoint Ref"
+        },
+        "environment_id": {
+          "title": "Environment Id",
+          "type": "string"
+        },
+        "invalidators": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Invalidators",
+          "type": "array"
+        },
+        "kind": {
+          "title": "Kind",
+          "type": "string"
+        },
+        "network_ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Network Ref"
+        },
+        "proven_operations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Proven Operations",
+          "type": "array"
+        },
+        "role": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Role"
+        },
+        "settings": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Settings",
+          "type": "object"
+        },
+        "sources": {
+          "items": {
+            "$ref": "#/$defs/SourceRef"
+          },
+          "title": "Sources",
+          "type": "array"
+        },
+        "state": {
+          "$ref": "#/$defs/KnowledgeState"
+        },
+        "system_id": {
+          "title": "System Id",
+          "type": "string"
+        },
+        "unproven_operations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Unproven Operations",
+          "type": "array"
+        },
+        "version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Version"
+        }
+      },
+      "required": [
+        "environment_id",
+        "system_id",
+        "kind",
+        "state"
+      ],
+      "title": "EnvironmentBinding",
+      "type": "object"
+    },
+    "KnowledgeState": {
+      "enum": [
+        "DOCUMENTED",
+        "CONTEXT_READY",
+        "CONNECTED",
+        "PROVEN",
+        "CERTIFIED",
+        "REVALIDATION_REQUIRED",
+        "UNKNOWN"
+      ],
+      "title": "KnowledgeState",
+      "type": "string"
+    },
+    "SecretRef": {
+      "additionalProperties": false,
+      "description": "Nonsecret metadata only. Parsing does not resolve or authorize a credential.",
+      "properties": {
+        "authority_ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Authority Ref"
+        },
+        "environment": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Environment"
+        },
+        "expires_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expires At"
+        },
+        "platform": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Platform"
+        },
+        "reference": {
+          "title": "Reference",
+          "type": "string"
+        },
+        "required_scopes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Required Scopes",
+          "type": "array"
+        },
+        "resolver_kind": {
+          "anyOf": [
+            {
+              "enum": [
+                "paperclip-secret-ref",
+                "runtime-env",
+                "protected-runtime-file",
+                "windmill-resource",
+                "n8n-credential",
+                "activepieces-connection"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Resolver Kind"
+        },
+        "resource_refs": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Resource Refs",
+          "type": "array"
+        },
+        "role": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Role"
+        },
+        "rotation_owner": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rotation Owner"
+        },
+        "store": {
+          "minLength": 1,
+          "title": "Store",
+          "type": "string"
+        },
+        "verification_ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Verification Ref"
+        },
+        "version_ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Version Ref"
+        }
+      },
+      "required": [
+        "store",
+        "reference"
+      ],
+      "title": "SecretRef",
+      "type": "object"
+    },
+    "SourceRef": {
+      "additionalProperties": false,
+      "properties": {
+        "evidence_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Evidence Id"
+        },
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "repository": {
+          "enum": [
+            "brain",
+            "platform",
+            "component",
+            "runtime",
+            "upstream"
+          ],
+          "title": "Repository",
+          "type": "string"
+        },
+        "revision": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Revision"
+        }
+      },
+      "required": [
+        "repository",
+        "path"
+      ],
+      "title": "SourceRef",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "delivery/<business>/environment/SYSTEMS.yaml for a site the factory builds: one binding per environment.\n\nEach binding is the canonical model.core.EnvironmentBinding (kind wordpress-site): its settings hold the site's\nfacts (BINDING_SETTINGS), its credential_refs the secret references. A secret value anywhere in the settings is\nrefused before the binding is parsed, and the error never repeats the value.",
+  "properties": {
+    "bindings": {
+      "items": {
+        "$ref": "#/$defs/EnvironmentBinding"
+      },
+      "minItems": 1,
+      "title": "Bindings",
+      "type": "array"
+    },
+    "business": {
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "title": "Business",
+      "type": "string"
+    },
+    "factory": {
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "title": "Factory",
+      "type": "string"
+    },
+    "kind": {
+      "const": "site-environment-bindings",
+      "title": "Kind",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "0.1",
+      "title": "Schema Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "kind",
+    "business",
+    "factory",
+    "bindings"
+  ],
+  "title": "SiteEnvironmentBindings",
+  "type": "object"
+}

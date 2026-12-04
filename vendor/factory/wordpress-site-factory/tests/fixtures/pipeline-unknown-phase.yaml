@@ -1,0 +1,21 @@
+# DP-022 W1 fixture: a deploy pipeline whose second stage names a phase site-factory.yaml does not declare.
+# tools/site_factory.py validate --pipeline <this file> must refuse it with "unknown phase".
+schema_version: '0.1'
+kind: deploy-pipeline
+factory: wordpress-site-factory
+version: 0.1.0
+rules:
+  - id: R1
+    rule: Idempotent.
+stages:
+  - id: validate
+    phase: build
+    where: repository
+    command: python3 capabilities/experience/wordpress-site-factory/tools/client_package.py validate <package dir>
+    passes_when: exit 0.
+  - id: ship
+    phase: deploy
+    where: target site
+    does:
+      - wp eval-file pipeline/wp/apply-package.php <package.json>
+    passes_when: zero FAIL lines.

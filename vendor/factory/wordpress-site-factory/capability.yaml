@@ -1,0 +1,15 @@
+schema_version: "0.1"
+workspace: factory
+domain: experience
+capability_id: wordpress-site-factory
+title: WordPress site factory
+outcome: Take a business from an approved mockup and an industry pack to a production-ready WordPress site in five gated steps, with every piece of content editable in its owning system.
+status: REFINED   # DP-022 W6, 20 Nov 2026: WPSC reproduced on the local environment with zero FAIL (delivery/wpsc/capabilities/client-delivery/website-redesign/evidence/lifecycle-local.json); no further on this evidence
+runtime_evidence_state: UNAVAILABLE
+design_artifacts:
+  - design/site-factory.yaml
+  - packs/sports-club/pack.yaml
+  - design/client-site.template.yaml
+  - design/client-package.yaml
+  - design/deploy-pipeline.yaml
+  - design/WEBSITE-L1-TEMPLATE.md

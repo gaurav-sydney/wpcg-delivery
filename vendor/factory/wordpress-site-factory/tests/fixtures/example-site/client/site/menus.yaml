@@ -1,0 +1,11 @@
+menus:
+  - name: Main menu
+    location: primary
+    items:
+      - {label: Club news, page: news}
+      - label: About
+        page: about
+        children:
+          - {label: Committee, page: committee}
+      - {label: Contact, page: contact}
+      - {label: Fixtures, url: 'https://example.org/fixtures'}

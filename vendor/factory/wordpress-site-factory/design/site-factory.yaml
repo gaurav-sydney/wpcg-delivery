@@ -1,0 +1,331 @@
+# WordPress site factory manifest.
+#
+# The parent descriptor for every WordPress site the factory assembles: what the reusable kit is, which
+# industry packs exist, the lifecycle a site moves through, the gates between phases, the environments
+# and the configuration each one needs. A business in the delivery lane supplies only a site manifest
+# (see client-site.template.yaml) that names a pack and fills in its own facts.
+#
+# Lane split (factory vs delivery):
+#   factory  = this file, the kit modules and the industry packs. Business-agnostic. Changes here reach every site.
+#   delivery = delivery/<business>/.../site.yaml, brand, copy, environment bindings and evidence. One business only.
+# No layer manufactures its own required input: a phase that lacks an input stops and reports it.
+#
+# Status: IDEA. Derived from one hand-built worked example (WPSC staging, 11 Nov 2026). Nothing here is
+# PROVEN; the phases have run once, by hand, on one site.
+schema_version: '0.1'
+kind: site-factory
+factory_id: wordpress-site-factory
+version: 0.2.0
+
+principles:
+  - id: P1
+    rule: Reuse order is adopt, configure, compose, extend, custom-build. New code is the last resort.
+  - id: P2
+    rule: Every piece of content has exactly one home; nothing is typed into templates.
+  - id: P3
+    rule: The theme only displays and the desk only edits. Neither stores content of its own.
+  - id: P4
+    rule: Never modify a vendor plugin or parent theme. Extend through a child theme, template overrides, hooks and our own plugins.
+  - id: P5
+    rule: Calculated values (ladders, counts, totals) come from source records and are never entered or imported.
+  - id: P6
+    rule: Routine editors never need wp-admin; the site owner can still see and edit everything there.
+  - id: P7
+    rule: Every claim about a plugin (content type, field, template path, import column) is read from the pinned plugin source, not from memory.
+  - id: P8
+    rule: Nothing reaches a server before it has passed on a disposable local WordPress.
+
+# The reusable kit. Each module is independently versioned and testable; a site is assembled, not written.
+layers:
+  - layer: 0
+    name: platform-kit
+    changes_per: never (factory release only)
+    modules:
+      # `group`, `artifact` and `home` are the module's coordinates and folder (see `layout` below and lib/README.md).
+      # `wp_slug` is the folder name WordPress installs it under. The three library modules are the packages built for
+      # WPSC staging, committed byte for byte: they still carry WPSC's brand, copy and seed data (each module's README
+      # lists what has to move out), so `state` says "worked example" until that separation is done.
+      - id: kit-content-schema
+        role: One schema list that drives content types, REST fields, wp-admin field boxes and desk forms. The engine only; the schema and the details record come from the industry pack's module.
+        worked_example: wpsc-content 0.1.1
+        group: fe.wp.plugins
+        artifact: content
+        version: 0.2.0
+        wp_slug: fx-content
+        home: lib/wp/plugins/content
+        state: separated in repo (DP-022 W7)
+      - id: kit-desk
+        role: Front-end editing shell (login, roles, security token, messages) plus one list-and-form engine and the details form; sections, roles and the desk's name come from the industry pack's module.
+        worked_example: wpsc-club-desk 0.2.1
+        group: fe.wp.plugins
+        artifact: desk
+        version: 0.3.0
+        wp_slug: fx-desk
+        home: lib/wp/plugins/desk
+        state: separated in repo (DP-022 W7)
+      - id: kit-theme-base
+        role: Child-theme base (header, footer, tokens, layout classes, component gallery, contact form).
+        worked_example: wpsc-kadence 0.1.3
+        group: fe.wp.themes
+        artifact: base
+        version: 0.4.0
+        wp_slug: wpsc-kadence
+        home: lib/wp/themes/base
+        state: separated in repo (DP-022 W7 slices 3a to 3d; colours and fonts are roles built from the client's brand tokens; the sports-club helpers, sections, templates and section styles are in the pack; WPSC's page copy and menus are in its client package; the kit's own names, fx_theme_ and fx-). Only the WordPress folder keeps the worked example's name, wpsc-kadence
+      - id: kit-setup
+        role: Idempotent site setup (block builders, page upsert with backup, menus, media import, restore).
+        worked_example: wpsc-kadence/tools/setup.php, restore.php
+        home: pipeline/wp
+        state: pipeline/wp/apply-package.php is the package-driven setup and runs in every sandbox build (DP-022 W6). The worked example's restore.php stays in lib/wp/themes/base; its setup.php, which held WPSC's copy and menus, moved to WPSC's client package tools folder (DP-022 W7 slice 3c)
+      - id: kit-verify
+        role: Self-test harness run with wp eval-file; prints PASS, FAIL or SKIP per check.
+        worked_example: wpsc-selftest-stage-2.php, wpsc-selftest-stage-4.php
+        home: pipeline/wp
+        state: the worked examples are in lib/wp/plugins/desk and lib/wp/themes/base under src/test/php; pipeline/wp/verify-package.php checks a compiled package and has not run on a WordPress site
+  - layer: 1
+    name: industry-pack
+    changes_per: industry
+    contents: [pinned plugin stack, capability sheets, content types, desk sections, section library, seed data, operating rules, required records, pack modules]
+    packs:
+      - id: sports-club
+        source: packs/sports-club/pack.yaml
+        state: worked example, one site
+  - layer: 2
+    name: site-pack
+    changes_per: business
+    lane: delivery
+    contents: [brand tokens, logo, page map, copy, menus, section placement, club details]
+    source: delivery/<business>/capabilities/<domain>/<capability>/design/site.yaml
+  - layer: 3
+    name: environment
+    changes_per: deployment
+    lane: delivery
+    contents: [host, domain, deploy channel, executor, secret references]
+    source: delivery/<business>/environment/SYSTEMS.yaml
+
+# Where each kind of thing lives, read the way a Maven project is read. `home` is relative to this capability
+# bundle unless `lane: delivery`. tests/test_layout.py checks this section against the folders on disk, so a new
+# kind of file gets a row here before it gets a folder.
+layout:
+  - kind: descriptor
+    maven: parent POM
+    home: design
+    holds: This manifest, the deploy pipeline and client package designs, and the templates a business fills in.
+    state: present
+  - kind: code-library
+    maven: library modules, each with groupId, artifactId and version
+    home: lib
+    holds: Our own reusable WordPress code. One module per theme or plugin, under lib/wp/<type>/<artifact>.
+    state: present (three worked-example modules)
+  - kind: config
+    maven: profile and dependency management
+    home: packs
+    holds: One folder per industry. pack.yaml pins the third-party stack and declares content types, sections and rules.
+    state: present
+  - kind: pack-code
+    maven: a profile's own modules
+    home: packs
+    holds: >-
+      An industry pack's own WordPress code, in packs/<pack>/wp/<type>/<artifact>, laid out like a lib module
+      (module.yaml, src/main/php/<wp_slug>). It gives the kit modules the pack's definitions (content types, details
+      record) through their filters, and is listed under `modules` in pack.yaml. WordPress folder fx-<artifact>.
+    state: present (fx-sports-club, DP-022 W7)
+  - kind: data
+    maven: src/main/resources
+    home: packs
+    holds: Seed data of an industry pack, in packs/<pack>/seed. Arrives with the first pack that ships seed files.
+    state: arrives with the first seed set
+  - kind: pipeline
+    maven: lifecycle phases bound to executable steps
+    home: pipeline
+    holds: Scripts the executor runs on a WordPress site, and the executor runbook.
+    state: present
+  - kind: flows
+    maven: a CI job definition that calls the build
+    home: windmill
+    holds: >-
+      Windmill flows and their step scripts, laid out as Windmill paths (windmill/f/<folder>/...). A step checks out
+      the commit and calls tools/lifecycle.py; no second copy of the logic lives here (FE-106; DP-022 W5).
+    state: present (f/site_factory/build_site)
+  - kind: code-tooling
+    maven: build plugin
+    home: tools
+    holds: Build-time tooling that needs no WordPress (validate, compile, runbook).
+    state: present
+  - kind: contracts
+    maven: model
+    home: contracts
+    holds: Typed models of the client package and the schemas generated from them.
+    state: present
+  - kind: tests
+    maven: src/test
+    home: tests
+    holds: Tests of the tooling, contracts, pipeline scripts and this layout, with their fixtures.
+    state: present
+  - kind: client
+    maven: the application that depends on this factory
+    lane: delivery
+    home: delivery/<business>/capabilities/<domain>/<capability>/client
+    holds: One business's facts (brand, pages, content, media), beside its design/site.yaml.
+  - kind: environment
+    maven: one profile per environment
+    lane: delivery
+    home: delivery/<business>/environment/SYSTEMS.yaml
+    holds: Staging and production bindings. Secret references only.
+  - kind: output
+    maven: target
+    home: dist/<business>
+    holds: The compiled package, packaged library modules and their sha256. Never committed.
+    tracked: false
+
+# Third-party themes and plugins are dependencies, not library code. A pack pins each by slug and version, the
+# pipeline installs it, and it is never copied into lib (principle P4).
+dependencies:
+  declared_in: packs/<pack>/pack.yaml, under `stack`
+  installed_by: the pipeline's provision stage
+  vendored: never
+
+# The lifecycle. One prompt per phase once a pack exists. Each phase has required inputs, outputs and a gate.
+phases:
+  - id: preflight
+    prompt: 0 (automatic, start of every run)
+    owner: executor
+    inputs: [environment binding]
+    does:
+      - "Read the real site state: WordPress version, active theme, plugins and versions, pages, menus, content counts."
+      - Prove the deploy channel end to end with a no-op file.
+      - Prove the executor can run WP-CLI and wp eval-file.
+    outputs: [site-state.json, deploy-channel proof]
+    gate: Stack on the server matches the pack, or every difference is listed as a decision.
+  - id: intake
+    prompt: 1
+    owner: design (Experience lens)
+    inputs: [approved mockup, brand kit, site manifest, pack]
+    does:
+      - Segment the mockup into components; record tokens and gaps (mobile, single views, empty states).
+      - Bind every section to an owner using the resolution order below.
+    outputs: [binding map, completed site manifest, decision list]
+    gate: Human approval of the binding map. The only design decision point.
+  - id: build
+    prompt: 2
+    owner: build
+    inputs: [approved site manifest, pack, kit]
+    does:
+      - Generate schema config, desk sections, theme tokens, page content, seed data and runbooks from the manifest.
+      - Lint, then install and self-test on a disposable local WordPress with the pack's pinned plugins.
+    outputs: [versioned packages, runbook, self-test scripts, local test evidence]
+    gate: Self-test passes locally with zero FAIL.
+  - id: stage
+    prompt: 3
+    owner: executor
+    inputs: [packages, runbook, staging binding]
+    environment: staging       # the binding it reads from delivery/<business>/environment/SYSTEMS.yaml (DP-022 W2)
+    does:
+      - Back up, install, run setup, run self-test. One single-line command per call; stop at first failure.
+    outputs: [staging site, self-test evidence]
+    gate: Zero FAIL on staging; SKIP lines reviewed.
+  - id: visual
+    prompt: 4
+    owner: QA
+    inputs: [staging URL, mockup]
+    environment: staging
+    does:
+      - Crawl every page type at 375, 768 and 1440 px; check the component gallery first, then pages.
+      - One fix round, redeployed through stage.
+    outputs: [visual findings, fixed packages]
+    gate: Human acceptance of the look.
+  - id: promote
+    prompt: 5
+    owner: rollout
+    inputs: [accepted staging, production binding, configuration checklist]
+    environment: production
+    does:
+      - Configure payments, login, email delivery and real content. Remove dummy data.
+      - Cut over, verify, record rollback.
+    outputs: [production site, cutover evidence]
+    gate: Configuration checklist complete; rollback tested.
+
+# How a mockup section is bound to its owner. Take the first that fits.
+resolution_order:
+  - 1. Core WordPress feature (menus, posts, pages, featured image, site identity)
+  - 2. Parent theme feature
+  - 3. Owning plugin's template override
+  - 4. Owning plugin's shortcode or block, styled only
+  - 5. Read-only query in a theme template part or shortcode
+  - 6. New content type or field, only when nothing installed owns the data, and only as a recorded decision
+
+section_types: [chrome, editorial, dynamic-list, dynamic-single, computed, plugin-view, transaction]
+
+# Guards. Each one is a failure that cost a round trip on the worked example.
+guards:
+  - id: G1
+    failure: Stack on the server differed from the brief.
+    guard: preflight reads the real state before intake.
+  - id: G2
+    failure: Assumed deploy route did not exist.
+    guard: preflight proves the deploy channel; Git or executor copy is the standard route.
+  - id: G3
+    failure: Nothing ran before staging.
+    guard: build phase must pass on a local WordPress.
+  - id: G4
+    failure: Quoted one-line commands broke over SSH.
+    guard: tests and multi-statement operations are script files run with wp eval-file.
+  - id: G5
+    failure: Group blocks gained an inner wrapper div and layouts collapsed.
+    guard: kit-theme-base lays out by class and neutralises the wrapper.
+  - id: G6
+    failure: A class name was shared by two components.
+    guard: one namespace per component; the gallery page shows every component in isolation.
+  - id: G7
+    failure: A page kept a template from the previous theme and the save was rejected.
+    guard: kit-setup sets the template as part of the page save.
+  - id: G8
+    failure: A plugin record the display depends on did not exist (league table).
+    guard: packs list required_records; setup creates them and the self-test checks them.
+  - id: G9
+    failure: Desk pages for sections added by a later-activated plugin were never created.
+    guard: kit-desk checks for missing section pages on every load.
+  - id: G10
+    failure: Plugin source supplied was a different version from the one installed.
+    guard: pack pins versions; preflight compares.
+
+environments:
+  local:
+    purpose: Disposable WordPress for the build gate. Since 15 Nov 2026 (DP-022 D5) a sandbox site on the founder's Hostinger account, reset at will, never a client site.
+    needs: [WordPress at the pack's version, the pack's pinned plugins, WP-CLI]
+    binding: [site_url, wordpress_path, executor, deploy_channel, backup_path, mutation_authority]
+    state: built   # first PASS receipt of pipeline/local/local_environment.py: delivery/fractedge/environment/receipts/20261120T120656Z-local-environment-wpsc.json (DP-022 W6, 20 Nov 2026)
+  staging:
+    purpose: First real install; dummy data allowed.
+    needs: [site URL, executor with WP-CLI, deploy channel, backup command]
+    binding: [site_url, wordpress_path, executor, deploy_channel, backup_path, mutation_authority]   # settings a binding holds (W2)
+  production:
+    purpose: Live site.
+    needs: [site URL, executor, deploy channel, backup and rollback, payment and email configuration]
+    binding: [site_url, wordpress_path, executor, deploy_channel, backup_path, rollback_path, mutation_authority]
+
+# Configuration the factory expects, and where each value comes from. Secrets are references only.
+configuration:
+  from_pack: [plugin stack and versions, content types, desk sections, section library, operating rules]
+  from_site_manifest: [brand tokens, logo, pages, menus, copy, club details, roles and people]
+  from_environment: [urls, executor, deploy channel, secret references]
+  never_in_git: [passwords, API keys, payment keys, application passwords]
+
+packaging:
+  namespace_prefix: fx_
+  note: The worked example uses wpsc_ names because it was built for one business; kit modules are renamed on extraction.
+  artefacts: [content plugin zip, desk plugin zip, child theme zip, setup script, self-test scripts, runbook]
+
+owners:
+  design: Philip
+  build: Atlas
+  executor: Hermes
+  qa: Vera
+  rollout: Sentry
+
+open_items:
+  - Separate each library module from WPSC's brand, copy and seed data (see each module's README), then rename it to the fx_ namespace under a new version.
+  - Build the local environment and move the self-tests in front of staging.
+  - Define the generator that turns a site manifest into packages.
+  - Prove the lifecycle on a second site and count the prompts.
+  - Route this increment to Brain for architecture review before it moves past IDEA.

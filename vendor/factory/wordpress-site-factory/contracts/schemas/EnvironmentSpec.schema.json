@@ -1,0 +1,48 @@
+{
+  "additionalProperties": false,
+  "description": "What an environment is for and what it needs. Its facts (URLs, executor, secret references) are a binding (W2).\n\n`binding` names the settings a business's binding for this environment must hold (BINDING_SETTINGS).",
+  "properties": {
+    "binding": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Binding",
+      "type": "array"
+    },
+    "needs": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Needs",
+      "type": "array"
+    },
+    "purpose": {
+      "title": "Purpose",
+      "type": "string"
+    },
+    "state": {
+      "anyOf": [
+        {
+          "enum": [
+            "not built",
+            "built"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "State"
+    }
+  },
+  "required": [
+    "purpose",
+    "needs"
+  ],
+  "title": "EnvironmentSpec",
+  "type": "object"
+}

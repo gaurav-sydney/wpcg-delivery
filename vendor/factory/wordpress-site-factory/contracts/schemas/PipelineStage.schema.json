@@ -1,0 +1,64 @@
+{
+  "additionalProperties": false,
+  "description": "One stage of the executor's pipeline, bound to a lifecycle phase of the manifest.",
+  "properties": {
+    "command": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Command"
+    },
+    "does": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Does",
+      "type": "array"
+    },
+    "gate": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Gate"
+    },
+    "id": {
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "title": "Id",
+      "type": "string"
+    },
+    "passes_when": {
+      "title": "Passes When",
+      "type": "string"
+    },
+    "phase": {
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "title": "Phase",
+      "type": "string"
+    },
+    "where": {
+      "title": "Where",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "phase",
+    "where",
+    "passes_when"
+  ],
+  "title": "PipelineStage",
+  "type": "object"
+}
