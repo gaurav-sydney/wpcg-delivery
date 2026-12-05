@@ -1230,8 +1230,9 @@ export function ruleComponents(answer, question, ctx) {
   for (const rule of ctx.rules || []) {
     if (rule.test.test(String(question || ""))) {
       const spec = rule.build ? rule.build(String(question || ""), ctx) : rule.spec;
-      if (spec) {
-        raw.push(spec);
+      // A rule may return one spec or several (for example a card per product named).
+      for (const one of Array.isArray(spec) ? spec : spec ? [spec] : []) {
+        raw.push(one);
       }
     }
   }
