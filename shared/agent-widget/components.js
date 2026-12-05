@@ -774,11 +774,13 @@ const RENDERERS = {
       }
       // Payment happens on the site's own checkout page, never in chat. Without online checkout, the visitor
       // registers interest through the site's form.
-      const join = p.checkout_url ? link(ctx, p.checkout_url, `Join now — ${p.label || p.name}`, "aw-action aw-primary aw-block") : null;
+      const join = p.checkout_url ? link(ctx, p.checkout_url, "Join now", "aw-action aw-primary aw-block") : null;
       if (join) {
+        join.setAttribute("aria-label", `Join now: ${p.label || p.name}`);
         body.appendChild(join);
       } else if (ctx.onComponent) {
-        const b = el(ctx, "button", "aw-action aw-primary aw-block", `Register interest — ${p.label || p.name}`);
+        const b = el(ctx, "button", "aw-action aw-primary aw-block", "Register interest");
+        b.setAttribute("aria-label", `Register interest: ${p.label || p.name}`);
         b.type = "button";
         b.addEventListener("click", () => {
           b.disabled = true;

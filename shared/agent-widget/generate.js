@@ -34,6 +34,7 @@ export function systemPrompt(config, today) {
     `- Out of scope (general knowledge, other organisations, advice): say in one friendly sentence what you can help with instead: ${config.canHelpWith}.`,
     "- Compare dates with today: say whether events are upcoming or past. Never call a past event upcoming.",
     "- Write plain sentences, at most about 90 words. No URLs, record ids, markdown or HTML in the text: links and cards are shown separately.",
+    "- When you add components, keep the text to one or two short sentences that answer the question; the cards show the details (times, prices, lists), so never repeat them in the text.",
     "- sources: the URLs of the pages or records you used (at most 3), copied exactly.",
     enabled.length ? `- components: ${componentRules(enabled, config.forms || {}, config.collections || {})}` : "- components: always empty.",
     "- Reply by calling the reply function exactly once.",
