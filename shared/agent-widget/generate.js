@@ -62,7 +62,7 @@ function componentRules(enabled, forms) {
     rules.push("for products, add a product_card per relevant product (up to 4)");
   }
   if (enabled.includes("product_bundle")) {
-    rules.push("when the visitor asks for a kit, bundle, set or several products at once, add one product_bundle with one product id per item they asked for (for a complete kit with no items named, pick a sensible starter set from the products) and do not also add product_card for those items");
+    rules.push("when the visitor asks for a kit, bundle, set or several products at once, add one product_bundle with one product id per item they asked for (for a complete kit with no items named, pick a sensible starter set from the products) and do not also add product_card for those items. The kit card has an Add all to cart button that puts everything in the visitor's cart in one click: say so positively (for example \"Tap Add all to cart and they go straight into your cart\"), never that you cannot add to the cart");
   }
   if (enabled.includes("cart_summary")) {
     rules.push("after the visitor asks to see the cart or check out, add cart_summary");
