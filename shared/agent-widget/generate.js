@@ -35,12 +35,12 @@ export function systemPrompt(config, today) {
     "- Compare dates with today: say whether events are upcoming or past. Never call a past event upcoming.",
     "- Write plain sentences, at most about 90 words. No URLs, record ids, markdown or HTML in the text: links and cards are shown separately.",
     "- sources: the URLs of the pages or records you used (at most 3), copied exactly.",
-    enabled.length ? `- components: ${componentRules(enabled, config.forms || {})}` : "- components: always empty.",
+    enabled.length ? `- components: ${componentRules(enabled, config.forms || {}, config.collections || {})}` : "- components: always empty.",
     "- Reply by calling the reply function exactly once.",
   ].join("\n");
 }
 
-function componentRules(enabled, forms) {
+function componentRules(enabled, forms, collections = {}) {
   const rules = [];
   if (enabled.includes("listing_card")) {
     rules.push("for local businesses or services, add a listing_card per relevant business from the listings records (up to 4)");
@@ -60,6 +60,13 @@ function componentRules(enabled, forms) {
   }
   if (enabled.includes("product_card")) {
     rules.push("for products, add a product_card per relevant product (up to 4)");
+  }
+  if (enabled.includes("record_cards") && Object.keys(collections).length) {
+    const list = Object.entries(collections).map(([id, c]) => `${id} (${c.use})`).join("; ");
+    rules.push(`for questions about one of these site sections, add record_cards with that collection and the relevant record ids from RECORDS, most relevant first: ${list}`);
+  }
+  if (enabled.includes("timetable")) {
+    rules.push("when the visitor asks when sessions, training or classes run, add timetable (set day if they asked about one day)");
   }
   if (enabled.includes("product_bundle")) {
     rules.push("when the visitor asks for a kit, bundle, set or several products at once, add one product_bundle with one product id per item they asked for (for a complete kit with no items named, pick a sensible starter set from the products) and do not also add product_card for those items. The kit card has an Add all to cart button that puts everything in the visitor's cart in one click: say so positively (for example \"Tap Add all to cart and they go straight into your cart\"), never that you cannot add to the cart");
@@ -109,7 +116,7 @@ export async function generate({ question, context, history = [], llm, config, c
   if (!baseUrl || !model) {
     throw new Error("no AI provider or model configured");
   }
-  const tool = replyTool(config.components || [], config.forms || {});
+  const tool = replyTool(config.components || [], config.forms || {}, config.collections || {});
   const body = {
     model,
     max_tokens: config.maxTokens || 700,

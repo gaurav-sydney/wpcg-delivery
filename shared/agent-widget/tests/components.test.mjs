@@ -20,7 +20,7 @@ test("every component has a description and typed props", () => {
   for (const [type, def] of Object.entries(COMPONENTS)) {
     assert.ok(def.description.length > 20, type);
     for (const rule of Object.values(def.props)) {
-      assert.ok(["id", "ids", "enum", "text", "form", "options"].includes(rule.type), `${type} prop type`);
+      assert.ok(["id", "ids", "enum", "text", "form", "options", "collection"].includes(rule.type), `${type} prop type`);
     }
   }
 });
@@ -212,4 +212,40 @@ test("the kit rule builds its spec from the question in fallback mode", () => {
   const specs = ruleComponents({ items: [] }, "complete kit please", ctx);
   assert.equal(specs[0].type, "product_bundle");
   assert.equal(specs[0].records.length, 2);
+});
+
+const sections = {
+  enabled: ["record_cards", "timetable", "plan_options", "lead_form"],
+  cardTemplates: { opportunities: { badge: (r) => r.kind, actions: [{ label: "Apply", form: (r) => ({ type: "lead_form", purpose: "apply", prefill_message: r.name }) }] } },
+  timetable: { collection: "sessions", day: "day", start: "start", end: "end", name: "name" },
+  records: {
+    opportunities: [{ id: "1", name: "Coach", url: "https://site.test/jobs/coach/", kind: "paid" }],
+    sessions: [{ id: "s1", name: "Junior soccer", day: "Monday", start: "16:00" }, { id: "s2", name: "Futsal", day: "Friday", start: "18:00" }],
+    plans: [{ id: "p1", name: "Family", price_label: "$120", period: "season" }],
+  },
+  actions: { submitLead: async () => ({ ok: true }) },
+};
+
+test("record_cards resolve the section and ids from the site; unknown sections are dropped", () => {
+  const r = validate({ type: "record_cards", collection: "opportunities", ids: ["1", "9"] }, sections);
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.spec.records.map((x) => x.name), ["Coach"]);
+  assert.match(validate({ type: "record_cards", collection: "members", ids: ["1"] }, sections).reason, /no section/);
+  assert.match(validate({ type: "record_cards", collection: "constructor", ids: ["1"] }, sections).reason, /no section/);
+  assert.match(validate({ type: "record_cards", collection: "opportunities", ids: ["9"] }, sections).reason, /no opportunities records/);
+});
+
+test("timetable filters by day; plans without checkout validate when the site takes forms", () => {
+  assert.equal(validate({ type: "timetable" }, sections).spec.records.length, 2);
+  assert.deepEqual(validate({ type: "timetable", day: "Friday" }, sections).spec.records.map((r) => r.name), ["Futsal"]);
+  assert.match(validate({ type: "timetable", day: "Funday" }, sections).reason, /must be one of/);
+  assert.equal(validate({ type: "plan_options" }, sections).ok, true);
+  assert.equal(validate({ type: "plan_options" }, { ...sections, actions: {} }).ok, false);
+});
+
+test("the reply tool lists the site's sections; lead_form accepts apply", () => {
+  const props = replyTool(sections.enabled, {}, { opportunities: { use: "jobs" } }).function.parameters.properties.components.items.properties;
+  assert.deepEqual(props.collection.enum, ["opportunities"]);
+  assert.ok(props.purpose.enum.includes("apply"));
+  assert.ok(!replyTool(sections.enabled, {}, {}).function.parameters.properties.components.items.properties.type.enum.includes("record_cards"));
 });

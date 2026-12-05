@@ -58,10 +58,18 @@ export const COMPONENTS = {
     description: "One of the site's own forms, shown in the chat like a Google Form (form ids and what each is for are listed in the instructions). Use when the visitor wants to do what the form is for.",
     props: { form: { type: "form", required: true }, preselect: { type: "options", max: 4 }, prefill_message: { type: "text", max: 500 } },
   },
+  record_cards: {
+    description: "Cards for records of one of the site's sections (the sections and what they hold are listed in the instructions), each with the section's own buttons (apply, enquire, register interest, read more). Use for questions about those sections; ids from that section's records, most relevant first (up to 6).",
+    props: { collection: { type: "collection", required: true }, ids: { type: "ids", required: true, max: 6 }, title: { type: "text", max: 60 } },
+  },
+  timetable: {
+    description: "The weekly timetable of sessions, grouped by day. Use for questions about when sessions, training or classes run. day: one day to show, if the visitor asked about one.",
+    props: { day: { type: "enum", values: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] } },
+  },
   lead_form: {
     description: "A short form that sends the visitor's details to the organisation, after the visitor consents. Use when the visitor wants to volunteer, get involved, ask the organisation something it must answer personally, or be contacted.",
     props: {
-      purpose: { type: "enum", required: true, values: ["volunteer", "enquiry", "join", "partner", "feedback"] },
+      purpose: { type: "enum", required: true, values: ["volunteer", "enquiry", "join", "partner", "feedback", "apply"] },
       title: { type: "text", max: 80 },
       intro: { type: "text", max: 240 },
       prefill_message: { type: "text", max: 500 },
@@ -139,6 +147,11 @@ export function validate(raw, ctx) {
         return { ok: false, reason: `${name} is not a list` };
       }
       props[name] = value.filter((v) => typeof v === "string").slice(0, rule.max).map((v) => cleanText(v, 60));
+    } else if (rule.type === "collection") {
+      if (typeof value !== "string" || !ctx.cardTemplates || !Object.prototype.hasOwnProperty.call(ctx.cardTemplates, value)) {
+        return { ok: false, reason: `no section ${String(value).slice(0, 40)}` };
+      }
+      props[name] = value;
     } else if (rule.type === "form") {
       if (typeof value !== "string" || !ctx.forms || !Object.prototype.hasOwnProperty.call(ctx.forms, value)) {
         return { ok: false, reason: `no form ${String(value).slice(0, 40)}` };
@@ -163,6 +176,20 @@ export function validate(raw, ctx) {
       return { ok: false, reason: `no ${def.ref} record ${props.id}` };
     }
   }
+  if (type === "record_cards") {
+    const rows = (ctx.records || {})[props.collection] || [];
+    spec.records = props.ids.map((id) => rows.find((r) => String(r.id) === String(id))).filter(Boolean);
+    if (!spec.records.length) {
+      return { ok: false, reason: `no ${props.collection} records for those ids` };
+    }
+  }
+  if (type === "timetable") {
+    const tt = ctx.timetable;
+    spec.records = tt ? ((ctx.records || {})[tt.collection] || []).filter((r) => !props.day || r[tt.day] === props.day) : [];
+    if (!spec.records.length) {
+      return { ok: false, reason: "no timetable rows" };
+    }
+  }
   if (def.ref && props.ids) {
     spec.records = props.ids.map((id) => findRecord(ctx, def.ref, id)).filter(Boolean);
     if (!spec.records.length) {
@@ -170,7 +197,7 @@ export function validate(raw, ctx) {
     }
   }
   if (type === "plan_options") {
-    spec.records = ((ctx.records || {}).plans || []).filter((p) => p && p.checkout_url);
+    spec.records = ((ctx.records || {}).plans || []).filter((p) => p && (p.checkout_url || (ctx.actions && ctx.actions.submitLead)));
     if (!spec.records.length) {
       return { ok: false, reason: "this site has no plans" };
     }
@@ -203,7 +230,7 @@ export function validateAll(list, ctx) {
       dropped.push(result.reason);
       continue;
     }
-    const key = `${result.spec.type}:${result.spec.props.id || (result.spec.props.ids || []).join(",") || result.spec.props.purpose || result.spec.props.form || ""}`;
+    const key = `${result.spec.type}:${result.spec.props.collection || ""}:${result.spec.props.id || (result.spec.props.ids || []).join(",") || result.spec.props.purpose || result.spec.props.form || ""}`;
     if (seen.has(key) || specs.length >= MAX_COMPONENTS) {
       continue;
     }
@@ -220,8 +247,9 @@ export function validateAll(list, ctx) {
  * The function the model calls to reply: its answer text, the source pages it used and the components to show.
  * OpenAI-compatible tool format (OpenAI, Anthropic's compatible endpoint, OpenRouter).
  */
-export function replyTool(enabled, forms = {}) {
-  const types = enabled.filter((t) => COMPONENTS[t] && (t !== "intake_form" || Object.keys(forms).length));
+export function replyTool(enabled, forms = {}, collections = {}) {
+  const types = enabled.filter((t) => COMPONENTS[t] && (t !== "intake_form" || Object.keys(forms).length)
+    && (t !== "record_cards" || Object.keys(collections).length));
   const itemProps = { type: { type: "string", enum: types, description: types.map((t) => `${t}: ${COMPONENTS[t].description}`).join(" | ") } };
   for (const t of types) {
     for (const [name, rule] of Object.entries(COMPONENTS[t].props)) {
@@ -231,7 +259,8 @@ export function replyTool(enabled, forms = {}) {
         }
         continue;
       }
-      itemProps[name] = rule.type === "form" ? { type: "string", enum: Object.keys(forms || {}) }
+      itemProps[name] = rule.type === "collection" ? { type: "string", enum: Object.keys(collections || {}) }
+        : rule.type === "form" ? { type: "string", enum: Object.keys(forms || {}) }
         : rule.type === "options" ? { type: "array", items: { type: "string" }, maxItems: rule.max, description: "Options of the form's tick-box question to tick in advance, copied exactly" }
         : rule.type === "ids" ? { type: "array", items: { type: "string" }, maxItems: rule.max }
         : rule.type === "enum" ? { type: "string", enum: rule.values.slice() }
@@ -402,13 +431,29 @@ const RENDERERS = {
     const box = el(ctx, "section", "aw-card aw-fixtures");
     box.appendChild(el(ctx, "h4", "aw-card-title", spec.props.title || "Fixtures"));
     const list = el(ctx, "ul", "aw-list");
+    list.className = "aw-fixtures-list";
     for (const r of spec.records) {
-      const li = el(ctx, "li");
-      li.appendChild(el(ctx, "span", "aw-meta", when(ctx, r.start || r.date, null)));
-      li.append(" ");
-      li.appendChild(link(ctx, r.url, r.name) || ctx.document.createTextNode(r.name || ""));
-      if (r.venue) {
-        li.appendChild(el(ctx, "span", "aw-meta", ` · ${r.venue}`));
+      const li = el(ctx, "li", "aw-fixture");
+      const top = el(ctx, "div", "aw-fixture-top");
+      top.appendChild(el(ctx, "span", `aw-badge${r.score ? "" : " aw-badge-past"}`, r.score ? "Result" : "Fixture"));
+      top.appendChild(el(ctx, "span", "aw-meta", when(ctx, r.start || r.date, null)));
+      li.appendChild(top);
+      const match = el(ctx, "div", "aw-match");
+      if (r.home && r.away) {
+        match.appendChild(el(ctx, "span", "aw-team", r.home));
+        match.appendChild(el(ctx, "span", "aw-score", r.score ? String(r.score).replace("-", " – ") : "v"));
+        match.appendChild(el(ctx, "span", "aw-team aw-team-away", r.away));
+      } else {
+        match.appendChild(link(ctx, r.url, r.name) || ctx.document.createTextNode(r.name || ""));
+      }
+      li.appendChild(match);
+      const meta = [r.competition, r.venue].filter(Boolean).join(" · ");
+      if (meta) {
+        li.appendChild(el(ctx, "p", "aw-meta", cleanText(meta, 120)));
+      }
+      const more = link(ctx, r.url, r.score ? "Match report" : "Match details", "aw-link-small");
+      if (more) {
+        li.appendChild(more);
       }
       list.appendChild(li);
     }
@@ -530,6 +575,108 @@ const RENDERERS = {
     return box;
   },
 
+  record_cards(spec, ctx) {
+    const t = ctx.cardTemplates[spec.props.collection];
+    const value = (field, r) => (typeof field === "function" ? field(r) : field ? r[field] : "");
+    const box = el(ctx, "section", "aw-records");
+    if (spec.props.title || t.heading) {
+      box.appendChild(el(ctx, "h4", "aw-records-title", spec.props.title || t.heading));
+    }
+    for (const r of spec.records) {
+      const card = el(ctx, "article", `aw-card aw-record aw-record-${spec.props.collection.replace(/[^a-z0-9_-]/gi, "")}`);
+      const img = t.image ? image(ctx, value(t.image, r), "") : null;
+      if (img) {
+        card.appendChild(img);
+      }
+      const body = el(ctx, "div", "aw-card-body");
+      const badge = value(t.badge, r);
+      if (badge) {
+        body.appendChild(el(ctx, "span", "aw-badge", cleanText(String(badge), 30)));
+      }
+      const title = el(ctx, "h4", "aw-card-title");
+      const name = cleanText(String(value(t.title || "name", r) || ""), 100);
+      title.appendChild(link(ctx, r.url, name) || ctx.document.createTextNode(name));
+      body.appendChild(title);
+      const facts = (t.facts || []).map((f) => [f.label, cleanText(String(value(f.field, r) || ""), 120)]).filter(([, v]) => v);
+      if (facts.length) {
+        const dl = el(ctx, "dl", "aw-facts");
+        for (const [label, v] of facts) {
+          dl.appendChild(el(ctx, "dt", "", label));
+          dl.appendChild(el(ctx, "dd", "", v));
+        }
+        body.appendChild(dl);
+      }
+      const summary = value(t.summary, r);
+      if (summary) {
+        body.appendChild(el(ctx, "p", "aw-summary", cleanText(String(summary), 170)));
+      }
+      const actions = el(ctx, "div", "aw-actions");
+      for (const a of t.actions || []) {
+        if (a.when && !a.when(r)) {
+          continue;
+        }
+        if (a.form && ctx.onComponent) {
+          const b = el(ctx, "button", `aw-action${a.primary ? " aw-primary" : ""}`, a.label);
+          b.type = "button";
+          b.addEventListener("click", () => {
+            b.disabled = true;
+            ctx.onComponent(a.form(r));
+          });
+          actions.appendChild(b);
+        } else if (a.url) {
+          const l = link(ctx, value(a.url, r), a.label, `aw-action${a.primary ? " aw-primary" : ""}`);
+          if (l) {
+            actions.appendChild(l);
+          }
+        }
+      }
+      if (actions.childElementCount) {
+        body.appendChild(actions);
+      }
+      card.appendChild(body);
+      box.appendChild(card);
+    }
+    return box;
+  },
+
+  timetable(spec, ctx) {
+    const tt = ctx.timetable;
+    const order = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+    const box = el(ctx, "section", "aw-card aw-timetable");
+    const body = el(ctx, "div", "aw-card-body");
+    body.appendChild(el(ctx, "h4", "aw-card-title", spec.props.day ? `${spec.props.day} timetable` : (tt.heading || "Weekly timetable")));
+    const byDay = new Map();
+    for (const r of spec.records) {
+      const d = r[tt.day] || "Other";
+      byDay.set(d, [...(byDay.get(d) || []), r]);
+    }
+    for (const day of [...byDay.keys()].sort((a, b) => order.indexOf(a) - order.indexOf(b))) {
+      body.appendChild(el(ctx, "p", "aw-tt-day", day));
+      const list = el(ctx, "ul", "aw-tt");
+      for (const r of byDay.get(day).sort((a, b) => String(a[tt.start]).localeCompare(String(b[tt.start])))) {
+        const li = el(ctx, "li");
+        li.appendChild(el(ctx, "span", "aw-tt-time", [r[tt.start], r[tt.end]].filter(Boolean).join("–")));
+        const what = el(ctx, "span", "aw-tt-what");
+        what.appendChild(link(ctx, r.url, r[tt.name]) || ctx.document.createTextNode(r[tt.name] || ""));
+        const meta = (tt.meta || []).map((f) => r[f]).filter(Boolean).join(" · ");
+        if (meta) {
+          what.appendChild(el(ctx, "span", "aw-meta", ` ${cleanText(meta, 80)}`));
+        }
+        li.appendChild(what);
+        list.appendChild(li);
+      }
+      body.appendChild(list);
+    }
+    if (tt.url) {
+      const all = link(ctx, tt.url, "Full timetable", "aw-link-small");
+      if (all) {
+        body.appendChild(all);
+      }
+    }
+    box.appendChild(body);
+    return box;
+  },
+
   cart_summary(spec, ctx) {
     const box = el(ctx, "section", "aw-card aw-cart");
     box.appendChild(el(ctx, "h4", "aw-card-title", "Your cart"));
@@ -625,10 +772,19 @@ const RENDERERS = {
         }
         body.appendChild(list);
       }
-      // Payment happens on the site's own checkout page, never in chat.
-      const join = link(ctx, p.checkout_url, `Join now — ${p.label || p.name}`, "aw-action aw-primary aw-block");
+      // Payment happens on the site's own checkout page, never in chat. Without online checkout, the visitor
+      // registers interest through the site's form.
+      const join = p.checkout_url ? link(ctx, p.checkout_url, `Join now — ${p.label || p.name}`, "aw-action aw-primary aw-block") : null;
       if (join) {
         body.appendChild(join);
+      } else if (ctx.onComponent) {
+        const b = el(ctx, "button", "aw-action aw-primary aw-block", `Register interest — ${p.label || p.name}`);
+        b.type = "button";
+        b.addEventListener("click", () => {
+          b.disabled = true;
+          ctx.onComponent({ type: "lead_form", purpose: "join", title: `Join: ${p.label || p.name}`, prefill_message: `I'd like to join with the ${p.label || p.name} (${p.price_label || p.price}${p.period ? ` per ${p.period}` : ""}). Please send me the next steps.` });
+        });
+        body.appendChild(b);
       }
       card.appendChild(body);
       box.appendChild(card);
