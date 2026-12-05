@@ -1,0 +1,12 @@
+schema_version: "0.1"
+workspace: delivery
+business: wpcg
+domain: agentic-web
+capability_id: community-assistant
+title: Community assistant (read-only, Open Agentic Web spec)
+outcome: Residents and visitors ask the WPCG website about events, the local business directory, partner offers, news, joining and the group, and get an answer from the website itself with a link to the page, or the Contact page when the website does not say. Works with no AI key; a visitor's own key adds conversational answers.
+status: BUILT
+runtime_evidence_state: STAGING
+# Same design as the WPSC Assistant (wpsc-delivery, capabilities/agentic-web/club-assistant, fx-agentic-wpsc 0.2.2).
+# Linear: FE-156 (spec-compliance layer, WPCG half). Replaces the browser-side BYOK P1 widget (mu-plugin fx-agentic-wpcg-p1).
+# Staging only: darkorchid-swallow-433462.hostingersite.com. Live WPCG is never touched without Gaurav's go-ahead.

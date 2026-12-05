@@ -4,6 +4,7 @@ kind: business
 business: wpcg
 title: WPCG
 domains:
+- agentic-web
 - communications
 - content
 - directory

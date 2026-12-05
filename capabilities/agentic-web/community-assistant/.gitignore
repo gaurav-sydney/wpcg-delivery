@@ -1,0 +1,3 @@
+dist/
+# Full site-index snapshots: this repo is public, so they stay local (use FX_INDEX=path to test against one).
+evidence/site-content-*.json

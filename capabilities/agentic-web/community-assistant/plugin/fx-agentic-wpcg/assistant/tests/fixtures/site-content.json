@@ -1,0 +1,42 @@
+{
+  "source": "https://staging.example/",
+  "site": "Wentworth Point Community Group",
+  "fetchedAt": "2026-12-05T00:00:00+00:00",
+  "generator": "test fixture",
+  "contact": { "title": "Contact", "url": "https://staging.example/contact/" },
+  "pages": [
+    { "url": "https://staging.example/contact/", "title": "Contact", "kind": "Page", "updated": "2026-11-01 00:00:00", "published": "2025-01-01 00:00:00",
+      "text": "## Get in touch\nEmail hello@example.org or message us on Facebook.\nWe reply within two working days." },
+    { "url": "https://staging.example/join-wpcg/", "title": "Join WPCG", "kind": "Page", "updated": "2026-11-10 00:00:00", "published": "2025-01-01 00:00:00",
+      "text": "## Become a member\nMembership of Wentworth Point Community Group is free for residents.\n- Monthly newsletter\n- Early event invitations\n- Member partner offers" },
+    { "url": "https://staging.example/events/", "title": "Events", "kind": "Page", "updated": "2026-11-20 00:00:00", "published": "2025-01-01 00:00:00",
+      "text": "## Community events\nMarkets, festivals and workshops across Wentworth Point. See the calendar for dates." },
+    { "url": "https://staging.example/about-us/", "title": "About Us", "kind": "Page", "updated": "2026-10-01 00:00:00", "published": "2025-01-01 00:00:00",
+      "text": "## Who we are\nWentworth Point Community Group is a volunteer-run group that connects residents, local businesses and community organisations on the peninsula.\nWe run events, a local directory and partner offers." },
+    { "url": "https://staging.example/2026/11/foreshore-clean-up/", "title": "Foreshore clean-up recap", "kind": "News", "updated": "2026-11-15 00:00:00", "published": "2026-11-14 00:00:00",
+      "text": "## Foreshore clean-up recap\nForty residents collected 60 kg of rubbish along the foreshore walk. Thanks to everyone who came." }
+  ],
+  "records": {
+    "events": [
+      { "id": "501", "name": "Twilight Christmas Market", "url": "https://staging.example/event/twilight-christmas-market/", "start": "2026-12-12 16:00:00", "end": "2026-12-12 21:00:00", "venue": "Peninsula Park", "cost": "0", "categories": "Markets" },
+      { "id": "502", "name": "Diwali Fundraiser", "url": "https://staging.example/event/diwali-fundraiser/", "start": "2026-10-24 18:00:00", "end": "2026-10-24 22:00:00", "venue": "Community Hall", "cost": "$25" },
+      { "id": "503", "name": "Spring Art Workshop", "url": "https://staging.example/event/spring-art-workshop/", "start": "2026-09-05 10:00:00", "end": "2026-09-05 12:00:00", "venue": "Community Hall" }
+    ],
+    "venues": [
+      { "id": "601", "name": "Peninsula Park", "url": "https://staging.example/venue/peninsula-park/", "address": "Burroway Rd, Wentworth Point, NSW, 2127" },
+      { "id": "602", "name": "Community Hall", "url": "https://staging.example/venue/community-hall/", "address": "Ridge Rd, Wentworth Point, NSW, 2127" }
+    ],
+    "listings": [
+      { "id": "701", "name": "Peninsula Painting Services", "url": "https://staging.example/directory/peninsula-painting/", "category": "Home Services", "area": "Wentworth Point", "summary": "Interior and exterior house painting." },
+      { "id": "702", "name": "Harbour Brew Cafe", "url": "https://staging.example/directory/harbour-brew/", "category": "Food & Dining", "area": "Wentworth Point", "summary": "Coffee, breakfast and lunch by the water." },
+      { "id": "703", "name": "Point Physio", "url": "https://staging.example/directory/point-physio/", "category": "Health & Wellbeing", "area": "Wentworth Point", "summary": "Physiotherapy and sports injury care." }
+    ],
+    "partner_offers": [
+      { "id": "801", "name": "Harbour Brew member coffee", "url": "https://staging.example/offer/harbour-brew-coffee/", "business": "Harbour Brew Cafe", "offer": "off any coffee", "discount": "10%", "ends": "2027-03-31", "status": "current" },
+      { "id": "802", "name": "Old spring offer", "url": "https://staging.example/offer/old-spring/", "business": "Point Physio", "offer": "free assessment", "ends": "2026-10-01", "status": "ended" }
+    ],
+    "event_categories": [{ "id": "11", "name": "Markets", "url": "https://staging.example/events/category/markets/", "description": "" }],
+    "listing_categories": [{ "id": "21", "name": "Home Services", "url": "https://staging.example/directory-category/home-services/", "description": "" }],
+    "news_categories": []
+  }
+}

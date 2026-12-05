@@ -1,0 +1,79 @@
+{
+  "brand": "WPCG Assistant",
+  "networks": [
+    {
+      "name": "wpcg_website_assistant",
+      "front_man": "wpcg_website_assistant",
+      "hocon": "./wpcg_website_assistant.network.json",
+      "description": "Answers questions about Wentworth Point Community Group from its own website: events, the local business directory, partner offers, news and local information, with a link to the page.",
+      "tags": [
+        "agentified-website",
+        "community-group",
+        "read-only"
+      ],
+      "sample_queries": [
+        "What events are on this weekend?",
+        "Find a local painter",
+        "What partner offers are there?",
+        "What's the latest community news?",
+        "How do I join WPCG?",
+        "Can you register me for an event and take payment?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Read-only site search. Calls no partner sites yet (the WPSC/WPCG digest comes with FE-157)."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "wpcg_website_assistant",
+    "front_man": "wpcg_website_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0b1f3a"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "wpcg_website_assistant",
+        "front_man": "wpcg_website_assistant",
+        "aliases": [
+          "wpcg_website_assistant"
+        ],
+        "url": "wpcg_website_assistant"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "search_site_content",
+      "get_site_records"
+    ]
+  }
+}

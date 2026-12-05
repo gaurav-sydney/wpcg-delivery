@@ -1,0 +1,4 @@
+source: https://github.com/cognizant-ai-labs/agentic-web
+commit: ffae6f28aeb936b8ed05708c0b88a411736d1f34
+spec: Worldwide Agentic Web MVP Profile 0.3 (18 Nov 2026)
+copied: skills/agentify-website/runtime -> plugin/fx-agentic-wpcg/assistant/runtime (unchanged)
