@@ -36,6 +36,23 @@ export const COMPONENTS = {
     description: "The visitor's current cart with a go-to-checkout button. Show after adding to cart or when the visitor asks about the cart or checkout.",
     props: {},
   },
+  listing_card: {
+    description: "One business from the site's directory (listings records), as a card with image, category, area, summary and buttons to the listing and the business's website. Use for questions about local businesses or services (up to 4).",
+    ref: "listings",
+    props: { id: { type: "id", required: true } },
+  },
+  plan_options: {
+    description: "The membership plans side by side, each with its price, what it includes and a Join now button to the site's own checkout. Use when the visitor asks about joining, membership or prices. recommended: the plan id that fits the visitor best, if clear.",
+    props: { recommended: { type: "id" } },
+  },
+  subscribe_form: {
+    description: "A newsletter sign-up: email (and first name) with consent. Use when the visitor wants news, updates or the newsletter.",
+    props: {},
+  },
+  intake_form: {
+    description: "One of the site's own forms, shown in the chat like a Google Form (form ids and what each is for are listed in the instructions). Use when the visitor wants to do what the form is for.",
+    props: { form: { type: "form", required: true }, preselect: { type: "options", max: 4 }, prefill_message: { type: "text", max: 500 } },
+  },
   lead_form: {
     description: "A short form that sends the visitor's details to the organisation, after the visitor consents. Use when the visitor wants to volunteer, get involved, ask the organisation something it must answer personally, or be contacted.",
     props: {
@@ -112,6 +129,16 @@ export function validate(raw, ctx) {
         return { ok: false, reason: `${name} is not a list of ids` };
       }
       props[name] = value.slice(0, rule.max).map((v) => String(v).slice(0, 64));
+    } else if (rule.type === "options") {
+      if (!Array.isArray(value)) {
+        return { ok: false, reason: `${name} is not a list` };
+      }
+      props[name] = value.filter((v) => typeof v === "string").slice(0, rule.max).map((v) => cleanText(v, 60));
+    } else if (rule.type === "form") {
+      if (typeof value !== "string" || !ctx.forms || !Object.prototype.hasOwnProperty.call(ctx.forms, value)) {
+        return { ok: false, reason: `no form ${String(value).slice(0, 40)}` };
+      }
+      props[name] = value;
     } else if (rule.type === "enum") {
       if (!rule.values.includes(value)) {
         return { ok: false, reason: `${name} must be one of ${rule.values.join(", ")}` };
@@ -137,6 +164,18 @@ export function validate(raw, ctx) {
       return { ok: false, reason: `no ${def.ref} records for those ids` };
     }
   }
+  if (type === "plan_options") {
+    spec.records = ((ctx.records || {}).plans || []).filter((p) => p && p.checkout_url);
+    if (!spec.records.length) {
+      return { ok: false, reason: "this site has no plans" };
+    }
+  }
+  if (type === "subscribe_form" && !(ctx.actions && ctx.actions.subscribe)) {
+    return { ok: false, reason: "this site has no newsletter sign-up" };
+  }
+  if (type === "intake_form" && !(ctx.actions && ctx.actions.submitForm)) {
+    return { ok: false, reason: "this site takes no form submissions" };
+  }
   if (type === "cart_summary" && !(ctx.actions && ctx.actions.cart)) {
     return { ok: false, reason: "this site has no cart" };
   }
@@ -159,7 +198,7 @@ export function validateAll(list, ctx) {
       dropped.push(result.reason);
       continue;
     }
-    const key = `${result.spec.type}:${result.spec.props.id || (result.spec.props.ids || []).join(",") || result.spec.props.purpose || ""}`;
+    const key = `${result.spec.type}:${result.spec.props.id || (result.spec.props.ids || []).join(",") || result.spec.props.purpose || result.spec.props.form || ""}`;
     if (seen.has(key) || specs.length >= MAX_COMPONENTS) {
       continue;
     }
@@ -176,8 +215,8 @@ export function validateAll(list, ctx) {
  * The function the model calls to reply: its answer text, the source pages it used and the components to show.
  * OpenAI-compatible tool format (OpenAI, Anthropic's compatible endpoint, OpenRouter).
  */
-export function replyTool(enabled) {
-  const types = enabled.filter((t) => COMPONENTS[t]);
+export function replyTool(enabled, forms = {}) {
+  const types = enabled.filter((t) => COMPONENTS[t] && (t !== "intake_form" || Object.keys(forms).length));
   const itemProps = { type: { type: "string", enum: types, description: types.map((t) => `${t}: ${COMPONENTS[t].description}`).join(" | ") } };
   for (const t of types) {
     for (const [name, rule] of Object.entries(COMPONENTS[t].props)) {
@@ -187,7 +226,9 @@ export function replyTool(enabled) {
         }
         continue;
       }
-      itemProps[name] = rule.type === "ids" ? { type: "array", items: { type: "string" }, maxItems: rule.max }
+      itemProps[name] = rule.type === "form" ? { type: "string", enum: Object.keys(forms || {}) }
+        : rule.type === "options" ? { type: "array", items: { type: "string" }, maxItems: rule.max, description: "Options of the form's tick-box question to tick in advance, copied exactly" }
+        : rule.type === "ids" ? { type: "array", items: { type: "string" }, maxItems: rule.max }
         : rule.type === "enum" ? { type: "string", enum: rule.values.slice() }
         : { type: "string", ...(rule.max ? { maxLength: rule.max } : {}) };
     }
@@ -233,6 +274,37 @@ function link(ctx, url, text, className) {
   const a = el(ctx, "a", className, text);
   a.href = href;
   return a;
+}
+
+// A business's own website, from the site's record (never from the model): https only, opens in a new tab.
+function external(ctx, url, text, className) {
+  let parsed;
+  try {
+    parsed = new URL(String(url || ""));
+  } catch {
+    return null;
+  }
+  if (!/^https?:$/.test(parsed.protocol)) {
+    return null;
+  }
+  const a = el(ctx, "a", className, text);
+  a.href = parsed.href;
+  a.target = "_blank";
+  a.rel = "noopener noreferrer";
+  return a;
+}
+
+function chips(ctx, values, max) {
+  const list = String(values || "").split(",").map((v) => v.trim()).filter(Boolean);
+  // A record filed under every category says nothing; show none rather than all.
+  if (!list.length || list.length > max) {
+    return null;
+  }
+  const wrap = el(ctx, "div", "aw-chips");
+  for (const v of list) {
+    wrap.appendChild(el(ctx, "span", "aw-chip", v));
+  }
+  return wrap;
 }
 
 function image(ctx, url, alt) {
@@ -369,6 +441,159 @@ const RENDERERS = {
     return box;
   },
 
+  listing_card(spec, ctx) {
+    const r = spec.record;
+    const card = el(ctx, "article", "aw-card aw-listing");
+    const img = image(ctx, r.image, r.name);
+    if (img) {
+      card.appendChild(img);
+    } else {
+      const mono = el(ctx, "div", "aw-card-mono", String(r.name || "?").trim().charAt(0).toUpperCase());
+      mono.setAttribute("aria-hidden", "true");
+      card.appendChild(mono);
+    }
+    const body = el(ctx, "div", "aw-card-body");
+    body.appendChild(el(ctx, "span", "aw-badge", "Local business"));
+    const title = el(ctx, "h4", "aw-card-title");
+    title.appendChild(link(ctx, r.url, r.name) || ctx.document.createTextNode(r.name || "Business"));
+    body.appendChild(title);
+    const tags = chips(ctx, r.tags, 3) || chips(ctx, r.category, 2);
+    if (tags) {
+      body.appendChild(tags);
+    }
+    if (r.area) {
+      body.appendChild(el(ctx, "p", "aw-meta", cleanText(r.area, 80)));
+    }
+    if (r.summary) {
+      body.appendChild(el(ctx, "p", "aw-summary", cleanText(r.summary, 150)));
+    }
+    const actions = el(ctx, "div", "aw-actions");
+    const view = link(ctx, r.url, "View listing", "aw-action aw-primary");
+    if (view) {
+      actions.appendChild(view);
+    }
+    const site = external(ctx, r.website, "Website ↗", "aw-action");
+    if (site) {
+      actions.appendChild(site);
+    }
+    body.appendChild(actions);
+    card.appendChild(body);
+    return card;
+  },
+
+  plan_options(spec, ctx) {
+    const box = el(ctx, "section", "aw-plans");
+    for (const p of spec.records) {
+      const best = spec.props.recommended && String(p.id) === String(spec.props.recommended);
+      const card = el(ctx, "article", `aw-card aw-plan${best ? " aw-plan-best" : ""}`);
+      const body = el(ctx, "div", "aw-card-body");
+      if (best) {
+        body.appendChild(el(ctx, "span", "aw-badge", "Best fit"));
+      }
+      body.appendChild(el(ctx, "h4", "aw-card-title", p.label || p.name));
+      const price = el(ctx, "p", "aw-plan-price");
+      price.appendChild(el(ctx, "strong", "", p.price_label || p.price));
+      if (p.period) {
+        price.appendChild(el(ctx, "span", "aw-meta", ` / ${p.period}`));
+      }
+      body.appendChild(price);
+      if (p.who) {
+        body.appendChild(el(ctx, "p", "aw-meta", cleanText(p.who, 140)));
+      }
+      if (Array.isArray(p.perks) && p.perks.length) {
+        const list = el(ctx, "ul", "aw-perks");
+        for (const perk of p.perks.slice(0, 5)) {
+          list.appendChild(el(ctx, "li", "", cleanText(perk, 90)));
+        }
+        body.appendChild(list);
+      }
+      // Payment happens on the site's own checkout page, never in chat.
+      const join = link(ctx, p.checkout_url, `Join now — ${p.label || p.name}`, "aw-action aw-primary aw-block");
+      if (join) {
+        body.appendChild(join);
+      }
+      card.appendChild(body);
+      box.appendChild(card);
+    }
+    return box;
+  },
+
+  subscribe_form(spec, ctx) {
+    formCount += 1;
+    const n = `aw-f${formCount}`;
+    const form = el(ctx, "form", "aw-card aw-form aw-subscribe");
+    form.noValidate = true;
+    form.appendChild(el(ctx, "h4", "aw-card-title", ctx.subscribeTitle || "Get the newsletter"));
+    form.appendChild(el(ctx, "p", "aw-meta", ctx.subscribeIntro || "What's happening locally, in your inbox. Unsubscribe any time."));
+    const row = el(ctx, "div", "aw-inline");
+    const first = el(ctx, "input");
+    first.type = "text";
+    first.name = "first_name";
+    first.placeholder = "First name";
+    first.maxLength = 60;
+    first.autocomplete = "given-name";
+    first.setAttribute("aria-label", "First name");
+    const email = el(ctx, "input");
+    email.type = "email";
+    email.name = "email";
+    email.required = true;
+    email.placeholder = "Email address";
+    email.maxLength = 150;
+    email.autocomplete = "email";
+    email.setAttribute("aria-label", "Email address");
+    row.appendChild(first);
+    row.appendChild(email);
+    form.appendChild(row);
+    const consentWrap = el(ctx, "label", "aw-consent");
+    const consent = el(ctx, "input");
+    consent.type = "checkbox";
+    consent.id = `${n}-consent`;
+    consentWrap.htmlFor = consent.id;
+    consentWrap.appendChild(consent);
+    consentWrap.appendChild(el(ctx, "span", "", ctx.subscribeConsent || "Yes, send me the newsletter by email."));
+    form.appendChild(consentWrap);
+    const submit = el(ctx, "button", "aw-action aw-primary", "Subscribe");
+    submit.type = "submit";
+    form.appendChild(submit);
+    const status = el(ctx, "p", "aw-status");
+    status.setAttribute("role", "status");
+    form.appendChild(status);
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!email.checkValidity() || !email.value.trim()) {
+        status.textContent = "Please enter a valid email address.";
+        email.focus();
+        return;
+      }
+      if (!consent.checked) {
+        status.textContent = "Please tick the box to confirm you want the newsletter.";
+        consent.focus();
+        return;
+      }
+      submit.disabled = true;
+      status.textContent = "Subscribing…";
+      try {
+        const result = await ctx.actions.subscribe({ email: email.value, first_name: first.value, consent: true });
+        if (!result || result.ok !== true) {
+          throw new Error((result && result.message) || "not subscribed");
+        }
+        form.classList.add("aw-sent");
+        for (const c of form.querySelectorAll("input, button")) {
+          c.disabled = true;
+        }
+        status.textContent = result.message || "You're subscribed. Check your inbox to confirm.";
+      } catch (error) {
+        submit.disabled = false;
+        status.textContent = `Sorry, that didn't work: ${cleanText(String(error.message || error), 160)}.`;
+      }
+    });
+    return form;
+  },
+
+  intake_form(spec, ctx) {
+    return intakeForm(spec, ctx);
+  },
+
   lead_form(spec, ctx) {
     return leadForm(spec, ctx, false);
   },
@@ -388,6 +613,198 @@ function field(ctx, form, id, label, input) {
   wrap.appendChild(input);
   form.appendChild(wrap);
   return input;
+}
+
+// Question types a site's form may use (Google Forms' common set).
+export const QUESTION_TYPES = ["short", "paragraph", "email", "phone", "url", "number", "date", "time", "choice", "checkboxes", "dropdown"];
+
+function question(ctx, q, n) {
+  const id = `${n}-${q.id}`;
+  const wrap = el(ctx, "div", "aw-q");
+  wrap.dataset.q = q.id;
+  const label = el(ctx, q.type === "choice" || q.type === "checkboxes" ? "p" : "label", "aw-q-label", q.label);
+  if (q.required) {
+    const star = el(ctx, "span", "aw-req", " *");
+    star.setAttribute("aria-hidden", "true");
+    label.appendChild(star);
+  }
+  wrap.appendChild(label);
+  if (q.help) {
+    wrap.appendChild(el(ctx, "p", "aw-q-help", q.help));
+  }
+  let control;
+  if (q.type === "choice" || q.type === "checkboxes") {
+    const group = el(ctx, "div", "aw-options");
+    group.setAttribute("role", q.type === "choice" ? "radiogroup" : "group");
+    group.setAttribute("aria-label", q.label);
+    (q.options || []).forEach((opt, i) => {
+      const o = el(ctx, "label", "aw-option");
+      const input = el(ctx, "input");
+      input.type = q.type === "choice" ? "radio" : "checkbox";
+      input.name = id;
+      input.value = opt;
+      input.id = `${id}-${i}`;
+      o.htmlFor = input.id;
+      o.appendChild(input);
+      o.appendChild(el(ctx, "span", "", opt));
+      group.appendChild(o);
+    });
+    wrap.appendChild(group);
+    control = group;
+  } else if (q.type === "dropdown") {
+    control = el(ctx, "select");
+    const blank = el(ctx, "option", "", "Choose…");
+    blank.value = "";
+    control.appendChild(blank);
+    for (const opt of q.options || []) {
+      const o = el(ctx, "option", "", opt);
+      o.value = opt;
+      control.appendChild(o);
+    }
+  } else if (q.type === "paragraph") {
+    control = el(ctx, "textarea");
+    control.rows = 3;
+    control.maxLength = q.max || 2000;
+  } else {
+    control = el(ctx, "input");
+    control.type = { short: "text", email: "email", phone: "tel", url: "url", number: "number", date: "date", time: "time" }[q.type] || "text";
+    control.maxLength = q.max || 200;
+    if (q.type === "number") {
+      control.min = "0";
+    }
+  }
+  if (control.tagName !== "DIV") {
+    control.id = id;
+    control.name = q.id;
+    if (q.placeholder) {
+      control.placeholder = q.placeholder;
+    }
+    label.htmlFor = id;
+    wrap.appendChild(control);
+  }
+  return wrap;
+}
+
+function answers(form, def) {
+  const out = {};
+  for (const section of def.sections) {
+    for (const q of section.questions) {
+      const wrap = form.querySelector(`[data-q="${q.id}"]`);
+      if (q.type === "checkboxes") {
+        out[q.id] = [...wrap.querySelectorAll("input:checked")].map((i) => i.value);
+      } else if (q.type === "choice") {
+        out[q.id] = (wrap.querySelector("input:checked") || {}).value || "";
+      } else {
+        out[q.id] = (wrap.querySelector("input, textarea, select") || {}).value || "";
+      }
+    }
+  }
+  return out;
+}
+
+function intakeForm(spec, ctx) {
+  formCount += 1;
+  const n = `aw-f${formCount}`;
+  const def = ctx.forms[spec.props.form];
+  const form = el(ctx, "form", "aw-card aw-form aw-intake");
+  form.noValidate = true;
+  const head = el(ctx, "div", "aw-intake-head");
+  head.appendChild(el(ctx, "h4", "aw-card-title", def.title));
+  if (def.intro) {
+    head.appendChild(el(ctx, "p", "aw-meta", def.intro));
+  }
+  head.appendChild(el(ctx, "p", "aw-q-help", "* Required"));
+  form.appendChild(head);
+  for (const section of def.sections) {
+    const sec = el(ctx, "fieldset", "aw-section");
+    if (section.title) {
+      sec.appendChild(el(ctx, "legend", "aw-section-title", section.title));
+    }
+    for (const q of section.questions) {
+      sec.appendChild(question(ctx, q, n));
+    }
+    form.appendChild(sec);
+  }
+  // A question marked as missing clears as soon as the visitor answers it.
+  form.addEventListener("input", (event) => {
+    const q = event.target.closest && event.target.closest(".aw-q");
+    if (q) {
+      q.classList.remove("aw-q-error");
+    }
+  });
+  const firstParagraph = def.sections.flatMap((s) => s.questions).find((q) => q.type === "paragraph");
+  for (const value of spec.props.preselect || []) {
+    for (const input of form.querySelectorAll(".aw-options input")) {
+      if (input.value === value) {
+        input.checked = true;
+      }
+    }
+  }
+  if (spec.props.prefill_message && firstParagraph) {
+    form.querySelector(`[data-q="${firstParagraph.id}"] textarea`).value = spec.props.prefill_message;
+  }
+  const trap = el(ctx, "input", "aw-trap");
+  trap.type = "text";
+  trap.name = "website_hp";
+  trap.tabIndex = -1;
+  trap.autocomplete = "off";
+  trap.setAttribute("aria-hidden", "true");
+  form.appendChild(trap);
+  const consentWrap = el(ctx, "label", "aw-consent");
+  const consent = el(ctx, "input");
+  consent.type = "checkbox";
+  consent.id = `${n}-consent`;
+  consentWrap.htmlFor = consent.id;
+  consentWrap.appendChild(consent);
+  consentWrap.appendChild(el(ctx, "span", "", def.consent || ctx.consentText || "I agree to send these details to the organisation."));
+  form.appendChild(consentWrap);
+  const submit = el(ctx, "button", "aw-action aw-primary", def.submit || "Submit");
+  submit.type = "submit";
+  form.appendChild(submit);
+  const status = el(ctx, "p", "aw-status");
+  status.setAttribute("role", "status");
+  form.appendChild(status);
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const values = answers(form, def);
+    for (const section of def.sections) {
+      for (const q of section.questions) {
+        const v = values[q.id];
+        const empty = Array.isArray(v) ? v.length === 0 : !String(v).trim();
+        const wrap = form.querySelector(`[data-q="${q.id}"]`);
+        const control = wrap.querySelector("input, textarea, select");
+        if ((q.required && empty) || (!empty && control && control.checkValidity && !control.checkValidity())) {
+          wrap.classList.add("aw-q-error");
+          status.textContent = q.required && empty ? `Please answer: ${q.label}` : `Please check: ${q.label}`;
+          (control || wrap).focus();
+          return;
+        }
+        wrap.classList.remove("aw-q-error");
+      }
+    }
+    if (!consent.checked) {
+      status.textContent = "Please tick the box to agree before sending.";
+      consent.focus();
+      return;
+    }
+    submit.disabled = true;
+    status.textContent = "Sending…";
+    try {
+      const result = await ctx.actions.submitForm(spec.props.form, { answers: values, consent: true, website_hp: trap.value });
+      if (!result || result.ok !== true) {
+        throw new Error((result && result.message) || "not sent");
+      }
+      form.classList.add("aw-sent");
+      for (const c of form.querySelectorAll("input, textarea, select, button")) {
+        c.disabled = true;
+      }
+      status.textContent = result.message || def.thanks || "Thanks! Your response has been sent.";
+    } catch (error) {
+      submit.disabled = false;
+      status.textContent = `Sorry, it didn't send: ${cleanText(String(error.message || error), 160)}.`;
+    }
+  });
+  return form;
 }
 
 function leadForm(spec, ctx, booking) {
@@ -502,7 +919,7 @@ export function renderAll(specs, ctx) {
  *   products -> product_card); ctx.rules is [{ test: RegExp, spec }].
  */
 export function ruleComponents(answer, question, ctx) {
-  const cardFor = ctx.cardFor || { events: "event_card", products: "product_card" };
+  const cardFor = ctx.cardFor || { events: "event_card", listings: "listing_card", products: "product_card" };
   const raw = [];
   for (const item of (answer && answer.items) || []) {
     for (const [collection, type] of Object.entries(cardFor)) {

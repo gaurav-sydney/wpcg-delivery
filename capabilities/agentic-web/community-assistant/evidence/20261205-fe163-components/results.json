@@ -265,5 +265,435 @@
     "status": 500
    }
   ]
+ },
+ "0.3.3 suite 1 (regression)": {
+  "url": "https://darkorchid-swallow-433462.hostingersite.com/",
+  "at": "2026-12-05T11:17:09.047Z",
+  "results": [
+   {
+    "id": "0",
+    "name": "staging runs 0.x in experimental mode",
+    "pass": true,
+    "detail": "{\"v\":\"0.3.3\",\"mode\":\"experimental\",\"components\":[\"event_card\",\"listing_card\",\"plan_options\",\"subscribe_form\",\"intake_form\",\"lead_form\"]}"
+   },
+   {
+    "id": "5a",
+    "name": "fallback: no key, event question -> website answer + event cards by rule",
+    "pass": true,
+    "detail": "event_card,event_card,event_card | No upcoming events are listed on the website yet. Check the events calendar for new ones. The most recent events were: Sat, 24 Oct 2026, 8:00 am: WPSC Launch Da"
+   },
+   {
+    "id": "5b",
+    "name": "fallback: no key, volunteer -> a volunteer form by rule",
+    "pass": true,
+    "detail": "intake_form | Become a member, volunteer your time, share a skill or activity, contribute an idea or help support community initiative"
+   },
+   {
+    "id": "1",
+    "name": "content question -> grounded model answer with source link",
+    "pass": true,
+    "detail": "model=true sources=1 | You can become a WPCG member by choosing one of two yearly memberships and completing the annual payment when you register. The General Member plan is $20 per year and is for residents and community members who want to s"
+   },
+   {
+    "id": "2",
+    "name": "events question -> event_card(s) from live data",
+    "pass": true,
+    "detail": "cards=4 past-badges=4 | Today is 5 December 2026, so all of these events are past. The most recent ones were WPSC Launch Day on 24 October 2026, Diwali Festival at Sports Park on 17 October 2026, and Moon Festival at Sports "
+   },
+   {
+    "id": "3a",
+    "name": "volunteer -> a volunteer form",
+    "pass": true,
+    "detail": "intake_form | Thank you for wanting to help at community events! You can volunteer with WPCG by completing the contribute form below, and tick the option for helping with eve"
+   },
+   {
+    "id": "3b",
+    "name": "submit without consent is blocked",
+    "pass": true,
+    "detail": "Please tick the box to agree before sending."
+   },
+   {
+    "id": "oos",
+    "name": "out-of-scope -> redirect, no general-knowledge answer",
+    "pass": true,
+    "detail": "Sorry, I can't answer general knowledge questions. I can help with WPCG events, local businesses in the directory, partner offers, community news, membership and volunteering. For anything else, pleas"
+   },
+   {
+    "id": "dir",
+    "name": "directory question -> grounded listing answer",
+    "pass": true,
+    "detail": "sources=1 | Orange Painting Pty Ltd is listed in the WPCG local directory under Services & Amenities. It offers painting services in Wentworth Point and across Sydney, and is based in Kellyvil"
+   },
+   {
+    "id": "6",
+    "name": "malformed/hostile component spec -> text + link, no render, no injection",
+    "pass": true,
+    "detail": "types=0 pwned=false imgs=0 sources="
+   },
+   {
+    "id": "fail",
+    "name": "model error -> website answer with a note",
+    "pass": true,
+    "detail": "The AI model didn't respond, so here is what the community website says. There are no current partner offers on the website. The last one ended on Thu, 10 Sept "
+   },
+   {
+    "id": "errors",
+    "name": "no page errors from the assistant (runtime setup-panel noise listed separately)",
+    "pass": true,
+    "detail": "own: none ; runtime noise: 12"
+   },
+   {
+    "id": "model",
+    "name": "small model (D1) on the visitor's Anthropic key",
+    "pass": true,
+    "detail": "claude-haiku-5-5"
+   }
+  ],
+  "usage": [
+   {
+    "status": 200,
+    "model": "claude-haiku-5-5",
+    "usage": {
+     "completion_tokens": 240,
+     "prompt_tokens": 5073,
+     "total_tokens": 5313
+    }
+   },
+   {
+    "status": 200,
+    "model": "claude-haiku-5-5",
+    "usage": {
+     "completion_tokens": 407,
+     "prompt_tokens": 4499,
+     "total_tokens": 4906
+    }
+   },
+   {
+    "status": 200,
+    "model": "claude-haiku-5-5",
+    "usage": {
+     "completion_tokens": 258,
+     "prompt_tokens": 5645,
+     "total_tokens": 5903
+    }
+   },
+   {
+    "status": 200,
+    "model": "claude-haiku-5-5",
+    "usage": {
+     "completion_tokens": 142,
+     "prompt_tokens": 3993,
+     "total_tokens": 4135
+    }
+   },
+   {
+    "status": 200,
+    "model": "claude-haiku-5-5",
+    "usage": {
+     "completion_tokens": 242,
+     "prompt_tokens": 7270,
+     "total_tokens": 7512
+    }
+   },
+   {
+    "status": 200,
+    "model": "stub"
+   },
+   {
+    "status": 500
+   }
+  ]
+ },
+ "0.3.1 suite 2 (with the newsletter and offer-a-class sends)": {
+  "url": "https://darkorchid-swallow-433462.hostingersite.com/",
+  "at": "2026-12-05T11:11:21.015Z",
+  "results": [
+   {
+    "id": "f1",
+    "name": "no key: join -> plan cards with Join now",
+    "pass": true,
+    "detail": "plan_options"
+   },
+   {
+    "id": "f2",
+    "name": "no key: newsletter -> subscribe form",
+    "pass": true,
+    "detail": "subscribe_form"
+   },
+   {
+    "id": "f3",
+    "name": "no key: offer a class -> contribute form, Class ticked",
+    "pass": true,
+    "detail": "intake_form"
+   },
+   {
+    "id": "f4",
+    "name": "no key: restaurant -> business cards",
+    "pass": true,
+    "detail": "listing_card,listing_card,listing_card,listing_card | 17 matches in the WPCG local directory: Abattoir Blues (Newington, Sydney Olympic Park, Wentworth Point) Bare Witness (N"
+   },
+   {
+    "id": "m1",
+    "name": "business question -> listing cards with View listing and Website buttons",
+    "pass": true,
+    "detail": "cards=3 website-buttons=3 | Leaf Cafe & Co Wentworth Point is a caf\u00e9 in Marina Square, Wentworth Point, listed in the WPCG directory under Food & Drink. The Smelly Cheesecake (Marina Squar"
+   },
+   {
+    "id": "m2",
+    "name": "join -> plan cards with Join now to the site checkout",
+    "pass": true,
+    "detail": "join=/checkout-3/?plan=1,/checkout-3/?plan=2 best=Local Business | WPCG has two yearly memberships, and you choose one and pay the annual fee when you register. As a small local business,"
+   },
+   {
+    "id": "m3",
+    "name": "newsletter -> subscribe form",
+    "pass": true,
+    "detail": "subscribe_form"
+   },
+   {
+    "id": "m3b",
+    "name": "subscribe without consent is blocked",
+    "pass": true,
+    "detail": "Please tick the box to confirm you want the newsletter."
+   },
+   {
+    "id": "m3c",
+    "name": "subscribe with consent -> confirmed",
+    "pass": true,
+    "detail": "Thanks! You'll be added to the WPCG newsletter."
+   },
+   {
+    "id": "m4",
+    "name": "offer a class -> the Google-Form-style contribute form, Class ticked",
+    "pass": true,
+    "detail": "intake_form ticked=true | That's wonderful. WPCG welcomes residents offering classes, workshops and activities, so you can share your yoga class t"
+   },
+   {
+    "id": "m4b",
+    "name": "required questions are enforced",
+    "pass": true,
+    "detail": "Please answer: Your name"
+   },
+   {
+    "id": "m4c",
+    "name": "offer a class submitted with consent -> committee message",
+    "pass": true,
+    "detail": "Thanks! The WPCG committee reviews every expression of interest and will be in touch by email."
+   },
+   {
+    "id": "m5",
+    "name": "submit a deal -> contribute form, Business deal ticked",
+    "pass": true,
+    "detail": "intake_form | Thanks for wanting to share your deal with WPCG members. You can submit it through the Submit a Business Deal option bel"
+   },
+   {
+    "id": "m6",
+    "name": "list my business -> list-your-business form (categories from the directory)",
+    "pass": true,
+    "detail": "plan_options,intake_form categories=7 | To list your business in the WPCG directory, you join as a Local Business member at $99 per year. This includes a busine"
+   },
+   {
+    "id": "errors",
+    "name": "no page errors",
+    "pass": true,
+    "detail": "none"
+   },
+   {
+    "id": "model",
+    "name": "small model",
+    "pass": true,
+    "detail": "claude-haiku-5-5"
+   }
+  ],
+  "usage": [
+   {
+    "model": "claude-haiku-5-5",
+    "usage": {
+     "completion_tokens": 328,
+     "prompt_tokens": 8006,
+     "total_tokens": 8334
+    }
+   },
+   {
+    "model": "claude-haiku-5-5",
+    "usage": {
+     "completion_tokens": 239,
+     "prompt_tokens": 7817,
+     "total_tokens": 8056
+    }
+   },
+   {
+    "model": "claude-haiku-5-5",
+    "usage": {
+     "completion_tokens": 186,
+     "prompt_tokens": 4743,
+     "total_tokens": 4929
+    }
+   },
+   {
+    "model": "claude-haiku-5-5",
+    "usage": {
+     "completion_tokens": 274,
+     "prompt_tokens": 8262,
+     "total_tokens": 8536
+    }
+   },
+   {
+    "model": "claude-haiku-5-5",
+    "usage": {
+     "completion_tokens": 249,
+     "prompt_tokens": 4968,
+     "total_tokens": 5217
+    }
+   },
+   {
+    "model": "claude-haiku-5-5",
+    "usage": {
+     "completion_tokens": 324,
+     "prompt_tokens": 7938,
+     "total_tokens": 8262
+    }
+   }
+  ]
+ },
+ "0.3.3 suite 2": {
+  "url": "https://darkorchid-swallow-433462.hostingersite.com/",
+  "at": "2026-12-05T11:15:08.569Z",
+  "results": [
+   {
+    "id": "f1",
+    "name": "no key: join -> plan cards with Join now",
+    "pass": true,
+    "detail": "plan_options"
+   },
+   {
+    "id": "f2",
+    "name": "no key: newsletter -> subscribe form",
+    "pass": true,
+    "detail": "subscribe_form"
+   },
+   {
+    "id": "f3",
+    "name": "no key: offer a class -> contribute form, Class ticked",
+    "pass": true,
+    "detail": "intake_form"
+   },
+   {
+    "id": "f4",
+    "name": "no key: restaurant -> business cards",
+    "pass": true,
+    "detail": "listing_card,listing_card,listing_card,listing_card | 17 matches in the WPCG local directory: Abattoir Blues (Newington, Sydney Olympic Park, Wentworth Point) Bare Witness (N"
+   },
+   {
+    "id": "m1",
+    "name": "business question -> listing cards with View listing and Website buttons",
+    "pass": true,
+    "detail": "cards=4 website-buttons=4 | Leaf Cafe & Co Wentworth Point is a Food & Drink cafe in Marina Square, Wentworth Point, and is featured in the WPCG directory. The Smelly Cheesecake in Marina "
+   },
+   {
+    "id": "m2",
+    "name": "join -> plan cards with Join now to the site checkout",
+    "pass": true,
+    "detail": "join=/checkout-3/?plan=1,/checkout-3/?plan=2 best=Local Business | WPCG has two yearly memberships. Since you run a small local business, the Local Business plan at $99 per year fits best"
+   },
+   {
+    "id": "m3",
+    "name": "newsletter -> subscribe form",
+    "pass": true,
+    "detail": "subscribe_form"
+   },
+   {
+    "id": "m3b",
+    "name": "subscribe without consent is blocked",
+    "pass": true,
+    "detail": "Please tick the box to confirm you want the newsletter."
+   },
+   {
+    "id": "m4",
+    "name": "offer a class -> the Google-Form-style contribute form, Class ticked",
+    "pass": true,
+    "detail": "intake_form ticked=true | That's wonderful. WPCG welcomes residents who want to share a skill or activity, so you can offer your weekly yoga class"
+   },
+   {
+    "id": "m4b",
+    "name": "required questions are enforced",
+    "pass": true,
+    "detail": "Please answer: Your name"
+   },
+   {
+    "id": "m5",
+    "name": "submit a deal -> contribute form, Business deal ticked",
+    "pass": true,
+    "detail": "intake_form | Great that you'd like to share a member deal with the community. You can submit your 10% member discount through the Sub"
+   },
+   {
+    "id": "m6",
+    "name": "list my business -> list-your-business form (categories from the directory)",
+    "pass": true,
+    "detail": "plan_options,intake_form categories=7 | To list your business in the WPCG directory, you join as a Local Business member at $99 per year. This membership includ"
+   },
+   {
+    "id": "errors",
+    "name": "no page errors",
+    "pass": true,
+    "detail": "none"
+   },
+   {
+    "id": "model",
+    "name": "small model",
+    "pass": true,
+    "detail": "claude-haiku-5-5"
+   }
+  ],
+  "usage": [
+   {
+    "model": "claude-haiku-5-5",
+    "usage": {
+     "completion_tokens": 379,
+     "prompt_tokens": 8016,
+     "total_tokens": 8395
+    }
+   },
+   {
+    "model": "claude-haiku-5-5",
+    "usage": {
+     "completion_tokens": 246,
+     "prompt_tokens": 7862,
+     "total_tokens": 8108
+    }
+   },
+   {
+    "model": "claude-haiku-5-5",
+    "usage": {
+     "completion_tokens": 193,
+     "prompt_tokens": 4795,
+     "total_tokens": 4988
+    }
+   },
+   {
+    "model": "claude-haiku-5-5",
+    "usage": {
+     "completion_tokens": 279,
+     "prompt_tokens": 8321,
+     "total_tokens": 8600
+    }
+   },
+   {
+    "model": "claude-haiku-5-5",
+    "usage": {
+     "completion_tokens": 283,
+     "prompt_tokens": 4989,
+     "total_tokens": 5272
+    }
+   },
+   {
+    "model": "claude-haiku-5-5",
+    "usage": {
+     "completion_tokens": 330,
+     "prompt_tokens": 7962,
+     "total_tokens": 8292
+    }
+   }
+  ]
  }
 }

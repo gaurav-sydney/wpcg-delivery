@@ -91,6 +91,8 @@ export class AssistantMount {
         return;
       }
       input.value = "";
+      // Once the chat starts, the welcome text gives its room to the answers and cards.
+      document.querySelector("#assistant")?.classList.add("has-chat");
       if (viaModel) {
         AssistantMount.askModel(text);
       } else {
@@ -243,18 +245,66 @@ export class AssistantMount {
     const { SiteAnswer } = await import("./site-answer.js");
     const snapshot = await SiteSearch.load();
     const config = globalThis.FX_AGENTIC_WPCG || {};
+    const forms = config.forms && typeof config.forms === "object" ? config.forms : {};
+    const post = (url, payload) => AssistantMount.submitLead(url, payload);
+    const actions = {};
+    if (config.leadUrl) {
+      actions.submitLead = (payload) => post(config.leadUrl, payload);
+    }
+    if (config.formUrl && Object.keys(forms).length) {
+      actions.submitForm = (id, payload) => post(config.formUrl + encodeURIComponent(id), payload);
+    }
+    if (config.subscribeUrl) {
+      actions.subscribe = (payload) => post(config.subscribeUrl, payload);
+    }
     return {
       document,
       enabled: config.components || ["event_card", "lead_form"],
-      records: snapshot.records || {},
+      forms,
+      records: { ...(snapshot.records || {}), plans: AssistantMount.plans(snapshot, SiteAnswer) },
       today: config.today || SiteSearch.today(),
       sameHost: AssistantMount.safeUrl,
       formatDate: (value) => SiteAnswer.when(value),
       formatTime: (value) => new Date(String(value).replace(" ", "T")).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" }),
       consentText: "I agree to send these details to Wentworth Point Community Group so they can reply to me by email.",
-      rules: [{ test: /\b(volunteer\w*|help out|get involved|lend a hand)\b/i, spec: { type: "lead_form", purpose: "volunteer" } }],
-      actions: config.leadUrl ? { submitLead: (payload) => AssistantMount.submitLead(config.leadUrl, payload) } : {},
+      subscribeTitle: "Get the WPCG newsletter",
+      subscribeIntro: "What's happening in Wentworth Point, in your inbox. Unsubscribe any time.",
+      subscribeConsent: "Yes, send me the WPCG newsletter by email.",
+      // Fallback (no model): the same actions by rule.
+      rules: [
+        { test: /\b(offer|teach|run|host|start)\b.*\b(class|classes|workshop|activity|course|lessons?)\b|\b(class|classes|workshop|course|lessons?)\b.*\b(offer|teach|run|host)\b/i, spec: { type: "intake_form", form: "contribute", preselect: ["Class"] } },
+        { test: /\b(submit|share|offer|add|post|give)\b.*\b(deals?|discounts?)\b|\b(deals?|discounts?)\b.*\b(submit|share|offer|add|post)\b/i, spec: { type: "intake_form", form: "contribute", preselect: ["Business deal"] } },
+        { test: /\b(list|add|register|include)\b.*\b(my|our|a) (business|shop|store|cafe|restaurant|company)\b/i, spec: { type: "intake_form", form: "list_your_business" } },
+        { test: /\b(volunteer\w*|help out|get involved|lend a hand|contribute|guest post)\b/i, spec: { type: "intake_form", form: "contribute" } },
+        { test: /\b(join|membership|become a member|sign me up|member(ship)? (fee|cost|price))\b/i, spec: { type: "plan_options" } },
+        { test: /\b(newsletter|subscribe|mailing list|updates by email|email updates)\b/i, spec: { type: "subscribe_form" } },
+      ],
+      actions,
     };
+  }
+
+  /**
+   * Membership plans from the index, with the Membership page's own wording (name, who it suits, benefits) matched
+   * by price.
+   */
+  static plans(snapshot, SiteAnswer) {
+    const rows = ((snapshot.records || {}).plans || []).map((p) => ({ ...p }));
+    let options = [];
+    try {
+      options = SiteAnswer.memberships(snapshot).options || [];
+    } catch {
+      options = [];
+    }
+    for (const plan of rows) {
+      const amount = Number(plan.price);
+      const match = options.find((o) => Number(String(o.price).replace(/[^\d.]/g, "").replace(/\.$/, "")) === amount);
+      if (match) {
+        plan.label = match.name;
+        plan.who = match.who;
+        plan.perks = match.perks;
+      }
+    }
+    return rows;
   }
 
   /**
@@ -324,6 +374,7 @@ export class AssistantMount {
         // Listings and venues only when the question is about them (D8: keep each call small).
         listings: directory ? (records.listings || []).map((r) => pick(r, ["id", "name", "url", "tags", "area"])) : [],
         partner_offers: (records.partner_offers || []).map((r) => pick(r, ["id", "name", "url", "business", "offer", "discount", "ends", "status"])),
+        plans: (records.plans || []).map((r) => pick(r, ["id", "name", "price_label", "period", "url"])),
         venues: places ? (records.venues || []).map((r) => pick(r, ["id", "name", "url", "address"])) : [],
       },
     };
@@ -367,10 +418,12 @@ export class AssistantMount {
           scope: "Wentworth Point Community Group: its events, the local business directory, partner offers, community news, newsletters, membership and how to get involved.",
           canHelpWith: "WPCG events, local businesses in the directory, partner offers, community news, membership and volunteering",
           components: ctx.enabled,
+          forms: Object.fromEntries(Object.entries(ctx.forms).map(([id, f]) => [id, { use: f.use }])),
           today: ctx.today,
           maxTokens: 700,
         },
       });
+      await AssistantMount.guarantee(reply, text, ctx);
       AssistantMount.renderModel(bubble, reply, context, ctx);
       AssistantMount.history.push({ role: "user", content: text }, { role: "assistant", content: reply.text });
       AssistantMount.history = AssistantMount.history.slice(-6);
@@ -382,6 +435,25 @@ export class AssistantMount {
       await AssistantMount.ask(text, "The AI model didn't respond, so here is what the community website says.", bubble);
     }
     messages.scrollTop = messages.scrollHeight;
+  }
+
+  /**
+   * Clear site actions never depend on the model's choice: when the question matches a site rule (join, newsletter,
+   * offer a class, submit a deal, list a business, volunteer), that component is shown and its options ticked, in
+   * addition to what the model chose.
+   */
+  static async guarantee(reply, question, ctx) {
+    const { ruleComponents, MAX_COMPONENTS } = await import("./components/components.js");
+    for (const rule of ruleComponents({ items: [] }, question, ctx)) {
+      const same = reply.specs.find((s) => s.type === rule.type && (s.props.form || "") === (rule.props.form || ""));
+      if (same) {
+        if (rule.props.preselect) {
+          same.props.preselect = [...new Set([...(same.props.preselect || []), ...rule.props.preselect])];
+        }
+      } else if (reply.specs.length < MAX_COMPONENTS) {
+        reply.specs.push(rule);
+      }
+    }
   }
 
   /**

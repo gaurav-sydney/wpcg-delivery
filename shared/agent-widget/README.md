@@ -29,8 +29,16 @@ The model calls `reply` once:
 | `fixture_list` | `ids` of `fixtures` records, `title` | dated list | links |
 | `product_card` | `id` of a `products` record | image, name, price, availability | add to cart (site action) |
 | `cart_summary` | nothing | items and total from the site's live cart | **redirect to the store checkout**; never card entry in chat |
+| `listing_card` | `id` of a `listings` record | image or initial, tags, area, summary | View listing; the business's own website (from the record, new tab) |
+| `plan_options` | optional `recommended` plan id | the site's `plans` records: price, period, who it suits, benefits | **Join now** to the site's own checkout |
+| `subscribe_form` | nothing | first name, email, consent | the site's subscribe action |
+| `intake_form` | `form` (a site form id), `preselect`, `prefill_message` | the site's own form, Google-Forms style (short, paragraph, email, phone, url, number, date, time, choice, checkboxes, dropdown) | submit to the site, which checks the answers against the same definition |
 | `lead_form` | `purpose`, optional `title`, `intro`, `prefill_message` | name, email, phone, message, consent | submit through the site's endpoint after consent |
 | `booking_form` | as `lead_form`, booking purposes | adds preferred date and time | as `lead_form` |
+
+Sites define their forms (`ctx.forms`: title, use, intro, sections of questions, consent, thanks). The model only
+picks a form id and boxes to pre-tick. Clear intents can also be guaranteed by site rules (`ctx.rules`), in model and
+fallback modes alike.
 
 Rules that make it safe:
 - **Closed set.** Unknown, disabled or malformed specs are dropped; the text and source links still show.

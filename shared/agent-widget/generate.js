@@ -35,13 +35,26 @@ export function systemPrompt(config, today) {
     "- Compare dates with today: say whether events are upcoming or past. Never call a past event upcoming.",
     "- Write plain sentences, at most about 90 words. No URLs, record ids, markdown or HTML in the text: links and cards are shown separately.",
     "- sources: the URLs of the pages or records you used (at most 3), copied exactly.",
-    enabled.length ? `- components: ${componentRules(enabled)}` : "- components: always empty.",
+    enabled.length ? `- components: ${componentRules(enabled, config.forms || {})}` : "- components: always empty.",
     "- Reply by calling the reply function exactly once.",
   ].join("\n");
 }
 
-function componentRules(enabled) {
+function componentRules(enabled, forms) {
   const rules = [];
+  if (enabled.includes("listing_card")) {
+    rules.push("for local businesses or services, add a listing_card per relevant business from the listings records (up to 4)");
+  }
+  if (enabled.includes("plan_options")) {
+    rules.push("when the visitor asks about joining, membership, prices or listing a business as a member, add plan_options (set recommended when one plan clearly fits)");
+  }
+  if (enabled.includes("subscribe_form")) {
+    rules.push("when the visitor wants the newsletter, news or updates by email, add subscribe_form");
+  }
+  if (enabled.includes("intake_form") && Object.keys(forms).length) {
+    const list = Object.entries(forms).map(([id, f]) => `${id} (${f.use})`).join("; ");
+    rules.push(`when the visitor wants to do what one of these site forms is for, add one intake_form with that form id, preselect the matching tick-box options and a short prefill_message in their words: ${list}`);
+  }
   if (enabled.includes("event_card")) {
     rules.push("for questions about events, add an event_card per relevant event (up to 4; upcoming first, else the most recent)");
   }
@@ -55,7 +68,7 @@ function componentRules(enabled) {
     rules.push("for fixtures, add one fixture_list with the relevant ids");
   }
   if (enabled.includes("lead_form")) {
-    rules.push("when the visitor wants to volunteer, get involved, partner, be contacted or ask something only a person can answer, add one lead_form with the matching purpose and a short prefill_message in the visitor's own words");
+    rules.push(`when the visitor wants to be contacted or asks something only a person can answer${enabled.includes("intake_form") && Object.keys(forms).length ? ", and no site form above fits," : ""} add one lead_form with the matching purpose and a short prefill_message in the visitor's own words; never add lead_form next to an intake_form`);
   }
   if (enabled.includes("booking_form")) {
     rules.push("for booking requests add one booking_form");
@@ -93,7 +106,7 @@ export async function generate({ question, context, history = [], llm, config, c
   if (!baseUrl || !model) {
     throw new Error("no AI provider or model configured");
   }
-  const tool = replyTool(config.components || []);
+  const tool = replyTool(config.components || [], config.forms || {});
   const body = {
     model,
     max_tokens: config.maxTokens || 700,

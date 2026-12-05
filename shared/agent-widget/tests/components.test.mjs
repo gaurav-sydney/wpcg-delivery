@@ -20,7 +20,7 @@ test("every component has a description and typed props", () => {
   for (const [type, def] of Object.entries(COMPONENTS)) {
     assert.ok(def.description.length > 20, type);
     for (const rule of Object.values(def.props)) {
-      assert.ok(["id", "ids", "enum", "text"].includes(rule.type), `${type} prop type`);
+      assert.ok(["id", "ids", "enum", "text", "form", "options"].includes(rule.type), `${type} prop type`);
     }
   }
 });
@@ -132,4 +132,48 @@ test("generate sends one forced reply call with the provider's headers", async (
 test("renderers never write HTML", () => {
   const src = readFileSync(new URL("../components.js", import.meta.url), "utf8");
   assert.doesNotMatch(src, /innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(|new Function/);
+});
+
+const ctx2 = {
+  enabled: ["listing_card", "plan_options", "subscribe_form", "intake_form"],
+  forms: { contribute: { title: "EOI", use: "offering a class", sections: [{ questions: [{ id: "c", label: "What?", type: "checkboxes", options: ["Class", "Events"] }] }] } },
+  records: {
+    listings: [{ id: "716", name: "Abattoir Blues", url: "https://site.test/directory/business/abattoir-blues/", website: "http://abattoirblues.com.au/" }],
+    plans: [{ id: "1", name: "Annual", price_label: "$20", period: "year", checkout_url: "https://site.test/checkout-3/?plan=1" }],
+  },
+  actions: { submitForm: async () => ({ ok: true }), subscribe: async () => ({ ok: true }) },
+};
+
+test("v2 components: listing card, plans, subscribe and site forms validate against the site", () => {
+  assert.equal(validate({ type: "listing_card", id: "716" }, ctx2).spec.record.name, "Abattoir Blues");
+  const plans = validate({ type: "plan_options", recommended: "1" }, ctx2);
+  assert.equal(plans.spec.records.length, 1);
+  assert.equal(validate({ type: "plan_options" }, { ...ctx2, records: { plans: [] } }).ok, false);
+  assert.equal(validate({ type: "subscribe_form" }, ctx2).ok, true);
+  assert.equal(validate({ type: "subscribe_form" }, { ...ctx2, actions: {} }).ok, false);
+  const form = validate({ type: "intake_form", form: "contribute", preselect: ["Class", 7, "x".repeat(99)] }, ctx2);
+  assert.equal(form.ok, true);
+  assert.deepEqual(form.spec.props.preselect.slice(0, 1), ["Class"]);
+  assert.equal(form.spec.props.preselect.length, 2);
+  assert.match(validate({ type: "intake_form", form: "made_up" }, ctx2).reason, /no form/);
+  assert.match(validate({ type: "intake_form", form: "__proto__" }, ctx2).reason, /no form/);
+});
+
+test("the reply tool lists the site's form ids and drops intake_form when a site has no forms", () => {
+  const item = replyTool(ctx2.enabled, ctx2.forms).function.parameters.properties.components.items.properties;
+  assert.deepEqual(item.form.enum, ["contribute"]);
+  assert.ok(item.preselect && item.recommended);
+  assert.ok(!replyTool(ctx2.enabled, {}).function.parameters.properties.components.items.properties.type.enum.includes("intake_form"));
+});
+
+test("fallback rules turn directory answers into listing cards", () => {
+  const specs = ruleComponents({ items: [{ url: "https://site.test/directory/business/abattoir-blues/" }] }, "restaurants", ctx2);
+  assert.deepEqual(specs.map((s) => s.type), ["listing_card"]);
+});
+
+test("the prompt names each site form and what it is for", () => {
+  const sys = systemPrompt({ assistantName: "A", siteName: "S", scope: "s", canHelpWith: "x", components: ctx2.enabled, forms: { contribute: { use: "offering a class" } } }, "2026-12-05");
+  assert.match(sys, /contribute \(offering a class\)/);
+  assert.match(sys, /plan_options/);
+  assert.match(sys, /subscribe_form/);
 });

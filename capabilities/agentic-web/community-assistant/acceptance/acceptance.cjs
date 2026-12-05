@@ -36,7 +36,7 @@ async function ask(page, q, { model = true, timeout = 45000 } = {}) {
 }
 
 (async () => {
-  const lib = path.join(__dirname, "../chromelibs/root/usr/lib/x86_64-linux-gnu");
+  const lib = process.env.CHROME_LIBS || path.join(__dirname, "chromelibs");
   const exe = fs.readdirSync(`${process.env.HOME}/.cache/ms-playwright`).find((d) => d.startsWith("chromium_headless_shell"));
   const browser = await chromium.launch({
     executablePath: `${process.env.HOME}/.cache/ms-playwright/${exe}/chrome-linux/headless_shell`,
@@ -60,13 +60,13 @@ async function ask(page, q, { model = true, timeout = 45000 } = {}) {
   await page.click("#assistant-launcher");
   await page.waitForFunction(() => /Ready/.test(document.querySelector("#assistant-status")?.textContent || ""), null, { timeout: 45000 });
   const cfg = await page.evaluate(() => window.FX_AGENTIC_WPCG);
-  record("0", "staging runs 0.2.x in experimental mode", /^0\.2\./.test(cfg.version) && cfg.mode === "experimental", JSON.stringify({ v: cfg.version, mode: cfg.mode, components: cfg.components }));
+  record("0", "staging runs 0.x in experimental mode", /^0\.\d+\./.test(cfg.version) && cfg.mode === "experimental", JSON.stringify({ v: cfg.version, mode: cfg.mode, components: cfg.components }));
 
   // 5. Fallback (no key): website answers with cards by rule.
   let a = await ask(page, "what events have been on recently", { model: false });
   record("5a", "fallback: no key, event question -> website answer + event cards by rule", !a.model && a.types.includes("event_card"), `${a.types.join(",")} | ${a.text.slice(0, 160)}`);
   a = await ask(page, "I want to volunteer", { model: false });
-  record("5b", "fallback: no key, volunteer -> lead_form by rule", !a.model && a.types.includes("lead_form"), `${a.types.join(",")} | ${a.text.slice(0, 120)}`);
+  record("5b", "fallback: no key, volunteer -> a volunteer form by rule", !a.model && (a.types.includes("lead_form") || a.types.includes("intake_form")), `${a.types.join(",")} | ${a.text.slice(0, 120)}`);
   await page.screenshot({ path: `${out}/1-fallback-no-key.png` });
 
   // Enter the key in the widget's AI-setup panel, as a visitor would.
@@ -111,13 +111,16 @@ async function ask(page, q, { model = true, timeout = 45000 } = {}) {
 
   // 3. Volunteer -> lead_form; consent enforced; submit -> success.
   a = await ask(page, "I'd like to volunteer to help at community events");
-  const form = a.bubble.locator("form.aw-form").first();
+  const form = a.bubble.locator("form.aw-form, form.aw-intake").first();
   const hasForm = a.model && (await form.count()) > 0;
-  record("3a", "volunteer -> lead_form", hasForm, `${a.types.join(",")} | ${a.text.slice(0, 160)}`);
+  record("3a", "volunteer -> a volunteer form", hasForm, `${a.types.join(",")} | ${a.text.slice(0, 160)}`);
   if (hasForm) {
     await form.locator("input[name=name]").fill("Agent GS (FE-163 acceptance test)");
     await form.locator("input[name=email]").fill(process.env.FX_TEST_EMAIL || "test@example.org");
-    await form.locator("textarea[name=message]").fill("Test from the WPCG Assistant acceptance run on staging (FE-163). Please ignore.");
+    await form.locator("textarea").first().fill("Test from the WPCG Assistant acceptance run on staging (FE-163). Please ignore.");
+    if (await form.locator(".aw-options input").count()) {
+      await form.locator(".aw-options input").first().check();
+    }
     await form.locator("button[type=submit]").click();
     await page.waitForTimeout(800);
     const noConsent = (await form.locator(".aw-status").innerText()).trim();

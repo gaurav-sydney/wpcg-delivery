@@ -53,9 +53,13 @@ class FX_Agentic_WPCG_Mount
             'mode' => self::mode(),
             'today' => wp_date('Y-m-d'),
             'leadUrl' => FX_Agentic_WPCG_Leads::url(),
-            'components' => array('event_card', 'lead_form'),
+            'formUrl' => rest_url('fx-agentic-wpcg/v1/form/'),
+            'subscribeUrl' => rest_url('fx-agentic-wpcg/v1/subscribe'),
+            'forms' => self::mode() === 'standard' ? (object) array() : FX_Agentic_WPCG_Forms::public_definitions(),
+            'components' => array('event_card', 'listing_card', 'plan_options', 'subscribe_form', 'intake_form', 'lead_form'),
         );
-        $logo = esc_url(self::asset_url('assistant-logo.png'));
+        // Versioned so the CDN's image variants never serve an old logo after an update.
+        $logo = esc_url(add_query_arg('v', FX_AGENTIC_WPCG_VERSION, self::asset_url('assistant-logo.png')));
         ?>
 <section id="assistant" class="assistant assistant-widget" aria-labelledby="assistant-heading">
   <button type="button" class="assistant-launcher" id="assistant-launcher" aria-expanded="false" aria-controls="assistant-panel"><img class="assistant-launcher-logo" src="<?php echo $logo; ?>" alt=""><span>Ask WPCG</span></button>

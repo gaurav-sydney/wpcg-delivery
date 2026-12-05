@@ -79,3 +79,4 @@
 #agent-app .fx-model .aw-components { margin:8px 0 4px; }
 #agent-app .fx-answer .aw-list { padding-left:18px; }
 .assistant-header-actions button, .assistant-close { padding:0; min-width:0; min-height:0; display:inline-flex; align-items:center; justify-content:center; flex:none; }
+.assistant-widget.has-chat .assistant-welcome, .assistant-widget.has-chat #assistant-status { display:none; }

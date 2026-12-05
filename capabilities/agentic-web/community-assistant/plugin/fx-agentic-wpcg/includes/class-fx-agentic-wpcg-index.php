@@ -415,6 +415,39 @@ class FX_Agentic_WPCG_Index
     }
 
     /** Structured facts from custom fields, each with the public page that shows it. */
+    /**
+     * Membership plans the Membership page offers (its links to the ProfilePress checkout, ?plan=N), with price,
+     * period and checkout URL. Benefits stay on the page and in its indexed text.
+     */
+    public static function plans()
+    {
+        $page = get_page_by_path('join-wpcg');
+        $repo = 'ProfilePress\\Core\\Membership\\Repositories\\PlanRepository';
+        if (!$page || !class_exists($repo)) {
+            return array();
+        }
+        preg_match_all('/[?&](?:amp;)?plan=(\d+)/', (string) $page->post_content, $m);
+        $periods = array('1_year' => 'year', '6_month' => '6 months', '3_month' => '3 months', 'monthly' => 'month', 'weekly' => 'week', 'lifetime' => '');
+        $plans = array();
+        foreach (array_unique(array_map('intval', $m[1])) as $id) {
+            $plan = $repo::init()->retrieve($id);
+            if (!$plan || !$plan->is_active()) {
+                continue;
+            }
+            $price = (float) $plan->get_price();
+            $plans[] = array(
+                'id' => (string) $id,
+                'name' => self::clean($plan->get_name()),
+                'price' => number_format($price, 2, '.', ''),
+                'price_label' => $price > 0 ? '$' . (floor($price) == $price ? number_format($price, 0) : number_format($price, 2)) : 'Free',
+                'period' => $periods[$plan->get_billing_frequency()] ?? '',
+                'checkout_url' => esc_url_raw($plan->get_checkout_url()),
+                'url' => get_permalink($page),
+            );
+        }
+        return $plans;
+    }
+
     /** The featured image (medium size) for a card, or ''. Same-site media only. */
     public static function image($post)
     {
@@ -429,6 +462,7 @@ class FX_Agentic_WPCG_Index
             'venues' => array(),
             'listings' => array(),
             'partner_offers' => array(),
+            'plans' => self::plans(),
             'event_categories' => self::terms('tribe_events_cat'),
             'listing_categories' => self::terms('at_biz_dir-category'),
             'news_categories' => self::terms('category'),
