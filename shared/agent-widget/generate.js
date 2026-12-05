@@ -1,0 +1,156 @@
+// FRACTEDGE agent widget: one grounded generate call (decisions D1, D5, D7, D8).
+//
+// Retrieval happens before this call, on the site, at no cost. This sends one OpenAI-compatible chat completion
+// (OpenAI, Anthropic's compatible endpoint, OpenRouter) with the retrieved pages and records, and forces a single
+// `reply` function call that carries the answer text, its sources and the components. No tool loop: one call per
+// question, capped max_tokens.
+
+import { replyTool, validateAll, cleanText } from "./components.js";
+
+// Small/fast default per provider host (D1). Other providers use the model from the visitor's setup.
+export const DEFAULT_MODELS = {
+  "api.anthropic.com": "claude-haiku-5-5",
+};
+
+function hostOf(url) {
+  try {
+    return new URL(url).host;
+  } catch {
+    return "";
+  }
+}
+
+/**
+ * The system prompt: scope, grounding and component rules (site-specific wording comes from config).
+ */
+export function systemPrompt(config, today) {
+  const enabled = config.components || [];
+  return [
+    `You are ${config.assistantName}, the assistant on the ${config.siteName} website. Today is ${today}.`,
+    `Scope: ${config.scope}`,
+    "Rules:",
+    "- Answer only from the PAGES and RECORDS in the visitor's message. Never invent names, prices, dates, times, venues, discounts or contact details.",
+    "- If they do not answer the question, say so briefly, suggest the Contact page, and leave sources empty.",
+    `- Out of scope (general knowledge, other organisations, advice): say in one friendly sentence what you can help with instead: ${config.canHelpWith}.`,
+    "- Compare dates with today: say whether events are upcoming or past. Never call a past event upcoming.",
+    "- Write plain sentences, at most about 90 words. No URLs, record ids, markdown or HTML in the text: links and cards are shown separately.",
+    "- sources: the URLs of the pages or records you used (at most 3), copied exactly.",
+    enabled.length ? `- components: ${componentRules(enabled)}` : "- components: always empty.",
+    "- Reply by calling the reply function exactly once.",
+  ].join("\n");
+}
+
+function componentRules(enabled) {
+  const rules = [];
+  if (enabled.includes("event_card")) {
+    rules.push("for questions about events, add an event_card per relevant event (up to 4; upcoming first, else the most recent)");
+  }
+  if (enabled.includes("product_card")) {
+    rules.push("for products, add a product_card per relevant product (up to 4)");
+  }
+  if (enabled.includes("cart_summary")) {
+    rules.push("after the visitor asks to see the cart or check out, add cart_summary");
+  }
+  if (enabled.includes("fixture_list")) {
+    rules.push("for fixtures, add one fixture_list with the relevant ids");
+  }
+  if (enabled.includes("lead_form")) {
+    rules.push("when the visitor wants to volunteer, get involved, partner, be contacted or ask something only a person can answer, add one lead_form with the matching purpose and a short prefill_message in the visitor's own words");
+  }
+  if (enabled.includes("booking_form")) {
+    rules.push("for booking requests add one booking_form");
+  }
+  return `${rules.join("; ")}. Only use ids that appear in RECORDS. Otherwise leave components empty.`;
+}
+
+/**
+ * The visitor's message: the retrieved context, then the question.
+ */
+export function userMessage(question, context) {
+  const pages = (context.pages || []).map((p, i) => `[${i + 1}] ${p.title} (${p.url})\n${p.text}`).join("\n\n");
+  const records = Object.entries(context.records || {})
+    .filter(([, rows]) => rows && rows.length)
+    .map(([name, rows]) => `${name}:\n${rows.map((r) => JSON.stringify(r)).join("\n")}`)
+    .join("\n\n");
+  return `PAGES:\n${pages || "(none matched)"}\n\nRECORDS:\n${records || "(none)"}\n\nQUESTION: ${question}`;
+}
+
+/**
+ * Ask the model once.
+ *
+ * :param question: The visitor's question.
+ * :param context: { pages: [{title, url, text}], records: {collection: [compact rows]} } from the site's retrieval.
+ * :param history: Earlier turns as [{role: "user"|"assistant", content}] (text only, the last few).
+ * :param llm: { baseUrl, key, model } — the visitor's key from the widget's AI setup.
+ * :param config: { siteName, assistantName, scope, canHelpWith, components, maxTokens, timeoutMs, today }.
+ * :param componentCtx: The component context (records, enabled, actions) used to validate the specs.
+ * :return: { text, sources, specs, dropped, usage, model }.
+ */
+export async function generate({ question, context, history = [], llm, config, componentCtx, fetchImpl = fetch }) {
+  const baseUrl = String(llm.baseUrl || "").replace(/\/$/, "");
+  const host = hostOf(baseUrl);
+  const model = llm.model || DEFAULT_MODELS[host];
+  if (!baseUrl || !model) {
+    throw new Error("no AI provider or model configured");
+  }
+  const tool = replyTool(config.components || []);
+  const body = {
+    model,
+    max_tokens: config.maxTokens || 700,
+    messages: [
+      { role: "system", content: systemPrompt(config, config.today) },
+      ...history.slice(-6),
+      { role: "user", content: userMessage(question, context) },
+    ],
+    tools: [tool],
+    tool_choice: { type: "function", function: { name: "reply" } },
+  };
+  const headers = { "Content-Type": "application/json", Authorization: `Bearer ${llm.key}` };
+  if (host === "api.anthropic.com") {
+    headers["anthropic-dangerous-direct-browser-access"] = "true";
+  }
+  const abort = new AbortController();
+  const timer = setTimeout(() => abort.abort(), config.timeoutMs || 30000);
+  let data;
+  try {
+    const resp = await fetchImpl(`${baseUrl}/chat/completions`, { method: "POST", headers, body: JSON.stringify(body), signal: abort.signal });
+    if (!resp.ok) {
+      const detail = await resp.text().catch(() => "");
+      throw new Error(`AI provider HTTP ${resp.status} ${cleanText(detail, 160)}`);
+    }
+    data = await resp.json();
+  } finally {
+    clearTimeout(timer);
+  }
+  return parseReply(data, componentCtx, context);
+}
+
+/**
+ * Turn the provider's response into text, checked sources and validated component specs.
+ * A reply without the function call still shows its text; malformed arguments drop the components only.
+ */
+export function parseReply(data, componentCtx, context) {
+  const message = (data && data.choices && data.choices[0] && data.choices[0].message) || {};
+  const call = (message.tool_calls || []).find((c) => c.function && c.function.name === "reply");
+  let args = null;
+  if (call) {
+    try {
+      args = JSON.parse(call.function.arguments || "{}");
+    } catch {
+      args = null;
+    }
+  }
+  const text = cleanText((args && args.text) || message.content || "", 1200);
+  if (!text) {
+    throw new Error("the AI model returned no answer");
+  }
+  // Sources must be pages or records we gave the model, on this site.
+  const allowed = new Set([...(context.pages || []).map((p) => p.url),
+    ...Object.values(context.records || {}).flat().map((r) => r && r.url).filter(Boolean)]);
+  const sources = [...new Set((args && Array.isArray(args.sources) ? args.sources : []).filter((u) => typeof u === "string" && allowed.has(u)))].slice(0, 3);
+  const { specs, dropped } = validateAll(args ? args.components : [], componentCtx);
+  if (!args) {
+    dropped.push(call ? "reply arguments were not valid JSON" : "the model did not call reply");
+  }
+  return { text, sources, specs, dropped, usage: data.usage || null, model: data.model || null };
+}

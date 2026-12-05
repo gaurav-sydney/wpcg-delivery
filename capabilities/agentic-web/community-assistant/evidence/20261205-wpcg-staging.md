@@ -14,6 +14,8 @@ Target: WPCG staging (darkorchid) only. **Live WPCG was not touched.**
 | Index written to `wp-content/uploads/fx-agentic-wpcg/site-content.json`; options `fx_agentic_wpcg_page_cache` and `fx_agentic_wpcg_last_build`; daily cron `fx_agentic_wpcg_full_rebuild` | Delete the folder and the two options (the deactivation hook clears the cron) |
 | Retired mu-plugin `fx-agentic-wpcg-p1.php` (the P1 BYOK loader), moved to the backup folder as `fx-agentic-wpcg-p1.php.retired` | Move it back to `wp-content/mu-plugins/fx-agentic-wpcg-p1.php` |
 | LiteSpeed cache purged after the 0.1.3 install | — |
+| 0.1.4: WPCG colours and logo instead of WPSC's. Navy `#2b2f72` and yellow `#ffde59` taken from the WPCG logo (the Kadence palette on staging is still the theme default). Yellow backgrounds carry navy text (white on yellow is unreadable). The widget logo was the WPSC crest; it is now the WPCG logo from the site's media library | Reinstall `~/backups/fx-agentic-wpcg-0.1.3.zip` with `wp plugin install --force` |
+| 0.1.5: colours and fonts from the WPCG brand kit (branch `wpcg/brand-kit-and-brain`, `brand/brand-kit.yaml`): navy `#2E3975`, yellow `#EDE1A0` with navy text (8.1:1), sky blue `#3D93DB` for hover borders, Montserrat headings and Open Sans body (the site loads neither font yet, so the system sans is used until the theme does) | Reinstall `~/backups/fx-agentic-wpcg-0.1.4.zip` |
 
 Backup before the change: `~/backups/wpcg-fx-agentic-20261205T063558Z/` on the Hostinger account, holding `db.sql.gz`
 (mysqldump, 2.7 MB, "Dump completed") and the original P1 loader. Plugin zips for every version are in `~/backups/`.

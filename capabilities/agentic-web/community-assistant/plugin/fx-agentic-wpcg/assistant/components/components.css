@@ -1,0 +1,30 @@
+/* FRACTEDGE agent widget components. Themed by the site through these variables (set them on the widget root). */
+.aw-components { display:grid; gap:8px; margin-top:8px; }
+.aw-card { border:1px solid var(--aw-line, #e5e7eb); border-radius:12px; background:var(--aw-card-bg, #fff); overflow:hidden; color:var(--aw-ink, #1f2937); font-size:12.5px; line-height:1.4; }
+.aw-card-img { display:block; width:100%; height:110px; object-fit:cover; background:var(--aw-soft, #f3f4f6); }
+.aw-card-body, .aw-fixtures, .aw-cart, .aw-form { padding:10px 12px; }
+.aw-card-title { margin:2px 0 4px; font-family:var(--aw-font-heading, inherit); font-size:14px; line-height:1.25; color:var(--aw-primary, #1f2937); }
+.aw-card-title a { color:inherit; text-decoration:none; }
+.aw-card-title a:hover, .aw-card-title a:focus-visible { text-decoration:underline; }
+.aw-meta { margin:2px 0; color:var(--aw-muted, #4b5563); }
+.aw-summary { margin:6px 0 4px; }
+.aw-price { margin:4px 0; font-weight:700; color:var(--aw-primary, #1f2937); }
+.aw-badge { display:inline-block; padding:2px 8px; border-radius:999px; background:var(--aw-highlight, #fef3c7); color:var(--aw-primary, #1f2937); font-size:10.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; }
+.aw-badge-past { background:var(--aw-soft, #f3f4f6); color:var(--aw-muted, #4b5563); }
+.aw-action { display:inline-block; margin-top:6px; border:1px solid var(--aw-primary, #1f2937); border-radius:999px; padding:6px 12px; background:#fff; color:var(--aw-primary, #1f2937); font:600 12px/1.2 inherit; text-decoration:none; cursor:pointer; }
+.aw-action:hover, .aw-action:focus-visible { border-color:var(--aw-accent, #2563eb); outline:2px solid var(--aw-accent, #2563eb); outline-offset:1px; }
+.aw-primary { background:var(--aw-primary, #1f2937); color:#fff; }
+.aw-action:disabled { opacity:.6; cursor:default; }
+.aw-list { margin:4px 0; padding-left:18px; }
+.aw-list li { margin:3px 0; }
+.aw-form { display:grid; gap:6px; }
+.aw-field { display:grid; gap:2px; font-weight:600; font-size:11.5px; color:var(--aw-muted, #4b5563); }
+.aw-field input, .aw-field textarea { width:100%; box-sizing:border-box; border:1px solid var(--aw-line, #d1d5db); border-radius:8px; padding:7px 8px; font:400 13px/1.35 inherit; color:var(--aw-ink, #1f2937); background:#fff; }
+.aw-field input:focus, .aw-field textarea:focus { outline:2px solid var(--aw-accent, #2563eb); border-color:transparent; }
+.aw-consent { display:flex; gap:8px; align-items:flex-start; font-size:11.5px; color:var(--aw-ink, #1f2937); }
+.aw-consent input { margin-top:2px; width:auto; }
+.aw-trap { position:absolute !important; left:-9999px !important; width:1px; height:1px; opacity:0; }
+.aw-status { margin:0; min-height:1em; font-size:12px; color:var(--aw-primary, #1f2937); }
+.aw-error { margin:4px 0 0; color:#b42318; }
+.aw-sent { background:var(--aw-highlight-soft, #f9fafb); }
+.aw-sources { margin:6px 0 0; font-size:12px; color:var(--aw-muted, #4b5563); }

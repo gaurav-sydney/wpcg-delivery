@@ -37,6 +37,9 @@ class FX_Agentic_WPCG_Mount
             return;
         }
         wp_enqueue_style('fx-agentic-wpcg', self::asset_url('assistant.css'), array(), FX_AGENTIC_WPCG_VERSION);
+        if (self::mode() === 'experimental') {
+            wp_enqueue_style('fx-agentic-wpcg-components', self::asset_url('components/components.css'), array('fx-agentic-wpcg'), FX_AGENTIC_WPCG_VERSION);
+        }
     }
 
     public static function render()
@@ -47,6 +50,10 @@ class FX_Agentic_WPCG_Mount
         $config = array(
             'contentUrl' => add_query_arg('v', self::index_version(), FX_Agentic_WPCG_Index::file_url()),
             'version' => FX_AGENTIC_WPCG_VERSION,
+            'mode' => self::mode(),
+            'today' => wp_date('Y-m-d'),
+            'leadUrl' => FX_Agentic_WPCG_Leads::url(),
+            'components' => array('event_card', 'lead_form'),
         );
         $logo = esc_url(self::asset_url('assistant-logo.png'));
         ?>
@@ -65,6 +72,18 @@ class FX_Agentic_WPCG_Mount
 <script>window.FX_AGENTIC_WPCG = <?php echo wp_json_encode($config, JSON_UNESCAPED_SLASHES); ?>;</script>
 <script type="module" src="<?php echo esc_url(add_query_arg('v', FX_AGENTIC_WPCG_VERSION, self::asset_url('site.js'))); ?>"></script>
         <?php
+    }
+
+    /**
+     * Per-site mode (agent-widget D4), option fx_agentic_wpcg_mode:
+     *   standard      a visitor's AI key goes to the runtime (text answers), as before 0.2.0 (default)
+     *   experimental  a visitor's AI key gets one grounded model call with typed cards and forms (staging trial)
+     *   retrieval     never call a model; website answers with cards by rule
+     */
+    public static function mode()
+    {
+        $mode = get_option('fx_agentic_wpcg_mode', 'standard');
+        return in_array($mode, array('standard', 'experimental', 'retrieval'), true) ? $mode : 'standard';
     }
 
     /** Changes whenever the index is rebuilt, so browsers fetch the new one. */

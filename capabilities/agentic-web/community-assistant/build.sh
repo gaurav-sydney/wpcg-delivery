@@ -24,6 +24,13 @@ SKILL="$AGENTIC_WEB_DIR/skills/agentify-website"
 echo "== runtime matches agentic-web $REV"
 diff -r "$SKILL/runtime" "$BUNDLE/runtime"
 
+echo "== agent-widget components match shared/agent-widget"
+SHARED="$(cd "$HERE/../../.." && pwd)/shared/agent-widget"
+mkdir -p "$BUNDLE/components"
+for f in components.js generate.js components.css; do cp "$SHARED/$f" "$BUNDLE/components/$f"; done
+diff -r -x README.md -x tests "$SHARED" "$BUNDLE/components"
+(cd "$SHARED" && node --test "tests/*.test.mjs")
+
 echo "== network builds and validates"
 node "$SKILL/scripts/build_network.mjs" "$BUNDLE/wpcg_website_assistant.hocon" --manifest "$BUNDLE/agent-manifest.json" --check
 

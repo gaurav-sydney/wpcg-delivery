@@ -1,0 +1,135 @@
+// Agent-widget component protocol: schema, validation, the reply tool, parsing and fallback rules. No DOM needed.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { COMPONENTS, validate, validateAll, replyTool, ruleComponents, cleanText } from "../components.js";
+import { parseReply, systemPrompt, userMessage, generate } from "../generate.js";
+
+const ctx = {
+  enabled: ["event_card", "lead_form"],
+  records: {
+    events: [
+      { id: "501", name: "Twilight Market", url: "https://site.test/event/twilight/", start: "2026-12-12 16:00:00" },
+      { id: "502", name: "Diwali Fundraiser", url: "https://site.test/event/diwali/", start: "2026-10-24 18:00:00" },
+    ],
+  },
+  actions: { submitLead: async () => ({ ok: true }) },
+};
+
+test("every component has a description and typed props", () => {
+  for (const [type, def] of Object.entries(COMPONENTS)) {
+    assert.ok(def.description.length > 20, type);
+    for (const rule of Object.values(def.props)) {
+      assert.ok(["id", "ids", "enum", "text"].includes(rule.type), `${type} prop type`);
+    }
+  }
+});
+
+test("a record card resolves its id from the site's records, never from the model", () => {
+  const r = validate({ type: "event_card", id: "501", name: "Fake name", start: "1999-01-01" }, ctx);
+  assert.equal(r.ok, true);
+  assert.equal(r.spec.record.name, "Twilight Market");
+  assert.equal(r.spec.props.name, undefined);
+});
+
+test("unknown types, disabled types, missing records and bad props are dropped with a reason", () => {
+  assert.match(validate({ type: "html_block", html: "<b>x</b>" }, ctx).reason, /unknown type/);
+  assert.match(validate({ type: "product_card", id: "1" }, ctx).reason, /not enabled/);
+  assert.match(validate({ type: "event_card", id: "999" }, ctx).reason, /no events record/);
+  assert.match(validate({ type: "lead_form", purpose: "hack" }, ctx).reason, /purpose must be/);
+  assert.match(validate({ type: "lead_form" }, ctx).reason, /needs purpose/);
+  assert.equal(validate("not an object", ctx).ok, false);
+  assert.equal(validate(null, ctx).ok, false);
+  assert.equal(validate({ type: "__proto__" }, ctx).ok, false);
+  assert.equal(validate({ type: "lead_form", purpose: "volunteer" }, { ...ctx, actions: {} }).ok, false);
+});
+
+test("model text is plain, bounded and cannot carry markup controls", () => {
+  const r = validate({ type: "lead_form", purpose: "volunteer", title: "<img src=x onerror=alert(1)>Help\u0000 us", intro: "x".repeat(500) }, ctx);
+  assert.equal(r.ok, true);
+  // Text stays as text (renderers use textContent), control characters go, length is capped.
+  assert.equal(r.spec.props.title, "<img src=x onerror=alert(1)>Help us");
+  assert.ok(r.spec.props.intro.length <= 240);
+  assert.equal(cleanText(42, 10), "");
+});
+
+test("validateAll keeps valid specs, removes duplicates and caps the count", () => {
+  const many = [{ type: "event_card", id: "501" }, { type: "event_card", id: "501" }, { type: "event_card", id: "502" },
+    { type: "bogus" }, ...Array.from({ length: 10 }, () => ({ type: "lead_form", purpose: "volunteer" }))];
+  const { specs, dropped } = validateAll(many, ctx);
+  assert.deepEqual(specs.map((s) => s.type), ["event_card", "event_card", "lead_form"]);
+  assert.equal(dropped.length, 1);
+  assert.deepEqual(validateAll("nope", ctx).dropped, ["components is not a list"]);
+});
+
+test("the reply tool lists only enabled components and their props", () => {
+  const tool = replyTool(ctx.enabled);
+  assert.equal(tool.function.name, "reply");
+  const item = tool.function.parameters.properties.components.items.properties;
+  assert.deepEqual(item.type.enum, ["event_card", "lead_form"]);
+  assert.ok(item.id && item.purpose && item.prefill_message);
+  assert.equal(item.ids, undefined);
+  assert.deepEqual(tool.function.parameters.required, ["text", "sources", "components"]);
+});
+
+const context = { pages: [{ title: "Events", url: "https://site.test/events/", text: "..." }], records: { events: ctx.records.events } };
+const reply = (args) => ({ choices: [{ message: { content: "", tool_calls: [{ function: { name: "reply", arguments: typeof args === "string" ? args : JSON.stringify(args) } }] } }] });
+
+test("a reply keeps sources the model was given and drops invented ones", () => {
+  const out = parseReply(reply({ text: "Two events.", sources: ["https://site.test/events/", "https://evil.test/", "https://site.test/event/diwali/"],
+    components: [{ type: "event_card", id: "502" }, { type: "event_card", id: "777" }] }), ctx, context);
+  assert.equal(out.text, "Two events.");
+  assert.deepEqual(out.sources, ["https://site.test/events/", "https://site.test/event/diwali/"]);
+  assert.equal(out.specs.length, 1);
+  assert.equal(out.dropped.length, 1);
+});
+
+test("malformed arguments keep the text path working: plain content shows, components drop", () => {
+  const bad = { choices: [{ message: { content: "Plain answer.", tool_calls: [{ function: { name: "reply", arguments: "{not json" } }] } }] };
+  const out = parseReply(bad, ctx, context);
+  assert.equal(out.text, "Plain answer.");
+  assert.deepEqual(out.specs, []);
+  assert.match(out.dropped[0], /not valid JSON/);
+  assert.throws(() => parseReply({ choices: [{ message: {} }] }, ctx, context), /no answer/);
+});
+
+test("fallback mode builds cards by rule from answer links and question rules", () => {
+  const specs = ruleComponents({ items: [{ url: "https://site.test/event/diwali/" }, { url: "https://site.test/about/" }] },
+    "can I volunteer at the next one", { ...ctx, rules: [{ test: /volunteer/i, spec: { type: "lead_form", purpose: "volunteer" } }] });
+  assert.deepEqual(specs.map((s) => s.type), ["event_card", "lead_form"]);
+  assert.equal(specs[0].record.id, "502");
+});
+
+test("prompt carries scope, date and component rules; context lists pages and records", () => {
+  const sys = systemPrompt({ assistantName: "A", siteName: "S", scope: "S things", canHelpWith: "x", components: ["event_card", "lead_form"] }, "2026-12-05");
+  assert.match(sys, /Today is 2026-12-05/);
+  assert.match(sys, /event_card/);
+  assert.match(sys, /lead_form/);
+  assert.match(sys, /Never invent/);
+  const user = userMessage("q?", context);
+  assert.match(user, /PAGES:\n\[1\] Events \(https:\/\/site.test\/events\/\)/);
+  assert.match(user, /"id":"501"/);
+});
+
+test("generate sends one forced reply call with the provider's headers", async () => {
+  let sent;
+  const fetchImpl = async (url, init) => {
+    sent = { url, init, body: JSON.parse(init.body) };
+    return { ok: true, json: async () => reply({ text: "Hi.", sources: [], components: [] }) };
+  };
+  const out = await generate({ question: "q", context, llm: { baseUrl: "https://api.anthropic.com/v1/", key: "k" },
+    config: { siteName: "S", assistantName: "A", scope: "s", canHelpWith: "x", components: ["event_card"], today: "2026-12-05" },
+    componentCtx: ctx, fetchImpl });
+  assert.equal(out.text, "Hi.");
+  assert.equal(sent.url, "https://api.anthropic.com/v1/chat/completions");
+  assert.equal(sent.body.model, "claude-haiku-5-5");
+  assert.equal(sent.body.tool_choice.function.name, "reply");
+  assert.equal(sent.body.tools.length, 1);
+  assert.equal(sent.init.headers["anthropic-dangerous-direct-browser-access"], "true");
+  await assert.rejects(generate({ question: "q", context, llm: { baseUrl: "https://unknown.test/v1", key: "k" }, config: {}, componentCtx: ctx, fetchImpl }), /no AI provider or model/);
+});
+
+test("renderers never write HTML", () => {
+  const src = readFileSync(new URL("../components.js", import.meta.url), "utf8");
+  assert.doesNotMatch(src, /innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(|new Function/);
+});

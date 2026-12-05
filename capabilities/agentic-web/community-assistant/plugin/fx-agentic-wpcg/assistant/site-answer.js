@@ -579,7 +579,7 @@ export class SiteAnswer {
       return text;
     }
     const day = date.toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
-    const hasTime = /\d{2}:\d{2}/.test(text) && !/00:00(:00)?$/.test(text);
+    const hasTime = /\d{2}:\d{2}/.test(text) && !/[ T]00:00(:00)?$/.test(text);
     return hasTime ? `${day}, ${date.toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" })}` : day;
   }
 

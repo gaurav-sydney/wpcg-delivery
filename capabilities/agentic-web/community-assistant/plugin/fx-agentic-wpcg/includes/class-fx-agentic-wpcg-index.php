@@ -415,6 +415,13 @@ class FX_Agentic_WPCG_Index
     }
 
     /** Structured facts from custom fields, each with the public page that shows it. */
+    /** The featured image (medium size) for a card, or ''. Same-site media only. */
+    public static function image($post)
+    {
+        $url = get_the_post_thumbnail_url($post, 'medium');
+        return $url ? esc_url_raw($url) : '';
+    }
+
     public static function records()
     {
         $records = array(
@@ -439,6 +446,7 @@ class FX_Agentic_WPCG_Index
                 'cost' => self::meta($post, '_EventCost'),
                 'categories' => self::post_terms($post, 'tribe_events_cat'),
                 'summary' => self::excerpt($post),
+                'image' => self::image($post),
             ));
         }
         foreach (self::published('tribe_venue') as $post) {
@@ -468,6 +476,7 @@ class FX_Agentic_WPCG_Index
                 'tags' => self::post_terms($post, 'at_biz_dir-tags'),
                 'website' => $website !== '' ? esc_url_raw($website) : '',
                 'summary' => self::excerpt($post),
+                'image' => self::image($post),
             ));
         }
         // Partner offers: only those the partner allowed to publish. Contact name, email and phone,

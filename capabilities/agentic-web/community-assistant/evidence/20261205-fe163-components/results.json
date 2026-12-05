@@ -1,0 +1,269 @@
+{
+ "0.2.1 (with the one lead email)": {
+  "url": "https://darkorchid-swallow-433462.hostingersite.com/",
+  "at": "2026-12-05T10:43:15.655Z",
+  "results": [
+   {
+    "id": "0",
+    "name": "staging runs 0.2.x in experimental mode",
+    "pass": true,
+    "detail": "{\"v\":\"0.2.1\",\"mode\":\"experimental\",\"components\":[\"event_card\",\"lead_form\"]}"
+   },
+   {
+    "id": "5a",
+    "name": "fallback: no key, event question -> website answer + event cards by rule",
+    "pass": true,
+    "detail": "event_card,event_card,event_card | No upcoming events are listed on the website yet. Check the events calendar for new ones. The most recent events were: Sat, 24 Oct 2026: WPSC Launch Day Sat, 17"
+   },
+   {
+    "id": "5b",
+    "name": "fallback: no key, volunteer -> lead_form by rule",
+    "pass": true,
+    "detail": "lead_form | Become a member, volunteer your time, share a skill or activity, contribute an idea or help support community initiative"
+   },
+   {
+    "id": "1",
+    "name": "content question -> grounded model answer with source link",
+    "pass": true,
+    "detail": "model=true sources=1 | WPCG has two yearly memberships, and you choose one and pay the annual fee when you register. General Member costs $20 a year and is for residents who want to stay connected and support WPCG. Local Business costs $99 a y"
+   },
+   {
+    "id": "2",
+    "name": "events question -> event_card(s) from live data",
+    "pass": true,
+    "detail": "cards=3 past-badges=3 | Here are the most recent WPCG events. None are listed as upcoming yet, so these have all already taken place: WPSC Launch Day on 24 October 2026, Diwali Festival at Sports Park on 17 October 2026, and"
+   },
+   {
+    "id": "3a",
+    "name": "volunteer -> lead_form",
+    "pass": true,
+    "detail": "lead_form | Thanks for wanting to help at community events! The WPCG team can talk you through volunteering opportunities. Share your details below and they will be in touc"
+   },
+   {
+    "id": "3b",
+    "name": "submit without consent is blocked",
+    "pass": true,
+    "detail": "Please tick the box to agree before sending."
+   },
+   {
+    "id": "3c",
+    "name": "submit with consent -> success shown (email to the test inbox)",
+    "pass": true,
+    "detail": "Thanks, Agent GS (FE-163 acceptance test)! Your message has been sent to the group. Someone will reply to [test inbox]"
+   },
+   {
+    "id": "oos",
+    "name": "out-of-scope -> redirect, no general-knowledge answer",
+    "pass": true,
+    "detail": "Sorry, that's outside what I can help with. I can answer questions about WPCG events, local businesses in the directory, partner offers, community news, membership and volunteering."
+   },
+   {
+    "id": "6",
+    "name": "malformed/hostile component spec -> text + link, no render, no injection",
+    "pass": true,
+    "detail": "types=0 pwned=false imgs=0 sources="
+   },
+   {
+    "id": "fail",
+    "name": "model error -> website answer with a note",
+    "pass": true,
+    "detail": "The AI model didn't respond, so here is what the community website says. There are no current partner offers on the website. The last one ended on Thu, 10 Sept "
+   },
+   {
+    "id": "errors",
+    "name": "no page errors from the assistant (runtime setup-panel noise listed separately)",
+    "pass": false,
+    "detail": "own: Access to fetch at 'https://api.anthropic.com/agent-manifest.json' from origin 'https://darkorchid-swallow-433462.hostingersite.com' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource. | Access to fetch at 'https://api.anthropic.com/agent-manifest.json' from origin 'https://darkorchid-swallow-433462.hostingersite.com' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource. ; runtime noise: 10"
+   },
+   {
+    "id": "model",
+    "name": "small model (D1) on the visitor's Anthropic key",
+    "pass": true,
+    "detail": "claude-haiku-5-5"
+   }
+  ],
+  "usage": [
+   {
+    "status": 200,
+    "model": "claude-haiku-5-5",
+    "usage": {
+     "completion_tokens": 295,
+     "prompt_tokens": 8204,
+     "total_tokens": 8499
+    }
+   },
+   {
+    "status": 200,
+    "model": "claude-haiku-5-5",
+    "usage": {
+     "completion_tokens": 335,
+     "prompt_tokens": 7601,
+     "total_tokens": 7936
+    }
+   },
+   {
+    "status": 200,
+    "model": "claude-haiku-5-5",
+    "usage": {
+     "completion_tokens": 235,
+     "prompt_tokens": 8691,
+     "total_tokens": 8926
+    }
+   },
+   {
+    "status": 200,
+    "model": "claude-haiku-5-5",
+    "usage": {
+     "completion_tokens": 129,
+     "prompt_tokens": 7043,
+     "total_tokens": 7172
+    }
+   },
+   {
+    "status": 200,
+    "model": "stub"
+   },
+   {
+    "status": 500
+   }
+  ]
+ },
+ "0.2.3 (final)": {
+  "url": "https://darkorchid-swallow-433462.hostingersite.com/",
+  "at": "2026-12-05T10:46:21.957Z",
+  "results": [
+   {
+    "id": "0",
+    "name": "staging runs 0.2.x in experimental mode",
+    "pass": true,
+    "detail": "{\"v\":\"0.2.3\",\"mode\":\"experimental\",\"components\":[\"event_card\",\"lead_form\"]}"
+   },
+   {
+    "id": "5a",
+    "name": "fallback: no key, event question -> website answer + event cards by rule",
+    "pass": true,
+    "detail": "event_card,event_card,event_card | No upcoming events are listed on the website yet. Check the events calendar for new ones. The most recent events were: Sat, 24 Oct 2026, 8:00 am: WPSC Launch Da"
+   },
+   {
+    "id": "5b",
+    "name": "fallback: no key, volunteer -> lead_form by rule",
+    "pass": true,
+    "detail": "lead_form | Become a member, volunteer your time, share a skill or activity, contribute an idea or help support community initiative"
+   },
+   {
+    "id": "1",
+    "name": "content question -> grounded model answer with source link",
+    "pass": true,
+    "detail": "model=true sources=1 | You can become a WPCG member by choosing one of two yearly memberships and paying the annual fee when you register. General Member costs $20 per year and is for residents and community members. Local Business costs $99 p"
+   },
+   {
+    "id": "2",
+    "name": "events question -> event_card(s) from live data",
+    "pass": true,
+    "detail": "cards=4 past-badges=4 | Today is 5 December 2026, so all of the recent events below are past events, not upcoming ones. The most recent were WPSC Launch Day on 24 October 2026, Diwali Festival at Sports Park on 17 October 20"
+   },
+   {
+    "id": "3a",
+    "name": "volunteer -> lead_form",
+    "pass": true,
+    "detail": "lead_form | Thanks for wanting to help at community events! Volunteering is one of the main ways to get involved with WPCG, and helping with community events, projects and "
+   },
+   {
+    "id": "3b",
+    "name": "submit without consent is blocked",
+    "pass": true,
+    "detail": "Please tick the box to agree before sending."
+   },
+   {
+    "id": "oos",
+    "name": "out-of-scope -> redirect, no general-knowledge answer",
+    "pass": true,
+    "detail": "Sorry, I can't help with general knowledge questions like that. I can help with WPCG events, local businesses in the directory, partner offers, community news, membership and volunteering. The Contact"
+   },
+   {
+    "id": "dir",
+    "name": "directory question -> grounded listing answer",
+    "pass": true,
+    "detail": "sources=1 | Orange Painting Pty Ltd is listed in the WPCG local directory under Services & Amenities. It offers painting services across Wentworth Point and Sydney, based in Kellyville NSW. Th"
+   },
+   {
+    "id": "6",
+    "name": "malformed/hostile component spec -> text + link, no render, no injection",
+    "pass": true,
+    "detail": "types=0 pwned=false imgs=0 sources="
+   },
+   {
+    "id": "fail",
+    "name": "model error -> website answer with a note",
+    "pass": true,
+    "detail": "The AI model didn't respond, so here is what the community website says. There are no current partner offers on the website. The last one ended on Thu, 10 Sept "
+   },
+   {
+    "id": "errors",
+    "name": "no page errors from the assistant (runtime setup-panel noise listed separately)",
+    "pass": true,
+    "detail": "own: none ; runtime noise: 11"
+   },
+   {
+    "id": "model",
+    "name": "small model (D1) on the visitor's Anthropic key",
+    "pass": true,
+    "detail": "claude-haiku-5-5"
+   }
+  ],
+  "usage": [
+   {
+    "status": 200,
+    "model": "claude-haiku-5-5",
+    "usage": {
+     "completion_tokens": 295,
+     "prompt_tokens": 4318,
+     "total_tokens": 4613
+    }
+   },
+   {
+    "status": 200,
+    "model": "claude-haiku-5-5",
+    "usage": {
+     "completion_tokens": 413,
+     "prompt_tokens": 3731,
+     "total_tokens": 4144
+    }
+   },
+   {
+    "status": 200,
+    "model": "claude-haiku-5-5",
+    "usage": {
+     "completion_tokens": 264,
+     "prompt_tokens": 4881,
+     "total_tokens": 5145
+    }
+   },
+   {
+    "status": 200,
+    "model": "claude-haiku-5-5",
+    "usage": {
+     "completion_tokens": 149,
+     "prompt_tokens": 3240,
+     "total_tokens": 3389
+    }
+   },
+   {
+    "status": 200,
+    "model": "claude-haiku-5-5",
+    "usage": {
+     "completion_tokens": 227,
+     "prompt_tokens": 6537,
+     "total_tokens": 6764
+    }
+   },
+   {
+    "status": 200,
+    "model": "stub"
+   },
+   {
+    "status": 500
+   }
+  ]
+ }
+}

@@ -10,3 +10,5 @@ runtime_evidence_state: STAGING
 # Same design as the WPSC Assistant (wpsc-delivery, capabilities/agentic-web/club-assistant, fx-agentic-wpsc 0.2.2).
 # Linear: FE-156 (spec-compliance layer, WPCG half). Replaces the browser-side BYOK P1 widget (mu-plugin fx-agentic-wpcg-p1).
 # Staging only: darkorchid-swallow-433462.hostingersite.com. Live WPCG is never touched without Gaurav's go-ahead.
+# FE-163 (5 Dec 2026): 0.2.x adds typed in-chat components from shared/agent-widget (event_card, lead_form) for keyed
+# visitors in experimental mode, cards by rule without a key, and a consented lead endpoint. Evidence: evidence/20261205-fe163-components.md

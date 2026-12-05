@@ -17,6 +17,11 @@ export class AssistantMount {
   static DIALOGS = {};
 
   /**
+   * The last few turns of a model conversation (text only), sent with the next question.
+   */
+  static history = [];
+
+  /**
    * Wire the launcher, boot the runtime and report the result in the status line.
    *
    * Visitors need no AI key: without one, every question is answered straight from the website
@@ -73,7 +78,9 @@ export class AssistantMount {
     }
     document.documentElement.dataset.fxAnswers = "1";
     const take = (event) => {
-      if (AssistantMount.modelReady()) {
+      const mode = AssistantMount.mode();
+      const viaModel = mode === "experimental" && AssistantMount.modelReady();
+      if (AssistantMount.modelReady() && mode !== "retrieval" && !viaModel) {
         return;
       }
       event.preventDefault();
@@ -84,7 +91,11 @@ export class AssistantMount {
         return;
       }
       input.value = "";
-      AssistantMount.ask(text);
+      if (viaModel) {
+        AssistantMount.askModel(text);
+      } else {
+        AssistantMount.ask(text);
+      }
     };
     document.addEventListener("click", (event) => {
       if (event.target.closest && event.target.closest("#ns-send")) {
@@ -125,7 +136,11 @@ export class AssistantMount {
     messages.scrollTop = messages.scrollHeight;
     try {
       const { SiteAnswer } = await import("./site-answer.js");
-      AssistantMount.render(bubble, await SiteAnswer.answer(text), note);
+      const answer = await SiteAnswer.answer(text);
+      AssistantMount.render(bubble, answer, note);
+      if (AssistantMount.mode() !== "standard") {
+        await AssistantMount.addRuleCards(bubble, answer, text);
+      }
     } catch (error) {
       console.error("WPCG website answer failed", error);
       bubble.textContent = "Sorry, I can't search the website right now. Please use the Contact page: ";
@@ -179,6 +194,225 @@ export class AssistantMount {
         }
         const a = document.createElement("a");
         a.href = l.href;
+        a.textContent = l.title;
+        more.appendChild(a);
+      });
+      bubble.appendChild(more);
+    }
+  }
+
+  /**
+   * The site's assistant mode (agent-widget D4): "standard", "experimental" or "retrieval".
+   */
+  static mode() {
+    const config = globalThis.FX_AGENTIC_WPCG || {};
+    return ["experimental", "retrieval"].includes(config.mode) ? config.mode : "standard";
+  }
+
+  /**
+   * The visitor's AI setup from the widget's settings: provider URL, key and model.
+   * A known provider without a chosen model uses its small default (D1).
+   */
+  static async llm() {
+    const engine = AssistantMount.engine;
+    const key = engine && engine.byokKey;
+    if (!key || key === "demo") {
+      return null;
+    }
+    const { providerForApiKey } = await import("./runtime/ui.js");
+    const { DEFAULT_MODELS } = await import("./components/generate.js");
+    const preset = providerForApiKey(key);
+    const baseUrl = engine.routerOverride || (preset && preset.router) || "";
+    let host = "";
+    try {
+      host = new URL(baseUrl).host;
+    } catch {
+      return null;
+    }
+    // Saving a key records the provider's preset model as if chosen; only a different model is the visitor's choice.
+    const chosen = engine.modelOverride && !(preset && engine.modelOverride === preset.model) ? engine.modelOverride : "";
+    const model = chosen || DEFAULT_MODELS[host] || (preset && preset.model) || "";
+    return baseUrl && model ? { baseUrl, key, model } : null;
+  }
+
+  /**
+   * What the components may show and do on this site.
+   */
+  static async componentContext() {
+    const { SiteSearch } = await import("./site-actions.js");
+    const { SiteAnswer } = await import("./site-answer.js");
+    const snapshot = await SiteSearch.load();
+    const config = globalThis.FX_AGENTIC_WPCG || {};
+    return {
+      document,
+      enabled: config.components || ["event_card", "lead_form"],
+      records: snapshot.records || {},
+      today: config.today || SiteSearch.today(),
+      sameHost: AssistantMount.safeUrl,
+      formatDate: (value) => SiteAnswer.when(value),
+      formatTime: (value) => new Date(String(value).replace(" ", "T")).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" }),
+      consentText: "I agree to send these details to Wentworth Point Community Group so they can reply to me by email.",
+      rules: [{ test: /\b(volunteer\w*|help out|get involved|lend a hand)\b/i, spec: { type: "lead_form", purpose: "volunteer" } }],
+      actions: config.leadUrl ? { submitLead: (payload) => AssistantMount.submitLead(config.leadUrl, payload) } : {},
+    };
+  }
+
+  /**
+   * Send a lead or booking form to the plugin's endpoint (one email to the group, after consent).
+   */
+  static async submitLead(url, payload) {
+    const resp = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "same-origin",
+      body: JSON.stringify(payload),
+    });
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok || data.ok !== true) {
+      throw new Error(data.message || `the website answered ${resp.status}`);
+    }
+    return data;
+  }
+
+  /**
+   * Fallback mode: cards by rule under a website answer (no model).
+   */
+  static async addRuleCards(bubble, answer, question) {
+    try {
+      const { ruleComponents, renderAll } = await import("./components/components.js");
+      const ctx = await AssistantMount.componentContext();
+      const node = renderAll(ruleComponents(answer, question, ctx), ctx);
+      if (node) {
+        bubble.appendChild(node);
+      }
+    } catch (error) {
+      console.warn("WPCG assistant: cards not shown", error);
+    }
+  }
+
+  /**
+   * What the model sees: the best passages for the question and compact site records.
+   */
+  static async modelContext(question) {
+    const { SiteSearch } = await import("./site-actions.js");
+    const { SiteAnswer } = await import("./site-answer.js");
+    const snapshot = await SiteSearch.load();
+    const search = await SiteSearch.search({ query: question, limit: 6 });
+    // The website's own answer (topic rules: memberships, offers, directory, events) is free and often exact.
+    const site = await SiteAnswer.answer(question).catch(() => null);
+    const pick = (row, keys) => Object.fromEntries(keys.filter((k) => row[k]).map((k) => [k, k === "summary" ? String(row[k]).slice(0, 160) : row[k]]));
+    const records = snapshot.records || {};
+    const pages = search.results.map((r) => ({ title: r.title, url: r.url, text: r.excerpt }));
+    if (site && site.found) {
+      const first = site.items.find((i) => i.url) || site.links[0];
+      if (first && first.url) {
+        pages.unshift({ title: "What the website says", url: first.url,
+          text: [site.lead, ...site.items.map((i) => `- ${i.text}${i.url ? ` (${i.url})` : ""}`)].join("\n").slice(0, 1500) });
+      }
+    }
+    const events = [...SiteSearch.upcomingEvents(records.events || []), ...SiteSearch.pastEvents(records.events || []).slice(0, 10)];
+    const q = String(question).toLowerCase();
+    const directory = SiteAnswer.KINDS.test(q) || /\b(business(es)?|directory|listing|local|shop|store|service|recommend|find|near|where can i|who (can|does)|cafe|restaurant|trade)/.test(q);
+    const places = /\b(venue|where|address|located|location|park|hall|centre|center|get there|parking)\b/.test(q);
+    if (snapshot.contact && !pages.some((p) => p.url === snapshot.contact.url)) {
+      pages.push({ title: snapshot.contact.title || "Contact", url: snapshot.contact.url, text: "The group's contact page." });
+    }
+    return {
+      pages,
+      records: {
+        events: events.map((r) => pick(r, ["id", "name", "url", "start", "end", "venue", "cost", "categories"])),
+        // Listings and venues only when the question is about them (D8: keep each call small).
+        listings: directory ? (records.listings || []).map((r) => pick(r, ["id", "name", "url", "tags", "area"])) : [],
+        partner_offers: (records.partner_offers || []).map((r) => pick(r, ["id", "name", "url", "business", "offer", "discount", "ends", "status"])),
+        venues: places ? (records.venues || []).map((r) => pick(r, ["id", "name", "url", "address"])) : [],
+      },
+    };
+  }
+
+  /**
+   * Experimental mode with a visitor key: one grounded model call that returns the answer, its sources and typed
+   * components (agent-widget D1, D5, D7). On any model failure the visitor gets the website answer instead.
+   */
+  static async askModel(text) {
+    const messages = document.querySelector("#ns-msgs");
+    if (!messages) {
+      return;
+    }
+    const mine = document.createElement("div");
+    mine.className = "ns-msg user";
+    mine.textContent = text;
+    messages.appendChild(mine);
+    const bubble = document.createElement("div");
+    bubble.className = "ns-msg bot fx-answer fx-model";
+    bubble.textContent = "Thinking…";
+    messages.appendChild(bubble);
+    messages.scrollTop = messages.scrollHeight;
+    try {
+      const [{ generate }, llm, context, ctx] = await Promise.all([
+        import("./components/generate.js"), AssistantMount.llm(), AssistantMount.modelContext(text), AssistantMount.componentContext(),
+      ]);
+      if (!llm) {
+        throw new Error("no AI setup");
+      }
+      const config = globalThis.FX_AGENTIC_WPCG || {};
+      const reply = await generate({
+        question: text,
+        context,
+        history: AssistantMount.history,
+        llm,
+        componentCtx: ctx,
+        config: {
+          siteName: "Wentworth Point Community Group (WPCG)",
+          assistantName: "the WPCG Assistant",
+          scope: "Wentworth Point Community Group: its events, the local business directory, partner offers, community news, newsletters, membership and how to get involved.",
+          canHelpWith: "WPCG events, local businesses in the directory, partner offers, community news, membership and volunteering",
+          components: ctx.enabled,
+          today: ctx.today,
+          maxTokens: 700,
+        },
+      });
+      AssistantMount.renderModel(bubble, reply, context, ctx);
+      AssistantMount.history.push({ role: "user", content: text }, { role: "assistant", content: reply.text });
+      AssistantMount.history = AssistantMount.history.slice(-6);
+      if (reply.dropped.length) {
+        console.info("WPCG assistant: components not shown:", reply.dropped);
+      }
+    } catch (error) {
+      console.error("WPCG assistant model answer failed", error);
+      await AssistantMount.ask(text, "The AI model didn't respond, so here is what the community website says.", bubble);
+    }
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  /**
+   * Show a model reply: the text, the components, then the source links.
+   */
+  static renderModel(bubble, reply, context, ctx) {
+    bubble.textContent = "";
+    for (const para of reply.text.split(/\n{2,}/)) {
+      const p = document.createElement("p");
+      p.textContent = para;
+      bubble.appendChild(p);
+    }
+    import("./components/components.js").then(({ renderAll }) => {
+      const node = renderAll(reply.specs, ctx);
+      if (node) {
+        bubble.insertBefore(node, bubble.querySelector(".fx-answer-links"));
+      }
+    });
+    const titles = new Map([...context.pages.map((p) => [p.url, p.title]),
+      ...Object.values(context.records).flat().map((r) => [r.url, r.name])]);
+    const links = reply.sources.map((url) => ({ url: AssistantMount.safeUrl(url), title: titles.get(url) || "Source" })).filter((l) => l.url);
+    if (links.length) {
+      const more = document.createElement("p");
+      more.className = "fx-answer-links";
+      more.append(links.length > 1 ? "Sources: " : "Source: ");
+      links.forEach((l, i) => {
+        if (i) {
+          more.append(" · ");
+        }
+        const a = document.createElement("a");
+        a.href = l.url;
         a.textContent = l.title;
         more.appendChild(a);
       });
