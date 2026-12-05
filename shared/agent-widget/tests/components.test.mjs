@@ -205,6 +205,10 @@ test("pickProducts finds one in-stock product per item asked for, or the site's 
   assert.deepEqual(pickProducts("get me a complete merchandise kit", P, syn, def), ["2391", "2386", "2382", "2392"]);
   assert.deepEqual(pickProducts("a soccer ball and a water bottle", P, syn, def), ["2382", "2392"]);
   assert.deepEqual(pickProducts("a scarf and a hat", P, syn, def), ["2391"]);
+  const syn2 = { hoodie: ["hoodie"], scarf: ["scarf"], cap: ["cap"] };
+  const P2 = [{ id: "h", name: "Supporters Hoodie" }, { id: "s", name: "Match Day Scarf" }, { id: "c", name: "Club Cap" }];
+  assert.deepEqual(pickProducts("show me your hoodies", P2, syn2), ["h"]);
+  assert.deepEqual(pickProducts("do you sell caps and scarves", P2, syn2), ["c", "s"]);
 });
 
 test("the kit rule builds its spec from the question in fallback mode", () => {

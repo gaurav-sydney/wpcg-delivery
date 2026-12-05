@@ -1252,8 +1252,10 @@ export function pickProducts(question, products, synonyms = {}, defaults = []) {
   const words = String(question || "").toLowerCase().match(/[a-z]+/g) || [];
   const wanted = [];
   for (const w of words) {
-    const base = w.replace(/(es|s)$/, "");
-    for (const target of synonyms[w] || synonyms[base] || []) {
+    // The word as typed, then its singular forms: hoodies -> hoodie, boxes -> box, scarves -> scarf.
+    const forms = [w, w.replace(/s$/, ""), w.replace(/es$/, ""), w.replace(/ves$/, "f")];
+    const key = forms.find((f) => synonyms[f]);
+    for (const target of key ? synonyms[key] : []) {
       if (!wanted.includes(target)) {
         wanted.push(target);
       }
