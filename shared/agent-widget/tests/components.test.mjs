@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { COMPONENTS, validate, validateAll, replyTool, ruleComponents, cleanText } from "../components.js";
+import { COMPONENTS, validate, validateAll, replyTool, ruleComponents, cleanText, pickProducts } from "../components.js";
 import { parseReply, systemPrompt, userMessage, generate } from "../generate.js";
 
 const ctx = {
@@ -176,4 +176,40 @@ test("the prompt names each site form and what it is for", () => {
   assert.match(sys, /contribute \(offering a class\)/);
   assert.match(sys, /plan_options/);
   assert.match(sys, /subscribe_form/);
+});
+
+const shop = {
+  enabled: ["product_card", "product_bundle", "cart_summary"],
+  records: { products: [
+    { id: "2391", name: "Club Cap", url: "https://site.test/product/cap/", price_value: 24, in_stock: "yes" },
+    { id: "2386", name: "Home Match Jersey", url: "https://site.test/product/jersey/", price_value: 69, in_stock: "yes" },
+    { id: "2382", name: "Training Ball", url: "https://site.test/product/ball/", price_value: 30, in_stock: "yes" },
+    { id: "2392", name: "Club Water Bottle", url: "https://site.test/product/bottle/", price_value: 16, in_stock: "yes" },
+    { id: "2399", name: "Sold Out Scarf", url: "https://site.test/product/scarf/", price_value: 28, in_stock: "no" },
+  ] },
+  actions: { addToCart: async () => ({}), cart: async () => ({ items: [], total: "$0" }) },
+};
+
+test("a kit resolves every product from the site's records and drops unknown ids", () => {
+  const r = validate({ type: "product_bundle", ids: ["2391", "2386", "nope", "2382", "2392"], title: "Match-day kit" }, shop);
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.spec.records.map((p) => p.name), ["Club Cap", "Home Match Jersey", "Training Ball", "Club Water Bottle"]);
+  assert.equal(validate({ type: "product_bundle", ids: ["nope"] }, shop).ok, false);
+  assert.equal(validate({ type: "cart_summary" }, { ...shop, actions: {} }).ok, false);
+});
+
+test("pickProducts finds one in-stock product per item asked for, or the site's default kit", () => {
+  const syn = { cap: ["cap"], hat: ["cap"], jersey: ["jersey"], ball: ["ball"], soccer: ["ball"], bottle: ["bottle"], water: ["bottle"], scarf: ["scarf"] };
+  const def = ["cap", "jersey", "ball", "bottle"];
+  const P = shop.records.products;
+  assert.deepEqual(pickProducts("get me a complete merchandise kit", P, syn, def), ["2391", "2386", "2382", "2392"]);
+  assert.deepEqual(pickProducts("a soccer ball and a water bottle", P, syn, def), ["2382", "2392"]);
+  assert.deepEqual(pickProducts("a scarf and a hat", P, syn, def), ["2391"]);
+});
+
+test("the kit rule builds its spec from the question in fallback mode", () => {
+  const ctx = { ...shop, rules: [{ test: /\bkit\b/i, build: (q, c) => ({ type: "product_bundle", ids: pickProducts(q, c.records.products, {}, ["cap", "ball"]) }) }] };
+  const specs = ruleComponents({ items: [] }, "complete kit please", ctx);
+  assert.equal(specs[0].type, "product_bundle");
+  assert.equal(specs[0].records.length, 2);
 });

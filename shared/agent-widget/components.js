@@ -32,6 +32,11 @@ export const COMPONENTS = {
     ref: "products",
     props: { id: { type: "id", required: true } },
   },
+  product_bundle: {
+    description: "A kit of several products from the products records, shown together with a total and one Add all to cart button. Use when the visitor asks for a kit, bundle, set or several items at once (for example cap, jersey, ball and bottle). Choose one product per item asked for; title like \"Your match-day kit\".",
+    ref: "products",
+    props: { ids: { type: "ids", required: true, max: 8 }, title: { type: "text", max: 60 } },
+  },
   cart_summary: {
     description: "The visitor's current cart with a go-to-checkout button. Show after adding to cart or when the visitor asks about the cart or checkout.",
     props: {},
@@ -328,6 +333,40 @@ function when(ctx, start, end) {
   return e ? `${s} – ${e}` : s;
 }
 
+function inStock(r) {
+  return r.in_stock !== false && r.in_stock !== "no";
+}
+
+function money(ctx, value) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) {
+    return "";
+  }
+  const symbol = ctx.currencySymbol || "$";
+  return `${symbol}${n.toFixed(n % 1 ? 2 : 0)}`;
+}
+
+function priceLine(ctx, r) {
+  const line = el(ctx, "p", "aw-price");
+  const now = r.price_value !== undefined ? money(ctx, r.price_value) : String(r.price || "");
+  line.appendChild(ctx.document.createTextNode(now));
+  if (r.on_sale === "yes" && r.regular_price && Number(r.regular_price) > Number(r.price_value)) {
+    const was = el(ctx, "s", "aw-was", money(ctx, r.regular_price));
+    line.append(" ");
+    line.appendChild(was);
+  }
+  return line;
+}
+
+async function addToCart(ctx, items) {
+  for (const item of items) {
+    await ctx.actions.addToCart(item.id, item.quantity || 1);
+  }
+  if (ctx.onComponent) {
+    ctx.onComponent({ type: "cart_summary" });
+  }
+}
+
 const RENDERERS = {
   event_card(spec, ctx) {
     const r = spec.record;
@@ -388,18 +427,17 @@ const RENDERERS = {
     const title = el(ctx, "h4", "aw-card-title");
     title.appendChild(link(ctx, r.url, r.name) || ctx.document.createTextNode(r.name || "Product"));
     body.appendChild(title);
-    body.appendChild(el(ctx, "p", "aw-price", r.price || ""));
-    body.appendChild(el(ctx, "p", "aw-meta", r.availability || ""));
-    if (ctx.actions && ctx.actions.addToCart && r.in_stock !== false) {
+    body.appendChild(priceLine(ctx, r));
+    body.appendChild(el(ctx, "p", "aw-meta", inStock(r) ? (r.availability || "In stock") : "Out of stock"));
+    if (ctx.actions && ctx.actions.addToCart && inStock(r)) {
       const button = el(ctx, "button", "aw-action aw-primary", "Add to cart");
       button.type = "button";
       button.addEventListener("click", async () => {
         button.disabled = true;
         button.textContent = "Adding…";
         try {
-          await ctx.actions.addToCart(r.id);
-          button.textContent = "Added";
-          ctx.onComponent && ctx.onComponent({ type: "cart_summary", props: {} });
+          await addToCart(ctx, [{ id: r.id, quantity: 1 }]);
+          button.textContent = "Added ✓";
         } catch (error) {
           button.disabled = false;
           button.textContent = "Add to cart";
@@ -410,6 +448,86 @@ const RENDERERS = {
     }
     card.appendChild(body);
     return card;
+  },
+
+  product_bundle(spec, ctx) {
+    const items = spec.records.filter(inStock);
+    const box = el(ctx, "section", "aw-card aw-bundle");
+    const head = el(ctx, "div", "aw-card-body");
+    head.appendChild(el(ctx, "span", "aw-badge", "Kit"));
+    head.appendChild(el(ctx, "h4", "aw-card-title", spec.props.title || "Your kit"));
+    box.appendChild(head);
+    const list = el(ctx, "ul", "aw-bundle-list");
+    const chosen = new Map();
+    const total = el(ctx, "p", "aw-bundle-total");
+    const button = el(ctx, "button", "aw-action aw-primary aw-block", "Add all to cart");
+    button.type = "button";
+    const update = () => {
+      const sum = [...chosen.values()].reduce((acc, r) => acc + (Number(r.price_value) || 0), 0);
+      total.textContent = `${chosen.size} item${chosen.size === 1 ? "" : "s"} · Total ${money(ctx, sum)}`;
+      button.disabled = chosen.size === 0;
+    };
+    for (const r of items) {
+      chosen.set(String(r.id), r);
+      const li = el(ctx, "li", "aw-bundle-item");
+      const pick = el(ctx, "input");
+      pick.type = "checkbox";
+      pick.checked = true;
+      pick.id = `aw-b${++formCount}`;
+      pick.setAttribute("aria-label", `Include ${r.name}`);
+      pick.addEventListener("change", () => {
+        if (pick.checked) {
+          chosen.set(String(r.id), r);
+        } else {
+          chosen.delete(String(r.id));
+        }
+        li.classList.toggle("aw-off", !pick.checked);
+        update();
+      });
+      li.appendChild(pick);
+      const img = image(ctx, r.image, "");
+      if (img) {
+        img.className = "aw-thumb";
+        li.appendChild(img);
+      }
+      const name = el(ctx, "label", "aw-bundle-name");
+      name.htmlFor = pick.id;
+      name.appendChild(link(ctx, r.url, r.name) || ctx.document.createTextNode(r.name));
+      li.appendChild(name);
+      li.appendChild(priceLine(ctx, r));
+      list.appendChild(li);
+    }
+    box.appendChild(list);
+    const missing = spec.records.length - items.length;
+    const foot = el(ctx, "div", "aw-card-body");
+    if (missing) {
+      foot.appendChild(el(ctx, "p", "aw-meta", `${missing} item${missing === 1 ? " is" : "s are"} out of stock and left out.`));
+    }
+    foot.appendChild(total);
+    const status = el(ctx, "p", "aw-status");
+    status.setAttribute("role", "status");
+    if (ctx.actions && ctx.actions.addToCart) {
+      button.addEventListener("click", async () => {
+        button.disabled = true;
+        status.textContent = "Adding to your cart…";
+        try {
+          await addToCart(ctx, [...chosen.values()].map((r) => ({ id: r.id, quantity: 1 })));
+          status.textContent = `Added ${chosen.size} item${chosen.size === 1 ? "" : "s"} to your cart.`;
+          button.textContent = "Added ✓";
+          for (const c of list.querySelectorAll("input")) {
+            c.disabled = true;
+          }
+        } catch (error) {
+          button.disabled = false;
+          status.textContent = `Couldn't add everything: ${cleanText(String(error.message || error), 140)}. Check your cart.`;
+        }
+      });
+      foot.appendChild(button);
+    }
+    foot.appendChild(status);
+    box.appendChild(foot);
+    update();
+    return box;
   },
 
   cart_summary(spec, ctx) {
@@ -426,7 +544,7 @@ const RENDERERS = {
       }
       const list = el(ctx, "ul", "aw-list");
       for (const item of items) {
-        list.appendChild(el(ctx, "li", "", `${item.quantity} × ${cleanText(item.name, 80)} — ${cleanText(String(item.total || ""), 20)}`));
+        list.appendChild(el(ctx, "li", "", `${item.quantity} × ${cleanText(String(item.name || ""), 80)} — ${cleanText(String(item.total || ""), 20)}`));
       }
       box.appendChild(list);
       box.appendChild(el(ctx, "p", "aw-price", `Total ${cleanText(String(cart.total || ""), 20)}`));
@@ -895,6 +1013,27 @@ function leadForm(spec, ctx, booking) {
  */
 export function renderAll(specs, ctx) {
   const wrap = el(ctx, "div", "aw-components");
+  // A component can ask for a follow-up one (after Add to cart: the cart). It goes through validation like any other,
+  // and replaces an earlier one of the same type in this answer.
+  const local = { ...ctx };
+  local.onComponent = (raw) => {
+    const result = validate(raw, local);
+    if (!result.ok) {
+      return;
+    }
+    const node = RENDERERS[result.spec.type](result.spec, local);
+    node.dataset.awType = result.spec.type;
+    const old = wrap.querySelector(`[data-aw-type="${result.spec.type}"]`);
+    if (old && result.spec.type === "cart_summary") {
+      old.replaceWith(node);
+    } else {
+      wrap.appendChild(node);
+    }
+    if (ctx.onRendered) {
+      ctx.onRendered(node);
+    }
+  };
+  ctx = local;
   for (const spec of specs) {
     try {
       const node = RENDERERS[spec.type](spec, ctx);
@@ -932,8 +1071,43 @@ export function ruleComponents(answer, question, ctx) {
   }
   for (const rule of ctx.rules || []) {
     if (rule.test.test(String(question || ""))) {
-      raw.push(rule.spec);
+      const spec = rule.build ? rule.build(String(question || ""), ctx) : rule.spec;
+      if (spec) {
+        raw.push(spec);
+      }
     }
   }
   return validateAll(raw.slice(0, 4), ctx).specs;
+}
+
+/**
+ * Pick products for a kit from the words of a question (fallback mode and the kit rule).
+ *
+ * :param question: The visitor's question.
+ * :param products: The site's product records.
+ * :param synonyms: { word: [product-name words] }, e.g. { ball: ["ball"], soccer: ["ball"], bottle: ["bottle"] }.
+ * :param defaults: Product-name words for a complete kit when no item is named, e.g. ["cap", "jersey", "ball", "bottle"].
+ * :return: Product ids, one per item asked for, in stock only.
+ */
+export function pickProducts(question, products, synonyms = {}, defaults = []) {
+  const words = String(question || "").toLowerCase().match(/[a-z]+/g) || [];
+  const wanted = [];
+  for (const w of words) {
+    const base = w.replace(/(es|s)$/, "");
+    for (const target of synonyms[w] || synonyms[base] || []) {
+      if (!wanted.includes(target)) {
+        wanted.push(target);
+      }
+    }
+  }
+  const list = wanted.length ? wanted : defaults;
+  const ids = [];
+  for (const target of list) {
+    const hit = products.find((p) => p.in_stock !== "no" && p.in_stock !== false
+      && new RegExp(`\\b${target}`, "i").test(p.name) && !ids.includes(String(p.id)));
+    if (hit) {
+      ids.push(String(hit.id));
+    }
+  }
+  return ids;
 }
