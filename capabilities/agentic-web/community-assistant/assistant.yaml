@@ -1,0 +1,85 @@
+# WPCG's assistant definition (client layer). The agent assistant factory builds the WordPress agentification kit from
+# this file (capabilities/experience/agent-assistant-factory/tools/build_assistant.py). Validated by its
+# AssistantInstance contract. No secrets: the write recipient is the `agentify_recipient` option on the server.
+#
+# Scope today (FE-182, decided 6 Dec 2026): the partner surface other agent sites call. The site's own chat stays the
+# hand-built fx-agentic-wpcg until it is rebuilt from the factory (FE-179), so the kit's widget is off.
+schema_version: 1
+business: wpcg
+org_name: Wentworth Point Community Group
+short_name: WPCG
+top_sections: local events, the business and services directory, community news and the newsletter
+platform: wordpress
+archetype: community-group
+network_name: wpcg_community_agent
+description: Answers what is on in Wentworth Point and what the community group's website lists, and subscribes visitors to its newsletter.
+sample_queries:
+  - What events are on in Wentworth Point?
+  - Is there a local plumber in the business directory?
+  - What's the latest community news?
+  - Subscribe me to the WPCG newsletter.
+cannot: sell tickets, take payments, book venues, or give advice on council or legal matters.
+theme: "#2E3975"
+rung: B2b
+shared_actions:
+  - name: search_site
+    effect: read
+    kind: search
+    purpose: Search the WPCG website's pages, events, business listings and news for a question.
+    use: any other question about WPCG or Wentworth Point
+    limit: 6
+    caller_origins: ["*"]
+  - name: list_events
+    effect: read
+    kind: list
+    collections: [events]
+    upcoming: true
+    date_field: start
+    limit: 6
+    purpose: List the community events on the WPCG website, upcoming first.
+    use: what is on, events and dates
+    caller_origins: ["*"]
+  - name: subscribe_newsletter
+    effect: write
+    purpose: Subscribe the visitor to the WPCG community newsletter (news and events in Wentworth Point).
+    title: Subscribe to the WPCG newsletter
+    ask: subscribe to the WPCG newsletter
+    confirm_label: Subscribe
+    fields:
+      - {name: name, label: Name, type: text, autocomplete: name, maxLength: 80}
+      - {name: email, label: Email, type: email, required: true, autocomplete: email, maxLength: 120}
+    caller_origins: ["https://automationworker.io", "http://localhost:4321"]
+    rung: B2b
+test_tag:
+  callers: ["https://automationworker.io", "http://localhost:4321"]
+  label: TEST via AW agent
+wordpress:
+  page_types: [page]
+  exclude_paths: [/cart, /checkout, /my-account, /wp-admin, /members, /login, /register, /dashboard]
+  collections:
+    - name: events
+      label: Events
+      post_type: tribe_events
+      suppress_query_filters: true
+      fields:
+        start: "{meta:_EventStartDate}"
+        end: "{meta:_EventEndDate}"
+        venue: "{meta_title:_EventVenueID}"
+        cost: "{meta:_EventCost}"
+        summary: "{excerpt}"
+    - name: businesses
+      label: Business directory
+      post_type: at_biz_dir
+      fields:
+        category: "{tax:at_biz_dir-category}"
+        website: "{meta:_website}"
+        summary: "{excerpt}"
+    - name: news
+      label: News
+      post_type: post
+      fields:
+        date: "{date}"
+        summary: "{excerpt}"
+environments:
+  staging: {origin: "https://darkorchid-swallow-433462.hostingersite.com", mode: experimental}
+  live: {origin: "https://wentworthpointcommunitygroup.com.au", mode: standard}
