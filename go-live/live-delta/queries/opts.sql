@@ -1,0 +1,1 @@
+SELECT option_name, autoload, LENGTH(option_value), MD5(REPLACE(option_value,'darkorchid-swallow-433462.hostingersite.com','wentworthpointcommunitygroup.com.au')) FROM wp_options WHERE option_name NOT LIKE '\_transient%' AND option_name NOT LIKE '\_site\_transient%' ORDER BY option_name;

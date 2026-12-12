@@ -1,0 +1,1 @@
+SELECT post_id, meta_key, MD5(REPLACE(meta_value,'darkorchid-swallow-433462.hostingersite.com','wentworthpointcommunitygroup.com.au')), LEFT(REPLACE(REPLACE(REPLACE(meta_value,CHAR(9),' '),CHAR(10),' '),CHAR(13),' '),120) FROM wp_postmeta ORDER BY post_id, meta_key, meta_id;

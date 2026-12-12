@@ -1,0 +1,87 @@
+id,type,live_status,slug,title,created,live_modified,author,kind,staging_status_modified
+95,page,draft,home,Home,2025-03-18 05:31:03,2026-11-28 00:22:29,onmail.gaurav@gmail.com,changed-on-live,publish 2026-08-14 20:22:14
+104,nav_menu_item,publish,104,,2026-11-29 13:54:09,2026-11-29 13:54:09,onmail.gaurav@gmail.com,menu-resaved,publish 2026-08-19 13:41:24
+105,nav_menu_item,publish,events,Events,2026-11-29 13:54:09,2026-11-29 13:54:09,onmail.gaurav@gmail.com,menu-resaved,publish 2026-08-17 13:54:10
+167,nav_menu_item,publish,directory-2,Local Businesses,2026-11-29 13:54:09,2026-11-29 13:54:09,onmail.gaurav@gmail.com,menu-resaved,publish 2026-08-19 13:41:23
+403,nav_menu_item,publish,403,,2026-11-29 13:54:09,2026-11-29 13:54:09,onmail.gaurav@gmail.com,menu-resaved,publish 2026-08-17 13:54:10
+918,at_biz_dir,publish,wpsc,Wentworth Point Sports Club (WPSC),2025-08-18 11:34:13,2026-11-28 20:52:58,onmail.gaurav@gmail.com,changed-on-live,publish 2026-09-25 14:33:24
+1168,custom_css,publish,kadence,kadence,2026-04-05 11:21:48,2026-11-29 14:11:55,onmail.gaurav@gmail.com,changed-on-live,publish 2026-09-07 14:12:46
+1247,nav_menu_item,publish,login-log-out,Login | Log Out,2026-11-29 13:54:09,2026-11-29 13:54:09,onmail.gaurav@gmail.com,menu-resaved,publish 2026-08-17 13:54:10
+1249,nav_menu_item,publish,my-profile,My Profile,2026-11-29 13:54:09,2026-11-29 13:54:09,onmail.gaurav@gmail.com,menu-resaved,publish 2026-08-17 13:54:10
+1254,nav_menu_item,publish,sign-up,Sign Up,2026-11-29 13:54:09,2026-11-29 13:54:09,onmail.gaurav@gmail.com,menu-resaved,publish 2026-08-17 13:54:10
+1404,page,publish,member-portal,Member Portal,2026-04-27 19:46:47,2026-11-27 23:54:41,onmail.gaurav@gmail.com,changed-on-live,publish 2026-06-18 20:37:42
+1418,nav_menu_item,publish,1418,,2026-11-29 13:54:09,2026-11-29 13:54:09,onmail.gaurav@gmail.com,menu-resaved,publish 2026-08-17 13:54:10
+1445,page,publish,customer-portal,Customer Portal,2026-04-29 18:07:16,2026-04-29 18:07:18,,staging-only (gone from live),
+1555,tribe_events,publish,diwali-festival,Diwali Festival,2026-07-27 20:46:51,2026-10-15 22:33:33,onmail.gaurav@gmail.com,changed-on-live,publish 2026-09-29 20:33:58
+1641,nav_menu_item,publish,1641,,2026-11-29 13:54:09,2026-11-29 13:54:09,onmail.gaurav@gmail.com,menu-resaved,publish 2026-08-19 13:41:24
+1660,nav_menu_item,publish,1660,,2026-11-29 13:54:09,2026-11-29 13:54:09,onmail.gaurav@gmail.com,menu-resaved,publish 2026-08-17 13:54:10
+1662,nav_menu_item,publish,1662,Services,2026-11-29 13:54:09,2026-11-29 13:54:09,onmail.gaurav@gmail.com,menu-resaved,publish 2026-08-19 13:41:24
+1699,page,publish,home-v2,Wentworth Point Community Group,2026-08-17 10:33:35,2026-11-28 00:15:09,onmail.gaurav@gmail.com,changed-on-live,publish 2026-09-29 22:14:36
+1835,nav_menu_item,publish,join-wpcg,Join WPCG,2026-11-29 13:54:09,2026-11-29 13:54:09,onmail.gaurav@gmail.com,menu-resaved,publish 2026-08-17 13:54:10
+1913,nav_menu_item,publish,1913,Find Local,2026-11-29 13:54:09,2026-11-29 13:54:09,onmail.gaurav@gmail.com,menu-resaved,publish 2026-08-19 13:41:23
+1917,nav_menu_item,publish,1917,,2026-11-29 13:54:09,2026-11-29 13:54:09,onmail.gaurav@gmail.com,menu-resaved,publish 2026-08-17 13:54:10
+1950,nav_menu_item,publish,1950,,2026-11-29 13:54:09,2026-11-29 13:54:09,onmail.gaurav@gmail.com,menu-resaved,publish 2026-08-17 13:54:10
+1956,nav_menu_item,publish,1956,,2026-11-29 13:54:09,2026-11-29 13:54:09,onmail.gaurav@gmail.com,menu-resaved,publish 2026-08-17 13:54:10
+1964,page,draft,,Member Portal V2,2026-11-27 00:41:34,2026-11-27 00:41:34,onmail.gaurav@gmail.com,changed-on-live,draft 2026-08-19 12:02:20
+1977,page,draft,,Member Portal V3,2026-11-27 00:19:20,2026-11-27 00:19:20,onmail.gaurav@gmail.com,changed-on-live,draft 2026-08-19 19:06:13
+2090,at_biz_dir,publish,orange-painting-pty-ltd,Orange Painting Pty Ltd,2026-09-18 19:30:56,2026-11-27 01:02:14,onmail.gaurav@gmail.com,changed-on-live,publish 2026-09-18 19:47:09
+2139,attachment,inherit,wentworth-point-schools-and-education-featured,wentworth-point-schools-and-education-featured,2026-09-26 22:45:59,2026-09-26 22:45:59,,staging-only (gone from live),
+2140,post,trash,wentworth-point-schools-and-education__trashed,Wentworth Point schools and education — local guide for families,2026-11-26 21:27:41,2026-11-26 21:27:41,3,changed-on-live,draft 2026-09-26 22:46:05
+2168,attachment,inherit,wwpdiwali2026_fbevent_v2,WWPDiwali2026_FBevent_v2,2026-10-15 22:33:20,2026-10-15 22:33:20,onmail.gaurav@gmail.com,id-collision,draft 2026-11-10 20:28:05
+2169,post,trash,__trashed,fx-probe WPCG,2026-11-23 13:45:48,2026-11-23 13:45:48,,staging-only (gone from live),
+2171,at_biz_dir,trash,__trashed,fx-probe Directorist,2026-11-23 13:45:52,2026-11-23 13:45:52,,staging-only (gone from live),
+2172,attachment,inherit,wpcg-community-group-logo,WPCG Community Group Logo,2026-11-23 14:58:47,2026-11-23 14:58:47,,staging-only (gone from live),
+2173,tribe_events,publish,christmas-carols-in-the-park,Christmas Carols in the Park,2026-11-26 21:39:30,2026-11-26 21:39:30,Muse,live-only,
+2174,tribe_venue,publish,marina-square-town-centre-park,Marina Square Town Centre Park,2026-11-26 21:34:27,2026-11-26 21:34:27,Muse,live-only,
+2177,attachment,inherit,navy-and-gold-christmas-carols-poster-1,Navy-and-Gold-Christmas-Carols-Poster-1,2026-11-26 21:39:04,2026-11-26 21:39:04,Muse,live-only,
+2178,tribe_events,publish,wpps-summer-fair-2026,WPPS Summer Fair 2026,2026-11-26 21:45:31,2026-11-26 21:45:31,Muse,live-only,
+2179,attachment,inherit,screenshot-4,Screenshot,2026-11-26 21:45:10,2026-11-26 21:45:10,Muse,live-only,
+2191,wp_block,publish,wpcg-operations-hub-v4,WPCG Operations Hub V4,2026-11-27 23:52:39,2026-11-27 23:52:39,Muse,live-only,
+2196,attachment,inherit,robinreach-1795822036,RobinReach-1795822036,2026-11-28 10:27:18,2026-11-28 10:27:18,RobinReach,live-only,
+2197,post,publish,exclusive-sponsor-deals-metro-global-property-and-oracle-pest-control,Exclusive sponsor deals - Metro Global Property and Oracle Pest Control,2026-11-28 10:27:22,2026-11-28 10:27:22,RobinReach,live-only,
+2199,attachment,inherit,fone-galaxy-banner,fone-galaxy-banner,2026-11-28 19:42:47,2026-11-28 19:42:47,Muse,live-only,
+2200,at_biz_dir,publish,fone-galaxy,Fone Galaxy — Phone Repair Wentworth Point,2026-11-28 20:01:28,2026-11-28 20:51:30,Muse,live-only,
+2202,post,draft,,Top 10 Real Estate Agents in Wentworth Point,2026-11-28 20:55:35,2026-11-28 20:55:35,Muse,live-only,
+2203,attachment,inherit,wpcg_logo,WPCG_Logo,2026-11-28 23:11:10,2026-11-28 23:11:10,Muse,live-only,
+2204,attachment,inherit,city_nature_split_email,City_Nature_Split_email,2026-11-28 23:12:00,2026-11-28 23:12:00,Muse,live-only,
+2205,attachment,inherit,living_notice_board_email,Living_Notice_Board_email,2026-11-28 23:12:30,2026-11-28 23:12:30,Muse,live-only,
+2206,post,draft,,"Wentworth Point, by Wentworth Point",2026-11-28 23:33:04,2026-11-28 23:33:04,Muse,live-only,
+2207,post,draft,,WPCG Job Board — pick a gig,2026-11-29 00:04:48,2026-11-29 00:04:48,Muse,live-only,
+2208,attachment,inherit,media-generation-wpcg-default-job-card-0-872af254-4071-4817-a3c2-4f3440c8d922,media-generation-wpcg-default-job-card-0-872af254-4071-4817-a3c2-4f3440c8d922,2026-11-29 13:47:29,2026-11-29 13:47:29,Muse,live-only,
+2209,post,publish,local-jobs,Local Jobs,2026-11-29 13:48:27,2026-11-29 13:48:27,Muse,live-only,
+2210,post,publish,volunteering,Volunteering,2026-11-29 13:48:29,2026-11-29 14:30:12,Muse,live-only,
+2213,nav_menu_item,publish,local-jobs,Local Jobs,2026-11-29 13:54:09,2026-11-29 13:54:09,Muse,live-only,
+2214,nav_menu_item,publish,volunteering,Volunteering,2026-11-29 13:54:09,2026-11-29 13:54:09,Muse,live-only,
+2218,post,draft,,Bennelong Cove: the $70 million question Wentworth Point must answer by 15 December,2026-12-03 10:11:58,2026-12-03 10:11:58,Muse,live-only,
+2219,post,draft,,Bennelong Cove: the $70 million question Wentworth Point must answer by 15 December,2026-12-03 10:22:22,2026-12-03 10:22:22,Muse,live-only,
+2220,post,draft,,Bennelong Cove: the $70 million question Wentworth Point must answer by 15 December,2026-12-03 10:32:00,2026-12-03 10:32:00,Muse,live-only,
+2221,post,draft,,Bennelong Cove: the $70 million question Wentworth Point must answer by 15 December,2026-12-03 10:54:52,2026-12-03 10:54:52,Muse,live-only,
+2222,post,draft,,Bennelong Cove: the $70 million question Wentworth Point must answer by 15 December,2026-12-03 11:00:33,2026-12-03 11:00:33,Muse,live-only,
+2223,post,draft,,Bennelong Cove: the $70 million question Wentworth Point must answer by 15 December,2026-12-03 11:08:11,2026-12-03 11:08:11,Muse,live-only,
+2224,post,draft,,Bennelong Cove: make your submission count by 15 December,2026-12-03 11:16:03,2026-12-03 11:16:03,Muse,live-only,
+2225,post,draft,,Bennelong Cove: make your submission count by 15 December,2026-12-03 11:16:24,2026-12-03 11:16:24,Muse,live-only,
+2226,post,draft,,Bennelong Cove: the $70 million question Wentworth Point must answer by 15 December,2026-12-03 11:24:16,2026-12-03 11:24:16,Muse,live-only,
+2227,post,draft,,Bennelong Cove: the $70 million question Wentworth Point must answer by 15 December,2026-12-03 11:39:23,2026-12-03 11:39:23,Muse,live-only,
+2229,post,draft,,Bennelong Cove: the $70 million question Wentworth Point must answer by 15 December,2026-12-03 11:51:10,2026-12-03 11:51:10,Muse,live-only,
+2230,post,draft,,Bennelong Cove: the $70 million question Wentworth Point must answer by 15 December,2026-12-03 12:06:42,2026-12-03 12:06:42,Muse,live-only,
+2233,post,draft,,"Getting Around Wentworth Point: Baylink, Ferry, Bus, Parking, Cycling & the Bennelong Bridge",2026-12-04 07:20:34,2026-12-04 07:20:34,Muse,live-only,
+2234,post,draft,,Breakfast & Brunch in Wentworth Point: Where Locals Actually Go,2026-12-11 07:18:40,2026-12-11 07:18:40,Muse,live-only,
+2235,attachment,inherit,013caffc-5bb8-487c-a3c7-113b9808dd8f-photo-0ccdaed6-7bca-4d60-922d-2e1adfc0c16a,013CAFFC-5BB8-487C-A3C7-113B9808DD8F-photo-0CCDAED6-7BCA-4D60-922D-2E1ADFC0C16A,2026-12-11 08:12:22,2026-12-11 08:12:22,Muse,live-only,
+2236,attachment,inherit,4fb1a1c8-fc0c-442c-819e-1e756ed21fa7-photo-cd21fbc9-f64d-4b27-bc71-f35bc44879f0,4FB1A1C8-FC0C-442C-819E-1E756ED21FA7-photo-CD21FBC9-F64D-4B27-BC71-F35BC44879F0,2026-12-11 08:12:27,2026-12-11 08:12:27,Muse,live-only,
+2237,post,draft,,Density is coming either way. Only one proposal brings the infrastructure.,2026-12-11 08:12:42,2026-12-11 08:12:42,Muse,live-only,
+2238,post,draft,,The government approved the density. Why is it fighting the infrastructure?,2026-12-11 08:36:57,2026-12-11 08:36:57,Muse,live-only,
+2239,attachment,inherit,sports-centre,sports-centre,2026-12-11 08:40:16,2026-12-11 08:40:16,Muse,live-only,
+2240,attachment,inherit,childcare-plan,childcare-plan,2026-12-11 08:40:19,2026-12-11 08:40:19,Muse,live-only,
+2241,attachment,inherit,town-park,town-park,2026-12-11 08:40:21,2026-12-11 08:40:21,Muse,live-only,
+2242,attachment,inherit,foreshore,foreshore,2026-12-11 08:40:24,2026-12-11 08:40:24,Muse,live-only,
+2243,attachment,inherit,amphitheatre,amphitheatre,2026-12-11 08:40:26,2026-12-11 08:40:26,Muse,live-only,
+2244,attachment,inherit,bridge-park,bridge-park,2026-12-11 08:40:28,2026-12-11 08:40:28,Muse,live-only,
+2245,attachment,inherit,baylink,baylink,2026-12-11 08:40:31,2026-12-11 08:40:31,Muse,live-only,
+2246,attachment,inherit,marina-render,marina-render,2026-12-11 08:40:34,2026-12-11 08:40:34,Muse,live-only,
+2247,attachment,inherit,tram-westmead,tram-westmead,2026-12-11 08:40:36,2026-12-11 08:40:36,Muse,live-only,
+2248,attachment,inherit,marina-dropped,marina-dropped,2026-12-11 08:40:38,2026-12-11 08:40:38,Muse,live-only,
+2249,attachment,inherit,courts-render,courts-render,2026-12-11 08:40:40,2026-12-11 08:40:40,Muse,live-only,
+2250,attachment,inherit,donna-davis,donna-davis,2026-12-11 08:40:42,2026-12-11 08:40:42,Muse,live-only,
+2251,post,draft,,The government approved the density. Why is it fighting the infrastructure?,2026-12-11 08:40:59,2026-12-11 08:40:59,Muse,live-only,
+2252,attachment,inherit,featured-bennelong,featured-bennelong,2026-12-11 08:42:35,2026-12-11 08:42:35,Muse,live-only,
+2253,post,draft,,The government approved the density. Why is it fighting the infrastructure?,2026-12-11 08:42:40,2026-12-11 08:42:40,Muse,live-only,

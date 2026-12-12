@@ -1,0 +1,2 @@
+SET SESSION group_concat_max_len=67108864;
+SELECT post_id, MD5(GROUP_CONCAT(CONCAT(meta_key,'=',REPLACE(meta_value,'darkorchid-swallow-433462.hostingersite.com','wentworthpointcommunitygroup.com.au')) ORDER BY meta_key,meta_id SEPARATOR '|')), GROUP_CONCAT(DISTINCT meta_key ORDER BY meta_key SEPARATOR ',') FROM wp_postmeta WHERE meta_key NOT IN ('_edit_lock','_edit_last','_wp_old_slug','_encloseme','_pingme') AND meta_key NOT LIKE '\_litespeed%' AND meta_key NOT LIKE '%_views%' GROUP BY post_id;
