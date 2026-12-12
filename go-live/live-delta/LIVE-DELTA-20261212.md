@@ -155,6 +155,10 @@ rebuilds on each save are smaller and should be fine. Suggested fix: a Hostinger
 
 ## Step 2: unprofessional things on live (listed, NOT changed)
 
+> **Update 12 Dec (later):** Gaurav answered this list. The changes are now done on staging and live, with wpDataTables for the
+> partner, newsletter and venue lists. See `go-live/live-cleanup/README.md` for what changed, what is hidden, what is still open,
+> and how to undo it.
+
 Most important first. "Suggested fix" is a proposal only.
 
 | # | What | Where | Suggested fix |
