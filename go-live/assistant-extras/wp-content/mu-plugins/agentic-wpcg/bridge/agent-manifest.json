@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "wpcg_website_assistant"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

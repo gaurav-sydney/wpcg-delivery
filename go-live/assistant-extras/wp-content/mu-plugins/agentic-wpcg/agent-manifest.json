@@ -1,0 +1,25 @@
+{
+  "brand": "WPCG Assistant",
+  "networks": [{
+    "name": "wpcg_website_assistant",
+    "front_man": "wpcg_website_assistant",
+    "hocon": "./wpcg_website_assistant.network.json?v=1.3.0",
+    "description": "Ask about published WPCG community listings, events, partner offers, news and local information.",
+    "tags": ["agentified-website", "wpcg"],
+    "sample_queries": [
+      "What events are happening in Wentworth Point?",
+      "Find a published local business or service for painting or home help.",
+      "What partner offers are currently published?",
+      "What community news has been posted recently?",
+      "Can you register me, access member records or take a payment?"
+    ]
+  }],
+  "llm_router": { "base_url": "https://api.otari.ai/api/v1", "mock": false, "byok_router": "https://api.otari.ai/api/v1" },
+  "allowed_peers": [],
+  "peer_policy": { "mode": "closed", "deny_origins": [], "note": "Local page actions only." },
+  "agent_mcp": { "protocol": "nsdeploy-agent-mcp/v1", "network": "wpcg_website_assistant", "front_man": "wpcg_website_assistant", "available": false, "reason": "This is a static bundle; a public MCP facade requires an application host." },
+  "theme": { "primary": "#0b1f3a" },
+  "linking": { "protocol": "nsdeploy-link/v1", "exports": [{ "network": "wpcg_website_assistant", "front_man": "wpcg_website_assistant", "aliases": ["wpcg_website_assistant"], "url": "wpcg_website_assistant" }], "imports": [], "link_updates": { "mode": "browser-local" } },
+  "deployment": { "mode": "static", "self_contained_runtime": true, "browser_mock": false, "direct_byok": true, "direct_mcp_requires_cors": true, "public_mcp_facade": false },
+  "actions": { "version": 1, "module": "./site-actions.js", "bridge": "./bridge/action-bridge.html", "agentTools": ["get_directory_listings", "get_events", "get_partner_offers", "get_published_news", "get_community_pages"] }
+}

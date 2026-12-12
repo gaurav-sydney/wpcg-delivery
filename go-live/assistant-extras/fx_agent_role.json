@@ -1,0 +1,17 @@
+{
+    "name": "FX Agent",
+    "capabilities": {
+        "read": true,
+        "edit_posts": true,
+        "edit_published_posts": true,
+        "publish_posts": true,
+        "edit_at_biz_dirs": true,
+        "edit_published_at_biz_dirs": true,
+        "publish_at_biz_dirs": true,
+        "read_private_at_biz_dirs": true,
+        "edit_tribe_events": true,
+        "edit_published_tribe_events": true,
+        "publish_tribe_events": true,
+        "read_private_tribe_events": true
+    }
+}
