@@ -1,0 +1,972 @@
+{
+ "pages": {
+  "https://wentworthpointcommunitygroup.com.au/": 200,
+  "https://wentworthpointcommunitygroup.com.au/a-fantastic-day-at-wentworth-point-riverwalk-and-bbq-riverfest-2025/": 200,
+  "https://wentworthpointcommunitygroup.com.au/a-sizzling-success-election-day-bbq-at-wentworth-point-public-school/": 200,
+  "https://wentworthpointcommunitygroup.com.au/about-us/": 200,
+  "https://wentworthpointcommunitygroup.com.au/account/": 200,
+  "https://wentworthpointcommunitygroup.com.au/add-listing/": 200,
+  "https://wentworthpointcommunitygroup.com.au/all-listings/": 200,
+  "https://wentworthpointcommunitygroup.com.au/atbdp_listing_types/business/": 200,
+  "https://wentworthpointcommunitygroup.com.au/atbdp_listing_types/classifieds/": 200,
+  "https://wentworthpointcommunitygroup.com.au/australia-vs-turkiye-live-on-the-big-screen-at-wentworth-point/": 200,
+  "https://wentworthpointcommunitygroup.com.au/author-profile/": 200,
+  "https://wentworthpointcommunitygroup.com.au/beautiful-saturday-for-soccer-wwp/": 200,
+  "https://wentworthpointcommunitygroup.com.au/blog/": 200,
+  "https://wentworthpointcommunitygroup.com.au/category/community-news/": 200,
+  "https://wentworthpointcommunitygroup.com.au/category/local-guide/": 200,
+  "https://wentworthpointcommunitygroup.com.au/category/local-guide/family-education/": 200,
+  "https://wentworthpointcommunitygroup.com.au/category/uncategorized/": 200,
+  "https://wentworthpointcommunitygroup.com.au/checkout-3/": 200,
+  "https://wentworthpointcommunitygroup.com.au/checkout/": 200,
+  "https://wentworthpointcommunitygroup.com.au/community-day-hockey-fitness-creativity-\ud83c\udf1f/": "ERR UnicodeEncodeError",
+  "https://wentworthpointcommunitygroup.com.au/community-day-wentworth-point/": 200,
+  "https://wentworthpointcommunitygroup.com.au/community-news/": 200,
+  "https://wentworthpointcommunitygroup.com.au/community-partners/": 200,
+  "https://wentworthpointcommunitygroup.com.au/community-partners/exclusive-partners/": 200,
+  "https://wentworthpointcommunitygroup.com.au/community-services/": 200,
+  "https://wentworthpointcommunitygroup.com.au/community-survey-results-are-in/": 200,
+  "https://wentworthpointcommunitygroup.com.au/community-workout-on-community-day-by-bft/": 200,
+  "https://wentworthpointcommunitygroup.com.au/contact/": 200,
+  "https://wentworthpointcommunitygroup.com.au/dance-workshop-26th-june/": 200,
+  "https://wentworthpointcommunitygroup.com.au/dashboard/": 200,
+  "https://wentworthpointcommunitygroup.com.au/directory/business/abattoir-blues/": 200,
+  "https://wentworthpointcommunitygroup.com.au/directory/business/barber-dept/": 200,
+  "https://wentworthpointcommunitygroup.com.au/directory/business/bare-witness/": 200,
+  "https://wentworthpointcommunitygroup.com.au/directory/business/bosphorus-turkish-street-food/": 200,
+  "https://wentworthpointcommunitygroup.com.au/directory/business/burgers-with-bite-sydney-olympic-park/": 200,
+  "https://wentworthpointcommunitygroup.com.au/directory/business/crispy-chicken-and-kebab/": 200,
+  "https://wentworthpointcommunitygroup.com.au/directory/business/dominos-pizza-sydney-olympic-park/": 200,
+  "https://wentworthpointcommunitygroup.com.au/directory/business/farina-pizzeria-roseville/": 200,
+  "https://wentworthpointcommunitygroup.com.au/directory/business/farina-pizzeria-top-ryde/": 200,
+  "https://wentworthpointcommunitygroup.com.au/directory/business/fishbowl-newington/": 200,
+  "https://wentworthpointcommunitygroup.com.au/directory/business/fone-galaxy/": 200,
+  "https://wentworthpointcommunitygroup.com.au/directory/business/jags-restaurant-newington/": 200,
+  "https://wentworthpointcommunitygroup.com.au/directory/business/khon-thai/": 200,
+  "https://wentworthpointcommunitygroup.com.au/directory/business/launddry/": 200,
+  "https://wentworthpointcommunitygroup.com.au/directory/business/leaf-cafe-co-wentworth-point/": 200,
+  "https://wentworthpointcommunitygroup.com.au/directory/business/lilies-on-the-park/": 200,
+  "https://wentworthpointcommunitygroup.com.au/directory/business/little-rainbow-makers/": 200,
+  "https://wentworthpointcommunitygroup.com.au/directory/business/maharajas-indian-cuisine-olympic-park/": 200,
+  "https://wentworthpointcommunitygroup.com.au/directory/business/manoosh-bar/": 200,
+  "https://wentworthpointcommunitygroup.com.au/directory/business/orange-painting-pty-ltd/": 200,
+  "https://wentworthpointcommunitygroup.com.au/directory/business/plate-dining/": 200,
+  "https://wentworthpointcommunitygroup.com.au/directory/business/pulse/": 200,
+  "https://wentworthpointcommunitygroup.com.au/directory/business/restaurant-317/": 200,
+  "https://wentworthpointcommunitygroup.com.au/directory/business/santoor-indian-restaurant-newington/": 200,
+  "https://wentworthpointcommunitygroup.com.au/directory/business/subway-sydney-olympic-park/": 200,
+  "https://wentworthpointcommunitygroup.com.au/directory/business/the-dancing-bear-wentworth-point/": 200,
+  "https://wentworthpointcommunitygroup.com.au/directory/business/the-locker-room/": 200,
+  "https://wentworthpointcommunitygroup.com.au/directory/business/the-smelly-cheesecake-marina-square-shopping-centre-wentworth-point/": 200,
+  "https://wentworthpointcommunitygroup.com.au/directory/business/wpsc/": 200,
+  "https://wentworthpointcommunitygroup.com.au/directory/business/yum-yum-kebabs-newington/": 200,
+  "https://wentworthpointcommunitygroup.com.au/directory/business/zapparellis-pizza/": 200,
+  "https://wentworthpointcommunitygroup.com.au/directory/classifieds/launddry-first-wash-free/": 200,
+  "https://wentworthpointcommunitygroup.com.au/disclaimer/": 200,
+  "https://wentworthpointcommunitygroup.com.au/diwali-extravaganza-at-wentworth-point-dance-food-and-community-magic-await/": 200,
+  "https://wentworthpointcommunitygroup.com.au/donor-dashboard/": 200,
+  "https://wentworthpointcommunitygroup.com.au/enrich360-launches-waste-diversion-trial-week-1-update-is-here/": 200,
+  "https://wentworthpointcommunitygroup.com.au/event/948/": 200,
+  "https://wentworthpointcommunitygroup.com.au/event/art-workshop-for-adults-and-children/": 200,
+  "https://wentworthpointcommunitygroup.com.au/event/australia-vs-turkiye-live-at-wentworth-point-family-fun-day-big-screen-event/": 200,
+  "https://wentworthpointcommunitygroup.com.au/event/autumn-market/": 200,
+  "https://wentworthpointcommunitygroup.com.au/event/bollywood-workshop-adults-children/": 200,
+  "https://wentworthpointcommunitygroup.com.au/event/christmas-carols-in-the-park/": 200,
+  "https://wentworthpointcommunitygroup.com.au/event/christmas-day-church/": 200,
+  "https://wentworthpointcommunitygroup.com.au/event/christmas-donation-drive/": 200,
+  "https://wentworthpointcommunitygroup.com.au/event/christmas-stories-and-songs/": 200,
+  "https://wentworthpointcommunitygroup.com.au/event/community-day-wentworth-point/": 200,
+  "https://wentworthpointcommunitygroup.com.au/event/community-fitness-by-bft/": 200,
+  "https://wentworthpointcommunitygroup.com.au/event/creative-writing-adults-children/": 200,
+  "https://wentworthpointcommunitygroup.com.au/event/dance-workshop-by-simi-26th-june-2025/": 200,
+  "https://wentworthpointcommunitygroup.com.au/event/diwali-festival-eat-drink-night/": 200,
+  "https://wentworthpointcommunitygroup.com.au/event/diwali-festival/": 200,
+  "https://wentworthpointcommunitygroup.com.au/event/easter-egg-hunt/": 200,
+  "https://wentworthpointcommunitygroup.com.au/event/election-day-barbecue/": 200,
+  "https://wentworthpointcommunitygroup.com.au/event/free-hockey-come-and-try-session/": 200,
+  "https://wentworthpointcommunitygroup.com.au/event/ginger-bread-workshop/": 200,
+  "https://wentworthpointcommunitygroup.com.au/event/international-yoga-day-by-vedas-co/": 200,
+  "https://wentworthpointcommunitygroup.com.au/event/little-rainbow-makers-art-classes/": 200,
+  "https://wentworthpointcommunitygroup.com.au/event/member-event/": 200,
+  "https://wentworthpointcommunitygroup.com.au/event/moon-festival-2/": 200,
+  "https://wentworthpointcommunitygroup.com.au/event/moon-festival/": 200,
+  "https://wentworthpointcommunitygroup.com.au/event/mothers-day-breakfast-2026/": 200,
+  "https://wentworthpointcommunitygroup.com.au/event/mothers-day-celebration/": 200,
+  "https://wentworthpointcommunitygroup.com.au/event/riverwalk-barbecue-at-wentworth-point/": 200,
+  "https://wentworthpointcommunitygroup.com.au/event/wentworth-point-community-group-membership-drive/": 200,
+  "https://wentworthpointcommunitygroup.com.au/event/wentworth-point-eat-drink-nights/": 200,
+  "https://wentworthpointcommunitygroup.com.au/event/winter-markets/": 200,
+  "https://wentworthpointcommunitygroup.com.au/event/wpps-summer-fair-2026/": 200,
+  "https://wentworthpointcommunitygroup.com.au/event/wpsc-launch-day/": 200,
+  "https://wentworthpointcommunitygroup.com.au/event/wwp-winter-markets/": 200,
+  "https://wentworthpointcommunitygroup.com.au/event/\ud83c\udfee\ud83d\udc0e-rhodes-lunar-new-year-festival-2026-year-of-the-horse-\ud83d\udc0e\ud83c\udfee/": "ERR UnicodeEncodeError",
+  "https://wentworthpointcommunitygroup.com.au/events/": 200,
+  "https://wentworthpointcommunitygroup.com.au/events/category/class/": 200,
+  "https://wentworthpointcommunitygroup.com.au/events/category/community/": 200,
+  "https://wentworthpointcommunitygroup.com.au/events/category/community/market/": 200,
+  "https://wentworthpointcommunitygroup.com.au/events/category/community/sports/": 200,
+  "https://wentworthpointcommunitygroup.com.au/events/category/cultural/": 200,
+  "https://wentworthpointcommunitygroup.com.au/events/category/festival/": 200,
+  "https://wentworthpointcommunitygroup.com.au/events/category/member-only/": 200,
+  "https://wentworthpointcommunitygroup.com.au/events/category/workshop/": 200,
+  "https://wentworthpointcommunitygroup.com.au/excitement-builds-for-the-upcoming-moon-festival-in-wentworth-point/": 200,
+  "https://wentworthpointcommunitygroup.com.au/exciting-community-engagement-at-wentworth-point-and-upcoming-cultural-celebrations-in-parramatta/": 200,
+  "https://wentworthpointcommunitygroup.com.au/exciting-news-for-wentworth-point-parramatta-light-rail-stage-2-is-here/": 200,
+  "https://wentworthpointcommunitygroup.com.au/exciting-news-for-wentworth-point-residents-community-catch-up-with-the-lord-mayor/": 200,
+  "https://wentworthpointcommunitygroup.com.au/exciting-news-for-wentworth-point-the-gateway-sign-is-finally-here/": 200,
+  "https://wentworthpointcommunitygroup.com.au/exciting-programs-and-events-at-wentworth-point-community-centre-and-library/": 200,
+  "https://wentworthpointcommunitygroup.com.au/exclusive-member-offer-enjoy-your-first-wash-free-with-launddry/": 200,
+  "https://wentworthpointcommunitygroup.com.au/exclusive-sponsor-deals-metro-global-property-and-oracle-pest-control/": 200,
+  "https://wentworthpointcommunitygroup.com.au/explore-wentworth-point/": 200,
+  "https://wentworthpointcommunitygroup.com.au/faq/": 200,
+  "https://wentworthpointcommunitygroup.com.au/first-time-in-wentworth-point-diwali-festival-celebration-with-eat-drink-night/": 200,
+  "https://wentworthpointcommunitygroup.com.au/free-fathers-day-fun-at-bunnings-lidcombe/": 200,
+  "https://wentworthpointcommunitygroup.com.au/garage-sale/": 200,
+  "https://wentworthpointcommunitygroup.com.au/get-your-kids-kicking-goals-this-season-free-afl-programs-at-wentworth-point/": 200,
+  "https://wentworthpointcommunitygroup.com.au/givewp-donation-form/": 200,
+  "https://wentworthpointcommunitygroup.com.au/join-us-for-the-launch-of-new-ball-stop-nets-free-bbq-at-wentworth-point/": 200,
+  "https://wentworthpointcommunitygroup.com.au/join-wpcg/": 200,
+  "https://wentworthpointcommunitygroup.com.au/local-deals/": 200,
+  "https://wentworthpointcommunitygroup.com.au/local-guide/": 200,
+  "https://wentworthpointcommunitygroup.com.au/local-guide/family-education/": 200,
+  "https://wentworthpointcommunitygroup.com.au/local-guide/food-dining/": 200,
+  "https://wentworthpointcommunitygroup.com.au/local-guide/getting-around/": 200,
+  "https://wentworthpointcommunitygroup.com.au/local-guide/health-wellbeing/": 200,
+  "https://wentworthpointcommunitygroup.com.au/local-guide/recreation-outdoors/": 200,
+  "https://wentworthpointcommunitygroup.com.au/local-guide/retail-shopping/": 200,
+  "https://wentworthpointcommunitygroup.com.au/local-jobs/": 200,
+  "https://wentworthpointcommunitygroup.com.au/log-in/": 200,
+  "https://wentworthpointcommunitygroup.com.au/member-directory/": 200,
+  "https://wentworthpointcommunitygroup.com.au/member-portal/": 200,
+  "https://wentworthpointcommunitygroup.com.au/mothers-day-breakfast-wentworth-point-public-school-2026/": 200,
+  "https://wentworthpointcommunitygroup.com.au/my-profile/": 200,
+  "https://wentworthpointcommunitygroup.com.au/new-beginnings-wentworth-point-high-school-open-doors-in-2025/": 200,
+  "https://wentworthpointcommunitygroup.com.au/new-italian-dining-experience-arrives-in-wentworth-point-\ud83c\udf55\ud83c\udf77/": "ERR UnicodeEncodeError",
+  "https://wentworthpointcommunitygroup.com.au/new-term-3-activities-and-community-venue-offers-at-wentworth-point/": 200,
+  "https://wentworthpointcommunitygroup.com.au/newfound-identity-wentworth-point-gateway-project/": 200,
+  "https://wentworthpointcommunitygroup.com.au/newsletter-archive/": 200,
+  "https://wentworthpointcommunitygroup.com.au/newsletters/": 200,
+  "https://wentworthpointcommunitygroup.com.au/order-confirmation/": 200,
+  "https://wentworthpointcommunitygroup.com.au/order-failed/": 200,
+  "https://wentworthpointcommunitygroup.com.au/our-mission/": 200,
+  "https://wentworthpointcommunitygroup.com.au/partner-offers/barber-dept-5-off-on-first-visit/": 200,
+  "https://wentworthpointcommunitygroup.com.au/partner-offers/launddry-first-wash-free/": 200,
+  "https://wentworthpointcommunitygroup.com.au/partner-offers/metro-global-property-offer/": 200,
+  "https://wentworthpointcommunitygroup.com.au/partner-offers/oracle-pest-control-offer/": 200,
+  "https://wentworthpointcommunitygroup.com.au/payment-receipt/": 200,
+  "https://wentworthpointcommunitygroup.com.au/pricing/": 200,
+  "https://wentworthpointcommunitygroup.com.au/privacy-policy/": 200,
+  "https://wentworthpointcommunitygroup.com.au/registration/": 200,
+  "https://wentworthpointcommunitygroup.com.au/reset-password/": 200,
+  "https://wentworthpointcommunitygroup.com.au/reviews/": 200,
+  "https://wentworthpointcommunitygroup.com.au/rhodes-lunar-new-year-festival-2026-year-of-the-horse/": 200,
+  "https://wentworthpointcommunitygroup.com.au/search-home/": 200,
+  "https://wentworthpointcommunitygroup.com.au/search-result/": 200,
+  "https://wentworthpointcommunitygroup.com.au/services/": 200,
+  "https://wentworthpointcommunitygroup.com.au/shop/": 200,
+  "https://wentworthpointcommunitygroup.com.au/sign-in/": 200,
+  "https://wentworthpointcommunitygroup.com.au/sign-up/": 200,
+  "https://wentworthpointcommunitygroup.com.au/single-category/": 200,
+  "https://wentworthpointcommunitygroup.com.au/single-category/art-craft/": 200,
+  "https://wentworthpointcommunitygroup.com.au/single-category/fitness-facilities/": 200,
+  "https://wentworthpointcommunitygroup.com.au/single-category/food-drink/": 200,
+  "https://wentworthpointcommunitygroup.com.au/single-category/healthcare-wellness/": 200,
+  "https://wentworthpointcommunitygroup.com.au/single-category/recreation-leisure/": 200,
+  "https://wentworthpointcommunitygroup.com.au/single-category/services-amenities/": 200,
+  "https://wentworthpointcommunitygroup.com.au/single-category/shopping-retail/": 200,
+  "https://wentworthpointcommunitygroup.com.au/single-location/": 200,
+  "https://wentworthpointcommunitygroup.com.au/single-location/newington/": 200,
+  "https://wentworthpointcommunitygroup.com.au/single-location/sydney-olympic-park/": 200,
+  "https://wentworthpointcommunitygroup.com.au/single-location/wentworth-point/": 200,
+  "https://wentworthpointcommunitygroup.com.au/single-tag/": 200,
+  "https://wentworthpointcommunitygroup.com.au/single-tag/barbershop/": 200,
+  "https://wentworthpointcommunitygroup.com.au/single-tag/cafes/": 200,
+  "https://wentworthpointcommunitygroup.com.au/single-tag/grocery-stores/": 200,
+  "https://wentworthpointcommunitygroup.com.au/single-tag/gyms-and-fitness-centers/": 200,
+  "https://wentworthpointcommunitygroup.com.au/single-tag/laundromat/": 200,
+  "https://wentworthpointcommunitygroup.com.au/single-tag/partner-deals/": 200,
+  "https://wentworthpointcommunitygroup.com.au/single-tag/pubs-bars/": 200,
+  "https://wentworthpointcommunitygroup.com.au/single-tag/restaurants-dining/": 200,
+  "https://wentworthpointcommunitygroup.com.au/sports-clubs-in-wentworth-point/": 200,
+  "https://wentworthpointcommunitygroup.com.au/starting-my-day-the-wentworth-point-way/": 200,
+  "https://wentworthpointcommunitygroup.com.au/terms-and-conditions/": 200,
+  "https://wentworthpointcommunitygroup.com.au/tickets-checkout/": 200,
+  "https://wentworthpointcommunitygroup.com.au/tickets-order/": 200,
+  "https://wentworthpointcommunitygroup.com.au/transaction-failure/": 200,
+  "https://wentworthpointcommunitygroup.com.au/venues/": 200,
+  "https://wentworthpointcommunitygroup.com.au/volunteering/": 200,
+  "https://wentworthpointcommunitygroup.com.au/wentworth-point-autumn-market-returns/": 200,
+  "https://wentworthpointcommunitygroup.com.au/wentworth-point-library/": 200,
+  "https://wentworthpointcommunitygroup.com.au/wentworth-point-winter-market-2024-wwps-family-event-returns-august-31st/": 200,
+  "https://wentworthpointcommunitygroup.com.au/what-caused-the-recent-wastewater-incident-at-wentworth-point/": 200,
+  "https://wentworthpointcommunitygroup.com.au/wp-titans-sports-club-celebrates-historic-first-match-day-in-club-history/": 200,
+  "https://wentworthpointcommunitygroup.com.au/wpccl-winter-school-holiday-programs/": 200,
+  "https://wentworthpointcommunitygroup.com.au/wpcg-business-listing-template/": 200,
+  "https://wentworthpointcommunitygroup.com.au/wpcg-christmas-food-gift-drive/": 200,
+  "https://wentworthpointcommunitygroup.com.au/wpcg-diwali-fundraiser/": 200,
+  "https://wentworthpointcommunitygroup.com.au/yoga-workshop-21st-june/": 200,
+  "https://wentworthpointcommunitygroup.com.au/your-guide-to-the-next-few-months-in-wentworth-point-\ud83c\udf1f/": "ERR UnicodeEncodeError",
+  "https://wentworthpointcommunitygroup.com.au/\ud83c\udf89-lunar-new-year-eat-drink-nights-at-wentworth-point-\ud83c\udfee\ud83d\udc09/": "ERR UnicodeEncodeError",
+  "https://wentworthpointcommunitygroup.com.au/\ud83c\udfc6-wp-titans-sports-club-round-2-roundup-\u26bd\ufe0f/": "ERR UnicodeEncodeError",
+  "https://wentworthpointcommunitygroup.com.au/\ud83c\udfc6-wp-titans-sports-club-round-3-recap-\u26bd\ufe0f/": "ERR UnicodeEncodeError",
+  "https://wentworthpointcommunitygroup.com.au/\ud83d\udce3-introducing-our-community-newsletter-created-by-residents-for-residents/": "ERR UnicodeEncodeError"
+ },
+ "bad": {
+  "http://Sign up using this link to avail the offer   start.bubblepayportal.com/a73uz1q/4ZbIEwYWiA14Wm16": [
+   "ERR InvalidURL",
+   [
+    "https://wentworthpointcommunitygroup.com.au/directory/classifieds/launddry-first-wash-free/"
+   ],
+   1
+  ],
+  "http://www.google.com/maps?daddr=-33.7158272, 150.9549930": [
+   "ERR InvalidURL",
+   [
+    "https://wentworthpointcommunitygroup.com.au/directory/business/orange-painting-pty-ltd/"
+   ],
+   1
+  ],
+  "http://www.google.com/maps?daddr=-33.7786364, 151.1953981": [
+   "ERR InvalidURL",
+   [
+    "https://wentworthpointcommunitygroup.com.au/directory/business/farina-pizzeria-roseville/"
+   ],
+   1
+  ],
+  "http://www.google.com/maps?daddr=-33.8114987, 151.0039563": [
+   "ERR InvalidURL",
+   [
+    "https://wentworthpointcommunitygroup.com.au/directory/business/restaurant-317/"
+   ],
+   1
+  ],
+  "http://www.google.com/maps?daddr=-33.8121003, 151.1063807": [
+   "ERR InvalidURL",
+   [
+    "https://wentworthpointcommunitygroup.com.au/directory/business/farina-pizzeria-top-ryde/"
+   ],
+   1
+  ],
+  "http://www.google.com/maps?daddr=-33.814927, 151.157964": [
+   "ERR InvalidURL",
+   [
+    "https://wentworthpointcommunitygroup.com.au/directory/business/zapparellis-pizza/"
+   ],
+   1
+  ],
+  "http://www.google.com/maps?daddr=-33.8242977, 151.0795697": [
+   "ERR InvalidURL",
+   [
+    "https://wentworthpointcommunitygroup.com.au/directory/business/little-rainbow-makers/"
+   ],
+   1
+  ],
+  "http://www.google.com/maps?daddr=-33.8246813, 151.0788055": [
+   "ERR InvalidURL",
+   [
+    "https://wentworthpointcommunitygroup.com.au/directory/business/launddry/"
+   ],
+   1
+  ],
+  "http://www.google.com/maps?daddr=-33.8246844, 151.0789556": [
+   "ERR InvalidURL",
+   [
+    "https://wentworthpointcommunitygroup.com.au/directory/business/the-smelly-cheesecake-marina-square-shopping-centre-wentworth-point/"
+   ],
+   1
+  ],
+  "http://www.google.com/maps?daddr=-33.824691, 151.078612": [
+   "ERR InvalidURL",
+   [
+    "https://wentworthpointcommunitygroup.com.au/directory/business/fone-galaxy/"
+   ],
+   1
+  ],
+  "http://www.google.com/maps?daddr=-33.8248524, 151.0792349": [
+   "ERR InvalidURL",
+   [
+    "https://wentworthpointcommunitygroup.com.au/directory/business/the-dancing-bear-wentworth-point/"
+   ],
+   1
+  ],
+  "http://www.google.com/maps?daddr=-33.8251373, 151.0789988": [
+   "ERR InvalidURL",
+   [
+    "https://wentworthpointcommunitygroup.com.au/directory/business/leaf-cafe-co-wentworth-point/"
+   ],
+   1
+  ],
+  "http://www.google.com/maps?daddr=-33.8252522, 151.0788292": [
+   "ERR InvalidURL",
+   [
+    "https://wentworthpointcommunitygroup.com.au/directory/business/bosphorus-turkish-street-food/"
+   ],
+   1
+  ],
+  "http://www.google.com/maps?daddr=-33.8259651, 151.0783877": [
+   "ERR InvalidURL",
+   [
+    "https://wentworthpointcommunitygroup.com.au/directory/business/wpsc/"
+   ],
+   1
+  ],
+  "http://www.google.com/maps?daddr=-33.8284781, 151.0834379": [
+   "ERR InvalidURL",
+   [
+    "https://wentworthpointcommunitygroup.com.au/directory/business/bare-witness/"
+   ],
+   1
+  ],
+  "http://www.google.com/maps?daddr=-33.8310909, 151.0743928": [
+   "ERR InvalidURL",
+   [
+    "https://wentworthpointcommunitygroup.com.au/directory/business/pulse/"
+   ],
+   1
+  ],
+  "http://www.google.com/maps?daddr=-33.8336785, 151.0571482": [
+   "ERR InvalidURL",
+   [
+    "https://wentworthpointcommunitygroup.com.au/directory/business/manoosh-bar/"
+   ],
+   1
+  ],
+  "http://www.google.com/maps?daddr=-33.8339397, 151.0562937": [
+   "ERR InvalidURL",
+   [
+    "https://wentworthpointcommunitygroup.com.au/directory/business/jags-restaurant-newington/"
+   ],
+   1
+  ],
+  "http://www.google.com/maps?daddr=-33.834214, 151.0560234": [
+   "ERR InvalidURL",
+   [
+    "https://wentworthpointcommunitygroup.com.au/directory/business/yum-yum-kebabs-newington/"
+   ],
+   1
+  ],
+  "http://www.google.com/maps?daddr=-33.8342678, 151.0560864": [
+   "ERR InvalidURL",
+   [
+    "https://wentworthpointcommunitygroup.com.au/directory/business/fishbowl-newington/"
+   ],
+   1
+  ],
+  "http://www.google.com/maps?daddr=-33.8346018, 151.0570857": [
+   "ERR InvalidURL",
+   [
+    "https://wentworthpointcommunitygroup.com.au/directory/business/santoor-indian-restaurant-newington/"
+   ],
+   1
+  ],
+  "http://www.google.com/maps?daddr=-33.8453822, 151.0712858": [
+   "ERR InvalidURL",
+   [
+    "https://wentworthpointcommunitygroup.com.au/directory/business/burgers-with-bite-sydney-olympic-park/"
+   ],
+   1
+  ],
+  "http://www.google.com/maps?daddr=-33.8462042, 151.0690398": [
+   "ERR InvalidURL",
+   [
+    "https://wentworthpointcommunitygroup.com.au/directory/business/plate-dining/"
+   ],
+   1
+  ],
+  "http://www.google.com/maps?daddr=-33.8466752, 151.0704628": [
+   "ERR InvalidURL",
+   [
+    "https://wentworthpointcommunitygroup.com.au/directory/business/khon-thai/"
+   ],
+   1
+  ],
+  "http://www.google.com/maps?daddr=-33.8467069, 151.0725414": [
+   "ERR InvalidURL",
+   [
+    "https://wentworthpointcommunitygroup.com.au/directory/business/maharajas-indian-cuisine-olympic-park/"
+   ],
+   1
+  ],
+  "http://www.google.com/maps?daddr=-33.8467526, 151.07065": [
+   "ERR InvalidURL",
+   [
+    "https://wentworthpointcommunitygroup.com.au/directory/business/dominos-pizza-sydney-olympic-park/"
+   ],
+   1
+  ],
+  "http://www.google.com/maps?daddr=-33.8469962, 151.0665577": [
+   "ERR InvalidURL",
+   [
+    "https://wentworthpointcommunitygroup.com.au/directory/business/the-locker-room/"
+   ],
+   1
+  ],
+  "http://www.google.com/maps?daddr=-33.8470445, 151.0693628": [
+   "ERR InvalidURL",
+   [
+    "https://wentworthpointcommunitygroup.com.au/directory/business/crispy-chicken-and-kebab/"
+   ],
+   1
+  ],
+  "http://www.google.com/maps?daddr=-33.8473498, 151.0688003": [
+   "ERR InvalidURL",
+   [
+    "https://wentworthpointcommunitygroup.com.au/directory/business/abattoir-blues/"
+   ],
+   1
+  ],
+  "http://www.google.com/maps?daddr=-33.8479752, 151.0673818": [
+   "ERR InvalidURL",
+   [
+    "https://wentworthpointcommunitygroup.com.au/directory/business/subway-sydney-olympic-park/"
+   ],
+   1
+  ],
+  "http://www.google.com/maps?daddr=-33.8512226, 151.078522": [
+   "ERR InvalidURL",
+   [
+    "https://wentworthpointcommunitygroup.com.au/directory/business/lilies-on-the-park/"
+   ],
+   1
+  ],
+  "http://www.google.com/maps?daddr=-33.8698439, 151.2082848": [
+   "ERR InvalidURL",
+   [
+    "https://wentworthpointcommunitygroup.com.au/directory/business/barber-dept/"
+   ],
+   1
+  ],
+  "http://www.subway.com/en-au": [
+   "ERR TimeoutError",
+   [
+    "https://wentworthpointcommunitygroup.com.au/directory/business/subway-sydney-olympic-park/"
+   ],
+   1
+  ],
+  "https://jpn01.safelinks.protection.outlook.com/?url=https%3A%2F%2Frevu.website%2F134377": [
+   400,
+   [
+    "https://wentworthpointcommunitygroup.com.au/directory/business/bosphorus-turkish-street-food/"
+   ],
+   1
+  ],
+  "https://js.stripe.com": [
+   403,
+   [
+    "https://wentworthpointcommunitygroup.com.au/",
+    "https://wentworthpointcommunitygroup.com.au/a-fantastic-day-at-wentworth-point-riverwalk-and-bbq-riverfest-2025/",
+    "https://wentworthpointcommunitygroup.com.au/a-sizzling-success-election-day-bbq-at-wentworth-point-public-school/",
+    "https://wentworthpointcommunitygroup.com.au/about-us/",
+    "https://wentworthpointcommunitygroup.com.au/account/"
+   ],
+   202
+  ],
+  "https://laundryload.com.au/": [
+   "ERR URLError",
+   [
+    "https://wentworthpointcommunitygroup.com.au/directory/business/launddry/",
+    "https://wentworthpointcommunitygroup.com.au/exclusive-member-offer-enjoy-your-first-wash-free-with-launddry/"
+   ],
+   2
+  ],
+  "https://linke.to/WPCGEOIForm": [
+   "ERR TimeoutError",
+   [
+    "https://wentworthpointcommunitygroup.com.au/contact/"
+   ],
+   1
+  ],
+  "https://links.wentworthpointcommunitygroup.com.au/A60t": [
+   "ERR TimeoutError",
+   [
+    "https://wentworthpointcommunitygroup.com.au/event/bollywood-workshop-adults-children/"
+   ],
+   1
+  ],
+  "https://marinasquare.com.au/carols-in-the-park-2026/": [
+   404,
+   [
+    "https://wentworthpointcommunitygroup.com.au/event/christmas-carols-in-the-park/"
+   ],
+   1
+  ],
+  "https://outlook.live.com/owa/?path=/calendar/action/compose&": [
+   417,
+   [
+    "https://wentworthpointcommunitygroup.com.au/event/948/",
+    "https://wentworthpointcommunitygroup.com.au/event/art-workshop-for-adults-and-children/",
+    "https://wentworthpointcommunitygroup.com.au/event/australia-vs-turkiye-live-at-wentworth-point-family-fun-day-big-screen-event/",
+    "https://wentworthpointcommunitygroup.com.au/event/autumn-market/",
+    "https://wentworthpointcommunitygroup.com.au/event/bollywood-workshop-adults-children/"
+   ],
+   33
+  ],
+  "https://outlook.office.com/owa/?path=/calendar/action/compose&": [
+   417,
+   [
+    "https://wentworthpointcommunitygroup.com.au/event/948/",
+    "https://wentworthpointcommunitygroup.com.au/event/art-workshop-for-adults-and-children/",
+    "https://wentworthpointcommunitygroup.com.au/event/australia-vs-turkiye-live-at-wentworth-point-family-fun-day-big-screen-event/",
+    "https://wentworthpointcommunitygroup.com.au/event/autumn-market/",
+    "https://wentworthpointcommunitygroup.com.au/event/bollywood-workshop-adults-children/"
+   ],
+   33
+  ],
+  "https://santoorindian.com.au/": [
+   "ERR URLError",
+   [
+    "https://wentworthpointcommunitygroup.com.au/directory/business/santoor-indian-restaurant-newington/"
+   ],
+   1
+  ],
+  "https://wentworthpointcommunitygroup.com.au/community-partners/YOUR-EOI-FORM-URL": [
+   404,
+   [
+    "https://wentworthpointcommunitygroup.com.au/community-partners/"
+   ],
+   1
+  ],
+  "https://wentworthpointcommunitygroup.com.au/community-partners/metro-global/": [
+   404,
+   [
+    "https://wentworthpointcommunitygroup.com.au/community-partners/"
+   ],
+   1
+  ],
+  "https://wentworthpointcommunitygroup.com.au/community-partners/oracle-services/": [
+   404,
+   [
+    "https://wentworthpointcommunitygroup.com.au/community-partners/"
+   ],
+   1
+  ],
+  "https://wentworthpointcommunitygroup.com.au/community-services/REPLACE_OFFER_ACTIVITY_FORM_URL": [
+   404,
+   [
+    "https://wentworthpointcommunitygroup.com.au/community-services/"
+   ],
+   1
+  ],
+  "https://wentworthpointcommunitygroup.com.au/local-guide/transport-parking/": [
+   404,
+   [
+    "https://wentworthpointcommunitygroup.com.au/local-guide/",
+    "https://wentworthpointcommunitygroup.com.au/local-guide/recreation-outdoors/"
+   ],
+   2
+  ],
+  "https://wentworthpointcommunitygroup.com.au/newsletters/MAY_2026_COVER_URL": [
+   404,
+   [
+    "https://wentworthpointcommunitygroup.com.au/newsletters/"
+   ],
+   1
+  ],
+  "https://wentworthpointcommunitygroup.com.au/newsletters/MAY_2026_PDF_URL": [
+   404,
+   [
+    "https://wentworthpointcommunitygroup.com.au/newsletters/"
+   ],
+   1
+  ],
+  "https://wentworthpointcommunitygroup.com.au/newsletters/NOVEMBER_2025_COVER_URL": [
+   404,
+   [
+    "https://wentworthpointcommunitygroup.com.au/newsletters/"
+   ],
+   1
+  ],
+  "https://wentworthpointcommunitygroup.com.au/newsletters/NOVEMBER_2025_PDF_URL": [
+   404,
+   [
+    "https://wentworthpointcommunitygroup.com.au/newsletters/"
+   ],
+   1
+  ],
+  "https://wentworthpointcommunitygroup.com.au/partner-with-wpcg/": [
+   404,
+   [
+    "https://wentworthpointcommunitygroup.com.au/",
+    "https://wentworthpointcommunitygroup.com.au/community-partners/"
+   ],
+   2
+  ],
+  "https://wentworthpointcommunitygroup.com.au/partners/": [
+   404,
+   [
+    "https://wentworthpointcommunitygroup.com.au/",
+    "https://wentworthpointcommunitygroup.com.au/community-partners/"
+   ],
+   2
+  ],
+  "https://wentworthpointcommunitygroup.com.au/partners/billbergia/": [
+   404,
+   [
+    "https://wentworthpointcommunitygroup.com.au/",
+    "https://wentworthpointcommunitygroup.com.au/community-partners/"
+   ],
+   2
+  ],
+  "https://wentworthpointcommunitygroup.com.au/partners/bosphorus-turkish-food/": [
+   404,
+   [
+    "https://wentworthpointcommunitygroup.com.au/",
+    "https://wentworthpointcommunitygroup.com.au/community-partners/"
+   ],
+   2
+  ],
+  "https://wentworthpointcommunitygroup.com.au/partners/chidiac/": [
+   404,
+   [
+    "https://wentworthpointcommunitygroup.com.au/",
+    "https://wentworthpointcommunitygroup.com.au/community-partners/"
+   ],
+   2
+  ],
+  "https://wentworthpointcommunitygroup.com.au/venues/REPLACE_COMMUNITY_CENTRE_IMAGE_URL": [
+   404,
+   [
+    "https://wentworthpointcommunitygroup.com.au/venues/"
+   ],
+   1
+  ],
+  "https://wentworthpointcommunitygroup.com.au/venues/REPLACE_LIBRARY_IMAGE_URL": [
+   404,
+   [
+    "https://wentworthpointcommunitygroup.com.au/venues/"
+   ],
+   1
+  ],
+  "https://wentworthpointcommunitygroup.com.au/venues/REPLACE_SPORTS_IMAGE_URL": [
+   404,
+   [
+    "https://wentworthpointcommunitygroup.com.au/venues/"
+   ],
+   1
+  ],
+  "https://wentworthpointcommunitygroup.com.au/wp-content/uploads/2025/04/AB5caB8R_g5VkwgewQF7m1NRnTuUcxZpsSWf5faM_DOZfvA8iJots8YMMCMph6Q1URUjMO98uMu9hsAdlzPfAaAWeSx-TbSEMPNt1wvggEFnvfOanMSqO-uE4QDaWCHICnZPbr6_YAMw800-h500-k-no-300x225.jpg": [
+   404,
+   [
+    "https://wentworthpointcommunitygroup.com.au/explore-wentworth-point/"
+   ],
+   1
+  ],
+  "https://wentworthpointcommunitygroup.com.au/wp-content/uploads/2026/08/1000-AM-\u2013-1200-PM-2.png": [
+   "ERR UnicodeEncodeError",
+   [
+    "https://wentworthpointcommunitygroup.com.au/event/community-day-wentworth-point/",
+    "https://wentworthpointcommunitygroup.com.au/events/category/community/"
+   ],
+   2
+  ],
+  "https://www.cityofparramatta.nsw.gov.au": [
+   403,
+   [
+    "https://wentworthpointcommunitygroup.com.au/exciting-community-engagement-at-wentworth-point-and-upcoming-cultural-celebrations-in-parramatta/"
+   ],
+   1
+  ],
+  "https://www.cityofparramatta.nsw.gov.au/community/libraries-and-community-hubs/community-hub-locations-and-opening-hours/wentworth-point-community-centre-and-library/whats-on": [
+   403,
+   [
+    "https://wentworthpointcommunitygroup.com.au/new-term-3-activities-and-community-venue-offers-at-wentworth-point/"
+   ],
+   1
+  ],
+  "https://www.cityofparramatta.nsw.gov.au/community/places-for-hire/half-price-hire": [
+   403,
+   [
+    "https://wentworthpointcommunitygroup.com.au/new-term-3-activities-and-community-venue-offers-at-wentworth-point/"
+   ],
+   1
+  ],
+  "https://www.cityofparramatta.nsw.gov.au/council/lord-mayor-and-councillors/councillors/cr-michael-ng": [
+   403,
+   [
+    "https://wentworthpointcommunitygroup.com.au/enrich360-launches-waste-diversion-trial-week-1-update-is-here/"
+   ],
+   1
+  ],
+  "https://www.cityofparramatta.nsw.gov.au/development/plans-and-strategies/precinct-and-area-planning/precinct-planning/wentworth-point": [
+   403,
+   [
+    "https://wentworthpointcommunitygroup.com.au/starting-my-day-the-wentworth-point-way/"
+   ],
+   1
+  ],
+  "https://www.cityofparramatta.nsw.gov.au/home": [
+   403,
+   [
+    "https://wentworthpointcommunitygroup.com.au/event/948/"
+   ],
+   1
+  ],
+  "https://www.instagram.com/barberdept.au": [
+   429,
+   [
+    "https://wentworthpointcommunitygroup.com.au/directory/business/barber-dept/",
+    "https://wentworthpointcommunitygroup.com.au/partner-offers/barber-dept-5-off-on-first-visit/"
+   ],
+   2
+  ],
+  "https://www.instagram.com/thelittlerainbowmakers/": [
+   429,
+   [
+    "https://wentworthpointcommunitygroup.com.au/directory/business/little-rainbow-makers/"
+   ],
+   1
+  ],
+  "https://www.instagram.com/wentworthpointcg/": [
+   429,
+   [
+    "https://wentworthpointcommunitygroup.com.au/"
+   ],
+   1
+  ],
+  "https://www.instagram.com/wptitanssportsclubinc/": [
+   429,
+   [
+    "https://wentworthpointcommunitygroup.com.au/wp-titans-sports-club-celebrates-historic-first-match-day-in-club-history/"
+   ],
+   1
+  ],
+  "https://x.com/intent/tweet?text=Fone%20Galaxy%20\u2014%20Phone%20Repair%20Wentworth%20Point&": [
+   "ERR UnicodeEncodeError",
+   [
+    "https://wentworthpointcommunitygroup.com.au/directory/business/fone-galaxy/"
+   ],
+   1
+  ],
+  "webcal://wentworthpointcommunitygroup.com.au/event/948/?ical=1": [
+   "ERR URLError",
+   [
+    "https://wentworthpointcommunitygroup.com.au/event/948/"
+   ],
+   1
+  ],
+  "webcal://wentworthpointcommunitygroup.com.au/event/art-workshop-for-adults-and-children/?ical=1": [
+   "ERR URLError",
+   [
+    "https://wentworthpointcommunitygroup.com.au/event/art-workshop-for-adults-and-children/"
+   ],
+   1
+  ],
+  "webcal://wentworthpointcommunitygroup.com.au/event/australia-vs-turkiye-live-at-wentworth-point-family-fun-day-big-screen-event/?ical=1": [
+   "ERR URLError",
+   [
+    "https://wentworthpointcommunitygroup.com.au/event/australia-vs-turkiye-live-at-wentworth-point-family-fun-day-big-screen-event/"
+   ],
+   1
+  ],
+  "webcal://wentworthpointcommunitygroup.com.au/event/autumn-market/?ical=1": [
+   "ERR URLError",
+   [
+    "https://wentworthpointcommunitygroup.com.au/event/autumn-market/"
+   ],
+   1
+  ],
+  "webcal://wentworthpointcommunitygroup.com.au/event/bollywood-workshop-adults-children/?ical=1": [
+   "ERR URLError",
+   [
+    "https://wentworthpointcommunitygroup.com.au/event/bollywood-workshop-adults-children/"
+   ],
+   1
+  ],
+  "webcal://wentworthpointcommunitygroup.com.au/event/christmas-carols-in-the-park/?ical=1": [
+   "ERR URLError",
+   [
+    "https://wentworthpointcommunitygroup.com.au/event/christmas-carols-in-the-park/"
+   ],
+   1
+  ],
+  "webcal://wentworthpointcommunitygroup.com.au/event/christmas-day-church/?ical=1": [
+   "ERR URLError",
+   [
+    "https://wentworthpointcommunitygroup.com.au/event/christmas-day-church/"
+   ],
+   1
+  ],
+  "webcal://wentworthpointcommunitygroup.com.au/event/christmas-donation-drive/?ical=1": [
+   "ERR URLError",
+   [
+    "https://wentworthpointcommunitygroup.com.au/event/christmas-donation-drive/"
+   ],
+   1
+  ],
+  "webcal://wentworthpointcommunitygroup.com.au/event/christmas-stories-and-songs/?ical=1": [
+   "ERR URLError",
+   [
+    "https://wentworthpointcommunitygroup.com.au/event/christmas-stories-and-songs/"
+   ],
+   1
+  ],
+  "webcal://wentworthpointcommunitygroup.com.au/event/community-day-wentworth-point/?ical=1": [
+   "ERR URLError",
+   [
+    "https://wentworthpointcommunitygroup.com.au/event/community-day-wentworth-point/"
+   ],
+   1
+  ],
+  "webcal://wentworthpointcommunitygroup.com.au/event/community-fitness-by-bft/?ical=1": [
+   "ERR URLError",
+   [
+    "https://wentworthpointcommunitygroup.com.au/event/community-fitness-by-bft/"
+   ],
+   1
+  ],
+  "webcal://wentworthpointcommunitygroup.com.au/event/creative-writing-adults-children/?ical=1": [
+   "ERR URLError",
+   [
+    "https://wentworthpointcommunitygroup.com.au/event/creative-writing-adults-children/"
+   ],
+   1
+  ],
+  "webcal://wentworthpointcommunitygroup.com.au/event/dance-workshop-by-simi-26th-june-2025/?ical=1": [
+   "ERR URLError",
+   [
+    "https://wentworthpointcommunitygroup.com.au/event/dance-workshop-by-simi-26th-june-2025/"
+   ],
+   1
+  ],
+  "webcal://wentworthpointcommunitygroup.com.au/event/diwali-festival-eat-drink-night/?ical=1": [
+   "ERR URLError",
+   [
+    "https://wentworthpointcommunitygroup.com.au/event/diwali-festival-eat-drink-night/"
+   ],
+   1
+  ],
+  "webcal://wentworthpointcommunitygroup.com.au/event/diwali-festival/?ical=1": [
+   "ERR URLError",
+   [
+    "https://wentworthpointcommunitygroup.com.au/event/diwali-festival/"
+   ],
+   1
+  ],
+  "webcal://wentworthpointcommunitygroup.com.au/event/easter-egg-hunt/?ical=1": [
+   "ERR URLError",
+   [
+    "https://wentworthpointcommunitygroup.com.au/event/easter-egg-hunt/"
+   ],
+   1
+  ],
+  "webcal://wentworthpointcommunitygroup.com.au/event/election-day-barbecue/?ical=1": [
+   "ERR URLError",
+   [
+    "https://wentworthpointcommunitygroup.com.au/event/election-day-barbecue/"
+   ],
+   1
+  ],
+  "webcal://wentworthpointcommunitygroup.com.au/event/free-hockey-come-and-try-session/?ical=1": [
+   "ERR URLError",
+   [
+    "https://wentworthpointcommunitygroup.com.au/event/free-hockey-come-and-try-session/"
+   ],
+   1
+  ],
+  "webcal://wentworthpointcommunitygroup.com.au/event/ginger-bread-workshop/?ical=1": [
+   "ERR URLError",
+   [
+    "https://wentworthpointcommunitygroup.com.au/event/ginger-bread-workshop/"
+   ],
+   1
+  ],
+  "webcal://wentworthpointcommunitygroup.com.au/event/international-yoga-day-by-vedas-co/?ical=1": [
+   "ERR URLError",
+   [
+    "https://wentworthpointcommunitygroup.com.au/event/international-yoga-day-by-vedas-co/"
+   ],
+   1
+  ],
+  "webcal://wentworthpointcommunitygroup.com.au/event/little-rainbow-makers-art-classes/?ical=1": [
+   "ERR URLError",
+   [
+    "https://wentworthpointcommunitygroup.com.au/event/little-rainbow-makers-art-classes/"
+   ],
+   1
+  ],
+  "webcal://wentworthpointcommunitygroup.com.au/event/member-event/?ical=1": [
+   "ERR URLError",
+   [
+    "https://wentworthpointcommunitygroup.com.au/event/member-event/"
+   ],
+   1
+  ],
+  "webcal://wentworthpointcommunitygroup.com.au/event/moon-festival-2/?ical=1": [
+   "ERR URLError",
+   [
+    "https://wentworthpointcommunitygroup.com.au/event/moon-festival-2/"
+   ],
+   1
+  ],
+  "webcal://wentworthpointcommunitygroup.com.au/event/moon-festival/?ical=1": [
+   "ERR URLError",
+   [
+    "https://wentworthpointcommunitygroup.com.au/event/moon-festival/"
+   ],
+   1
+  ],
+  "webcal://wentworthpointcommunitygroup.com.au/event/mothers-day-breakfast-2026/?ical=1": [
+   "ERR URLError",
+   [
+    "https://wentworthpointcommunitygroup.com.au/event/mothers-day-breakfast-2026/"
+   ],
+   1
+  ],
+  "webcal://wentworthpointcommunitygroup.com.au/event/mothers-day-celebration/?ical=1": [
+   "ERR URLError",
+   [
+    "https://wentworthpointcommunitygroup.com.au/event/mothers-day-celebration/"
+   ],
+   1
+  ],
+  "webcal://wentworthpointcommunitygroup.com.au/event/riverwalk-barbecue-at-wentworth-point/?ical=1": [
+   "ERR URLError",
+   [
+    "https://wentworthpointcommunitygroup.com.au/event/riverwalk-barbecue-at-wentworth-point/"
+   ],
+   1
+  ],
+  "webcal://wentworthpointcommunitygroup.com.au/event/wentworth-point-community-group-membership-drive/?ical=1": [
+   "ERR URLError",
+   [
+    "https://wentworthpointcommunitygroup.com.au/event/wentworth-point-community-group-membership-drive/"
+   ],
+   1
+  ],
+  "webcal://wentworthpointcommunitygroup.com.au/event/wentworth-point-eat-drink-nights/?ical=1": [
+   "ERR URLError",
+   [
+    "https://wentworthpointcommunitygroup.com.au/event/wentworth-point-eat-drink-nights/"
+   ],
+   1
+  ],
+  "webcal://wentworthpointcommunitygroup.com.au/event/winter-markets/?ical=1": [
+   "ERR URLError",
+   [
+    "https://wentworthpointcommunitygroup.com.au/event/winter-markets/"
+   ],
+   1
+  ],
+  "webcal://wentworthpointcommunitygroup.com.au/event/wpps-summer-fair-2026/?ical=1": [
+   "ERR URLError",
+   [
+    "https://wentworthpointcommunitygroup.com.au/event/wpps-summer-fair-2026/"
+   ],
+   1
+  ],
+  "webcal://wentworthpointcommunitygroup.com.au/event/wpsc-launch-day/?ical=1": [
+   "ERR URLError",
+   [
+    "https://wentworthpointcommunitygroup.com.au/event/wpsc-launch-day/"
+   ],
+   1
+  ],
+  "webcal://wentworthpointcommunitygroup.com.au/event/wwp-winter-markets/?ical=1": [
+   "ERR URLError",
+   [
+    "https://wentworthpointcommunitygroup.com.au/event/wwp-winter-markets/"
+   ],
+   1
+  ]
+ }
+}

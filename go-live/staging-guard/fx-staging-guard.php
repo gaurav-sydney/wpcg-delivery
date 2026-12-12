@@ -1,0 +1,90 @@
+<?php
+/**
+ * Plugin Name: FX Staging Guard — WPCG
+ * Description: Staging only. Keeps a copy of live WPCG from reaching anything real: no email leaves the site,
+ *              no server-side calls to payment, mailing-list, automation or social services, and the SendFox
+ *              newsletter forms in page content are switched off. Does nothing unless the site address is staging.
+ * Version: 1.0.0
+ *
+ * Source: wpcg-delivery go-live/staging-guard (12 Dec 2026). Install as wp-content/mu-plugins/fx-staging-guard.php.
+ */
+
+defined('ABSPATH') || exit;
+
+const FX_STAGING_GUARD_HOSTS = array('darkorchid-swallow-433462.hostingersite.com');
+
+/**
+ * True only on staging; on any other site (live included) the guard is inert. Checks the install folder as well as
+ * the site address, so it also holds while a fresh copy of live's database still carries live's address.
+ */
+function fx_staging_guard_active()
+{
+    $host = wp_parse_url(get_option('home'), PHP_URL_HOST);
+    foreach (FX_STAGING_GUARD_HOSTS as $staging) {
+        if ($host === $staging || strpos(ABSPATH, '/domains/' . $staging . '/') !== false) {
+            return true;
+        }
+    }
+    return false;
+}
+
+if (!fx_staging_guard_active()) {
+    return;
+}
+
+/** Hosts the site must never call from staging. Matched against the request host and its parent domains. */
+function fx_staging_guard_blocked_host($host)
+{
+    $blocked = array(
+        'stripe.com', 'paypal.com', 'squareup.com',          // payments
+        'sendfox.com', 'brevo.com', 'sendinblue.com', 'mailchimp.com', 'list-manage.com', // mailing lists and email
+        'n8nitro.com', 'n8n.cloud', 'windmill.dev', 'activepieces.com', 'zapier.com', 'make.com', // automations
+        'robinreach.com', 'facebook.com', 'instagram.com', 'slack.com', // social and chat
+        'google-analytics.com', 'analytics.google.com', 'googletagmanager.com', // analytics
+    );
+    $host = strtolower((string) $host);
+    foreach ($blocked as $domain) {
+        if ($host === $domain || substr($host, -strlen('.' . $domain)) === '.' . $domain) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// 1. No email leaves staging. wp_mail() reports success so forms behave as normal; a short log line is kept.
+add_filter('pre_wp_mail', static function ($return, $atts) {
+    $to = is_array($atts['to']) ? implode(',', $atts['to']) : (string) $atts['to'];
+    $line = gmdate('c') . ' blocked mail to ' . preg_replace('/[^@,]+@/', '***@', $to) . ' subject="' . substr((string) $atts['subject'], 0, 120) . "\"\n";
+    @file_put_contents(WP_CONTENT_DIR . '/fx-staging-guard-mail.log', $line, FILE_APPEND | LOCK_EX);
+    return true;
+}, 1, 2);
+
+// 2. No server-side calls to payment, mailing-list, automation, social or analytics services.
+add_filter('pre_http_request', static function ($pre, $args, $url) {
+    if (fx_staging_guard_blocked_host(wp_parse_url($url, PHP_URL_HOST))) {
+        return new WP_Error('fx_staging_guard', 'Blocked on staging: ' . wp_parse_url($url, PHP_URL_HOST));
+    }
+    return $pre;
+}, 1, 3);
+
+// 3. SendFox forms in content post straight from the visitor's browser to the real list: switch them off.
+$fx_staging_guard_sendfox = static function ($html) {
+    if (!is_string($html) || strpos($html, 'sendfox.com/form/') === false) {
+        return $html;
+    }
+    $html = preg_replace('#https?://sendfox\.com/form/[A-Za-z0-9/]+#', '#sendfox-off-on-staging', $html);
+    return str_replace('class="sendfox-form"', 'class="sendfox-form" onsubmit="alert(\'Newsletter sign-up is switched off on staging.\');return false;"', $html);
+};
+add_filter('the_content', $fx_staging_guard_sendfox, 999);
+add_filter('render_block', $fx_staging_guard_sendfox, 999);
+add_filter('widget_block_content', $fx_staging_guard_sendfox, 999);
+
+// 4. Keep search engines out.
+add_filter('pre_option_blog_public', static function () {
+    return '0';
+});
+
+// 5. Say so in the admin bar, so nobody mistakes staging for live.
+add_action('admin_bar_menu', static function ($bar) {
+    $bar->add_node(array('id' => 'fx-staging-guard', 'title' => 'STAGING (mail and outside services off)'));
+}, 1);

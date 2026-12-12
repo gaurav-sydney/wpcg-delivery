@@ -1,0 +1,194 @@
+[
+  {
+    "id": "g0",
+    "name": "ground truth read",
+    "pass": {
+      "id": 2200,
+      "date": "2026-11-28T20:01:28",
+      "title": {
+        "rendered": "Fone Galaxy — Phone Repair Wentworth Point"
+      }
+    },
+    "detail": "events since 1 Nov: WPPS Summer Fair 2026 (2026-11-27); Christmas Carols in the Park (2026-12-05) | newest listing: Fone Galaxy — Phone Repair Wentworth Point"
+  },
+  {
+    "id": "desktop.0",
+    "name": "home loads logged out with the site title",
+    "pass": true,
+    "detail": "title=\"Wentworth Point Community Group - Wentworth Point Community Group\" logged-in=false"
+  },
+  {
+    "id": "desktop.1",
+    "name": "events question -> event cards incl. the newest events, no model",
+    "pass": true,
+    "detail": "cards=3 [Past event | Past event | Past event] newest found=Christmas Carols in the Park, WPPS Summer Fair 2026 | No upcoming events are listed on the website yet. Check the events calendar for new ones. The most recent events were: Sat, 5 Dec 2026, 4:30"
+  },
+  {
+    "id": "desktop.2",
+    "name": "listing question -> the newest listing (Fone Galaxy), as a card or a linked answer",
+    "pass": true,
+    "detail": "cards=[] | Fone Galaxy — Phone Repair Wentworth Point (Shopping & Retail, Wentworth Point). More on the website: Fone Galaxy — Phone Repair Wentworth P"
+  },
+  {
+    "id": "desktop.3",
+    "name": "directory question -> listing cards",
+    "pass": true,
+    "detail": "listing_card,listing_card,listing_card,listing_card | 17 matches in the WPCG local directory: Abattoir Blues (Newington, Sydney Olympic Park, Wentworth Point) Bare Witness (N"
+  },
+  {
+    "id": "desktop.4",
+    "name": "no JavaScript errors",
+    "pass": true,
+    "detail": "none"
+  },
+  {
+    "id": "desktop.5",
+    "name": "the assistant sent no write request to the site",
+    "pass": true,
+    "detail": "none"
+  },
+  {
+    "id": "phone.0",
+    "name": "home loads logged out with the site title",
+    "pass": true,
+    "detail": "title=\"Wentworth Point Community Group - Wentworth Point Community Group\" logged-in=false"
+  },
+  {
+    "id": "phone.1",
+    "name": "events question -> event cards incl. the newest events, no model",
+    "pass": true,
+    "detail": "cards=3 [Past event | Past event | Past event] newest found=Christmas Carols in the Park, WPPS Summer Fair 2026 | No upcoming events are listed on the website yet. Check the events calendar for new ones. The most recent events were: Sat, 5 Dec 2026, 4:30"
+  },
+  {
+    "id": "phone.2",
+    "name": "listing question -> the newest listing (Fone Galaxy), as a card or a linked answer",
+    "pass": true,
+    "detail": "cards=[] | Fone Galaxy — Phone Repair Wentworth Point (Shopping & Retail, Wentworth Point). More on the website: Fone Galaxy — Phone Repair Wentworth P"
+  },
+  {
+    "id": "phone.3",
+    "name": "directory question -> listing cards",
+    "pass": true,
+    "detail": "listing_card,listing_card,listing_card,listing_card | 17 matches in the WPCG local directory: Abattoir Blues (Newington, Sydney Olympic Park, Wentworth Point) Bare Witness (N"
+  },
+  {
+    "id": "phone.4",
+    "name": "no JavaScript errors",
+    "pass": true,
+    "detail": "none"
+  },
+  {
+    "id": "phone.5",
+    "name": "the assistant sent no write request to the site",
+    "pass": true,
+    "detail": "none"
+  },
+  {
+    "id": "w wp/v2/posts",
+    "name": "logged-out write refused",
+    "pass": true,
+    "detail": "401 rest_cannot_create Sorry, you are not allowed to create posts as this user."
+  },
+  {
+    "id": "w wp/v2/at_biz_dir",
+    "name": "logged-out write refused",
+    "pass": true,
+    "detail": "401 rest_cannot_create Sorry, you are not allowed to create posts as this user."
+  },
+  {
+    "id": "w tribe/events/v1/events",
+    "name": "logged-out write refused",
+    "pass": true,
+    "detail": "401 rest_forbidden Sorry, you are not allowed to do that."
+  },
+  {
+    "id": "w fx/v1/listing/update",
+    "name": "logged-out write refused",
+    "pass": true,
+    "detail": "401 rest_forbidden Sorry, you are not allowed to do that."
+  },
+  {
+    "id": "w fx/v1/event/create",
+    "name": "logged-out write refused",
+    "pass": true,
+    "detail": "401 rest_forbidden Sorry, you are not allowed to do that."
+  },
+  {
+    "id": "w wpcg-muse/v1/drafts",
+    "name": "logged-out write refused",
+    "pass": true,
+    "detail": "401 wpcg_muse_no_key An API key is required. Send it as Authorization: Bearer <key> or X-WPCG-Key: <key>."
+  },
+  {
+    "id": "w agentify/v1/write/subscribe_newsletter",
+    "name": "logged-out write refused",
+    "pass": true,
+    "detail": "403  "
+  },
+  {
+    "id": "w fx-agentic-wpcg/v1/lead",
+    "name": "logged-out write refused",
+    "pass": true,
+    "detail": "400  Please agree to send your details first."
+  },
+  {
+    "id": "w fx-agentic-wpcg/v1/subscribe",
+    "name": "logged-out write refused",
+    "pass": true,
+    "detail": "400  Please confirm you want the newsletter."
+  },
+  {
+    "id": "w.count",
+    "name": "published post count unchanged",
+    "pass": true,
+    "detail": "48 -> 48"
+  },
+  {
+    "id": "php /",
+    "name": "page has no PHP error text",
+    "pass": true,
+    "detail": "200"
+  },
+  {
+    "id": "php /events/",
+    "name": "page has no PHP error text",
+    "pass": true,
+    "detail": "200"
+  },
+  {
+    "id": "php /all-listings/",
+    "name": "page has no PHP error text",
+    "pass": true,
+    "detail": "200"
+  },
+  {
+    "id": "php /community-news/",
+    "name": "page has no PHP error text",
+    "pass": true,
+    "detail": "200"
+  },
+  {
+    "id": "php /directory/business/fone-galaxy/",
+    "name": "page has no PHP error text",
+    "pass": true,
+    "detail": "200"
+  },
+  {
+    "id": "php /member-portal/",
+    "name": "page has no PHP error text",
+    "pass": true,
+    "detail": "200"
+  },
+  {
+    "id": "muse.ping",
+    "name": "Muse API ping answers",
+    "pass": true,
+    "detail": "200 {\"active\":true,\"plugin\":\"wpcg-muse-api\",\"version\":\"1.0.0\"}"
+  },
+  {
+    "id": "muse.health",
+    "name": "Muse health answers and refuses without the key",
+    "pass": true,
+    "detail": "401 wpcg_muse_no_key"
+  }
+]

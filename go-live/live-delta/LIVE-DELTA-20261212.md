@@ -103,3 +103,138 @@ staging-only content** that is wanted.
    lost.
 6. **Flows:** the n8n listing workflows (`capabilities/directory/business-listing/integrations/n8n/*`), Muse and
    RobinReach already target live, so no change is needed. Pause them during any cut-over window.
+
+---
+
+# Go-ahead run: 12 Dec 2026 (Gaurav: "Go-ahead for WPCG, in this order")
+
+Decisions taken on the way (Gaurav, 12 Dec): install fx-wrapper, the P1 bundle and `fx_agent_role` as well ("install all
+three"); the assistant's email-only forms stay on and go to WPCG's inbox; live mode is `retrieval` (no model calls).
+No WPCG inbox is recorded anywhere, so "WPCG's inbox" = live's `admin_email` (the address WordPress already mails).
+
+## Step 1: live changes (done)
+
+**Backup first** (03:29 UTC, before any change), kept in two places with checksums verified:
+
+- Hostinger: `~/backups/wpcg-live-20261212T032934Z/` (`db.sql.gz` 201 tables + 4 views, `wp-content.tar.gz` 38,870
+  files, `wp-config.php`, `.htaccess`, `SHA256SUMS`)
+- VPS: `~/backups/wpcg-live-20261212T032934Z/` (same files)
+- Note: `wp db export` fails silently on this host; the dump is `mysqldump` with a temporary defaults file.
+
+**What changed on live**
+
+| Change | Detail |
+|---|---|
+| `agentify` 0.1.1 | Built for live from `capabilities/agentic-web/community-assistant/assistant.yaml` by the factory's `build_assistant.py --env live` (kit astroblog@a65eb17, origin = live). Includes two runtime fixes staging's older build lacks |
+| `fx-agentic-wpcg` 0.3.3 | From `capabilities/agentic-web/community-assistant/plugin/` (identical to staging's copy) |
+| mu-plugins `fx-wrapper` + loader, `agentic-wpcg/` | From `go-live/assistant-extras/` (copied from staging into the repo first) |
+| Role `fx_agent_role` "FX Agent" | 12 caps from `go-live/assistant-extras/fx_agent_role.json`; no user has it |
+| Options | `fx_agentic_wpcg_mode=retrieval`; `fx_agentic_wpcg_lead_to` and `agentify_recipient` = live `admin_email` |
+| Index | `wp fx-agentic index build` from WP-CLI: 143 pages, 34 events, 30 listings. agentify index built on activation |
+| Site title | `blogname` = "Wentworth Point Community Group" (was empty) |
+| Trash | 12 "Bennelong Cove:" drafts: 2218–2227, 2229, 2230 |
+| Cache | LiteSpeed purged |
+
+Not touched: Orange Painting (Kellyville pin is right: service area), all other content, Muse, RobinReach, ProfilePress.
+
+**Undo**
+
+- Everything: restore `db.sql.gz` with `mysql` into the live DB and untar `wp-content.tar.gz` over `wp-content/`.
+  This also drops anything Muse or the flows wrote after 03:29 UTC, so prefer the targeted undo.
+- Targeted (in the live folder):
+  `wp plugin deactivate agentify fx-agentic-wpcg && wp plugin delete agentify fx-agentic-wpcg`;
+  `rm -r wp-content/mu-plugins/{fx-wrapper.php,fx-wrapper,agentic-wpcg} wp-content/uploads/fx-agentic-wpcg`;
+  `wp role delete fx_agent_role`;
+  `wp option delete fx_agentic_wpcg_mode fx_agentic_wpcg_lead_to agentify_recipient agentify_index fx_agentic_wpcg_last_build fx_agentic_wpcg_page_cache`;
+  `wp post untrash 2218 2219 2220 2221 2222 2223 2224 2225 2226 2227 2229 2230` (they come back as drafts).
+
+**Watch:** the nightly full index rebuild runs through WP-Cron from a web request. The first web-triggered build died
+(the host stops long web requests; a full build takes 130–190 s), and only the WP-CLI build succeeded. Incremental
+rebuilds on each save are smaller and should be fine. Suggested fix: a Hostinger cron job, daily,
+`cd ~/domains/wentworthpointcommunitygroup.com.au/public_html && wp fx-agentic index build`.
+
+## Step 2: unprofessional things on live (listed, NOT changed)
+
+Most important first. "Suggested fix" is a proposal only.
+
+| # | What | Where | Suggested fix |
+|---|---|---|---|
+| 1 | Mobile menu **Home** link returns **404** | `mobile` menu → `/?page_id=95` (old Home, set to draft 28 Nov) | Point it at `/` (front page is Home v2, 1699) |
+| 2 | Old starter-template pages are public, with **made-up testimonials and awards** ("Alexandra T. Customer Title", "Award for Best Local G…") | `/reviews/` (101), `/pricing/` (102); also `/our-mission/` (99), `/services/` (100), `/faq/` (98) from the March 2025 starter import, header "Explore the **Wentworthpoint** Community Group" | Unpublish Reviews and Pricing now; rewrite or unpublish Our Mission, Services, FAQ (FAQ is in the mobile menu) |
+| 3 | **Placeholder URLs** in page buttons and images (404) | `/community-partners/`: `YOUR-EOI-FORM-URL`; `/community-services/`: `REPLACE_OFFER_ACTIVITY_FORM_URL`; `/venues/`: `REPLACE_COMMUNITY_CENTRE_IMAGE_URL`, `REPLACE_LIBRARY_IMAGE_URL`, `REPLACE_SPORTS_IMAGE_URL`; `/newsletters/`: `MAY_2026_COVER_URL`, `MAY_2026_PDF_URL`, `NOVEMBER_2025_COVER_URL`, `NOVEMBER_2025_PDF_URL` | Fill in the real form/image/PDF links or remove the blocks |
+| 4 | **Partner links on the home page go nowhere** (404) | Home and `/community-partners/`: `/partners/`, `/partners/billbergia/`, `/partners/bosphorus-turkish-food/`, `/partners/chidiac/`, `/partner-with-wpcg/`, `/community-partners/metro-global/`, `/community-partners/oracle-services/` | Point at the real partner pages (e.g. `/community-partners/marion-group/` pattern) or the partner offers |
+| 5 | Jobs and volunteering pages say they're **not real yet**, and appear on the home page and in News | `local-jobs` (2209): "Sample listings to show how the board works — these aren't live"; `volunteering` (2210): "Under testing", "Test a new form or process"; both by "WPCG Assistant" (Muse), no image | Hold as drafts (menu items too) until real, or remove the test wording |
+| 6 | A published **empty placeholder event** | "Member Event" (1441, 29 Apr 2026, no text, no venue) | Trash or make private |
+| 7 | Page with **no title** | `/family-education/` (1676) | Title it "Family & Education in Wentworth Point" |
+| 8 | Site **tagline empty**; browser title reads "Wentworth Point Community Group - Wentworth Point Community Group" on home | Settings > General; AIOSEO home title | Add a tagline; set the AIOSEO home title to just the name (or name – tagline) |
+| 9 | Broken internal and external links | `/local-guide/` and `/local-guide/recreation-outdoors/` → `/local-guide/transport-parking/` (404); Carols event → `marinasquare.com.au/carols-in-the-park-2026/` (404); `/explore-wentworth-point/` broken image; LaundDry → `laundryload.com.au` and Santoor → `santoorindian.com.au` (sites down); Bosphorus website is an Outlook "safelinks" URL; LaundDry classified's website field holds a sentence ("Sign up using this link…") | Fix or remove each link (full list: `evidence/live/linkcheck.json`) |
+| 10 | Directory listings with gaps | 18 listings have no image (mostly the April 2026 restaurant import), 18 have no description; Fone Galaxy (2200) has no phone, website or address; WPSC (918) no phone; "LaundDry - First Wash FREE !!" (1512) is an offer used as a listing title | Add images/descriptions or unpublish thin ones; complete Fone Galaxy; retitle LaundDry |
+| 11 | Event titles and slugs | "Easter Egg hunt - TBC" (756, past); slug `/event/948/` for the Lord Mayor event; emoji in 8 post/event URLs (they work, but look odd when shared) | Retitle; give 948 a slug; leave emoji URLs (changing them breaks shared links) |
+| 12 | Duplicate organisers and venues | Organisers "Cambridge Markets" ×2, "Little Rainbow Makers" ×2; venues "Wentworth Point Town Centre" ×2 | Merge into one each |
+| 13 | Accessibility and search basics | 240 of 302 images have no alt text; 189 of 205 public items have no SEO description | Fix gradually, starting with the home page and menus |
+| 14 | Drafts on the same topic as the trashed Bennelong drafts | 4 "density" drafts (2237, 2238, 2251, 2253), not public | Trash if WPCG stays out of advocacy |
+| 15 | Assistant polish | Any question with "phone" goes to the contact answer ("phone repair" finds no shop) (`site-answer.js` contact rule); "View listing" and "Website" run together in cards; a listing with no image shows a broken-image icon | Fix in fx-agentic-wpcg (repo), then redeploy |
+
+## Step 3: live checks (done, 31/31)
+
+`capabilities/agentic-web/community-assistant/acceptance/acceptance-readonly.cjs`, logged out, desktop 1366×900 and
+phone 390×844. Results in `evidence/live/`.
+
+- The assistant answers "What events are on?" with event cards. It says no upcoming events are listed and shows the
+  newest ones (Christmas Carols 5 Dec, WPPS Summer Fair 27 Nov, both past). "mobile repair" finds the newest listing
+  (Fone Galaxy), and a restaurant question gives listing cards. No model calls, no JavaScript errors.
+- **It can't write:** the chat sent no write request to the site. Logged-out writes to WP posts, listings, TEC events,
+  `fx/v1` and Muse drafts are refused (401). agentify write (403), lead and subscribe without consent (400). The
+  published post count is unchanged (48).
+- No PHP error text on 6 key pages; no PHP error logs anywhere in the site folder.
+- Muse: `/wpcg-muse/v1/ping` 200 (`active: true`); `/health` refuses without the key (401).
+
+## Step 4: live → staging sync (done)
+
+At about 04:05 UTC.
+
+1. **Staging guard first:** `go-live/staging-guard/fx-staging-guard.php` → staging `mu-plugins/`. It is active only on
+   the staging host or staging folder and inert anywhere else. It does four things:
+   - blocks all outgoing mail (logged to `wp-content/fx-staging-guard-mail.log`, addresses masked);
+   - blocks server calls to Stripe, PayPal, Square, SendFox, Brevo, Mailchimp, n8n (n8nitro), Windmill, Activepieces,
+     Zapier, Make, RobinReach, Facebook, Instagram, Slack and Google Analytics;
+   - switches off the SendFox forms in page content;
+   - forces `blog_public=0`.
+2. Saved staging-only options (226: LiteSpeed, Hostinger, Kadence licence status, assistant mode and test inbox) to
+   `~/backups/wpcg-staging-keep-20261212T040352Z/options.ser` (mode 600).
+3. **Database:** `mysqldump` of live piped into the staging DB (view DEFINERs stripped). Posts 1310, users 8, tables 205
+   match.
+4. **Address:** `wp search-replace` of `//wentworthpointcommunitygroup.com.au`, `\/\/…` and `%2F%2F…` to the staging
+   address (635 + 106 + 44 changes, GUIDs skipped). Matching on `//` leaves `links.wentworthpointcommunitygroup.com.au`
+   alone, so **the two broken `links.` links are fixed** (0 `links.darkorchid` left). Emails keep the live domain, and
+   the guard blocks mail anyway.
+5. **Media:** `rsync --delete` of `uploads/` (112 files in, 11 staging-only files out; file lists now identical).
+   **Code parity:** `wpcg-muse-api` and `profilepress-pro` 4.18.0 copied from live (the DB expects them).
+6. **Staging settings:**
+   - Restored the 226 options and set `blog_public=0` in the DB.
+   - **Muse:** staging got its own random key, so live's key does nothing on staging.
+   - **ProfilePress Stripe:** disabled and set to test mode; live secret, publishable, webhook secret, endpoint id and
+     user id cleared. Staging can't charge cards or register webhooks.
+   - Deactivated `google-analytics-for-wordpress` and `integration-google-drive`; re-activated `hostinger`.
+   - Rebuilt both assistant indexes (143 pages, staging addresses only) and purged the cache.
+7. **n8n, Windmill, RobinReach:** live's database holds no URLs for them; they only call live. Muse calls live. Nothing
+   on staging calls them, and the guard blocks those hosts anyway.
+
+Proven on staging: a `wp_mail` test was blocked and logged; calls to `api.stripe.com` and `fractedge.apps.n8nitro.com`
+were blocked; wordpress.org is still allowed. All 210 sitemap pages have no SendFox forms, no links to live and no
+`links.darkorchid` URLs.
+
+## Step 5: staging checks (done, 31/31)
+
+Same acceptance on staging (`evidence/staging/`): 31/31. Content parity with live is 616/616 rows identical (address
+normalised). No PHP error logs.
+
+Staging differs from live only in:
+- the address;
+- the guard;
+- the Muse key;
+- ProfilePress Stripe (off);
+- the analytics and Google Drive plugins (off);
+- `hostinger` (on);
+- assistant mode `experimental` and test inbox;
+- and the 226 restored staging options.

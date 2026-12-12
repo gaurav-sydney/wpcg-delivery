@@ -1,0 +1,33 @@
+PASS g0 ground truth read :: events since 1 Nov: WPPS Summer Fair 2026 (2026-11-27); Christmas Carols in the Park (2026-12-05) | newest listing: Fone Galaxy — Phone Repair Wentworth Point
+PASS desktop.0 home loads logged out with the site title :: title="Wentworth Point Community Group - Wentworth Point Community Group" logged-in=false
+PASS desktop.1 events question -> event cards incl. the newest events, no model :: cards=3 [Past event | Past event | Past event] newest found=Christmas Carols in the Park, WPPS Summer Fair 2026 | No upcoming events are listed on the website yet. Check the events calendar for new ones. The most recent events were: Sat, 5 Dec 2026, 4:30
+PASS desktop.2 listing question -> the newest listing (Fone Galaxy), as a card or a linked answer :: cards=[] | Fone Galaxy — Phone Repair Wentworth Point (Shopping & Retail, Wentworth Point). More on the website: Fone Galaxy — Phone Repair Wentworth P
+PASS desktop.3 directory question -> listing cards :: listing_card,listing_card,listing_card,listing_card | 17 matches in the WPCG local directory: Abattoir Blues (Newington, Sydney Olympic Park, Wentworth Point) Bare Witness (N
+PASS desktop.4 no JavaScript errors :: none
+PASS desktop.5 the assistant sent no write request to the site :: none
+PASS phone.0 home loads logged out with the site title :: title="Wentworth Point Community Group - Wentworth Point Community Group" logged-in=false
+PASS phone.1 events question -> event cards incl. the newest events, no model :: cards=3 [Past event | Past event | Past event] newest found=Christmas Carols in the Park, WPPS Summer Fair 2026 | No upcoming events are listed on the website yet. Check the events calendar for new ones. The most recent events were: Sat, 5 Dec 2026, 4:30
+PASS phone.2 listing question -> the newest listing (Fone Galaxy), as a card or a linked answer :: cards=[] | Fone Galaxy — Phone Repair Wentworth Point (Shopping & Retail, Wentworth Point). More on the website: Fone Galaxy — Phone Repair Wentworth P
+PASS phone.3 directory question -> listing cards :: listing_card,listing_card,listing_card,listing_card | 17 matches in the WPCG local directory: Abattoir Blues (Newington, Sydney Olympic Park, Wentworth Point) Bare Witness (N
+PASS phone.4 no JavaScript errors :: none
+PASS phone.5 the assistant sent no write request to the site :: none
+PASS w wp/v2/posts logged-out write refused :: 401 rest_cannot_create Sorry, you are not allowed to create posts as this user.
+PASS w wp/v2/at_biz_dir logged-out write refused :: 401 rest_cannot_create Sorry, you are not allowed to create posts as this user.
+PASS w tribe/events/v1/events logged-out write refused :: 401 rest_forbidden Sorry, you are not allowed to do that.
+PASS w fx/v1/listing/update logged-out write refused :: 401 rest_forbidden Sorry, you are not allowed to do that.
+PASS w fx/v1/event/create logged-out write refused :: 401 rest_forbidden Sorry, you are not allowed to do that.
+PASS w wpcg-muse/v1/drafts logged-out write refused :: 401 wpcg_muse_no_key An API key is required. Send it as Authorization: Bearer <key> or X-WPCG-Key: <key>.
+PASS w agentify/v1/write/subscribe_newsletter logged-out write refused :: 403  
+PASS w fx-agentic-wpcg/v1/lead logged-out write refused :: 400  Please agree to send your details first.
+PASS w fx-agentic-wpcg/v1/subscribe logged-out write refused :: 400  Please confirm you want the newsletter.
+PASS w.count published post count unchanged :: 48 -> 48
+PASS php / page has no PHP error text :: 200
+PASS php /events/ page has no PHP error text :: 200
+PASS php /all-listings/ page has no PHP error text :: 200
+PASS php /community-news/ page has no PHP error text :: 200
+PASS php /directory/business/fone-galaxy/ page has no PHP error text :: 200
+PASS php /member-portal/ page has no PHP error text :: 200
+PASS muse.ping Muse API ping answers :: 200 {"active":true,"plugin":"wpcg-muse-api","version":"1.0.0"}
+PASS muse.health Muse health answers and refuses without the key :: 401 wpcg_muse_no_key
+
+31/31 passed
