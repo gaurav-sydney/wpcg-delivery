@@ -7,7 +7,7 @@ Community Group". This PRD: FE-211.
 Status: **retrospective draft, 13 Dec 2026.** Written backwards from what runs on live and staging, the repo, Linear,
 the delivery mail and Drive, and past sessions. It records what exists, who asked for it and why, so the work can be
 picked up months later, or the site rebuilt from scratch, without anyone's memory. From here on it is updated forward:
-every change adds a row to [FEATURES.md](FEATURES.md) and a line to the change log below before it is built.
+every change gets a `CH-YYYYMMDD-nn` entry in the change ledger (§8), and a new feature a row in [FEATURES.md](FEATURES.md), before it is built.
 
 ## How to read this set
 
@@ -55,34 +55,39 @@ read-only assistant answers from the site itself, and other agent sites can quer
 Features do not come from one conversation. Every feature row in FEATURES.md records **who asked**, **in which role**,
 **when**, **where it is written down**, and **what kind of change** it is.
 
+This set uses the **shared request provenance model** agreed with the WPSC specs (canonical copy:
+`specs/PROVENANCE-MODEL.md` in `wpsc-delivery`). Two levels: a feature `F-n` that never changes ID, and changes
+`CH-YYYYMMDD-nn` that add to or alter it (§8).
+
 ### 3.1 Requested by
 
 | Code | Who | Notes |
 |---|---|---|
 | `OWNER` | Gaurav as FRACTEDGE delivery owner | Platform, delivery method, architecture, agents, tooling |
-| `CLIENT` | WPCG, with the person's role | The committee (by minutes or agenda), the President, a committee member. **Gaurav is also WPCG President**, so each of his requests is tagged with the hat he wore: `CLIENT (President)` when asked for the group, `OWNER` when asked for the delivery |
-| `STAKEHOLDER` | Someone outside the committee, with organisation and role | Sponsors and partners, listed businesses, City of Parramatta, guest authors, WPSC (sister club) |
-| `CLAUDE` | Proposed by Claude and accepted by Gaurav | The acceptance is the source, not the proposal |
-| `DEFECT` | Found in testing, by an audit or by a user | Names who found it |
-| `FACTORY` | Driven by the FRACTEDGE factory or platform | A factory request (FE issue) changes the delivery |
+| `CLIENT:<person or body, role>` | WPCG: the committee (by minutes or agenda), the President, a committee member | **Gaurav is also WPCG President**, so each of his requests records the hat: `CLIENT:<Gaurav, President>` when asked for the group, `OWNER` when asked for the delivery |
+| `STAKEHOLDER:<organisation, role>` | Someone outside the committee | Sponsors, listed businesses, City of Parramatta, guest authors, WPSC (sister club) |
+| `CLAUDE` | Proposed by Claude | Built only after an owner yes; the yes is the `decided_by` |
+| `DEFECT:<who found it>` | Found in testing, an audit or by a user | Earns a permanent check |
+| `FACTORY` | A FRACTEDGE platform or runbook rule | |
+| `UNTRACED` | Gap: the feature exists, no request record was found | Listed at the end of FEATURES.md |
 
-### 3.2 Category
+### 3.2 Category (one per change)
 
-| Category | Meaning | Example |
-|---|---|---|
-| `canonical-structure` | The site's structure: content types, IA, templates, roles, integrations, the way a thing is modelled | Partner offers as their own content type |
-| `data-population` | Real records entered into the structure | Metro Global and Oracle offers; the April 2026 restaurant import |
-| `client-feature-request` | A new capability WPCG asked for | Tiered sponsorship and paid listings |
-| `owner-idea` | A new capability Gaurav proposed as delivery owner | The read-only site assistant; Muse content API |
-| `refactor` | Same observable behaviour, new structure | Hard-coded partner cards moved to wpDataTables |
-| `refinement` | A change to an existing feature's rules or look | Service-area businesses keep their address private |
-| `defect-fix` | Something broken is fixed | Broken BFT booking link; 404 partner links |
-| `ops-content-update` | Routine content change, not a feature | A community post from a sponsor's email |
+| Code | Category | Test | Example |
+|---|---|---|---|
+| `STRUCT` | Canonical structure | Changes the skeleton: pages, templates, menus, content types, roles, integrations | Partner offers as their own content type |
+| `DATA` | Data population | Fills or corrects facts or content in an existing structure | Metro Global and Oracle offers; a sponsor's community post |
+| `CFR` | Client feature request | A new capability WPCG or a stakeholder asked for | Paid and community listing tiers |
+| `OFR` | Owner feature request | A new capability Gaurav proposed as owner | Read-only site assistant |
+| `REFINE` | Refactor or refinement | Changes how an existing feature looks, works or is built; names the feature | Hard-coded partner cards moved to tables |
+| `DEFECT` | Defect fix | Restores intended behaviour | Broken class booking link |
+| `SEC` | Security and privacy | Hardening, data minimisation, access | Staging guard |
+| `OPS` | Release and operations | Hosting, staging, backups, runbooks, tooling; no visitor-facing change alone | Live-to-staging sync |
 
-### 3.3 Status values
+### 3.3 State
 
-`live`, `staging` (built, not on live), `repo` (designed or built in the repo, never run on a site), `backlog`
-(planned, nothing built), `hidden` (built, unpublished on purpose), `dropped`.
+`proposed`, `approved`, `built` (branch or repo), `staging`, `live`, `held` (built, unpublished on purpose),
+`dropped`, each with its date. FEATURES.md shows the current state per feature in plain words.
 
 ### 3.4 The rule from here on
 
@@ -109,15 +114,15 @@ Dates are Sydney time. Each increment links to its features in FEATURES.md.
 
 | # | When | Increment | Main features | Asked by |
 |---|---|---|---|---|
-| R0 | 2024 to Mar 2025 | Group formed after a City of Parramatta call for expressions of interest; first WordPress site from a Kadence starter template; news and events | F-01, F-02, F-07, F-10, F-50 | CLIENT (committee) |
+| R0 | 2024 to Mar 2025 | Group formed after a City of Parramatta call for expressions of interest; first WordPress site from a Kadence starter template; news and events | F-01, F-02, F-07, F-10, F-50 | CLIENT:<committee> |
 | R1 | Apr to Jul 2026 | Business directory and restaurant import; sponsor post; social account linked for publishing | F-20, F-21, F-53, F-66 | Untraced, OWNER, STAKEHOLDER |
-| R2 | Aug 2026 | Rebuild shown to the committee on 19 Aug: new IA, home page, Local Guide, deals, newsletters, partners; paid and community listing tiers and tiered sponsorship decided; Member Portal V4 designed; membership checkout; first partner offers; classes | F-03, F-05, F-06, F-08, F-12, F-22 to F-24, F-26, F-30, F-40 to F-42, F-51, F-67 | OWNER, CLIENT (committee), STAKEHOLDER |
-| R3 | Sep 2026 | Work order WPCG-WEB-001 with gates and QA; SEO baseline; service-area listing rule; offer a class with approval; guest article; treasury drafts; AI policy draft | F-13, F-15, F-25, F-52, F-56, F-61, F-68 | OWNER, CLIENT (President), STAKEHOLDER |
-| R4 | Oct 2026 | Staging cloned from live; social publishing verified; Marion group offers; committee agenda on categories, pricing, participation routes and sponsorship | F-90, F-53, F-27, F-11, F-59 | OWNER, CLIENT (committee), STAKEHOLDER |
+| R2 | Aug 2026 | Rebuild shown to the committee on 19 Aug: new IA, home page, Local Guide, deals, newsletters, partners; paid and community listing tiers and tiered sponsorship decided; Member Portal V4 designed; membership checkout; first partner offers; classes | F-03, F-05, F-06, F-08, F-12, F-22 to F-24, F-26, F-30, F-40 to F-42, F-51, F-67 | OWNER, CLIENT:<committee>, STAKEHOLDER |
+| R3 | Sep 2026 | Work order WPCG-WEB-001 with gates and QA; SEO baseline; service-area listing rule; offer a class with approval; guest article; treasury drafts; AI policy draft | F-13, F-15, F-25, F-52, F-56, F-61, F-68 | OWNER, CLIENT:<Gaurav, President>, STAKEHOLDER |
+| R4 | Oct 2026 | Staging cloned from live; social publishing verified; Marion group offers; committee agenda on categories, pricing, participation routes and sponsorship | F-90, F-53, F-27, F-11, F-59 | OWNER, CLIENT:<committee>, STAKEHOLDER |
 | R5 | 15–23 Nov 2026 | Capability bundles in the repo (newsletter, onboarding, volunteer, vendor, contribution dashboard); listing flows by script; receiving WPSC content | F-28, F-29, F-54, F-55, F-57, F-60, F-64, F-84 | OWNER, FACTORY |
 | R6 | 26–29 Nov 2026 | Content agent API and governance automations (content approval, What's On, content plan, committee snapshot); Quick actions and Operations Hub V4 on live; sample jobs and volunteering posts | F-14, F-41, F-58, F-62, F-63, F-65, F-81 | OWNER, untraced |
-| R7 | 3–6 Dec 2026 | Repo made standalone with lane rules; read-only assistant on staging; typed chat components; agent partner surface; interop backlog; brand guide received | F-04, F-80, F-82, F-83, F-85, F-95 | OWNER, CLAUDE, FACTORY, CLIENT (President) |
-| R8 | 11–12 Dec 2026 | Admin write routes; live vs staging delta audit; assistant to live; live synced to staging behind a guard; live clean-up with wpDataTables lists; two-track rule | F-16, F-31, F-86, F-87, F-91, F-92, F-93 | OWNER, CLIENT (President), DEFECT |
+| R7 | 3–6 Dec 2026 | Repo made standalone with lane rules; read-only assistant on staging; typed chat components; agent partner surface; interop backlog; brand guide received | F-04, F-80, F-82, F-83, F-85, F-95 | OWNER, CLAUDE, FACTORY, CLIENT:<Gaurav, President> |
+| R8 | 11–12 Dec 2026 | Admin write routes; live vs staging delta audit; assistant to live; live synced to staging behind a guard; live clean-up with wpDataTables lists; two-track rule | F-16, F-31, F-86, F-87, F-91, F-92, F-93 | OWNER, CLIENT:<Gaurav, President>, DEFECT |
 | R9 | 13 Dec 2026 | Operating model and this PRD set; treasury reconciliation as a reusable pattern | F-94, F-61 | OWNER |
 
 ## 6. Non-functional targets
@@ -144,13 +149,28 @@ Dates are Sydney time. Each increment links to its features in FEATURES.md.
 | DR-7 | Fixed lists the committee edits (partners, newsletter issues, venues) live in wpDataTables tables with an "On site" column. | 12 Dec 2026 | SRC-5 |
 | DR-8 | One story per session, one branch per story; secrets by name only; never edit `vendor/`. | 4 Dec 2026 | SRC-3 |
 
-## 8. Change log
+## 8. Change ledger
 
-Newest first. One line per change to this PRD set.
+From 13 Dec 2026 every change is recorded here before it is built. Changes before that date are reconstructed in
+FEATURES.md and the release history (§5); the entries below are the decisions that shaped the current site.
+
+| Change | Feature | Category | Requested by | Source | Decided by | Supersedes | State | Linear |
+|---|---|---|---|---|---|---|---|---|
+| CH-20260819-01 | F-22 | CFR | CLIENT:<committee> | SRC-9 (minutes 19 Aug) | Committee | — | live | none (gap) |
+| CH-20260919-01 | F-25 | REFINE | STAKEHOLDER:<Orange Painting, owner> | SRC-11 | CLIENT:<Gaurav, President>, 12 Dec 2026 | — | live | none (gap) |
+| CH-20261212-01 | F-80 | OFR | OWNER | SRC-4 | OWNER (go-ahead 12 Dec) | — | live | FE-156 |
+| CH-20261212-02 | F-92 | SEC | OWNER | SRC-4 | OWNER | — | staging | none (gap) |
+| CH-20261212-03 | F-16 | DEFECT | DEFECT:<live delta audit> | SRC-4, SRC-5 | CLIENT:<Gaurav, President> | — | live | none (gap) |
+| CH-20261212-04 | F-31 | REFINE | CLIENT:<Gaurav, President> | SRC-5 | CLIENT:<Gaurav, President> | hard-coded partner, issue and venue blocks | live | none (gap) |
+| CH-20261212-05 | X-1 | DATA | CLIENT:<Gaurav, President> | SRC-15 | CLIENT:<Gaurav, President> | 12 advocacy drafts | dropped | none (gap) |
+| CH-20261212-06 | F-93 | OPS | OWNER | SRC-15 | OWNER | — | approved | FE-184 |
+| CH-20261213-01 | F-94 | OPS | OWNER | SRC-17 | OWNER | — | built | FE-211 |
+
+### Document change log
 
 | Date | Change | Linear |
 |---|---|---|
-| 2026-12-13 | First version: retrospective PRD, feature register and L1/L2 for five areas, written from the sources below | FE-211 |
+| 2026-12-13 | First version: retrospective PRD, feature register and L1/L2 for five areas; codes aligned with the shared provenance model | FE-211 |
 
 ## 9. Open questions (product level)
 
