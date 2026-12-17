@@ -138,22 +138,31 @@ function wpcg_app_home_featured( $limit ) {
 	if ( ! post_type_exists( $type ) ) {
 		return array();
 	}
-	$query = new WP_Query(
-		array(
-			'post_type'      => $type,
-			'post_status'    => 'publish',
-			'posts_per_page' => $limit * 6,
-			'orderby'        => 'date',
-			'order'          => 'DESC',
-			'meta_query'     => array(
-				array(
-					'key'     => '_featured',
-					'value'   => array( '1', 'yes', 'true', 'on' ),
-					'compare' => 'IN',
-				),
+	$args = array(
+		'post_type'      => $type,
+		'post_status'    => 'publish',
+		'posts_per_page' => $limit * 6,
+		'orderby'        => 'date',
+		'order'          => 'DESC',
+		'meta_query'     => array(
+			array(
+				'key'     => '_featured',
+				'value'   => array( '1', 'yes', 'true', 'on' ),
+				'compare' => 'IN',
 			),
-		)
+		),
 	);
+	// The home page lists the business directory only (its member-deal classifieds are a second directory type).
+	if ( taxonomy_exists( 'atbdp_listing_types' ) && term_exists( 'business', 'atbdp_listing_types' ) ) {
+		$args['tax_query'] = array(
+			array(
+				'taxonomy' => 'atbdp_listing_types',
+				'field'    => 'slug',
+				'terms'    => 'business',
+			),
+		);
+	}
+	$query = new WP_Query( $args );
 	$posts = function_exists( 'wpcg_featured_businesses_unique_listings' )
 		? wpcg_featured_businesses_unique_listings( $query->posts, $limit )
 		: array_slice( $query->posts, 0, $limit );
