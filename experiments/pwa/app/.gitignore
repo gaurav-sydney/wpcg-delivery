@@ -1,0 +1,8 @@
+node_modules/
+web/dist/
+.wrangler/
+.astro/
+web/.astro/
+# Ask's modules are copied from the assistant plugin at build time, never edited here.
+web/src/ask/vendor/
+evals/out/

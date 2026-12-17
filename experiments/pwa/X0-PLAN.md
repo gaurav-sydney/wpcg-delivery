@@ -1,6 +1,7 @@
 # WPCG PWA experiment: X0 build plan (read-only app)
 
-Status: PLAN, waiting for Gaurav's go (17 Dec 2026). Experiment, outside the PRD. Tracking: `LINEAR-PENDING.md`
+Status: PAUSED (17 Dec 2026). Gaurav gave the go, then asked to harvest the PWA foundation from HomeBase into a
+factory template first and build WPCG on it. Work in progress is in [app/](app/README.md). Experiment, outside the PRD. Tracking: `LINEAR-PENDING.md`
 P-WPCG-2. Design and gaps: [DESIGN.md](DESIGN.md).
 
 Decided: the Worker runs on the same Cloudflare account as HomeBase (Gaurav, 17 Dec).

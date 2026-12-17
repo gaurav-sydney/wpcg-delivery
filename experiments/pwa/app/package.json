@@ -1,0 +1,34 @@
+{
+  "name": "wpcg-app",
+  "private": true,
+  "type": "module",
+  "description": "WPCG PWA experiment X0: installable read-only app over the assistant's public index. Not in the PRD.",
+  "engines": {
+    "node": ">=22.19"
+  },
+  "scripts": {
+    "copy-ask": "node scripts/copy-ask.mjs",
+    "icons": "python3 scripts/icons.py",
+    "build": "npm run copy-ask && astro build --root web",
+    "dev": "wrangler dev",
+    "typecheck": "tsc -p worker && tsc -p evals",
+    "evals": "npm run copy-ask && vitest run --config evals/vitest.config.ts",
+    "screens": "node evals/screenshots.mjs"
+  },
+  "dependencies": {
+    "@astrojs/react": "^7.1.10",
+    "astro": "^6.4.8",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261210.1",
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "playwright-core": "^1.66.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.173.1"
+  }
+}
