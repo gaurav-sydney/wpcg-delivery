@@ -1,6 +1,7 @@
 // One pure function per screen: (index, partner news, Sydney date) -> the JSON that screen draws.
 import pack from "../pack";
-import type { HomePicks, PartnerIndex, ScreenName, SiteIndex } from "../types";
+import type { HomeEvent, HomePicks, PartnerIndex, ScreenName, SiteIndex } from "../types";
+import type { EventCard, ListingCard } from "./cards";
 import { datePart } from "../sydney";
 import { eventCard, listingCard, newsItems, offerCard } from "./cards";
 import { firstLine, link, pageBySlug } from "./common";
@@ -48,11 +49,48 @@ function pageLine(input: ScreenInput, slugs: string[]) {
   return page ? { title: page.title, url: page.url, line: firstLine(page.text) } : null;
 }
 
+/** Whether an event has ended by Sydney's date. */
+function isPast(e: { start: string; end?: string }, today: string) {
+  return datePart(e.end || e.start) < today;
+}
+
+/** A home-page event as an event card, filled in from the index when the index has the same page. */
+function homeEventCard(h: HomeEvent, input: ScreenInput): EventCard {
+  const row = (input.index.records.events ?? []).find((e) => e.url === h.url);
+  const base = row ? eventCard(row, input.index) : null;
+  return {
+    id: h.id || base?.id || h.url,
+    name: h.name || base?.name || "",
+    url: h.url,
+    start: h.start || base?.start || "",
+    end: h.end || base?.end || h.start || "",
+    venue: h.venue || base?.venue || "",
+    address: base?.address ?? "",
+    cost: h.cost || base?.cost || "",
+    free: base?.free ?? (/^\$?0+(\.0+)?$/.test(h.cost) || /^free$/i.test(h.cost)),
+    categories: base?.categories ?? [],
+    summary: base?.summary ?? "",
+    image: h.image || base?.image || "",
+  };
+}
+
+/**
+ * Gaurav, 18 Dec: "limit events to last six only". The six latest events: upcoming ones first (soonest first), then
+ * the latest past ones (newest first). The home-page block picks them on WordPress; without it, the index does.
+ */
+function latestEvents(input: ScreenInput): EventCard[] {
+  if (input.home?.events?.length) {
+    return input.home.events.slice(0, L.events).map((h) => homeEventCard(h, input));
+  }
+  return [...upcoming(input), ...past(input)].slice(0, L.events);
+}
+
 export function events(input: ScreenInput) {
-  const up = upcoming(input);
+  const latest = latestEvents(input);
+  const up = latest.filter((e) => !isPast(e, input.today));
   return {
     upcoming: up,
-    past: past(input).slice(0, L.pastEvents),
+    past: latest.filter((e) => isPast(e, input.today)),
     categories: [...new Set(up.flatMap((e) => e.categories))].sort(),
     page: link(pageBySlug(input.index, pack.pages.events)),
   };
@@ -62,8 +100,34 @@ export function deals(input: ScreenInput) {
   return { current: currentOffers(input), page: link(pageBySlug(input.index, pack.pages.deals)) };
 }
 
+/**
+ * Gaurav, 18 Dec: "listings to featured listing". With the home-page block, Find local lists the featured businesses
+ * only, filled in from the index where it has the same page. Without it (the Worker binding has no featured flag),
+ * the index's listings are shown.
+ */
+function featuredListings(input: ScreenInput): ListingCard[] | null {
+  const featured = input.home?.featured ?? [];
+  if (!featured.length) return null;
+  const rows = input.index.records.listings ?? [];
+  return featured.map((f) => {
+    const row = rows.find((r) => r.url === f.url);
+    const base = row ? listingCard(row) : null;
+    return {
+      id: f.id || base?.id || f.url,
+      name: f.name || base?.name || "",
+      url: f.url,
+      categories: base?.categories.length ? base.categories : f.category ? [f.category] : [],
+      area: base?.area ?? "",
+      summary: base?.summary ?? "",
+      website: base?.website ?? "",
+      image: f.image || base?.image || "",
+    };
+  });
+}
+
 export function directory(input: ScreenInput) {
-  const listings = (input.index.records.listings ?? []).map(listingCard).sort((a, b) => a.name.localeCompare(b.name));
+  const featured = featuredListings(input);
+  const listings = (featured ?? (input.index.records.listings ?? []).map(listingCard)).sort((a, b) => a.name.localeCompare(b.name));
   const counts = new Map<string, number>();
   for (const l of listings) {
     for (const c of l.categories) {
@@ -71,6 +135,7 @@ export function directory(input: ScreenInput) {
     }
   }
   return {
+    featuredOnly: featured !== null,
     listings,
     categories: [...counts].map(([name, count]) => ({ name, count })).sort((a, b) => a.name.localeCompare(b.name)),
     areas: [...new Set(listings.map((l) => l.area).filter(Boolean))].sort(),
@@ -128,11 +193,12 @@ export interface NowStat {
  */
 export function now(input: ScreenInput) {
   const home = input.home ?? null;
-  const evTile = (e: { id: string; name: string; url: string; start: string; venue: string; image: string }): NowTile => ({
+  const evTile = (e: { id: string; name: string; url: string; start: string; end?: string; venue: string; image: string }): NowTile => ({
     id: e.id,
     title: e.name,
     meta: e.venue,
     date: e.start,
+    ...(isPast(e, input.today) ? { badge: "Past" } : {}),
     url: e.url,
     image: e.image,
   });
@@ -149,12 +215,12 @@ export function now(input: ScreenInput) {
   return {
     from: home ? "home" : "index",
     stats,
-    events: (home ? home.events : up.slice(0, L.nowEvents)).map(evTile),
+    events: latestEvents(input).slice(0, L.nowEvents).map(evTile),
     classes: (home ? home.classes : []).map(evTile),
     deals: home
       ? home.deals.map((d): NowTile => ({ id: d.id, title: d.title, meta: d.business, date: d.ends, badge: d.discount, url: d.url, image: d.image }))
       : offers.slice(0, L.nowDeals).map((o): NowTile => ({ id: o.id, title: o.name, meta: o.business, date: o.ends, badge: o.discount, url: o.url, image: "" })),
-    featured: (home ? home.featured : []).map((f): NowTile => ({ id: f.id, title: f.name, meta: f.category, url: f.url, image: f.image })),
+    featured: (home ? home.featured.slice(0, L.nowFeatured) : []).map((f): NowTile => ({ id: f.id, title: f.name, meta: f.category, url: f.url, image: f.image })),
     news: home
       ? home.news.map((n): NowTile => ({ id: n.url, title: n.title, meta: "", date: n.date, url: n.url, image: n.image }))
       : news(input).slice(0, L.nowNews).map((n): NowTile => ({ id: n.url, title: n.title, meta: "", date: n.date, url: n.url, image: "" })),

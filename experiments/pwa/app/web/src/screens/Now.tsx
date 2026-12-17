@@ -44,6 +44,7 @@ function Tile({ tile, kind, line }: { tile: NowTile; kind: string; line: string 
           </span>
         ) : null}
         {kind === "deal" ? <span className="tile-badge">{tile.badge || "Member deal"}</span> : null}
+        {kind === "event" && tile.badge ? <span className="tile-badge past">{tile.badge}</span> : null}
       </span>
       <strong className="tile-title">{kind === "deal" ? tile.meta || tile.title : tile.title}</strong>
       {line ? <span className="tile-meta">{line}</span> : null}
@@ -65,13 +66,13 @@ export function Now({ go }: { go: (tab: string) => void }) {
         </div>
       ) : null}
 
-      <Section title="What's on" more={{ label: "All events", onClick: () => go("events") }}>
+      <Section title={data.events.some((e) => !e.badge) ? "What's on" : "Recent events"} more={{ label: "All events", onClick: () => go("events") }}>
         {data.events.length ? (
           <div className="rail">{data.events.map((e) => <Tile key={e.id} tile={e} kind="event" line={e.meta || day(e.date ?? "")} />)}</div>
         ) : (
           <div className="quiet-card">
-            <span>No upcoming events right now.</span>
-            <button className="secondary" onClick={() => go("events")}>Past events</button>
+            <span>No events yet.</span>
+            <button className="secondary" onClick={() => go("events")}>Events</button>
           </div>
         )}
       </Section>

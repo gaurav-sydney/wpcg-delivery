@@ -116,8 +116,8 @@ if ( ! defined( 'WPCG_APP_FILTER' ) ) {
 	function wpcg_app_home_fields() {
 		return array(
 			'stats'    => array( 'id', 'label', 'count', 'note', 'url' ),
-			'events'   => array( 'id', 'name', 'url', 'start', 'venue', 'cost', 'image' ),
-			'classes'  => array( 'id', 'name', 'url', 'start', 'venue', 'cost', 'image' ),
+			'events'   => array( 'id', 'name', 'url', 'start', 'end', 'venue', 'cost', 'image' ),
+			'classes'  => array( 'id', 'name', 'url', 'start', 'end', 'venue', 'cost', 'image' ),
 			'deals'    => array( 'id', 'title', 'business', 'discount', 'ends', 'url', 'image' ),
 			'featured' => array( 'id', 'name', 'url', 'category', 'image' ),
 			'news'     => array( 'title', 'url', 'date', 'image' ),

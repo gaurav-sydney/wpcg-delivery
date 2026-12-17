@@ -6,7 +6,7 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { now } from "../worker/src/screens";
+import { directory, events, now } from "../worker/src/screens";
 import { publicIndex } from "../worker/src/privacy";
 import type { HomePicks } from "../worker/src/types";
 import { partnerIndex, siteIndex } from "./fixture";
@@ -73,5 +73,34 @@ describe("Now mirrors the home page", () => {
     writeFileSync(join(dir, "site.json"), JSON.stringify(siteIndex()));
     const body = JSON.parse(execFileSync("php", [PHP, join(dir, "site.json"), ""], { encoding: "utf8" }));
     expect("home" in body).toBe(false);
+  });
+
+  // Gaurav, 18 Dec: "Can you limit events to last six only - listings to featured listing".
+  test("NOW-E5: events are the latest six, upcoming first, past ones marked past, on Now and on Events", () => {
+    const ev = (id: string, start: string) => ({ id, name: `E${id}`, url: `https://example.org/e/${id}/`, start, end: start, venue: "", cost: "", image: "" });
+    const many = { ...home, events: [ev("1", "2026-12-20 10:00:00"), ...["2", "3", "4", "5", "6", "7"].map((i) => ev(i, `2026-11-0${i} 10:00:00`))] };
+    const input = { index: publicIndex(siteIndex()), partner: partnerIndex, today: "2026-12-11", home: many };
+    const s = now(input);
+    expect(s.events.map((e) => e.id)).toEqual(["1", "2", "3", "4", "5", "6"]);
+    expect(s.events[0]!.badge).toBeUndefined();
+    expect(s.events.slice(1).every((e) => e.badge === "Past")).toBe(true);
+    const e = events(input);
+    expect(e.upcoming.map((x) => x.id)).toEqual(["1"]);
+    expect(e.upcoming.length + e.past.length).toBe(6);
+    const plain = events({ ...input, home: null });
+    expect(plain.upcoming.length + plain.past.length).toBeLessThanOrEqual(6);
+  });
+
+  test("NOW-E6: with the home page's picks, Find local lists the featured businesses only", () => {
+    const featured = [
+      { id: "9", name: "Fone Galaxy", url: "https://example.org/b/9/", category: "Shopping & Retail", image: "" },
+      { id: "8", name: "Barber Dept", url: "https://example.org/b/8/", category: "Services", image: "" },
+    ];
+    const input = { index: publicIndex(siteIndex()), partner: partnerIndex, today: "2026-12-11", home: { ...home, featured } };
+    const d = directory(input);
+    expect(d.featuredOnly).toBe(true);
+    expect(d.listings.map((l) => l.name)).toEqual(["Barber Dept", "Fone Galaxy"]);
+    expect(now(input).featured.length).toBe(2);
+    expect(directory({ ...input, home: null }).featuredOnly).toBe(false);
   });
 });

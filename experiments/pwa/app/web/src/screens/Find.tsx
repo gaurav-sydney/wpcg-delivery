@@ -45,7 +45,7 @@ export function Find() {
   if (open) return <ListingDetail listing={open} close={() => setOpen(null)} />;
   return (
     <>
-      <input className="search" type="search" aria-label="Search local businesses" placeholder="Search local businesses" value={query} onChange={(e) => setQuery(e.target.value)} />
+      <input className="search" type="search" aria-label="Search local businesses" placeholder={data.featuredOnly ? "Search featured businesses" : "Search local businesses"} value={query} onChange={(e) => setQuery(e.target.value)} />
       {data.categories.length > 1 ? (
         <div className="chips">
           <button className={category ? "chip" : "chip on"} onClick={() => setCategory(null)}>
@@ -58,7 +58,7 @@ export function Find() {
           ))}
         </div>
       ) : null}
-      <Section title="Local businesses">
+      <Section title={data.featuredOnly ? "Featured businesses" : "Local businesses"}>
         {shown.length ? (
           shown.map((l) => (
             <button key={l.id} className="card row" onClick={() => setOpen(l)}>

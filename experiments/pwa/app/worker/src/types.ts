@@ -49,6 +49,8 @@ export interface HomeEvent {
   name: string;
   url: string;
   start: string;
+  /** Added 18 Dec; a kept older index may lack it. */
+  end?: string;
   venue: string;
   cost: string;
   image: string;

@@ -42,7 +42,9 @@
     { "label": "Contact the team", "blurb": "Questions, ideas or volunteering.", "pages": ["contact"] }
   ],
   "limits": {
-    "nowEvents": 3,
+    "nowEvents": 6,
+    "events": 6,
+    "nowFeatured": 6,
     "nowNews": 3,
     "nowDeals": 4,
     "pastEvents": 20,

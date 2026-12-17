@@ -12,10 +12,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 const WPCG_APP_HOME_LIMITS = array(
-	'events'   => 3, // [wpcg_event_cards_v2 limit="3" exclude_category="class, Workshop"] on the home page.
+	'events'   => 6, // Gaurav, 18 Dec: "limit events to last six only" (upcoming first, then the latest past ones).
 	'classes'  => 4, // [wpcg_event_cards_v2 limit="4" category="class,Workshop"].
 	'deals'    => 4, // [wpcg_partner_offers limit="4"].
-	'featured' => 6, // Directorist all-listing, featured_only, first page.
+	'featured' => 24, // Every featured business (Find local shows featured only); Now shows the first six, as the home page.
 	'news'     => 3,
 );
 
@@ -60,37 +60,41 @@ function wpcg_app_home_stats() {
 	return $out;
 }
 
-/** Upcoming events from The Events Calendar, with or without the class and workshop categories. */
-function wpcg_app_home_events( $classes, $limit ) {
+/**
+ * Events from The Events Calendar, with or without the class and workshop categories: upcoming ones first, soonest
+ * first; with $fill_past, the latest past ones fill the rest, newest first, so there are $limit in all.
+ */
+function wpcg_app_home_events( $classes, $limit, $fill_past = false ) {
 	if ( ! function_exists( 'tribe_get_events' ) ) {
 		return array();
 	}
-	$rows = tribe_get_events(
-		array(
-			'ends_after'     => 'now',
-			'posts_per_page' => 40,
-			'post_status'    => 'publish',
-		)
-	);
-	$out = array();
-	foreach ( (array) $rows as $event ) {
-		$cats     = wp_get_post_terms( $event->ID, 'tribe_events_cat', array( 'fields' => 'slugs' ) );
-		$cats     = is_array( $cats ) ? $cats : array();
-		$is_class = (bool) array_intersect( $cats, array( 'class', 'classes', 'workshop', 'workshops' ) );
-		if ( $is_class !== $classes ) {
-			continue;
-		}
-		$out[] = array(
-			'id'    => (string) $event->ID,
-			'name'  => wpcg_app_home_text( get_the_title( $event ) ),
-			'url'   => (string) get_permalink( $event ),
-			'start' => function_exists( 'tribe_get_start_date' ) ? (string) tribe_get_start_date( $event, false, 'Y-m-d H:i:s' ) : '',
-			'venue' => function_exists( 'tribe_get_venue' ) ? wpcg_app_home_text( tribe_get_venue( $event->ID ) ) : '',
-			'cost'  => function_exists( 'tribe_get_cost' ) ? wpcg_app_home_text( tribe_get_cost( $event->ID, true ) ) : '',
-			'image' => wpcg_app_home_image( get_post_thumbnail_id( $event ) ),
-		);
-		if ( count( $out ) >= $limit ) {
-			break;
+	$out   = array();
+	$pulls = array( array( 'ends_after' => 'now', 'order' => 'ASC' ) );
+	if ( $fill_past ) {
+		$pulls[] = array( 'ends_before' => 'now', 'order' => 'DESC' );
+	}
+	foreach ( $pulls as $pull ) {
+		$rows = tribe_get_events( $pull + array( 'posts_per_page' => 40, 'post_status' => 'publish' ) );
+		foreach ( (array) $rows as $event ) {
+			if ( count( $out ) >= $limit ) {
+				break 2;
+			}
+			$cats     = wp_get_post_terms( $event->ID, 'tribe_events_cat', array( 'fields' => 'slugs' ) );
+			$cats     = is_array( $cats ) ? $cats : array();
+			$is_class = (bool) array_intersect( $cats, array( 'class', 'classes', 'workshop', 'workshops' ) );
+			if ( $is_class !== $classes ) {
+				continue;
+			}
+			$out[] = array(
+				'id'    => (string) $event->ID,
+				'name'  => wpcg_app_home_text( get_the_title( $event ) ),
+				'url'   => (string) get_permalink( $event ),
+				'start' => function_exists( 'tribe_get_start_date' ) ? (string) tribe_get_start_date( $event, false, 'Y-m-d H:i:s' ) : '',
+				'end'   => function_exists( 'tribe_get_end_date' ) ? (string) tribe_get_end_date( $event, false, 'Y-m-d H:i:s' ) : '',
+				'venue' => function_exists( 'tribe_get_venue' ) ? wpcg_app_home_text( tribe_get_venue( $event->ID ) ) : '',
+				'cost'  => function_exists( 'tribe_get_cost' ) ? wpcg_app_home_text( tribe_get_cost( $event->ID, true ) ) : '',
+				'image' => wpcg_app_home_image( get_post_thumbnail_id( $event ) ),
+			);
 		}
 	}
 	return $out;
@@ -234,7 +238,7 @@ function wpcg_app_home() {
 	try {
 		return array(
 			'stats'      => wpcg_app_home_stats(),
-			'events'     => wpcg_app_home_events( false, WPCG_APP_HOME_LIMITS['events'] ),
+			'events'     => wpcg_app_home_events( false, WPCG_APP_HOME_LIMITS['events'], true ),
 			'classes'    => wpcg_app_home_events( true, WPCG_APP_HOME_LIMITS['classes'] ),
 			'deals'      => wpcg_app_home_deals( WPCG_APP_HOME_LIMITS['deals'] ),
 			'featured'   => wpcg_app_home_featured( WPCG_APP_HOME_LIMITS['featured'] ),

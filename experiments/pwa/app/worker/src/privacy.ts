@@ -24,8 +24,8 @@ export const FIELDS: Record<string, string[]> = {
  */
 export const HOME_FIELDS: Record<string, string[]> = {
   stats: ["id", "label", "count", "note", "url"],
-  events: ["id", "name", "url", "start", "venue", "cost", "image"],
-  classes: ["id", "name", "url", "start", "venue", "cost", "image"],
+  events: ["id", "name", "url", "start", "end", "venue", "cost", "image"],
+  classes: ["id", "name", "url", "start", "end", "venue", "cost", "image"],
   deals: ["id", "title", "business", "discount", "ends", "url", "image"],
   featured: ["id", "name", "url", "category", "image"],
   news: ["title", "url", "date", "image"],
