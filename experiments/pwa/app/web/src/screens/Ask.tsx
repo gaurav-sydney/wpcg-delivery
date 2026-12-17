@@ -1,0 +1,101 @@
+import { useState } from "react";
+import pack from "../../../pack/wpcg.json";
+// The website assistant's own answer code, copied at build by scripts/copy-ask.mjs. It reads the index from
+// /api/index (set in App), so the app answers exactly as the website's assistant does, with no model.
+// @ts-expect-error plain JS module with no types
+import { SiteAnswer } from "../ask/vendor/site-answer.js";
+
+interface Answer {
+  found: boolean;
+  lead: string;
+  items: { text: string; url?: string }[];
+  links: { title: string; url: string }[];
+  contact: { url: string } | null;
+}
+
+export function Ask() {
+  const [question, setQuestion] = useState("");
+  const [turns, setTurns] = useState<{ q: string; a: Answer | null; failed?: boolean }[]>([]);
+  const [busy, setBusy] = useState(false);
+
+  async function ask(q: string) {
+    const text = q.trim();
+    if (!text || busy) return;
+    setQuestion("");
+    setBusy(true);
+    setTurns((t) => [...t, { q: text, a: null }]);
+    try {
+      const a = (await SiteAnswer.answer(text)) as Answer;
+      setTurns((t) => t.map((x, i) => (i === t.length - 1 ? { q: text, a } : x)));
+    } catch {
+      setTurns((t) => t.map((x, i) => (i === t.length - 1 ? { q: text, a: null, failed: true } : x)));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="ask">
+      {turns.length === 0 ? (
+        <div className="chips">
+          {pack.starters.map((s) => (
+            <button key={s} className="chip" onClick={() => ask(s)}>
+              {s}
+            </button>
+          ))}
+        </div>
+      ) : null}
+      {turns.map((t, i) => (
+        <div key={i} className="turn">
+          <p className="q">{t.q}</p>
+          {t.failed ? (
+            <p className="a">I couldn't read the website just now. Try again when you're online.</p>
+          ) : !t.a ? (
+            <p className="a muted">Looking…</p>
+          ) : (
+            <div className="a">
+              <p>{t.a.lead}</p>
+              {t.a.items.length ? (
+                <ul>
+                  {t.a.items.map((it, j) => (
+                    <li key={j}>
+                      {it.url ? (
+                        <a href={it.url} target="_blank" rel="noopener">
+                          {it.text}
+                        </a>
+                      ) : (
+                        it.text
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              {t.a.links.map((l) => (
+                <a key={l.url} className="website" href={l.url} target="_blank" rel="noopener">
+                  {l.title}
+                </a>
+              ))}
+              {!t.a.found && t.a.contact ? (
+                <a className="website" href={t.a.contact.url} target="_blank" rel="noopener">
+                  Contact the team
+                </a>
+              ) : null}
+            </div>
+          )}
+        </div>
+      ))}
+      <form
+        className="ask-box"
+        onSubmit={(e) => {
+          e.preventDefault();
+          ask(question);
+        }}
+      >
+        <input type="text" placeholder="Ask about events, deals or local businesses" value={question} onChange={(e) => setQuestion(e.target.value)} />
+        <button className="primary" disabled={busy || !question.trim()}>
+          Ask
+        </button>
+      </form>
+    </div>
+  );
+}

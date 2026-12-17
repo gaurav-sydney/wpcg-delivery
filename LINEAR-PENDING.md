@@ -55,3 +55,8 @@ A Worker on the HomeBase Cloudflare account reads the site's public index every 
 per screen; the app reads one file per screen. Plan, steps and checks (X0-E1 to X0-E7) in the spec.
 
 Gaurav's step: create the KV namespace and connect the Worker to this repo (Workers Builds) in that account.
+
+Note 2026-12-18: rebuilt on the factory's candidate PWA template (FRACTEDGE-platform draft PR 178, template 0.1.0),
+as Gaurav asked ("Start the rebuild"). The app is the template plus a WPCG pack; worker, app screens, icons and
+checks X0-E1, E2, E3, E4 and E7 are done and pass on the test fixture. Screenshots (X0-E5) and the install and
+offline check (X0-E6) need a browser; the live check waits on the first deploy after Gaurav's step above.

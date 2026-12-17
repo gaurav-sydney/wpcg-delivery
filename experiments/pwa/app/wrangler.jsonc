@@ -17,7 +17,9 @@
   "assets": {
     "directory": "web/dist",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": ["/api/*"],
+    // /events, /find and the other tabs are drawn by the one page.
+    "not_found_handling": "single-page-application"
   },
   "kv_namespaces": [
     // Placeholder until the namespace exists; wrangler dev uses a local store.

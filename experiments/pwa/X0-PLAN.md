@@ -1,7 +1,8 @@
 # WPCG PWA experiment: X0 build plan (read-only app)
 
-Status: PAUSED (17 Dec 2026). Gaurav gave the go, then asked to harvest the PWA foundation from HomeBase into a
-factory template first and build WPCG on it. Work in progress is in [app/](app/README.md). Experiment, outside the PRD. Tracking: `LINEAR-PENDING.md`
+Status: REBUILT ON THE TEMPLATE (18 Dec 2026), steps 1 and 2 done except screenshots; waiting on step 3. Gaurav asked to
+harvest the PWA foundation from HomeBase into a factory template first (FRACTEDGE-platform draft PR 178) and build WPCG
+on it; he said "Start the rebuild" on 18 Dec. The app is in [app/](app/README.md). Experiment, outside the PRD. Tracking: `LINEAR-PENDING.md`
 P-WPCG-2. Design and gaps: [DESIGN.md](DESIGN.md).
 
 Decided: the Worker runs on the same Cloudflare account as HomeBase (Gaurav, 17 Dec).
