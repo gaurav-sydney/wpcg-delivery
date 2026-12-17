@@ -159,6 +159,9 @@ function wpcg_app_no_cache() {
 function wpcg_app_types() {
 	return array(
 		'js'          => 'application/javascript; charset=utf-8',
+		'mjs'         => 'application/javascript; charset=utf-8',
+		'json'        => 'application/json; charset=utf-8',
+		'txt'         => 'text/plain; charset=utf-8',
 		'css'         => 'text/css; charset=utf-8',
 		'html'        => 'text/html; charset=utf-8',
 		'webmanifest' => 'application/manifest+json; charset=utf-8',
@@ -184,7 +187,8 @@ function wpcg_app_file( $rel ) {
 	header( 'X-Content-Type-Options: nosniff' );
 	if ( 0 === strpos( $rel, '_astro/' ) ) {
 		header( 'Cache-Control: public, max-age=31536000, immutable' ); // hashed names
-	} elseif ( in_array( $rel, array( 'sw.js', 'pwa-config.js', 'manifest.webmanifest', 'index.html' ), true ) ) {
+	} elseif ( in_array( $rel, array( 'sw.js', 'pwa-config.js', 'manifest.webmanifest', 'index.html' ), true ) || 0 === strpos( $rel, 'agent/' ) ) {
+		// The agent's files keep their names between versions, so the browser checks them each time.
 		wpcg_app_no_cache();
 		if ( 'sw.js' === $rel ) {
 			header( 'Service-Worker-Allowed: /app/' );

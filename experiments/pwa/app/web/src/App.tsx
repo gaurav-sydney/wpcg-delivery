@@ -45,7 +45,10 @@ export default function App() {
         {tab === "events" ? <Events /> : null}
         {tab === "directory" ? <Find /> : null}
         {tab === "deals" ? <Deals /> : null}
-        {tab === "ask" ? <Ask /> : null}
+        {/* Ask stays mounted, so the agent and its conversation survive a tab change. */}
+        <div hidden={tab !== "ask"}>
+          <Ask />
+        </div>
         {tab === "more" ? <More /> : null}
       </main>
       <nav>

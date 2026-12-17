@@ -14,7 +14,9 @@ const HOME = at(CONFIG.home || BASE);
 const ICON = at(CONFIG.icon || "icon-192.png");
 const SHELL = [BASE, HOME, ...VIEWS, at("manifest.webmanifest"), at("pwa-config.js"), ...(CONFIG.shell || []).map(at)];
 const ASSETS = new RegExp(BASE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "_astro/[^\"'\\s)]+", "g");
-const SKIP = [at("api/"), at("mcp")];
+// The agent's files (agent/) always come from the network: they keep their names between versions, and the agent
+// needs the network anyway.
+const SKIP = [at("api/"), at("mcp"), at("agent/")];
 
 // The page's own scripts and styles are hashed by the build, so read them from the pages themselves.
 async function precache() {
@@ -37,7 +39,8 @@ self.addEventListener("activate", (e) => {
 
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
-  if (e.request.method !== "GET" || url.origin !== location.origin || SKIP.some((p) => url.pathname.startsWith(p))) return;
+  // Only the app's own folder: a partner site's agent files on this origin (/wp-content/...) are not the app's to keep.
+  if (e.request.method !== "GET" || url.origin !== location.origin || !url.pathname.startsWith(BASE) || SKIP.some((p) => url.pathname.startsWith(p))) return;
   if (e.request.mode === "navigate") {
     // Each view is kept under its own path; the query is not part of the key.
     const key = VIEWS.includes(url.pathname) ? url.pathname : BASE;

@@ -6,3 +6,5 @@ web/.astro/
 # Ask's modules are copied from the assistant plugin at build time, never edited here.
 web/src/ask/vendor/
 evals/out/
+# The agent's search module, copied from the same plugin at build time.
+web/public/agent/site-search.js

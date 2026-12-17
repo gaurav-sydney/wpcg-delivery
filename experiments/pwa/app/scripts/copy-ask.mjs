@@ -9,4 +9,6 @@ const from = join(here, "../../../../capabilities/agentic-web/community-assistan
 const to = join(here, "../web/src/ask/vendor");
 mkdirSync(to, { recursive: true });
 for (const f of ["site-actions.js", "site-answer.js"]) copyFileSync(join(from, f), join(to, f));
-console.log(`Copied Ask's modules into ${to}`);
+// The app's agent (web/public/agent) searches with the same module, served as-is beside its own actions.
+copyFileSync(join(from, "site-actions.js"), join(here, "../web/public/agent/site-search.js"));
+console.log(`Copied Ask's modules into ${to} and the agent's search into web/public/agent/site-search.js`);

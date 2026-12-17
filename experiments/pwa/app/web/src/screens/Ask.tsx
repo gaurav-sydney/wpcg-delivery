@@ -1,4 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { AgentCards } from "../agent/AgentCards";
+import { AgentPanel } from "../agent/AgentPanel";
+import { savedItems } from "../agent/items";
 import pack from "../../../pack/wpcg.json";
 // The website assistant's own answer code, copied at build by scripts/copy-ask.mjs. It reads the index from
 // /api/index (set in App), so the app answers exactly as the website's assistant does, with no model.
@@ -13,7 +16,38 @@ interface Answer {
   contact: { url: string } | null;
 }
 
+// Ask has two modes. Quick answers need no AI key: the website assistant's own rule-based answers. The agent runs on
+// the visitor's own key and asks WPCG and WPSC (see agent/AgentPanel). Saved items show in both.
 export function Ask() {
+  const [mode, setMode] = useState<"quick" | "agent">("quick");
+  const [saved, setSaved] = useState(() => savedItems());
+  useEffect(() => {
+    const sync = () => setSaved(savedItems());
+    document.addEventListener("wpcg-app:changed", sync);
+    return () => document.removeEventListener("wpcg-app:changed", sync);
+  }, []);
+  return (
+    <div className="ask">
+      <div className="chips modes" role="tablist">
+        <button role="tab" aria-selected={mode === "quick"} className={`chip${mode === "quick" ? " on" : ""}`} onClick={() => setMode("quick")}>
+          Quick answers
+        </button>
+        <button role="tab" aria-selected={mode === "agent"} className={`chip${mode === "agent" ? " on" : ""}`} onClick={() => setMode("agent")}>
+          Agent
+        </button>
+      </div>
+      <div hidden={mode !== "quick"}>
+        <QuickAnswers />
+      </div>
+      <div hidden={mode !== "agent"}>
+        <AgentPanel />
+      </div>
+      {saved.length ? <AgentCards title="Saved" items={saved} /> : null}
+    </div>
+  );
+}
+
+function QuickAnswers() {
   const [question, setQuestion] = useState("");
   const [turns, setTurns] = useState<{ q: string; a: Answer | null; failed?: boolean }[]>([]);
   const [busy, setBusy] = useState(false);
@@ -35,7 +69,7 @@ export function Ask() {
   }
 
   return (
-    <div className="ask">
+    <div>
       {turns.length === 0 ? (
         <div className="chips">
           {pack.starters.map((s) => (

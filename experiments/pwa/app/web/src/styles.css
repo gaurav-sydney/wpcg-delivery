@@ -34,3 +34,37 @@ h2 { font-size: 17px; margin: 8px 0; color: var(--navy); }
 .ask .a { background: #fff; border: 1px solid var(--line); padding: 10px 12px; border-radius: 14px 14px 14px 4px; }
 .ask .a p { margin: 0 0 6px; }
 .ask-box { position: sticky; bottom: calc(64px + env(safe-area-inset-bottom)); display: flex; gap: 8px; padding: 10px 0; background: var(--soft); }
+
+/* Ask: quick answers and the agent (X1). */
+[hidden] { display: none !important; }
+.modes { margin-bottom: 4px; }
+.agent-cards h2 { margin-top: 16px; }
+.agent-card.focus { border-color: var(--blue); }
+.src { align-self: flex-start; font-size: 11px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; }
+.src-wpcg { background: var(--yellow); color: var(--navy); }
+.src-wpsc { background: #dff1e4; color: #145a32; }
+.card-actions { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 6px; align-items: center; }
+.card-actions .link { text-decoration: none; }
+.card-actions .strong { font-weight: 700; }
+#agent-app { --ns-font: var(--font); --ns-bg: var(--soft); --ns-fg: var(--ink); --ns-primary: var(--navy); --ns-border: var(--line); --ns-panelbg: #fff; --ns-msgbg: #fff; --ns-muted: #5b6b85; margin: 8px -4px 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; }
+#agent-app .ns-header { display: none; }
+#agent-app .assistant-panels { display: grid; grid-template-columns: minmax(0, 1fr); }
+#agent-app .assistant-panels > div:nth-child(2) { display: none; }
+#agent-app [data-ns-slot="chat"] { height: min(60vh, 560px); min-height: 340px; display: flex; }
+#agent-app .ns-chat { display: flex; flex-direction: column; flex: 1; min-height: 0; border: 0; border-radius: 0; }
+#agent-app .ns-msgs { flex: 1; overflow-y: auto; padding: 12px; gap: 10px; }
+#agent-app .ns-msg { font-size: 15px; line-height: 1.5; border-radius: 14px; max-width: 92%; overflow-wrap: break-word; }
+#agent-app .ns-msg.user { background: var(--navy); color: #fff; }
+#agent-app .ns-msg pre, #agent-app .ns-msg table { max-width: 100%; overflow-x: auto; }
+#agent-app .ns-inputbar { display: flex; gap: 6px; padding: 10px; border-top: 1px solid var(--line); }
+#agent-app .ns-input { flex: 1 1 auto; min-width: 0; font: inherit; padding: 10px; border: 1px solid var(--line); border-radius: 10px; }
+#agent-app .ns-send { border: 0; border-radius: 10px; background: var(--navy); color: #fff; font: inherit; font-weight: 600; padding: 10px 14px; }
+#agent-app #ns-newchat { font-size: 13px; border-radius: 10px; padding: 8px 10px; }
+#agent-app .ns-action-status { padding: 8px 12px; font-size: 12px; color: #5b6b85; border-bottom: 1px solid var(--line); }
+#agent-app .ns-settings { border-top: 1px solid var(--line); margin: 0; border-radius: 0; }
+#agent-app .ns-settings > summary { padding: 10px 12px; font-weight: 600; cursor: pointer; }
+#agent-app .ns-settings-body { padding: 4px 12px 12px; font-size: 14px; }
+#agent-app .ns-settings-body input, #agent-app .ns-settings-body select { max-width: 100%; }
+#agent-app .ns-consent { background: var(--yellow-soft); border-color: var(--yellow); }
+#agent-app .ns-consent-actions { flex-wrap: wrap; }
+#agent-app input[type="checkbox"], #agent-app input[type="radio"] { width: auto; }
