@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { at } from "../base";
 import { AgentCards } from "./AgentCards";
-import { topics, unfollow, type ShowDetail } from "./items";
+import { agentWasStarted, markAgentStarted, topics, unfollow, type ShowDetail } from "./items";
 
 // The agent: the agentic-web browser runtime in web/public/agent, loaded only when the visitor starts it. It runs on
 // the visitor's own AI key (kept in this browser), asks before contacting the WPCG or WPSC agent, and shows its
@@ -37,9 +37,15 @@ export function AgentPanel() {
     };
   }, []);
 
+  useEffect(() => {
+    if (agentWasStarted()) void start();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   async function start() {
     if (!root.current || state === "loading" || state === "ready") return;
     setState("loading");
+    markAgentStarted();
     try {
       const base = new URL(at("agent/"), location.origin).href;
       const runtime = await import(/* @vite-ignore */ base + "runtime/index.js");

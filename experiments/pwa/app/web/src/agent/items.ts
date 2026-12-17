@@ -115,3 +115,21 @@ export async function shareItem(item: AgentItem): Promise<"shared" | "copied" | 
     return "failed";
   }
 }
+
+// Saving AI settings, or coming back from a provider's sign-in, reloads the page: the agent starts again by itself
+// when it was started in this tab.
+const STARTED = "wpcg-app:agent-started";
+export const agentWasStarted = () => {
+  try {
+    return sessionStorage.getItem(STARTED) === "1";
+  } catch {
+    return false;
+  }
+};
+export const markAgentStarted = () => {
+  try {
+    sessionStorage.setItem(STARTED, "1");
+  } catch {
+    return;
+  }
+};

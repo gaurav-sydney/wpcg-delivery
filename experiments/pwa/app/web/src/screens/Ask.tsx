@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { AgentCards } from "../agent/AgentCards";
 import { AgentPanel } from "../agent/AgentPanel";
-import { savedItems } from "../agent/items";
+import { agentWasStarted, savedItems } from "../agent/items";
 import pack from "../../../pack/wpcg.json";
 // The website assistant's own answer code, copied at build by scripts/copy-ask.mjs. It reads the index from
 // /api/index (set in App), so the app answers exactly as the website's assistant does, with no model.
@@ -19,7 +19,7 @@ interface Answer {
 // Ask has two modes. Quick answers need no AI key: the website assistant's own rule-based answers. The agent runs on
 // the visitor's own key and asks WPCG and WPSC (see agent/AgentPanel). Saved items show in both.
 export function Ask() {
-  const [mode, setMode] = useState<"quick" | "agent">("quick");
+  const [mode, setMode] = useState<"quick" | "agent">(() => (agentWasStarted() ? "agent" : "quick"));
   const [saved, setSaved] = useState(() => savedItems());
   useEffect(() => {
     const sync = () => setSaved(savedItems());
