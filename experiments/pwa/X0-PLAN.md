@@ -114,3 +114,22 @@ Checks added for this hosting: WP-E1 (the PHP filter gives the same index as the
 details served), WP-E3 (screens built on the phone equal the Worker's), WP-E4 (a new day or a new index changes the
 revision). Undo on any site: delete `wp-content/mu-plugins/wpcg-app.php`, `wp-content/mu-plugins/wpcg-app/` and
 `wp-content/uploads/wpcg-app/`.
+
+## X1 agent and design, 18 Dec
+
+Gaurav: "No change just update the same PWA with agentic and genUI EXPERIENCE", then asked for a better UI, learning
+from mobile design skills. Same app at the same staging address; details in [app/README.md](app/README.md).
+
+| # | Step | State |
+|---|---|---|
+| 1 | Agent mode in Ask on the existing Agentic Web runtime, visitor's own key, WPCG and WPSC staging as peers | done, on staging |
+| 2 | Generated cards with source, link, save, calendar and share | done, on staging |
+| 3 | Both staging Agentify agents accept the app for newsletter sign-up and enquiry | done (staging only) |
+| 4 | Design pass: spacing and type scale, 44px targets, icon tab bar, date blocks, empty and loading states | done, on staging |
+| 5 | A full agent run on a phone with Gaurav's own AI key | Gaurav |
+| 6 | Alerts (push notifications) | not started |
+
+Checks: AG-E1 to AG-E7 (who the agent may contact, what reaches the screen, no personal details, local storage,
+calendar files, caching) and DS-E1 to DS-E4 (touch targets, type scale, dates, reduced motion). 21 checks pass.
+Verified without a key on staging: the agent starts with its 10 actions, quick answers work, the agent comes back
+after a reload. Not verified: model answers, the cards from a real turn, the consent cards and the partner windows.

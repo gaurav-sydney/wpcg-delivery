@@ -66,3 +66,10 @@ on hostinger as i would avoid two infra overhead for both websites"). A must-use
 the WPCG WordPress site and WordPress rebuilds the index every 15 minutes. Up on WPCG staging only
 (https://darkorchid-swallow-433462.hostingersite.com/app/); live WPCG untouched. The Cloudflare step above is no
 longer needed. Next: Gaurav tries it on his phone; live and a subdomain only on his go-ahead.
+
+Note 2026-12-18 (X1): Gaurav asked to add the agentic and generated-card experience to the same app ("No change just
+update the same PWA with agentic and genUI EXPERIENCE"). Ask now has an Agent mode on the existing Agentic Web runtime
+with the visitor's own key, cards with source, save, calendar and share, and the WPCG and WPSC staging agents accept
+the app for sign-ups and enquiries. Then a design pass from mobile design guides (spacing and type scale, 44px targets,
+icon tab bar, date blocks, empty and loading states). On WPCG staging only. Checks AG-E1 to E7 and DS-E1 to E4 pass.
+Open: a full agent run with Gaurav's own key; alerts not started.

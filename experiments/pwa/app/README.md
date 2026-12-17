@@ -48,3 +48,36 @@ Later, with Gaurav's go-ahead: the same files on live WPCG, then its own subdoma
 Alerts would come from WordPress sending Web Push, not from a second host.
 
 Not done yet: the install and offline check on a real phone (X0-E6), and the 15-minute job's first runs on staging.
+
+## Agent and generated cards (X1, 18 Dec 2026)
+
+Gaurav: "No change just update the same PWA with agentic and genUI EXPERIENCE". Same app, same staging address.
+
+- **Ask has two modes.** Quick answers are the website assistant's own rule-based answers and need no AI key. Agent runs
+  the existing Agentic Web runtime (copied unchanged into `web/public/agent/runtime/`) on the visitor's own key, which
+  stays in the browser. It reads WPCG's public index itself and asks the WPCG and WPSC staging agents (closed peer
+  list, a consent card per site). Writes on a partner (WPCG newsletter, WPSC enquiry) open that site's own window, and
+  personal details are typed there, never in the app.
+- **Generated cards.** The agent shows results with `website_show`: up to 8 cards, each with its source (WPCG or WPSC),
+  a link to the real page, and Save, Add to calendar (only when the source gave a date) and Share. Dates, times, prices
+  and places come only from the source. Saved items and followed topics stay on the phone.
+- **Partner lines (staging only).** The app's address was added to the `callers` of `subscribe_newsletter` (WPCG
+  staging) and `send_enquiry` (WPSC staging) in `wp-content/plugins/agentify/agent/agentify.json`. Undo: restore
+  `agentify.json.bak-20261218` beside it on each site.
+- Checks AG-E1 to AG-E7 in `evals/agent.test.ts`. Not done: alerts (push notifications).
+
+## Design pass (X1, 18 Dec 2026)
+
+Gaurav asked for better UI, learning from mobile app design skills on skills.sh without following them blindly. Taken:
+
+- One spacing scale (4, 8, 12, 16, 24, 32) and four type sizes (13, 15, 17, 22) with two weights, so screens read as
+  one system.
+- 44px touch targets; a tab bar with icons over labels and a 56px cell; chips 40px.
+- Primary input in the thumb zone: Ask's question box sits at the bottom, above the tab bar.
+- Values over labels: events lead with a date block (the day number large); listings lead with their picture, or an
+  initial when they have none.
+- Every empty state says what's missing and offers a next step; loading shows skeleton cards.
+- Soft navy-tinted shadows in place of grey borders; reduced motion respected.
+
+Left out on purpose: very large section padding, glows and blur effects, and cutting the tab bar to five (that changes
+what the app offers, so it is Gaurav's call). Checks DS-E1 to DS-E4 in `evals/design.test.ts`.
