@@ -10,10 +10,10 @@
 import { SCREEN_FUNCTIONS } from "../../worker/src/screens/index.ts";
 import { sydneyDate } from "../../worker/src/sydney.ts";
 import { SHAPE } from "../../worker/src/wpcg.ts";
-import type { PartnerIndex, ScreenName, SiteIndex } from "../../worker/src/types.ts";
+import type { HomePicks, PartnerIndex, ScreenName, SiteIndex } from "../../worker/src/types.ts";
 
 /** What the site serves at api/index: the filtered site index, with the partner's news beside it. */
-export type ServedIndex = SiteIndex & { partner?: PartnerIndex | null };
+export type ServedIndex = SiteIndex & { partner?: PartnerIndex | null; home?: HomePicks | null };
 
 export interface LocalScreensOptions {
   /** Where the filtered index is served (/app/api/index). */
@@ -56,7 +56,7 @@ export function localScreens(o: LocalScreensOptions): typeof fetch {
     const today = sydneyDate(now());
     const rev = `${indexRev}.${today}.${SHAPE}`;
     if (url.searchParams.get("rev") === rev) return json({ unchanged: true, rev });
-    const data = draw({ index, partner: index.partner ?? null, today });
+    const data = draw({ index, partner: index.partner ?? null, today, home: index.home ?? null });
     return json({ screen: name, rev, data, builtAt: index.fetchedAt });
   }) as typeof fetch;
 }

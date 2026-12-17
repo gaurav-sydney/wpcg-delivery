@@ -112,10 +112,73 @@ if ( ! defined( 'WPCG_APP_FILTER' ) ) {
 		return is_array( $index ) && isset( $index['pages'] ) && is_array( $index['pages'] ) && isset( $index['records'] ) && is_array( $index['records'] );
 	}
 
-	/** What /app/api/index serves: the filtered index with the partner's news beside it, as JSON. */
-	function wpcg_app_served_json( array $index, $partner ) {
+	/** The home-page block's lists => the only fields kept (HOME_FIELDS in worker/src/privacy.ts). */
+	function wpcg_app_home_fields() {
+		return array(
+			'stats'    => array( 'id', 'label', 'count', 'note', 'url' ),
+			'events'   => array( 'id', 'name', 'url', 'start', 'venue', 'cost', 'image' ),
+			'classes'  => array( 'id', 'name', 'url', 'start', 'venue', 'cost', 'image' ),
+			'deals'    => array( 'id', 'title', 'business', 'discount', 'ends', 'url', 'image' ),
+			'featured' => array( 'id', 'name', 'url', 'category', 'image' ),
+			'news'     => array( 'title', 'url', 'date', 'image' ),
+		);
+	}
+
+	/** Only http(s) addresses pass; anything else becomes "". */
+	function wpcg_app_web_url( $value ) {
+		$value = trim( (string) $value );
+		return preg_match( '#^https?://[^\s"<>]+$#i', $value ) ? $value : '';
+	}
+
+	function wpcg_app_home_value( $field, $value ) {
+		if ( 'count' === $field ) {
+			return is_numeric( $value ) ? (int) $value : 0;
+		}
+		if ( in_array( $field, array( 'url', 'image', 'archive' ), true ) ) {
+			return wpcg_app_web_url( $value );
+		}
+		return wpcg_app_scrub( (string) $value );
+	}
+
+	/**
+	 * What the home page features (wpcg-app/home.php), fenced like the records: listed lists and fields only, text
+	 * scrubbed, addresses http(s) only. Null when there is none.
+	 */
+	function wpcg_app_public_home( $home ) {
+		if ( ! is_array( $home ) ) {
+			return null;
+		}
+		$out = array();
+		foreach ( wpcg_app_home_fields() as $list => $fields ) {
+			$rows = array();
+			foreach ( ( is_array( $home[ $list ] ?? null ) ? $home[ $list ] : array() ) as $row ) {
+				$row  = is_array( $row ) ? $row : array();
+				$kept = array();
+				foreach ( $fields as $f ) {
+					$kept[ $f ] = wpcg_app_home_value( $f, $row[ $f ] ?? '' );
+				}
+				$rows[] = $kept;
+			}
+			$out[ $list ] = $rows;
+		}
+		$n                 = is_array( $home['newsletter'] ?? null ) ? $home['newsletter'] : null;
+		$out['newsletter'] = $n ? array(
+			'title'   => wpcg_app_home_value( 'title', $n['title'] ?? '' ),
+			'url'     => wpcg_app_home_value( 'url', $n['url'] ?? '' ),
+			'image'   => wpcg_app_home_value( 'image', $n['image'] ?? '' ),
+			'archive' => wpcg_app_home_value( 'archive', $n['archive'] ?? '' ),
+		) : null;
+		return $out;
+	}
+
+	/** What /app/api/index serves: the filtered index with the partner's news (and the home page's picks) beside it. */
+	function wpcg_app_served_json( array $index, $partner, $home = null ) {
 		$served            = wpcg_app_public_index( $index );
 		$served['partner'] = wpcg_app_partner_news( $partner );
+		$public_home       = wpcg_app_public_home( $home );
+		if ( null !== $public_home ) {
+			$served['home'] = $public_home;
+		}
 		return wpcg_app_json( $served );
 	}
 

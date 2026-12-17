@@ -5,7 +5,19 @@ import type { EventCard, ListingCard, NewsItem, OfferCard } from "../../worker/s
 export type PageLink = { title: string; url: string } | null;
 export type PageLine = { title: string; url: string; line: string } | null;
 
-export interface NowScreen { events: EventCard[]; deal: OfferCard | null; news: NewsItem[]; join: PageLine }
+export type { NowStat, NowTile } from "../../worker/src/screens/index";
+import type { NowStat, NowTile } from "../../worker/src/screens/index";
+export interface NowScreen {
+  from: "home" | "index";
+  stats: NowStat[];
+  events: NowTile[];
+  classes: NowTile[];
+  deals: NowTile[];
+  featured: NowTile[];
+  news: NowTile[];
+  newsletter: { title: string; url: string; image: string; archive: string } | null;
+  join: PageLine;
+}
 export interface EventsScreen { upcoming: EventCard[]; past: EventCard[]; categories: string[]; page: PageLink }
 export interface DirectoryScreen { listings: ListingCard[]; categories: { name: string; count: number }[]; areas: string[]; page: PageLink }
 export interface DealsScreen { current: OfferCard[]; page: PageLink }

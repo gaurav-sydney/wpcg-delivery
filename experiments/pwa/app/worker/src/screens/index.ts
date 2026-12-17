@@ -1,6 +1,6 @@
 // One pure function per screen: (index, partner news, Sydney date) -> the JSON that screen draws.
 import pack from "../pack";
-import type { PartnerIndex, ScreenName, SiteIndex } from "../types";
+import type { HomePicks, PartnerIndex, ScreenName, SiteIndex } from "../types";
 import { datePart } from "../sydney";
 import { eventCard, listingCard, newsItems, offerCard } from "./cards";
 import { firstLine, link, pageBySlug } from "./common";
@@ -11,6 +11,8 @@ export interface ScreenInput {
   partner: PartnerIndex | null;
   /** Sydney's date, YYYY-MM-DD. */
   today: string;
+  /** What the website's home page features (WordPress binding only). */
+  home?: HomePicks | null;
 }
 
 const L = pack.limits;
@@ -98,14 +100,65 @@ export function join(input: ScreenInput) {
   return { plans, perks, page: page ? { title: page.title, url: page.url, line: firstLine(page.text) } : null };
 }
 
+export interface NowTile {
+  id: string;
+  title: string;
+  /** One line under the title: a venue, a business or a category. */
+  meta: string;
+  /** A start date (events, news) or an end date (deals), as the source gives it; the app formats it. */
+  date?: string;
+  /** A deal's discount label, when it has one. */
+  badge?: string;
+  url: string;
+  image: string;
+}
+
+export interface NowStat {
+  id: string;
+  label: string;
+  count: number;
+  note: string;
+  url: string;
+}
+
+/**
+ * The Now screen mirrors the website's home page: its total tiles, upcoming events and classes, member deals,
+ * featured businesses, latest news and the newsletter card. With no home-page block (the Worker binding), the same
+ * sections are drawn from the index, which has no featured flag, so the featured row is left out.
+ */
 export function now(input: ScreenInput) {
-  const offers = currentOffers(input)
-    .slice()
-    .sort((a, b) => (b.starts || "").localeCompare(a.starts || "") || Number(b.id) - Number(a.id));
+  const home = input.home ?? null;
+  const evTile = (e: { id: string; name: string; url: string; start: string; venue: string; image: string }): NowTile => ({
+    id: e.id,
+    title: e.name,
+    meta: e.venue,
+    date: e.start,
+    url: e.url,
+    image: e.image,
+  });
+  const offers = currentOffers(input);
+  const up = upcoming(input);
+  const listingsCount = (input.index.records.listings ?? []).length;
+  const stats: NowStat[] = home?.stats.length
+    ? home.stats
+    : [
+        { id: "events", label: "Upcoming events", count: up.length, note: "", url: "" },
+        { id: "deals", label: "Local deals", count: offers.length, note: "", url: "" },
+        { id: "businesses", label: "Local businesses", count: listingsCount, note: "", url: "" },
+      ];
   return {
-    events: upcoming(input).slice(0, L.nowEvents),
-    deal: offers[0] ?? null,
-    news: news(input).slice(0, L.nowNews),
+    from: home ? "home" : "index",
+    stats,
+    events: (home ? home.events : up.slice(0, L.nowEvents)).map(evTile),
+    classes: (home ? home.classes : []).map(evTile),
+    deals: home
+      ? home.deals.map((d): NowTile => ({ id: d.id, title: d.title, meta: d.business, date: d.ends, badge: d.discount, url: d.url, image: d.image }))
+      : offers.slice(0, L.nowDeals).map((o): NowTile => ({ id: o.id, title: o.name, meta: o.business, date: o.ends, badge: o.discount, url: o.url, image: "" })),
+    featured: (home ? home.featured : []).map((f): NowTile => ({ id: f.id, title: f.name, meta: f.category, url: f.url, image: f.image })),
+    news: home
+      ? home.news.map((n): NowTile => ({ id: n.url, title: n.title, meta: "", date: n.date, url: n.url, image: n.image }))
+      : news(input).slice(0, L.nowNews).map((n): NowTile => ({ id: n.url, title: n.title, meta: "", date: n.date, url: n.url, image: "" })),
+    newsletter: home?.newsletter && (home.newsletter.url || home.newsletter.archive) ? home.newsletter : null,
     join: pageLine(input, pack.pages.join),
   };
 }

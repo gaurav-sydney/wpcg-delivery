@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'WPCG_APP_VERSION', '0.1.0' );
+define( 'WPCG_APP_VERSION', '0.1.1' );
 define( 'WPCG_APP_DIR', __DIR__ . '/wpcg-app/' );
 define( 'WPCG_APP_BUILD', WPCG_APP_DIR . 'app/' );
 define( 'WPCG_APP_OPTION', 'wpcg_app_last_build' );
@@ -23,6 +23,7 @@ define( 'WPCG_APP_CRON', 'wpcg_app_refresh' );
 define( 'WPCG_APP_STALE', 15 * MINUTE_IN_SECONDS );
 
 require_once WPCG_APP_DIR . 'filter.php';
+require_once WPCG_APP_DIR . 'home.php';
 
 /* ---------- The 15-minute job: read the assistant's index, filter it, write one file. ---------- */
 
@@ -71,7 +72,7 @@ function wpcg_app_build() {
 		return $summary;
 	}
 	$partner = wpcg_app_partner();
-	$json    = wpcg_app_served_json( $raw, $partner );
+	$json    = wpcg_app_served_json( $raw, $partner, wpcg_app_home() );
 	$rev     = substr( sha1( $json ), 0, 16 );
 	$dir     = wpcg_app_data_dir();
 	$file    = $dir . 'index.json';

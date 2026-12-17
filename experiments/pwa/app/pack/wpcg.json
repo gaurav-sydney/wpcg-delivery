@@ -44,6 +44,7 @@
   "limits": {
     "nowEvents": 3,
     "nowNews": 3,
+    "nowDeals": 4,
     "pastEvents": 20,
     "news": 20
   }

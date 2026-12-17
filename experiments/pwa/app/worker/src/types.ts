@@ -30,6 +30,30 @@ export interface SiteIndex {
   records: Record<string, IndexRecord[]>;
 }
 
+/**
+ * What the website's home page features, read from WordPress by the must-use plugin (wordpress/mu-plugins/wpcg-app/
+ * home.php) and served beside the index. Only the WordPress binding has it; without it Now is drawn from the index.
+ */
+export interface HomePicks {
+  stats: { id: string; label: string; count: number; note: string; url: string }[];
+  events: HomeEvent[];
+  classes: HomeEvent[];
+  deals: { id: string; title: string; business: string; discount: string; ends: string; url: string; image: string }[];
+  featured: { id: string; name: string; url: string; category: string; image: string }[];
+  news: { title: string; url: string; date: string; image: string }[];
+  newsletter: { title: string; url: string; image: string; archive: string } | null;
+}
+
+export interface HomeEvent {
+  id: string;
+  name: string;
+  url: string;
+  start: string;
+  venue: string;
+  cost: string;
+  image: string;
+}
+
 /** A news item from the partner index (agentify/v1/index, E2). */
 export interface PartnerNews {
   id?: string;

@@ -18,6 +18,19 @@ export const FIELDS: Record<string, string[]> = {
   news_categories: ["id", "name", "url", "description"],
 };
 
+/**
+ * The home-page block's lists and fields (wpcg_app_home_fields in wordpress/mu-plugins/wpcg-app/filter.php, which
+ * applies them; only the WordPress binding has this block). Change both together.
+ */
+export const HOME_FIELDS: Record<string, string[]> = {
+  stats: ["id", "label", "count", "note", "url"],
+  events: ["id", "name", "url", "start", "venue", "cost", "image"],
+  classes: ["id", "name", "url", "start", "venue", "cost", "image"],
+  deals: ["id", "title", "business", "discount", "ends", "url", "image"],
+  featured: ["id", "name", "url", "category", "image"],
+  news: ["title", "url", "date", "image"],
+};
+
 function page(p: IndexPage): IndexPage {
   return {
     url: p.url,
