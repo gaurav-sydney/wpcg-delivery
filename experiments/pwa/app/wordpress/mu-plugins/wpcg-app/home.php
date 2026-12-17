@@ -83,6 +83,18 @@ function wpcg_app_home_stats() {
 	return $out;
 }
 
+/** The venue's street address on one line ("5 Burroway Road, Wentworth Point, NSW 2127"), or "". */
+function wpcg_app_home_event_address( $event_id ) {
+	$parts = array();
+	foreach ( array( 'tribe_get_address', 'tribe_get_city' ) as $fn ) {
+		$parts[] = function_exists( $fn ) ? wpcg_app_home_text( $fn( $event_id ) ) : '';
+	}
+	$state   = function_exists( 'tribe_get_stateprovince' ) ? wpcg_app_home_text( tribe_get_stateprovince( $event_id ) ) : '';
+	$zip     = function_exists( 'tribe_get_zip' ) ? wpcg_app_home_text( tribe_get_zip( $event_id ) ) : '';
+	$parts[] = trim( $state . ' ' . $zip );
+	return implode( ', ', array_filter( array_map( 'trim', $parts ) ) );
+}
+
 /**
  * Events from The Events Calendar, with or without the class and workshop categories: upcoming ones first, soonest
  * first; with $fill_past, the latest past ones fill the rest, newest first, so there are $limit in all.
@@ -117,7 +129,7 @@ function wpcg_app_home_events( $classes, $limit, $fill_past = false ) {
 				'venue' => function_exists( 'tribe_get_venue' ) ? wpcg_app_home_text( tribe_get_venue( $event->ID ) ) : '',
 				'cost'  => function_exists( 'tribe_get_cost' ) ? wpcg_app_home_text( tribe_get_cost( $event->ID, true ) ) : '',
 				'image' => wpcg_app_home_image( get_post_thumbnail_id( $event ) ),
-				'address' => function_exists( 'tribe_get_full_address' ) ? wpcg_app_home_text( tribe_get_full_address( $event->ID ) ) : '',
+				'address' => wpcg_app_home_event_address( $event->ID ),
 				'body'  => wpcg_app_home_body( $event->post_content ),
 			);
 		}
