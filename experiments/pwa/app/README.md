@@ -102,3 +102,9 @@ Skills read: four skills.sh pages (mostly short), ceorkm's mobile-app-ui-design 
 collection. Taken: photos before initials before icons, one 8pt grid, at most four type sizes, values over labels,
 rounded cards with soft tinted shadows, empty states with a next step, 44px targets. Checks NOW-E1 to NOW-E4 in
 `evals/now.test.ts`; 25 checks pass.
+
+Then (18 Dec), Gaurav: "Can you limit events to last six only - listings to featured listing". Events on Now and the
+Events tab are the six latest: upcoming first, then the latest past ones, each marked Past (the site has no upcoming
+events today). With the home-page block, Find local lists the featured businesses only (11 in the business directory;
+the site's own total tile says 12 because it also counts a member-deal listing). Ask's search is unchanged. Checks
+NOW-E5 and NOW-E6; 27 pass.

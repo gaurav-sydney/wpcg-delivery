@@ -77,3 +77,5 @@ Open: a full agent run with Gaurav's own key; alerts not started.
 Note 2026-12-18 (X1 design pass 2): Now mirrors the WPCG home page as picture cards, as Gaurav asked ("only show
 data which reflects home page"): totals, events row, the 2 member deals, featured businesses, news and the newsletter.
 On WPCG staging only. Checks NOW-E1 to E4 pass (25 in all).
+Then events limited to the latest six and Find local to featured businesses only ("limit events to last six only -
+listing to featured listing"). Checks NOW-E5, E6 pass (27 in all).
