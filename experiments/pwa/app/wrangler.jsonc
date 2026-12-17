@@ -1,7 +1,7 @@
 {
   // WPCG PWA experiment (X0). Not in the PRD. Runs on the HomeBase Cloudflare account (Gaurav, 17 Dec 2026).
-  // Gaurav's one-time step (see experiments/pwa/X0-PLAN.md step 3): create the KV namespace, put its id below,
-  // and connect Workers Builds to this repo with root experiments/pwa/app and branch wpcg/pwa-experiment.
+  // Gaurav's one-time step (see experiments/pwa/X0-PLAN.md step 3): connect Workers Builds to this repo with root
+  // experiments/pwa/app and branch wpcg/pwa-experiment. The KV namespace is created by the first deploy.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "wpcg-app",
   "main": "worker/src/index.ts",
@@ -22,8 +22,9 @@
     "not_found_handling": "single-page-application"
   },
   "kv_namespaces": [
-    // Placeholder until the namespace exists; wrangler dev uses a local store.
-    { "binding": "SCREENS", "id": "REPLACE_WITH_KV_NAMESPACE_ID" }
+    // No id on purpose: the first deploy creates the namespace in the account it deploys to (automatic
+    // provisioning) and keeps it linked; wrangler dev uses a local store.
+    { "binding": "SCREENS" }
   ],
   // Every 15 minutes: read the site's public index and rebuild the screens if it changed.
   "triggers": {

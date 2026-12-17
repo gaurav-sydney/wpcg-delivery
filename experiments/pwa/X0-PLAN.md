@@ -68,7 +68,7 @@ Event times are read as Australia/Sydney (gap G7).
 |---|---|---|
 | 1 | Make the Worker, screen functions and evals against the repo's test fixture of the index | build session |
 | 2 | Make the app screens; screenshots at 390×844 with the fixture | build session |
-| 3 | Create the KV namespace and connect the Worker to this repo in the HomeBase Cloudflare account (Workers Builds, root `experiments/pwa/app`, branch `wpcg/pwa-experiment`) | Gaurav, a few clicks (or the build session with his yes) |
+| 3 | Connect the Worker to this repo in the HomeBase Cloudflare account (Workers Builds, root `experiments/pwa/app`, branch `wpcg/pwa-experiment`). The first deploy creates the KV namespace itself (no id in `wrangler.jsonc`) | Gaurav, a few clicks |
 | 4 | First deploy: build on the `workers.dev` address, first cron run against the live site's public index | automatic after step 3 |
 | 5 | Check on the live address: health counts match the site, screenshots from a phone, Add to Home Screen on Android and iPhone | build session, then Gaurav |
 

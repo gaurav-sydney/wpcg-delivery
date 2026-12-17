@@ -24,5 +24,5 @@ npm run evals       # X0-E1, E2, E3, E4, E7 on the test fixture
 ```
 
 Not done yet: screenshots (X0-E5) and the install and offline check (X0-E6) need a browser; the live check needs the
-first deploy. Deploying needs Gaurav's step 3 in the plan (KV namespace and Workers Builds on the HomeBase Cloudflare
-account). Nothing has been deployed and nothing on the WPCG website changed.
+first deploy. Deploying needs Gaurav's step 3 in the plan (connect Workers Builds on the HomeBase Cloudflare account); the
+first deploy creates the KV namespace itself. Nothing has been deployed and nothing on the WPCG website changed.
