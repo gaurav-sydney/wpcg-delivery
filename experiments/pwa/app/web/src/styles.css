@@ -97,6 +97,8 @@ h2 { font-size: var(--t-title); font-weight: 600; margin: 0; color: var(--navy);
 .suggestions { display: flex; flex-direction: column; gap: var(--s2); margin-top: var(--s4); }
 .suggestion { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 var(--s4); border: 0; border-radius: var(--radius-sm); background: #fff; box-shadow: var(--shadow); text-align: left; font-weight: 600; color: var(--navy); cursor: pointer; }
 .suggestion span { color: var(--muted); font-size: 20px; }
+.quick { display: flex; flex-direction: column; min-height: calc(100dvh - 56px - var(--nav-h) - env(safe-area-inset-bottom) - 104px); }
+.quick .ask-box { margin-top: auto; }
 .ask .turn { margin: var(--s3) 0; }
 .ask .q { margin: 0 0 var(--s2) auto; max-width: 85%; width: fit-content; background: var(--navy); color: #fff; padding: var(--s2) var(--s3); border-radius: 18px 18px 4px 18px; }
 .ask .a { background: #fff; box-shadow: var(--shadow); padding: var(--s3) var(--s4); border-radius: 18px 18px 18px 4px; margin: 0; }

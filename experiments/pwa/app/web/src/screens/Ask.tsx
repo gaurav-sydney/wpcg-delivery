@@ -69,7 +69,7 @@ function QuickAnswers() {
   }
 
   return (
-    <div>
+    <div className="quick">
       {turns.length === 0 ? (
         <div className="intro">
           <strong>Ask about Wentworth Point</strong>
