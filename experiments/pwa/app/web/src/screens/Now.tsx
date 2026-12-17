@@ -55,7 +55,8 @@ const until = (date?: string) => (date ? `Until ${day(date).replace(/^\S+ /, "")
 
 export function Now({ go }: { go: (tab: string) => void }) {
   const { data, error } = useScreen<NowScreen>("now");
-  if (!data) return <Loading error={error} />;
+  // A copy kept from an older version of the app has another shape; wait for the fresh one instead of failing.
+  if (!data || !Array.isArray(data.stats)) return <Loading error={error} />;
   return (
     <div className="now">
       {data.stats.length ? (
