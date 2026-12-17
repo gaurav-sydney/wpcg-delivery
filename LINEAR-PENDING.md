@@ -73,3 +73,7 @@ with the visitor's own key, cards with source, save, calendar and share, and the
 the app for sign-ups and enquiries. Then a design pass from mobile design guides (spacing and type scale, 44px targets,
 icon tab bar, date blocks, empty and loading states). On WPCG staging only. Checks AG-E1 to E7 and DS-E1 to E4 pass.
 Open: a full agent run with Gaurav's own key; alerts not started.
+
+Note 2026-12-18 (X1 design pass 2): Now mirrors the WPCG home page as picture cards, as Gaurav asked ("only show
+data which reflects home page"): totals, events row, the 2 member deals, featured businesses, news and the newsletter.
+On WPCG staging only. Checks NOW-E1 to E4 pass (25 in all).

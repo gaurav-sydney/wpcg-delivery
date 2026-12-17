@@ -81,3 +81,24 @@ Gaurav asked for better UI, learning from mobile app design skills on skills.sh 
 
 Left out on purpose: very large section padding, glows and blur effects, and cutting the tab bar to five (that changes
 what the app offers, so it is Gaurav's call). Checks DS-E1 to DS-E4 in `evals/design.test.ts`.
+
+## Design pass 2: Now mirrors the home page (X1, 18 Dec 2026)
+
+Gaurav: "Too textual … only show data which reflects home page - eg 2 deals is missing, only featured listings,
+newsletter, events as cards, high level totals etc". Now shows what the WPCG front page shows, in the same order:
+
+- Totals as four tiles (upcoming events, classes and activities, local deals, featured businesses), from the site's
+  own portal-stats plugin; a tap opens that tab.
+- Events and classes as picture cards in a sideways row, with a date chip; an empty row says so and offers past events.
+- Member deals as picture tiles (the deals the home page shows, ending dates from the offer).
+- Featured businesses only, business directory only, picture or initial, deduped the way the home page does.
+- Latest news as picture cards; the newsletter as a cover card with Read it and All issues; a join banner.
+
+How: `wordpress/mu-plugins/wpcg-app/home.php` reads the same sources as the home page's shortcodes, and
+`filter.php` fences what reaches the app (listed fields only, no partner contact details or codes, web links only).
+When the site gives no home picks, Now falls back to the index. Text per card is a title and one line.
+
+Skills read: four skills.sh pages (mostly short), ceorkm's mobile-app-ui-design and the ui-skills.com Mobile App Design
+collection. Taken: photos before initials before icons, one 8pt grid, at most four type sizes, values over labels,
+rounded cards with soft tinted shadows, empty states with a next step, 44px targets. Checks NOW-E1 to NOW-E4 in
+`evals/now.test.ts`; 25 checks pass.
