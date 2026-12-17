@@ -119,7 +119,7 @@ export function Now({ go }: { go: (tab: string) => void }) {
         <a className="join-banner" href={data.join.url} target="_blank" rel="noopener">
           <span className="join-text">
             <strong>Become a member</strong>
-            {data.join.line ? <span>{data.join.line}</span> : null}
+            <span>Join WPCG on the website</span>
           </span>
           <span className="join-go" aria-hidden="true">›</span>
         </a>
