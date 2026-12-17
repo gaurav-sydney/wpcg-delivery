@@ -33,5 +33,25 @@ assistant reads, for push alerts and a more app-like feel than chat.
 Done so far: read-only design check of the assistant's endpoints, a screen map, a push plan and gaps
 (`experiments/pwa/DESIGN.md`). Nothing built; nothing on staging or live changed.
 
-Next, once Gaurav picks the Cloudflare account and address: X0, an installable read-only PWA (Now, Events, Find local,
-Deals, News, Join, Ask) on screen JSON built by a Worker, with no WordPress change.
+Cloudflare account: same as HomeBase (Gaurav, 17 Dec). Build steps follow as their own entries, starting with P-WPCG-2.
+
+## P-WPCG-2: WPCG PWA X0: installable read-only app on the assistant's public index
+- state: Backlog
+- linear: none
+- team: FE
+- project: WPCG: Wentworth Point Community Group
+- labels: experiment, Feature
+- requester: Gaurav (owner)
+- kind: experiment (owner idea); not in the PRD or feature register until it works and Gaurav verifies it
+- related: P-WPCG-1, F-80, F-83
+- spec: experiments/pwa/X0-PLAN.md
+- filed: 2026-12-17
+
+First build step of the PWA experiment. Anyone with the link can install a WPCG app and see events, local businesses,
+deals, news and membership plans, and use Ask, which answers the way the website assistant does. Read-only: no alerts,
+no forms sent from the app, nothing on the WPCG website changes.
+
+A Worker on the HomeBase Cloudflare account reads the site's public index every 15 minutes and writes one small file
+per screen; the app reads one file per screen. Plan, steps and checks (X0-E1 to X0-E7) in the spec.
+
+Gaurav's step: create the KV namespace and connect the Worker to this repo (Workers Builds) in that account.

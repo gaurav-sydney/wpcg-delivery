@@ -124,14 +124,14 @@ The HomeBase reference build was not read for this check.
 
 | Step | Outcome | WordPress change | Checks (kept small) |
 |---|---|---|---|
-| X0 | Installable read-only PWA: Now, Events, Find local, Deals, News, Join, Ask | None | Each screen opens with 1 read; 390×844 screenshots; no phone or email field in any screen JSON |
+| X0 ([plan](X0-PLAN.md)) | Installable read-only PWA: Now, Events, Find local, Deals, News, Join, Ask | None | Each screen opens with 1 read; 390×844 screenshots; no phone or email field in any screen JSON |
 | X1 | Alerts by topic from the 15-minute diff; iPhone install prompt | None | Test alert reaches an Android phone and an installed iPhone; unsubscribe stops it |
 | X2 | Instant alerts and forms from a GET route | Small mu-plugin and route, staging first | Publish a test event on staging, alert within a minute; site pages unchanged |
 | X3 | Follow an event, reminders | None | Reminder at 9 AM the day before |
 
 ## 7. Decisions for Gaurav
 
-- Which Cloudflare account hosts the Worker (HomeBase runs in another account).
+- ~~Which Cloudflare account hosts the Worker~~: the HomeBase account (Gaurav, 17 Dec).
 - Address: a `workers.dev` address for the experiment, or a subdomain of the WPCG domain later (a DNS change).
 - Who tries it first: everything shown is already public on the website, so a link is enough for testing.
 - Before members get alerts, the website's privacy page should mention push alerts (the committee's call).
