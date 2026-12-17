@@ -1,11 +1,16 @@
 # WPCG PWA experiment: X0 build plan (read-only app)
 
-Status: REBUILT ON THE TEMPLATE (18 Dec 2026), steps 1 and 2 done except screenshots; waiting on step 3. Gaurav asked to
+Status: ON WPCG STAGING (18 Dec 2026) at https://darkorchid-swallow-433462.hostingersite.com/app/, hosted by WordPress
+on Hostinger. Live WPCG untouched. Rebuilt on the template the same day. Gaurav asked to
 harvest the PWA foundation from HomeBase into a factory template first (FRACTEDGE-platform draft PR 178) and build WPCG
 on it; he said "Start the rebuild" on 18 Dec. The app is in [app/](app/README.md). Experiment, outside the PRD. Tracking: `LINEAR-PENDING.md`
 P-WPCG-2. Design and gaps: [DESIGN.md](DESIGN.md).
 
-Decided: the Worker runs on the same Cloudflare account as HomeBase (Gaurav, 17 Dec).
+Decided: hosted on Hostinger, inside the WPCG WordPress site at `/app/`, not on Cloudflare (Gaurav, 18 Dec: "for
+utility purposes i would definitely want it on hostinger as i would avoid two infra overhead for both websites. And
+later it can go on dedicated subdomain eg app.wpcg.com.au"). This replaces the 17 Dec choice of a Worker on the
+HomeBase Cloudflare account. Sections 2 and 4 below describe the Worker as first planned; the WordPress version is in
+"Hosting, 18 Dec" at the end, and the Worker stays in the repo as the template's other hosting choice.
 
 ## 1. Outcome
 
@@ -85,7 +90,7 @@ is public but not linked from anywhere; everything it shows is already public on
 | X0-E4 | Ask on the phone gives the same top link as the website assistant for its three starter questions |
 | X0-E5 | Screenshots of every tab at 390×844: nothing cut off or empty, no sideways scroll |
 | X0-E6 | App installs (manifest and service worker valid); opens offline after one visit |
-| X0-E7 | The PR touches only `experiments/pwa/` and `LINEAR-PENDING.md`; nothing on the WPCG site changes |
+| X0-E7 | The PR touches only `experiments/pwa/` and `LINEAR-PENDING.md`; on the WPCG site only `/app/` is added, nothing else changes |
 
 ## 6. Rules carried in
 
@@ -94,3 +99,18 @@ is public but not linked from anywhere; everything it shows is already public on
 - `vendor/` and the assistant plugin are not edited; Ask copies the two modules at build time.
 - Pieces copied from HomeBase (service worker pattern, later its Web Push sender) are marked "harvest later" in a
   comment, so the shared foundation can take them once HomeBase's C1 split exists.
+
+## Hosting, 18 Dec (replaces steps 3 to 5)
+
+| # | Step | Who | State |
+|---|---|---|---|
+| 3 | Must-use plugin `wpcg-app.php` serves the app at `/app/`; WP-Cron rebuilds the filtered index every 15 minutes; the phone builds screens from `/app/api/index` | build session | done |
+| 4 | Put it on WPCG staging only, check every path, the counts and the privacy fence on the server, and every tab at phone size | build session | done |
+| 5 | Add to Home Screen on Android and iPhone from the staging address; use it for a few days | Gaurav | next |
+| 6 | Live WPCG at `/app/` | Gaurav's go-ahead | not started |
+| 7 | Own subdomain, for example `app.<WPCG domain>` | Gaurav's go-ahead | later |
+
+Checks added for this hosting: WP-E1 (the PHP filter gives the same index as the TypeScript one), WP-E2 (no contact
+details served), WP-E3 (screens built on the phone equal the Worker's), WP-E4 (a new day or a new index changes the
+revision). Undo on any site: delete `wp-content/mu-plugins/wpcg-app.php`, `wp-content/mu-plugins/wpcg-app/` and
+`wp-content/uploads/wpcg-app/`.

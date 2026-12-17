@@ -60,3 +60,9 @@ Note 2026-12-18: rebuilt on the factory's candidate PWA template (FRACTEDGE-plat
 as Gaurav asked ("Start the rebuild"). The app is the template plus a WPCG pack; worker, app screens, icons and
 checks X0-E1, E2, E3, E4 and E7 are done and pass on the test fixture. Screenshots (X0-E5) and the install and
 offline check (X0-E6) need a browser; the live check waits on the first deploy after Gaurav's step above.
+
+Note 2026-12-18 (later): hosting moved to Hostinger, as Gaurav asked ("for utility purposes i would definitely want it
+on hostinger as i would avoid two infra overhead for both websites"). A must-use plugin serves the app at `/app/` on
+the WPCG WordPress site and WordPress rebuilds the index every 15 minutes. Up on WPCG staging only
+(https://darkorchid-swallow-433462.hostingersite.com/app/); live WPCG untouched. The Cloudflare step above is no
+longer needed. Next: Gaurav tries it on his phone; live and a subdomain only on his go-ahead.
