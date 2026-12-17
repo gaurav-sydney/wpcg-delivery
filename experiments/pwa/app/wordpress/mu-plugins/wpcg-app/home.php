@@ -85,14 +85,15 @@ function wpcg_app_home_stats() {
 
 /** The venue's street address on one line ("5 Burroway Road, Wentworth Point, NSW 2127"), or "". */
 function wpcg_app_home_event_address( $event_id ) {
-	$parts = array();
-	foreach ( array( 'tribe_get_address', 'tribe_get_city' ) as $fn ) {
-		$parts[] = function_exists( $fn ) ? wpcg_app_home_text( $fn( $event_id ) ) : '';
+	$street = function_exists( 'tribe_get_address' ) ? wpcg_app_home_text( tribe_get_address( $event_id ) ) : '';
+	$city   = function_exists( 'tribe_get_city' ) ? wpcg_app_home_text( tribe_get_city( $event_id ) ) : '';
+	$state  = function_exists( 'tribe_get_stateprovince' ) ? wpcg_app_home_text( tribe_get_stateprovince( $event_id ) ) : '';
+	$zip    = function_exists( 'tribe_get_zip' ) ? wpcg_app_home_text( tribe_get_zip( $event_id ) ) : '';
+	// Some venues keep the whole address in the street line; the rest is then not repeated.
+	if ( '' !== $street && ( ( '' !== $zip && false !== strpos( $street, $zip ) ) || ( '' !== $city && false !== stripos( $street, $city ) ) ) ) {
+		return $street;
 	}
-	$state   = function_exists( 'tribe_get_stateprovince' ) ? wpcg_app_home_text( tribe_get_stateprovince( $event_id ) ) : '';
-	$zip     = function_exists( 'tribe_get_zip' ) ? wpcg_app_home_text( tribe_get_zip( $event_id ) ) : '';
-	$parts[] = trim( $state . ' ' . $zip );
-	return implode( ', ', array_filter( array_map( 'trim', $parts ) ) );
+	return implode( ', ', array_filter( array( $street, $city, trim( $state . ' ' . $zip ) ) ) );
 }
 
 /**
