@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { dateParts } from "./format";
 
 export const Card = ({ children, href }: { children: ReactNode; href?: string }) =>
   href ? (
@@ -23,13 +24,73 @@ export const Section = ({ title, children, more }: { title: string; children: Re
   </section>
 );
 
-export const Empty = ({ children }: { children: ReactNode }) => <p className="empty">{children}</p>;
+/** An empty state says what's missing, why, and what the visitor can do next. */
+export const Empty = ({ title, children, action }: { title?: string; children: ReactNode; action?: ReactNode }) => (
+  <div className="empty">
+    {title ? <strong>{title}</strong> : null}
+    <span>{children}</span>
+    {action ? <div className="empty-action">{action}</div> : null}
+  </div>
+);
 
-export const Loading = ({ error }: { error: string | null }) => <p className="empty">{error ?? "Loading…"}</p>;
+/** Skeleton cards while the index loads, so the layout doesn't jump. */
+export const Loading = ({ error }: { error: string | null }) =>
+  error ? (
+    <Empty title="Can't load right now">{error}</Empty>
+  ) : (
+    <div aria-busy="true" aria-label="Loading">
+      {[0, 1, 2].map((i) => (
+        <div key={i} className="card skeleton">
+          <span className="bone short" />
+          <span className="bone" />
+          <span className="bone mid" />
+        </div>
+      ))}
+    </div>
+  );
 
 export const WebsiteLink = ({ page, label }: { page: { url: string; title?: string } | null; label?: string }) =>
   page ? (
     <a className="website" href={page.url} target="_blank" rel="noopener">
       {label ?? `Open ${page.title ?? "the page"} on the website`}
+      <span aria-hidden="true"> ›</span>
     </a>
   ) : null;
+
+/** A calendar-style date block: the day number is the value, the month and weekday are labels. */
+export const DateBlock = ({ value }: { value: string }) => {
+  const d = dateParts(value);
+  return d ? (
+    <span className="date-block" aria-hidden="true">
+      <span className="dmonth">{d.month}</span>
+      <span className="dday">{d.day}</span>
+      <span className="dweek">{d.weekday}</span>
+    </span>
+  ) : null;
+};
+
+/** A picture if the listing has one, else its initial on a colour picked from its name. */
+export const Thumb = ({ name, image }: { name: string; image?: string }) => {
+  if (image) return <img className="thumb" src={image} alt="" loading="lazy" />;
+  const hue = [...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 4, 0);
+  return (
+    <span className={`thumb initial t${hue}`} aria-hidden="true">
+      {name.replace(/[^A-Za-z0-9]/g, "").charAt(0).toUpperCase() || "•"}
+    </span>
+  );
+};
+
+const PATHS: Record<string, string> = {
+  now: "M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z",
+  events: "M7 3v3M17 3v3M4 8h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z",
+  directory: "M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
+  deals: "M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01",
+  ask: "M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-5A8 8 0 1 1 21 12zM8.5 12h.01M12 12h.01M15.5 12h.01",
+  more: "M4 6h16M4 12h16M4 18h16",
+};
+
+export const TabIcon = ({ id }: { id: string }) => (
+  <svg className="tab-icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <path d={PATHS[id] ?? PATHS.more} />
+  </svg>
+);

@@ -62,7 +62,7 @@ export function AgentPanel() {
   return (
     <div className="agent">
       {state === "idle" || state === "failed" ? (
-        <div className="card">
+        <div className="card start-card">
           <strong>Agent with your own AI key</strong>
           <span className="small">
             Asks the community group and the sports club for you, with your OK each time, and shows answers as cards you can save, add to your calendar or share. Your key stays in this browser.
@@ -75,10 +75,10 @@ export function AgentPanel() {
           </div>
         </div>
       ) : null}
-      {state === "loading" ? <p className="muted">Starting the agent…</p> : null}
+      {state === "loading" ? <p className="muted status-line">Starting the agent…</p> : null}
       {state === "ready" ? (
         <>
-          <p className="muted small">
+          <p className="muted small status-line">
             {hasKey
               ? "Your AI key is connected. Answers show as cards above the chat."
               : "Add your own AI key in ⚙ AI model settings below the chat to start. It stays in this browser."}

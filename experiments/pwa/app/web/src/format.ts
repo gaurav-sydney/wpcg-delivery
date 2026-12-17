@@ -21,6 +21,24 @@ export function when(start: string, end: string): string {
   return hasTime ? `${DAY.format(s)}, ${TIME.format(s)}${endTime}` : DAY.format(s);
 }
 
+const MON = new Intl.DateTimeFormat("en-AU", { month: "short", timeZone: "UTC" });
+const WEEKDAY = new Intl.DateTimeFormat("en-AU", { weekday: "short", timeZone: "UTC" });
+
+/** The parts of a date for a date block: "5", "Dec", "Sat". Null when the value isn't a date. */
+export function dateParts(value: string): { day: string; month: string; weekday: string } | null {
+  const d = asUtc(value);
+  return d ? { day: String(d.getUTCDate()), month: MON.format(d).replace(".", ""), weekday: WEEKDAY.format(d) } : null;
+}
+
+/** Just the time of an event ("4:30 pm–9:00 pm"), or "" when it has none. */
+export function timeOf(start: string, end: string): string {
+  const s = asUtc(start);
+  if (!s || !/\d{2}:\d{2}/.test(start) || /00:00(:00)?$/.test(start)) return "";
+  const e = asUtc(end);
+  const endTime = e && /\d{2}:\d{2}/.test(end) && end.slice(0, 10) === start.slice(0, 10) ? `–${TIME.format(e)}` : "";
+  return `${TIME.format(s)}${endTime}`;
+}
+
 /** An .ics file for one event, made on the phone (nothing is sent anywhere). */
 export function icsFor(e: { id: string; name: string; start: string; end: string; venue: string; address: string; url: string }): string {
   const stamp = (v: string) => v.replace(/[-: ]/g, "").slice(0, 13).padEnd(13, "0") + "00";

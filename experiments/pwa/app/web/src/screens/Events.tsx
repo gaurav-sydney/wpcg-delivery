@@ -1,25 +1,28 @@
 import { useState } from "react";
 import type { EventCard, EventsScreen } from "../types";
-import { icsFor, when } from "../format";
+import { icsFor, timeOf, when } from "../format";
 import { useScreen } from "../useScreen";
-import { Empty, Loading, Section, WebsiteLink } from "../ui";
+import { DateBlock, Empty, Loading, Section, WebsiteLink } from "../ui";
 
 export function EventRow({ event, onOpen }: { event: EventCard; onOpen?: (e: EventCard) => void }) {
+  const meta = [timeOf(event.start, event.end), event.venue].filter(Boolean).join(" · ");
+  const price = event.free ? "Free" : event.cost ? `$${event.cost.replace(/^\$/, "")}` : "";
   const body = (
     <>
-      <span className="when">{when(event.start, event.end)}</span>
-      <strong>{event.name}</strong>
-      <span className="muted">
-        {[event.venue, event.free ? "Free" : event.cost ? `$${event.cost.replace(/^\$/, "")}` : ""].filter(Boolean).join(" · ")}
+      <DateBlock value={event.start} />
+      <span className="row-text">
+        <strong>{event.name}</strong>
+        {meta ? <span className="muted">{meta}</span> : null}
+        {price ? <span className="tag">{price}</span> : null}
       </span>
     </>
   );
   return onOpen ? (
-    <button className="card" onClick={() => onOpen(event)}>
+    <button className="card row" onClick={() => onOpen(event)} aria-label={`${event.name}, ${when(event.start, event.end)}`}>
       {body}
     </button>
   ) : (
-    <a className="card" href={event.url} target="_blank" rel="noopener">
+    <a className="card row" href={event.url} target="_blank" rel="noopener" aria-label={`${event.name}, ${when(event.start, event.end)}`}>
       {body}
     </a>
   );
@@ -38,7 +41,7 @@ export function EventDetail({ event, close }: { event: EventCard; close: () => v
   return (
     <div className="sheet" role="dialog" aria-label={event.name}>
       <button className="link back" onClick={close}>
-        Back
+        ‹ Back
       </button>
       {event.image ? <img className="hero" src={event.image} alt="" /> : null}
       <h2>{event.name}</h2>
@@ -83,7 +86,14 @@ export function Events() {
         </div>
       ) : null}
       <Section title="Coming up">
-        {shown.length ? shown.map((e) => <EventRow key={e.id} event={e} onOpen={setOpen} />) : <Empty>Nothing is listed yet. New events show here once they're on the website.</Empty>}
+        {shown.length ? shown.map((e) => <EventRow key={e.id} event={e} onOpen={setOpen} />) : (
+          <Empty
+            title="No upcoming events yet"
+            action={data.page ? <a className="secondary" href={data.page.url} target="_blank" rel="noopener">Check the events page</a> : null}
+          >
+            New events show here as soon as WPCG adds them to its website. Past events are below.
+          </Empty>
+        )}
       </Section>
       {data.past.length ? (
         <Section title="Past events">

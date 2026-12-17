@@ -7,6 +7,7 @@ import { Events } from "./screens/Events";
 import { Find } from "./screens/Find";
 import { More } from "./screens/More";
 import { Now } from "./screens/Now";
+import { TabIcon } from "./ui";
 
 // The Ask screen's answer code looks here for the index; the site serves the filtered copy.
 (globalThis as { FX_AGENTIC_WPCG?: object }).FX_AGENTIC_WPCG = { contentUrl: at("api/index") };
@@ -51,10 +52,11 @@ export default function App() {
         </div>
         {tab === "more" ? <More /> : null}
       </main>
-      <nav>
+      <nav aria-label="Main">
         {pack.tabs.map((t) => (
           <button key={t.id} className={t.id === tab ? "on" : ""} aria-current={t.id === tab ? "page" : undefined} onClick={() => go(t.id)}>
-            {t.label}
+            <TabIcon id={t.id} />
+            <span>{t.label}</span>
           </button>
         ))}
       </nav>

@@ -1,13 +1,13 @@
 import { useMemo, useState } from "react";
 import type { DirectoryScreen, ListingCard } from "../types";
 import { useScreen } from "../useScreen";
-import { Empty, Loading, Section, WebsiteLink } from "../ui";
+import { Empty, Loading, Section, Thumb, WebsiteLink } from "../ui";
 
 function ListingDetail({ listing, close }: { listing: ListingCard; close: () => void }) {
   return (
     <div className="sheet" role="dialog" aria-label={listing.name}>
       <button className="link back" onClick={close}>
-        Back
+        ‹ Back
       </button>
       {listing.image ? <img className="hero" src={listing.image} alt="" /> : null}
       <h2>{listing.name}</h2>
@@ -45,7 +45,7 @@ export function Find() {
   if (open) return <ListingDetail listing={open} close={() => setOpen(null)} />;
   return (
     <>
-      <input className="search" type="search" placeholder="Search local businesses" value={query} onChange={(e) => setQuery(e.target.value)} />
+      <input className="search" type="search" aria-label="Search local businesses" placeholder="Search local businesses" value={query} onChange={(e) => setQuery(e.target.value)} />
       {data.categories.length > 1 ? (
         <div className="chips">
           <button className={category ? "chip" : "chip on"} onClick={() => setCategory(null)}>
@@ -61,13 +61,26 @@ export function Find() {
       <Section title="Local businesses">
         {shown.length ? (
           shown.map((l) => (
-            <button key={l.id} className="card" onClick={() => setOpen(l)}>
-              <strong>{l.name}</strong>
-              <span className="muted">{[l.categories.join(", "), l.area].filter(Boolean).join(" · ")}</span>
+            <button key={l.id} className="card row" onClick={() => setOpen(l)}>
+              <Thumb name={l.name} image={l.image} />
+              <span className="row-text">
+                <strong>{l.name}</strong>
+                <span className="muted one-line">{l.categories.join(", ") || l.area}</span>
+              </span>
+              <span className="chev" aria-hidden="true">›</span>
             </button>
           ))
         ) : (
-          <Empty>No listing matches that. Try another word, or ask.</Empty>
+          <Empty
+            title="No match"
+            action={
+              <button className="secondary" onClick={() => { setQuery(""); setCategory(null); }}>
+                Clear search
+              </button>
+            }
+          >
+            Try another word, or ask in the Ask tab.
+          </Empty>
         )}
       </Section>
       <WebsiteLink page={data.page} label="See the directory on the website" />

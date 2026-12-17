@@ -28,11 +28,11 @@ export function Ask() {
   }, []);
   return (
     <div className="ask">
-      <div className="chips modes" role="tablist">
-        <button role="tab" aria-selected={mode === "quick"} className={`chip${mode === "quick" ? " on" : ""}`} onClick={() => setMode("quick")}>
+      <div className="segmented" role="tablist" aria-label="How to ask">
+        <button role="tab" aria-selected={mode === "quick"} className={mode === "quick" ? "on" : ""} onClick={() => setMode("quick")}>
           Quick answers
         </button>
-        <button role="tab" aria-selected={mode === "agent"} className={`chip${mode === "agent" ? " on" : ""}`} onClick={() => setMode("agent")}>
+        <button role="tab" aria-selected={mode === "agent"} className={mode === "agent" ? "on" : ""} onClick={() => setMode("agent")}>
           Agent
         </button>
       </div>
@@ -71,12 +71,17 @@ function QuickAnswers() {
   return (
     <div>
       {turns.length === 0 ? (
-        <div className="chips">
-          {pack.starters.map((s) => (
-            <button key={s} className="chip" onClick={() => ask(s)}>
-              {s}
-            </button>
-          ))}
+        <div className="intro">
+          <strong>Ask about Wentworth Point</strong>
+          <span className="muted">Instant answers from the WPCG website about events, local businesses and member deals. No AI key needed.</span>
+          <div className="suggestions">
+            {pack.starters.map((s) => (
+              <button key={s} className="suggestion" onClick={() => ask(s)}>
+                {s}
+                <span aria-hidden="true">›</span>
+              </button>
+            ))}
+          </div>
         </div>
       ) : null}
       {turns.map((t, i) => (
@@ -125,7 +130,7 @@ function QuickAnswers() {
           ask(question);
         }}
       >
-        <input type="text" placeholder="Ask about events, deals or local businesses" value={question} onChange={(e) => setQuestion(e.target.value)} />
+        <input type="text" aria-label="Your question" placeholder="Ask about events, deals or businesses" value={question} onChange={(e) => setQuestion(e.target.value)} />
         <button className="primary" disabled={busy || !question.trim()}>
           Ask
         </button>

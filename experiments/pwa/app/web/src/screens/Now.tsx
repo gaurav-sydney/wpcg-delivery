@@ -11,7 +11,19 @@ export function Now({ go }: { go: (tab: string) => void }) {
   return (
     <>
       <Section title="Coming up" more={{ label: "All events", onClick: () => go("events") }}>
-        {data.events.length ? data.events.map((e) => <EventRow key={e.id} event={e} />) : <Empty>No events are listed yet.</Empty>}
+        {data.events.length ? data.events.map((e) => <EventRow key={e.id} event={e} />) : (
+          <Empty
+            title="Nothing coming up yet"
+            action={
+              <>
+                <button className="secondary" onClick={() => go("events")}>See past events</button>
+                <button className="secondary" onClick={() => go("ask")}>Ask a question</button>
+              </>
+            }
+          >
+            New events show here as soon as WPCG adds them.
+          </Empty>
+        )}
       </Section>
       {data.deal ? (
         <Section title="Member deal" more={{ label: "All deals", onClick: () => go("deals") }}>
