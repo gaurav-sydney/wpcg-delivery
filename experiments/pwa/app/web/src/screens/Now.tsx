@@ -96,7 +96,7 @@ export function Now({ go }: { go: (tab: string) => void }) {
       ) : null}
 
       {data.news.length ? (
-        <Section title="Latest news" more={{ label: "More", onClick: () => go("more") }}>
+        <Section title="Latest news">
           <div className="rail">{data.news.map((n) => <Tile key={n.id} tile={n} kind="news" line={n.date ? day(n.date) : ""} />)}</div>
         </Section>
       ) : null}

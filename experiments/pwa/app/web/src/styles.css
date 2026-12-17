@@ -160,6 +160,38 @@ h2 { font-size: var(--t-title); font-weight: 600; margin: 0; color: var(--navy);
 .join-text span { font-size: var(--t-meta); opacity: .85; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .join-go { font-size: 22px; color: var(--yellow); }
 
+/* More: one join card (Gaurav, 18 Dec). */
+.join-page { padding-top: var(--s4); }
+.join-hero { overflow: hidden; border-radius: var(--radius); background: #fff; box-shadow: var(--shadow); }
+.join-art { display: grid; place-items: center; aspect-ratio: 16 / 9; background: radial-gradient(circle at 30% 20%, #3d4a94 0, var(--navy) 60%); }
+.join-art img { width: 88px; height: 88px; border-radius: 22px; background: #fff; padding: var(--s2); box-shadow: 0 6px 20px rgba(0, 0, 0, .25); }
+.join-body { display: flex; flex-direction: column; gap: var(--s3); padding: var(--s5) var(--s4) var(--s4); }
+.join-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--blue); }
+.join-body h2 { font-size: var(--t-page); line-height: 1.2; }
+.join-body p { margin: 0; color: var(--muted); }
+.join-plans { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); }
+.plan { display: flex; flex-direction: column; gap: 2px; min-height: var(--tap); padding: var(--s3); border-radius: var(--radius-sm); background: var(--yellow-soft); color: var(--navy); text-decoration: none; }
+.plan strong { font-size: var(--t-page); }
+.plan span { font-size: var(--t-meta); color: var(--muted); }
+.join-cta { justify-content: center; text-align: center; }
+.join-note { font-size: var(--t-meta); color: var(--muted); text-align: center; }
+
+.action-tile { display: flex; flex-direction: column; gap: var(--s1); min-height: 132px; padding: var(--s4); border-radius: var(--radius); background: #fff; box-shadow: var(--shadow); color: var(--ink); text-decoration: none; }
+.action-tile strong { margin-top: var(--s2); font-size: var(--t-body); line-height: 1.3; }
+.action-line { font-size: var(--t-meta); color: var(--muted); line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.action-icon { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 12px; background: #e6ebf7; color: var(--navy); }
+.action-icon .tab-icon { width: 22px; height: 22px; }
+.action-business .action-icon { background: #e6f4ea; color: #1e6b3a; }
+.action-deals .action-icon { background: var(--yellow-soft); color: #6b5a12; }
+.action-newsletter .action-icon, .action-about .action-icon { background: #e3f0fb; color: #1d5f99; }
+.action-contact .action-icon { background: #fdeee6; color: #9a4a1c; }
+.install-card { display: flex; align-items: center; gap: var(--s3); margin: 0 0 var(--s5); padding: var(--s4); border-radius: var(--radius); background: var(--yellow-soft); }
+.install-text { display: flex; flex-direction: column; gap: 2px; }
+.install-text strong { font-size: var(--t-body); color: var(--navy); }
+.install-text span { font-size: var(--t-meta); color: var(--muted); }
+.about-line { margin: 0 0 var(--s3); color: var(--muted); }
+.join-hero { margin-bottom: var(--s5); }
+
 #agent-app { --ns-font: var(--font); --ns-bg: var(--soft); --ns-fg: var(--ink); --ns-primary: var(--navy); --ns-border: var(--line); --ns-panelbg: #fff; --ns-msgbg: #fff; --ns-muted: #5b6b85; margin: var(--s2) 0 0; border: 0; border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; background: #fff; }
 #agent-app .ns-header { display: none; }
 #agent-app .assistant-panels { display: grid; grid-template-columns: minmax(0, 1fr); }
