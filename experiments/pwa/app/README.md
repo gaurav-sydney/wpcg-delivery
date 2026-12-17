@@ -108,3 +108,8 @@ Events tab are the six latest: upcoming first, then the latest past ones, each m
 events today). With the home-page block, Find local lists the featured businesses only (11 in the business directory;
 the site's own total tile says 12 because it also counts a member-deal listing). Ask's search is unchanged. Checks
 NOW-E5 and NOW-E6; 27 pass.
+
+Then (18 Dec), the More page: Gaurav asked for a better join call to action with only news removed ("only news comes
+off", "Just better views"). More now opens with one join card (WPCG picture panel, the plans and prices as the site
+lists them, one button to WPCG's own join page). Get involved, About and Contact are icon tiles in the Now style; add to
+home screen is one card. Join and Contact each show once. The AI key settings stay in Ask.

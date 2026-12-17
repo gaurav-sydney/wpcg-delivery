@@ -79,3 +79,4 @@ data which reflects home page"): totals, events row, the 2 member deals, feature
 On WPCG staging only. Checks NOW-E1 to E4 pass (25 in all).
 Then events limited to the latest six and Find local to featured businesses only ("limit events to last six only -
 listing to featured listing"). Checks NOW-E5, E6 pass (27 in all).
+Then More: news removed, a join card with plans and one join button, and actions, about and contact as icon tiles.
