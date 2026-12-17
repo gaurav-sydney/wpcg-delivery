@@ -1,20 +1,27 @@
 // Journey PWA template service worker (harvested from HomeBase apps/web/public/sw.js, homebase-v14).
 // App shell offline; API answers are not cached here, because the page keeps its own copies (kept.ts).
-// The delivery's starter writes /pwa-config.js beside this file:
-//   self.PWA_CONFIG = { cache: "<id>-<version>", shell: ["/", ...], views: ["/events", ...], name: "...", icon: "/icon-192.png" }
-importScripts("/pwa-config.js");
+// The delivery's starter writes pwa-config.js beside this file:
+//   self.PWA_CONFIG = { cache: "<id>-<version>", shell: ["icon-192.png", ...], views: ["events", ...], name: "...", icon: "icon-192.png" }
+// The app may live at the site root (a Worker) or under a folder such as /app/ (a WordPress site): every path here is
+// read relative to this file's folder, so the same file works in both. Paths that start with "/" still work as given.
+const BASE = new URL("./", self.location.href).pathname;
+const at = (p) => new URL(p, self.location.origin + BASE).pathname;
+importScripts(BASE + "pwa-config.js");
 const CONFIG = self.PWA_CONFIG;
 const CACHE = CONFIG.cache;
-const VIEWS = CONFIG.views || [];
-const SHELL = ["/", ...VIEWS, "/manifest.webmanifest", "/pwa-config.js", ...(CONFIG.shell || [])];
-const HOME = CONFIG.home || "/";
+const VIEWS = (CONFIG.views || []).map(at);
+const HOME = at(CONFIG.home || BASE);
+const ICON = at(CONFIG.icon || "icon-192.png");
+const SHELL = [BASE, HOME, ...VIEWS, at("manifest.webmanifest"), at("pwa-config.js"), ...(CONFIG.shell || []).map(at)];
+const ASSETS = new RegExp(BASE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "_astro/[^\"'\\s)]+", "g");
+const SKIP = [at("api/"), at("mcp")];
 
 // The page's own scripts and styles are hashed by the build, so read them from the pages themselves.
 async function precache() {
   const cache = await caches.open(CACHE);
   await cache.addAll([...new Set(SHELL)]);
-  const html = (await Promise.all(["/", HOME].map(async (p) => (await cache.match(p))?.text() ?? ""))).join("\n");
-  const assets = [...new Set(html.match(/\/_astro\/[^"'\s)]+/g) ?? [])];
+  const html = (await Promise.all([BASE, HOME].map(async (p) => (await cache.match(p))?.text() ?? ""))).join("\n");
+  const assets = [...new Set(html.match(ASSETS) ?? [])];
   await cache.addAll(assets);
 }
 
@@ -30,10 +37,10 @@ self.addEventListener("activate", (e) => {
 
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
-  if (e.request.method !== "GET" || url.origin !== location.origin || url.pathname.startsWith("/api/") || url.pathname.startsWith("/mcp")) return;
+  if (e.request.method !== "GET" || url.origin !== location.origin || SKIP.some((p) => url.pathname.startsWith(p))) return;
   if (e.request.mode === "navigate") {
     // Each view is kept under its own path; the query is not part of the key.
-    const key = VIEWS.includes(url.pathname) ? url.pathname : "/";
+    const key = VIEWS.includes(url.pathname) ? url.pathname : BASE;
     e.respondWith(
       fetch(e.request)
         .then((res) => {
@@ -73,10 +80,10 @@ self.addEventListener("push", (e) => {
   e.waitUntil(
     self.registration.showNotification(msg.title || CONFIG.name, {
       body: msg.body || "",
-      icon: CONFIG.icon || "/icon-192.png",
-      badge: CONFIG.icon || "/icon-192.png",
+      icon: ICON,
+      badge: ICON,
       tag: msg.tag || CONFIG.cache,
-      data: { url: typeof msg.url === "string" && msg.url.startsWith("/") ? msg.url : "/" },
+      data: { url: typeof msg.url === "string" && msg.url.startsWith("/") ? msg.url : HOME },
     }),
   );
 });
@@ -84,7 +91,7 @@ self.addEventListener("push", (e) => {
 // A tap opens the screen the alert is about, in the open app if there is one.
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
-  const url = new URL(e.notification.data?.url || "/", location.origin).href;
+  const url = new URL(e.notification.data?.url || HOME, location.origin).href;
   e.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
       for (const c of list) {

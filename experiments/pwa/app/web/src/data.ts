@@ -3,6 +3,8 @@
 import { createKeptStore } from "../../template/src/client/kept.ts";
 import { createOutbox } from "../../template/src/client/outbox.ts";
 import { createScreenClient } from "../../template/src/client/screens.ts";
+import { at } from "./base";
+import { localScreens } from "./localScreens";
 
 const memory = new Map<string, string>();
 const storage = { getItem: (k: string) => memory.get(k) ?? null, setItem: (k: string, v: string) => void memory.set(k, v) };
@@ -15,6 +17,8 @@ export const screens = createScreenClient({
   kept,
   outbox: createOutbox(storage),
   send: async () => null,
+  // Hosting binding: on the WordPress site the phone builds screens from the site's filtered index.
+  fetcher: localScreens({ indexUrl: at("api/index") }),
   onChange: (screen, data) => listeners.forEach((l) => l(screen, data)),
 });
 

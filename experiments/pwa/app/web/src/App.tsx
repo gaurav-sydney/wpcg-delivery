@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import pack from "../../pack/wpcg.json";
+import { at, BASE } from "./base";
 import { Ask } from "./screens/Ask";
 import { Deals } from "./screens/Deals";
 import { Events } from "./screens/Events";
@@ -7,10 +8,12 @@ import { Find } from "./screens/Find";
 import { More } from "./screens/More";
 import { Now } from "./screens/Now";
 
-// The Ask screen's answer code looks here for the index; the Worker serves the filtered copy.
-(globalThis as { FX_AGENTIC_WPCG?: object }).FX_AGENTIC_WPCG = { contentUrl: "/api/index" };
+// The Ask screen's answer code looks here for the index; the site serves the filtered copy.
+(globalThis as { FX_AGENTIC_WPCG?: object }).FX_AGENTIC_WPCG = { contentUrl: at("api/index") };
 
-const tabFor = (path: string) => pack.tabs.find((t) => t.path === path)?.id ?? "now";
+// Tab paths in the pack are relative to the app's folder ("/events" is /app/events on the WordPress site).
+const urlFor = (path: string) => at(path);
+const tabFor = (path: string) => pack.tabs.find((t) => urlFor(t.path) === path || urlFor(t.path) === path + "/")?.id ?? "now";
 
 export default function App() {
   const [tab, setTab] = useState(() => tabFor(location.pathname));
@@ -18,14 +21,14 @@ export default function App() {
   useEffect(() => {
     const onPop = () => setTab(tabFor(location.pathname));
     addEventListener("popstate", onPop);
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register(at("sw.js"), { scope: BASE }).catch(() => undefined);
     return () => removeEventListener("popstate", onPop);
   }, []);
 
   function go(id: string) {
     const t = pack.tabs.find((x) => x.id === id);
     if (!t) return;
-    if (location.pathname !== t.path) history.pushState(null, "", t.path);
+    if (location.pathname !== urlFor(t.path)) history.pushState(null, "", urlFor(t.path));
     setTab(id);
     scrollTo(0, 0);
   }
@@ -34,7 +37,7 @@ export default function App() {
   return (
     <div className="app">
       <header>
-        <img src="/icon-192.png" alt="" width={32} height={32} />
+        <img src={at("icon-192.png")} alt="" width={32} height={32} />
         <span>{tab === "now" ? pack.shortName : label}</span>
       </header>
       <main>
