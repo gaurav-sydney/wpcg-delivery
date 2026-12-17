@@ -165,7 +165,7 @@ function wpcg_app_home_deals( $limit ) {
 		$code  = trim( (string) get_post_meta( $id, '_wpcg_cpo_offer_code', true ) );
 		$words = static function ( $key ) use ( $id, $code ) {
 			$text = wpcg_app_home_body( (string) get_post_meta( $id, $key, true ), 900 );
-			return '' !== $code ? str_ireplace( $code, '(on the website)', $text ) : $text;
+			return '' !== $code ? str_ireplace( $code, 'the member code', $text ) : $text;
 		};
 		$out[] = array(
 			'id'       => (string) $id,

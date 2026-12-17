@@ -80,3 +80,7 @@ On WPCG staging only. Checks NOW-E1 to E4 pass (25 in all).
 Then events limited to the latest six and Find local to featured businesses only ("limit events to last six only -
 listing to featured listing"). Checks NOW-E5, E6 pass (27 in all).
 Then More: news removed, a join card with plans and one join button, and actions, about and contact as icon tiles.
+Note 2026-12-18 (X1 detail screens): cards open in-app detail screens (picture, facts, page text, calendar, save,
+share, back; View on website as a small link), as Gaurav asked ("shouldn't it be fully navigable"). Site addresses
+moved to one setting in pack/wpcg.json ("keep the main url in config to port it to live website"). Staging only.
+Checks ITEM-E1 to E3 and SITE-E1 pass (31 in all).

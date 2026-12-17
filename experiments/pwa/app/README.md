@@ -113,3 +113,27 @@ Then (18 Dec), the More page: Gaurav asked for a better join call to action with
 off", "Just better views"). More now opens with one join card (WPCG picture panel, the plans and prices as the site
 lists them, one button to WPCG's own join page). Get involved, About and Contact are icon tiles in the Now style; add to
 home screen is one card. Join and Contact each show once. The AI key settings stay in Ask.
+
+## In-app detail screens and one site setting (X1, 18 Dec 2026)
+
+Gaurav: "why it opens all links in website- shouldn't it be fully navigable- all links were indexed in WPCG", then
+"Yes, do that" to in-app detail screens, and "keep the main url in config to port it to live website".
+
+- Events, classes, local businesses, member deals and news open in the app at `/app/view?u=<page address>`: picture,
+  key facts (when, where, cost; category and address; business and end date; posted date), the text of the page, and
+  Add to calendar, Save, Share, Back. "View on website" is a small link at the bottom. Cards on Now, Events, Find local
+  and Deals, and the cards and quick answers in Ask, open these screens; WPSC items Ask shows open the same screen
+  from what the agent returned. Back and the phone's own back return to the list where it was.
+- Built from the indexed data plus the home block (`home.php` now adds the page text, the event address, the
+  business address and website, and for deals the category, details, how to claim and the business website). Nothing
+  is made up: a fact the site does not have is left out. The offer code never reaches the app: wherever the deal text
+  repeats it, it reads "the member code", and the deal screen says members get it on the WPCG website.
+- Join, newsletter sign-up, enquiries and the newsletter PDF still open on the WPCG or WPSC website.
+- Site addresses live in one place: `pack/wpcg.json`, `"target"` and `"sites"` (staging and live, WPCG and WPSC).
+  `npm run copy-ask` runs `scripts/sites.mjs`, which writes the agent's peers, card hosts and network file from it.
+  On WordPress the app's own address follows the site (`home_url()`), so the plugin needs no change. To go live: set
+  `"target": "live"`, run `npm run build:wordpress`, deploy the plugin to live WPCG (only on Gaurav's go-ahead).
+  Live WPSC needs the same Agentify agent path as staging for the agent's WPSC actions.
+- Checks ITEM-E1 to ITEM-E3 (every kind found, privacy fence, one item per address) and SITE-E1 (one place for site
+  addresses); 31 checks pass.
+

@@ -128,10 +128,11 @@ from mobile design skills. Same app at the same staging address; details in [app
 | 4 | Design pass: spacing and type scale, 44px targets, icon tab bar, date blocks, empty and loading states | done, on staging |
 | 5 | Design pass 2: Now mirrors the home page (totals, event row, 2 deals, featured businesses, news, newsletter) as picture cards | done, on staging |
 | 6 | Events limited to the latest six; Find local shows featured businesses only | done, on staging |
-| 7 | A full agent run on a phone with Gaurav's own AI key | Gaurav |
-| 8 | Alerts (push notifications) | not started |
+| 7 | In-app detail screens for events, businesses, deals and news; site addresses in one setting (`pack/wpcg.json`) | done, on staging |
+| 8 | A full agent run on a phone with Gaurav's own AI key | Gaurav |
+| 9 | Alerts (push notifications) | not started |
 
 Checks: AG-E1 to AG-E7 (who the agent may contact, what reaches the screen, no personal details, local storage,
-calendar files, caching) and DS-E1 to DS-E4 (touch targets, type scale, dates, reduced motion) and NOW-E1 to NOW-E4 (home picks mirrored, fallback, privacy fence, six latest events, featured only). 27 checks pass.
+calendar files, caching) and DS-E1 to DS-E4 (touch targets, type scale, dates, reduced motion) and NOW-E1 to NOW-E4 (home picks mirrored, fallback, privacy fence, six latest events, featured only) and ITEM-E1 to ITEM-E3 and SITE-E1 (detail screens, one site setting). 31 checks pass.
 Verified without a key on staging: the agent starts with its 10 actions, quick answers work, the agent comes back
 after a reload. Not verified: model answers, the cards from a real turn, the consent cards and the partner windows.
