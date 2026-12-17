@@ -1,8 +1,8 @@
 4736d38c84e64542ec50332420eab01f0e8492c56ad62cba7708571edb2e7715  ./wpcg-app.php
-ff6ae347122c245ab7d32bf6177cd0b586436aa43bf4714ffdf4d7595e364232  ./wpcg-app/app/_astro/App.BkDz8ha9.js
+80643559d1d16fcda95cdddad4e7670ca5b9766b40a24943b4b88a5c67963a92  ./wpcg-app/app/_astro/App.DmYposWJ.js
 2ee03a7db44d7f8684db5a65bfecd935f81547d8a38d7229b115a85cf17ba6c0  ./wpcg-app/app/_astro/client.BWQ7xXP0.js
 78ab01de56ae80143f20fba7bdba775ccf676baeac02011d5e97b6ce75a3eac4  ./wpcg-app/app/_astro/index.BF06b7nT.js
-866120a9d9ef85abd30d91e2f9503693801f8bca6c5145224f141fc9d15087f3  ./wpcg-app/app/_astro/index.BUJZUyde.css
+7cb175eecbf8a55abb6a57eee1c32217a2544c15fa8df89d6d4de79f521039e0  ./wpcg-app/app/_astro/index.CMp3rRVL.css
 1e49222ea701c03fecc8bc2e6a3a02958bf4bad0b9e64bd5cbd93d3a56c9f172  ./wpcg-app/app/agent/README.md
 9cd4897725e529eff76995a6d7d1e6497a7635e13fcc68a51ed936d892f8f849  ./wpcg-app/app/agent/agent-manifest.json
 eeb33a3db01f0165e652ac07449d7a14b65ce07438301632ab8e58e3bda552a3  ./wpcg-app/app/agent/bridge/action-bridge.html
@@ -52,7 +52,7 @@ ac72ad558bfd110a6fe8030d6c0706717dc7682346f7d0b9a90073acb25e1307  ./wpcg-app/app
 226c906ef9effc7555081e41668a9931051938b369860a2ea5584d7dba6d600b  ./wpcg-app/app/icon-192.png
 ebb96143669e40cfd2035cce17799d53cdf227a5756625f4b6c51908d8eaa587  ./wpcg-app/app/icon-512.png
 bd4226241780368905fa2b9cfaa2aa20c1ab49d5e69e0d509e60dbfc5cf40e65  ./wpcg-app/app/icon-maskable-512.png
-4ed7d87c636313a553daca01fb53dda710aaca35706957d0c76aae49c2930ea0  ./wpcg-app/app/index.html
+f855269aca39c3aa107fd592fbf12b8e8fe073d6763103d634a73dd23f28a5d9  ./wpcg-app/app/index.html
 04fa621c0bea15c68a7c048759b91035742c4b90b763931bc6f4269ed0462203  ./wpcg-app/app/manifest.webmanifest
 31c68d793b3818a0f198166a88fed8b6753961fac19b296f6eec085211796483  ./wpcg-app/app/pwa-config.js
 91225982cf2ef23463e1afc1ac6320b3d61db8a612b1d73350df58b321aaff05  ./wpcg-app/app/sw.js

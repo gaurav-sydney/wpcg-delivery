@@ -163,7 +163,7 @@ h2 { font-size: var(--t-title); font-weight: 600; margin: 0; color: var(--navy);
 /* More: one join card (Gaurav, 18 Dec). */
 .join-page { padding-top: var(--s4); }
 .join-hero { overflow: hidden; border-radius: var(--radius); background: #fff; box-shadow: var(--shadow); }
-.join-art { display: grid; place-items: center; aspect-ratio: 16 / 9; background: radial-gradient(circle at 30% 20%, #3d4a94 0, var(--navy) 60%); }
+.join-art { display: grid; place-items: center; aspect-ratio: 5 / 2; background: radial-gradient(circle at 30% 20%, #3d4a94 0, var(--navy) 60%); }
 .join-art img { width: 88px; height: 88px; border-radius: 22px; background: #fff; padding: var(--s2); box-shadow: 0 6px 20px rgba(0, 0, 0, .25); }
 .join-body { display: flex; flex-direction: column; gap: var(--s3); padding: var(--s5) var(--s4) var(--s4); }
 .join-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--blue); }
@@ -189,7 +189,6 @@ h2 { font-size: var(--t-title); font-weight: 600; margin: 0; color: var(--navy);
 .install-text { display: flex; flex-direction: column; gap: 2px; }
 .install-text strong { font-size: var(--t-body); color: var(--navy); }
 .install-text span { font-size: var(--t-meta); color: var(--muted); }
-.about-line { margin: 0 0 var(--s3); color: var(--muted); }
 .join-hero { margin-bottom: var(--s5); }
 
 #agent-app { --ns-font: var(--font); --ns-bg: var(--soft); --ns-fg: var(--ink); --ns-primary: var(--navy); --ns-border: var(--line); --ns-panelbg: #fff; --ns-msgbg: #fff; --ns-muted: #5b6b85; margin: var(--s2) 0 0; border: 0; border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; background: #fff; }

@@ -50,8 +50,10 @@ export function More() {
   if (!more.data) return <Loading error={more.error} />;
   const joinUrl =
     join.data?.page?.url || join.data?.plans[0]?.checkoutUrl || "";
-  // The join card above is the Join action, so it is not repeated in the grid.
-  const actions = more.data.getInvolved.filter((g) => !(joinUrl && /^join/i.test(g.label)));
+  // The join card is the Join action and About has the Contact tile, so neither is repeated in the grid.
+  const actions = more.data.getInvolved.filter(
+    (g) => !(joinUrl && /^join/i.test(g.label)) && !(more.data?.contact && /^contact/i.test(g.label)),
+  );
   return (
     <div className="join-page">
       {join.data && joinUrl ? (
@@ -111,7 +113,6 @@ export function More() {
       ) : null}
       <Install />
       <Section title="About WPCG">
-        {more.data.about?.line ? <p className="about-line">{more.data.about.line}</p> : null}
         <div className="grid2">
           {more.data.about ? <ActionTile href={more.data.about.url} icon="about" title="About us" line="Who we are" /> : null}
           {more.data.contact ? <ActionTile href={more.data.contact.url} icon="contact" title="Contact the team" line="Questions, ideas or volunteering" /> : null}
