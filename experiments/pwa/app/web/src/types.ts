@@ -24,3 +24,6 @@ export interface DealsScreen { current: OfferCard[]; page: PageLink }
 export interface NewsScreen { items: NewsItem[]; page: PageLink }
 export interface JoinScreen { plans: { id: string; name: string; priceLabel: string; period: string; checkoutUrl: string }[]; perks: string[]; page: PageLine }
 export interface MoreScreen { getInvolved: { label: string; blurb: string; url: string }[]; about: PageLine; contact: PageLink; site: string }
+export type { ItemView } from "../../worker/src/screens/items";
+import type { ItemView } from "../../worker/src/screens/items";
+export interface ItemsScreen { items: ItemView[] }

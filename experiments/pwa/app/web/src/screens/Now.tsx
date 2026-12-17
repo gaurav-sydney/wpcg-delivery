@@ -2,9 +2,10 @@ import type { NowScreen, NowStat, NowTile } from "../types";
 import { useScreen } from "../useScreen";
 import { day, dateParts } from "../format";
 import { Loading, Section, TabIcon } from "../ui";
+import { itemLink, useOpen } from "../nav";
 
 // The Now screen mirrors the website's home page: its totals, events, classes, member deals, featured businesses,
-// latest news and newsletter, as picture cards with a title and one line each. Every card opens its page on the site.
+// latest news and newsletter, as picture cards with a title and one line each. Every card opens its item in the app.
 
 const STAT_TAB: Record<string, string> = { events: "events", classes: "events", deals: "deals", businesses: "directory" };
 const STAT_ICON: Record<string, string> = { events: "events", classes: "events", deals: "deals", businesses: "directory" };
@@ -33,8 +34,9 @@ function StatTile({ stat, go }: { stat: NowStat; go: (tab: string) => void }) {
 /** A picture card: the picture (with a date chip or badge on it), a title and one line. */
 function Tile({ tile, kind, line }: { tile: NowTile; kind: string; line: string }) {
   const d = kind === "event" && tile.date ? dateParts(tile.date) : null;
+  const open = useOpen();
   return (
-    <a className={`tile ${kind}-tile`} href={tile.url} target="_blank" rel="noopener">
+    <a className={`tile ${kind}-tile`} {...itemLink(open, tile.url)}>
       <span className="tile-media">
         <Picture image={tile.image} name={kind === "deal" ? tile.meta || tile.title : tile.title} />
         {d ? (

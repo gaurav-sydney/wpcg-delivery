@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { EventCard, EventsScreen } from "../types";
-import { icsFor, timeOf, when } from "../format";
+import { timeOf, when } from "../format";
+import { useOpen } from "../nav";
 import { useScreen } from "../useScreen";
 import { DateBlock, Empty, Loading, Section, WebsiteLink } from "../ui";
 
@@ -28,48 +29,12 @@ export function EventRow({ event, onOpen }: { event: EventCard; onOpen?: (e: Eve
   );
 }
 
-function addToCalendar(e: EventCard) {
-  const blob = new Blob([icsFor(e)], { type: "text/calendar" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = `${e.name.replace(/[^\w]+/g, "-").toLowerCase() || "event"}.ics`;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-}
-
-export function EventDetail({ event, close }: { event: EventCard; close: () => void }) {
-  return (
-    <div className="sheet" role="dialog" aria-label={event.name}>
-      <button className="link back" onClick={close}>
-        ‹ Back
-      </button>
-      {event.image ? <img className="hero" src={event.image} alt="" /> : null}
-      <h2>{event.name}</h2>
-      <p className="when">{when(event.start, event.end)}</p>
-      {event.venue ? (
-        <p>
-          {event.venue}
-          {event.address ? <span className="muted"> · {event.address}</span> : null}
-        </p>
-      ) : null}
-      <p>{event.free ? "Free" : event.cost ? `Cost: $${event.cost.replace(/^\$/, "")}` : null}</p>
-      {event.summary ? <p>{event.summary}</p> : null}
-      <div className="actions">
-        <button className="primary" onClick={() => addToCalendar(event)}>
-          Add to calendar
-        </button>
-        <WebsiteLink page={{ url: event.url, title: "this event" }} label="Open on the website" />
-      </div>
-    </div>
-  );
-}
-
 export function Events() {
   const { data, error } = useScreen<EventsScreen>("events");
   const [category, setCategory] = useState<string | null>(null);
-  const [open, setOpen] = useState<EventCard | null>(null);
+  const open = useOpen();
   if (!data) return <Loading error={error} />;
-  if (open) return <EventDetail event={open} close={() => setOpen(null)} />;
+  const setOpen = (e: EventCard) => open(e.url);
   const shown = category ? data.upcoming.filter((e) => e.categories.includes(category)) : data.upcoming;
   return (
     <>

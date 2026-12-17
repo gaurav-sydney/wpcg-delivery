@@ -7,7 +7,7 @@ import { sydneyDate } from "./sydney";
 import { SCREENS, type PartnerIndex, type SiteIndex } from "./types";
 
 /** Bump when a screen function changes shape, so the next run rebuilds even if the site did not change. */
-export const SHAPE = "x1-4";
+export const SHAPE = "x1-5";
 
 export const USER_AGENT = "wpcg-app/x0 (WPCG PWA experiment; read-only)";
 
@@ -22,11 +22,17 @@ export function checkIndex(value: unknown): SiteIndex {
   return index;
 }
 
+/** The WPCG site of the configured target (pack "target" and "sites"): staging now, live after a one-line change. */
+export function siteUrl(): string {
+  const sites = pack.sites as Record<string, { wpcg: string; wpsc: string }>;
+  return (sites[pack.target] ?? sites.staging).wpcg.replace(/\/$/, "");
+}
+
 /** The two public indexes: the assistant's (required) and the partner index (adds news; the app works without it). */
 export function sourcesFor(env: { INDEX_URL?: string; PARTNER_URL?: string }) {
   return {
-    site: { url: env.INDEX_URL || pack.site + pack.indexPath, required: true },
-    partner: { url: env.PARTNER_URL || pack.site + pack.partnerIndexPath },
+    site: { url: env.INDEX_URL || siteUrl() + pack.indexPath, required: true },
+    partner: { url: env.PARTNER_URL || siteUrl() + pack.partnerIndexPath },
   };
 }
 

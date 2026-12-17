@@ -116,11 +116,11 @@ if ( ! defined( 'WPCG_APP_FILTER' ) ) {
 	function wpcg_app_home_fields() {
 		return array(
 			'stats'    => array( 'id', 'label', 'count', 'note', 'url' ),
-			'events'   => array( 'id', 'name', 'url', 'start', 'end', 'venue', 'cost', 'image' ),
-			'classes'  => array( 'id', 'name', 'url', 'start', 'end', 'venue', 'cost', 'image' ),
-			'deals'    => array( 'id', 'title', 'business', 'discount', 'ends', 'url', 'image' ),
-			'featured' => array( 'id', 'name', 'url', 'category', 'image' ),
-			'news'     => array( 'title', 'url', 'date', 'image' ),
+			'events'   => array( 'id', 'name', 'url', 'start', 'end', 'venue', 'address', 'cost', 'image', 'body' ),
+			'classes'  => array( 'id', 'name', 'url', 'start', 'end', 'venue', 'address', 'cost', 'image', 'body' ),
+			'deals'    => array( 'id', 'title', 'business', 'category', 'discount', 'ends', 'url', 'website', 'image', 'body', 'claim' ),
+			'featured' => array( 'id', 'name', 'url', 'category', 'address', 'website', 'image', 'body' ),
+			'news'     => array( 'title', 'url', 'date', 'image', 'body' ),
 		);
 	}
 
@@ -134,7 +134,7 @@ if ( ! defined( 'WPCG_APP_FILTER' ) ) {
 		if ( 'count' === $field ) {
 			return is_numeric( $value ) ? (int) $value : 0;
 		}
-		if ( in_array( $field, array( 'url', 'image', 'archive' ), true ) ) {
+		if ( in_array( $field, array( 'url', 'image', 'archive', 'website' ), true ) ) {
 			return wpcg_app_web_url( $value );
 		}
 		return wpcg_app_scrub( (string) $value );

@@ -3,6 +3,7 @@ import { AgentCards } from "../agent/AgentCards";
 import { AgentPanel } from "../agent/AgentPanel";
 import { agentWasStarted, savedItems } from "../agent/items";
 import pack from "../../../pack/wpcg.json";
+import { itemLink, useOpen } from "../nav";
 // The website assistant's own answer code, copied at build by scripts/copy-ask.mjs. It reads the index from
 // /api/index (set in App), so the app answers exactly as the website's assistant does, with no model.
 // @ts-expect-error plain JS module with no types
@@ -48,6 +49,7 @@ export function Ask() {
 }
 
 function QuickAnswers() {
+  const open = useOpen();
   const [question, setQuestion] = useState("");
   const [turns, setTurns] = useState<{ q: string; a: Answer | null; failed?: boolean }[]>([]);
   const [busy, setBusy] = useState(false);
@@ -99,7 +101,7 @@ function QuickAnswers() {
                   {t.a.items.map((it, j) => (
                     <li key={j}>
                       {it.url ? (
-                        <a href={it.url} target="_blank" rel="noopener">
+                        <a {...itemLink(open, it.url)}>
                           {it.text}
                         </a>
                       ) : (

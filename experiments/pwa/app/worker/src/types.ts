@@ -38,9 +38,9 @@ export interface HomePicks {
   stats: { id: string; label: string; count: number; note: string; url: string }[];
   events: HomeEvent[];
   classes: HomeEvent[];
-  deals: { id: string; title: string; business: string; discount: string; ends: string; url: string; image: string }[];
-  featured: { id: string; name: string; url: string; category: string; image: string }[];
-  news: { title: string; url: string; date: string; image: string }[];
+  deals: HomeDeal[];
+  featured: { id: string; name: string; url: string; category: string; image: string; address?: string; website?: string; body?: string }[];
+  news: { title: string; url: string; date: string; image: string; body?: string }[];
   newsletter: { title: string; url: string; image: string; archive: string } | null;
 }
 
@@ -54,6 +54,24 @@ export interface HomeEvent {
   venue: string;
   cost: string;
   image: string;
+  /** Added 18 Dec for the detail screen; a kept older index may lack them. */
+  address?: string;
+  body?: string;
+}
+
+/** A member deal on the home page. body, claim, category and website were added 18 Dec (never the offer code). */
+export interface HomeDeal {
+  id: string;
+  title: string;
+  business: string;
+  discount: string;
+  ends: string;
+  url: string;
+  image: string;
+  category?: string;
+  website?: string;
+  body?: string;
+  claim?: string;
 }
 
 /** A news item from the partner index (agentify/v1/index, E2). */
@@ -81,5 +99,5 @@ export interface BuildMeta {
   counts: Record<string, number>;
 }
 
-export const SCREENS = ["now", "events", "directory", "deals", "news", "join", "more"] as const;
+export const SCREENS = ["now", "events", "directory", "deals", "news", "join", "more", "items"] as const;
 export type ScreenName = (typeof SCREENS)[number];

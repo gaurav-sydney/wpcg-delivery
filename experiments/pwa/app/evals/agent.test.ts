@@ -13,7 +13,10 @@ import { calendarFile } from "../web/src/agent/items";
 const file = (p: string) => readFileSync(new URL(p, import.meta.url), "utf8");
 const manifest = JSON.parse(file("../web/public/agent/agent-manifest.json"));
 const network = JSON.parse(file("../web/public/agent/wpcg_app_assistant.network.json"));
-const STAGING = ["https://darkorchid-swallow-433462.hostingersite.com", "https://staging.wentworthpointsportsclub.com.au"];
+import pack from "../pack/wpcg.json";
+// The partner agents come from the one site config (pack "target" and "sites"); staging until Gaurav says live.
+const SITES = (pack.sites as Record<string, { wpcg: string; wpsc: string }>)[pack.target]!;
+const STAGING = [SITES.wpcg, SITES.wpsc];
 
 async function registered() {
   SiteSearch.useSnapshot({ pages: [], records: { events: [], listings: [], partner_offers: [] } });

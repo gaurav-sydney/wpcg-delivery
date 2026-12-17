@@ -24,11 +24,11 @@ export const FIELDS: Record<string, string[]> = {
  */
 export const HOME_FIELDS: Record<string, string[]> = {
   stats: ["id", "label", "count", "note", "url"],
-  events: ["id", "name", "url", "start", "end", "venue", "cost", "image"],
-  classes: ["id", "name", "url", "start", "end", "venue", "cost", "image"],
-  deals: ["id", "title", "business", "discount", "ends", "url", "image"],
-  featured: ["id", "name", "url", "category", "image"],
-  news: ["title", "url", "date", "image"],
+  events: ["id", "name", "url", "start", "end", "venue", "address", "cost", "image", "body"],
+  classes: ["id", "name", "url", "start", "end", "venue", "address", "cost", "image", "body"],
+  deals: ["id", "title", "business", "category", "discount", "ends", "url", "website", "image", "body", "claim"],
+  featured: ["id", "name", "url", "category", "address", "website", "image", "body"],
+  news: ["title", "url", "date", "image", "body"],
 };
 
 function page(p: IndexPage): IndexPage {

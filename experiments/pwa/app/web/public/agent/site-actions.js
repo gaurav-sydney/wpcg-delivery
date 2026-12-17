@@ -5,15 +5,9 @@
 // partner sign-ups and enquiries go through the partner's own agent and window.
 import { SiteSearch } from "./site-search.js";
 
-/** Hosts a card may link to: the two staging sites and the two live sites. Any other link is dropped. */
-export const CARD_HOSTS = [
-  "darkorchid-swallow-433462.hostingersite.com",
-  "staging.wentworthpointsportsclub.com.au",
-  "wentworthpointcommunitygroup.com.au",
-  "www.wentworthpointcommunitygroup.com.au",
-  "wentworthpointsportsclub.com.au",
-  "www.wentworthpointsportsclub.com.au",
-];
+// The hosts a card may link to come from the one site config (pack/wpcg.json "sites", written by scripts/sites.mjs).
+import { CARD_HOSTS } from "./sites.js";
+export { CARD_HOSTS };
 
 export const SOURCES = ["WPCG", "WPSC"];
 export const KINDS = ["event", "program", "deal", "news", "listing", "page", "receipt"];

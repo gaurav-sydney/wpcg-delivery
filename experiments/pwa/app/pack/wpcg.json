@@ -3,7 +3,12 @@
   "id": "wpcg",
   "name": "Wentworth Point Community Group",
   "shortName": "WPCG",
-  "site": "https://wentworthpointcommunitygroup.com.au",
+  "$sites": "Every website address the app uses lives in \"sites\". \"target\" picks the set: staging now; set it to \"live\" and rebuild (npm run build:wordpress) to move the app to the live sites. scripts/sites.mjs writes the agent's peers, link labels and card hosts from it; on WordPress the app's own address also follows the site it is installed on (home_url).",
+  "target": "staging",
+  "sites": {
+    "staging": { "wpcg": "https://darkorchid-swallow-433462.hostingersite.com", "wpsc": "https://staging.wentworthpointsportsclub.com.au" },
+    "live": { "wpcg": "https://wentworthpointcommunitygroup.com.au", "wpsc": "https://wentworthpointsportsclub.com.au" }
+  },
   "indexPath": "/wp-content/uploads/fx-agentic-wpcg/site-content.json",
   "partnerIndexPath": "/wp-json/agentify/v1/index",
   "brand": {

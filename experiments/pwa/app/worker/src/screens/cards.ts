@@ -29,6 +29,8 @@ export interface OfferCard {
   details: string;
   starts: string;
   ends: string;
+  /** The home page's deals have a picture; the index's offers do not. */
+  image?: string;
 }
 
 export interface ListingCard {

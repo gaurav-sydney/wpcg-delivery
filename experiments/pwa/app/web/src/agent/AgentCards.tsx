@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
+import { itemLink, useOpen } from "../nav";
 import { downloadCalendar, isSaved, shareItem, SOURCE_NAMES, toggleSaved, type AgentItem } from "./items";
 
 /** One card: who it's from, the facts its source gave, and what the visitor can do with it. */
 export function AgentCard({ item, focus }: { item: AgentItem; focus?: string }) {
   const [saved, setSaved] = useState(() => isSaved(item.url));
   const [note, setNote] = useState("");
+  const open = useOpen();
   useEffect(() => {
     const sync = () => setSaved(isSaved(item.url));
     document.addEventListener("wpcg-app:changed", sync);
@@ -16,7 +18,10 @@ export function AgentCard({ item, focus }: { item: AgentItem; focus?: string }) 
       <span className={`src src-${item.source.toLowerCase()}`} title={SOURCE_NAMES[item.source]}>
         {item.source} · {item.kind}
       </span>
-      <strong>{item.title}</strong>
+      <a className="agent-title" {...itemLink(open, item.url, item)}>
+        <strong>{item.title}</strong>
+        <span className="chev" aria-hidden="true">›</span>
+      </a>
       {item.when ? <span className="when">{item.when}</span> : null}
       {item.where ? <span className="muted">{item.where}</span> : null}
       {item.detail ? <span className="small">{item.detail}</span> : null}
@@ -38,8 +43,8 @@ export function AgentCard({ item, focus }: { item: AgentItem; focus?: string }) 
         >
           Share
         </button>
-        <a className="link" href={item.url} target="_blank" rel="noopener">
-          Open on {item.source} website
+        <a className="link" {...itemLink(open, item.url, item)}>
+          Open
         </a>
         {note ? <span className="small muted">{note}</span> : null}
       </div>

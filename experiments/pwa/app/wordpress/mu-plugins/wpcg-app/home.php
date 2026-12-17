@@ -33,6 +33,29 @@ function wpcg_app_home_text( $value ) {
 	return trim( wp_strip_all_tags( html_entity_decode( (string) $value, ENT_QUOTES, 'UTF-8' ) ) );
 }
 
+/**
+ * A post's words for the app's detail screen: plain text with its paragraphs, "## " headings and "- " list lines,
+ * shortcodes and markup removed, cut at a paragraph near $max characters. The app draws it as text, never as HTML.
+ */
+function wpcg_app_home_body( $html, $max = 1800 ) {
+	$html = strip_shortcodes( (string) $html );
+	$html = preg_replace( '#<(script|style|iframe|form)[^>]*>.*?</\1>#is', '', $html );
+	$html = preg_replace( '#<h[1-6][^>]*>(.*?)</h[1-6]>#is', "\n\n## $1\n\n", $html );
+	$html = preg_replace( '#<li[^>]*>#i', "\n- ", $html );
+	$html = preg_replace( '#<br\s*/?>#i', "\n", $html );
+	$html = preg_replace( '#</(p|div|ul|ol|li|blockquote|figure|section)>#i', "\n\n", $html );
+	$text = html_entity_decode( wp_strip_all_tags( $html ), ENT_QUOTES, 'UTF-8' );
+	$text = preg_replace( "/[ \t\x{00A0}]+/u", ' ', $text );
+	$text = preg_replace( "/ *\n */", "\n", $text );
+	$text = trim( preg_replace( "/\n{3,}/", "\n\n", $text ) );
+	if ( mb_strlen( $text ) <= $max ) {
+		return $text;
+	}
+	$cut = mb_substr( $text, 0, $max );
+	$end = mb_strrpos( $cut, "\n\n" );
+	return rtrim( $end && $end > $max / 2 ? mb_substr( $cut, 0, $end ) : $cut ) . '…';
+}
+
 /** The home page's four total tiles, from the site's portal stats plugin. Empty when that plugin is not there. */
 function wpcg_app_home_stats() {
 	if ( ! function_exists( 'wpcg_portal_stats_collect' ) ) {
@@ -94,6 +117,8 @@ function wpcg_app_home_events( $classes, $limit, $fill_past = false ) {
 				'venue' => function_exists( 'tribe_get_venue' ) ? wpcg_app_home_text( tribe_get_venue( $event->ID ) ) : '',
 				'cost'  => function_exists( 'tribe_get_cost' ) ? wpcg_app_home_text( tribe_get_cost( $event->ID, true ) ) : '',
 				'image' => wpcg_app_home_image( get_post_thumbnail_id( $event ) ),
+				'address' => function_exists( 'tribe_get_full_address' ) ? wpcg_app_home_text( tribe_get_full_address( $event->ID ) ) : '',
+				'body'  => wpcg_app_home_body( $event->post_content ),
 			);
 		}
 	}
@@ -123,9 +148,19 @@ function wpcg_app_home_deals( $limit ) {
 		if ( '' === $image ) {
 			$image = $images ? (string) reset( $images ) : (string) get_post_meta( $id, '_wpcg_cpo_logo_url', true );
 		}
+		// The offer code is for members on the website only: wherever the words repeat it, it is taken out.
+		$code  = trim( (string) get_post_meta( $id, '_wpcg_cpo_offer_code', true ) );
+		$words = static function ( $key ) use ( $id, $code ) {
+			$text = wpcg_app_home_body( (string) get_post_meta( $id, $key, true ), 900 );
+			return '' !== $code ? str_ireplace( $code, '(on the website)', $text ) : $text;
+		};
 		$out[] = array(
 			'id'       => (string) $id,
 			'title'    => wpcg_app_home_text( get_post_meta( $id, '_wpcg_cpo_offer_title', true ) ?: get_the_title( $id ) ),
+			'category' => wpcg_app_home_text( get_post_meta( $id, '_wpcg_cpo_business_category', true ) ),
+			'body'     => trim( $words( '_wpcg_cpo_offer_details' ) . "\n\n" . $words( '_wpcg_cpo_business_summary' ) ),
+			'claim'    => $words( '_wpcg_cpo_claim_instructions' ),
+			'website'  => (string) get_post_meta( $id, '_wpcg_cpo_offer_url', true ),
 			'business' => wpcg_app_home_text( get_post_meta( $id, '_wpcg_cpo_business_name', true ) ),
 			'discount' => wpcg_app_home_text( get_post_meta( $id, '_wpcg_cpo_discount_label', true ) ),
 			'ends'     => wpcg_app_home_text( get_post_meta( $id, '_wpcg_cpo_end_date', true ) ),
@@ -180,6 +215,9 @@ function wpcg_app_home_featured( $limit ) {
 			'url'      => (string) get_permalink( $post ),
 			'category' => is_array( $cats ) && $cats ? wpcg_app_home_text( $cats[0] ) : '',
 			'image'    => wpcg_app_home_image( $image ),
+			'address'  => wpcg_app_home_text( get_post_meta( $post->ID, '_address', true ) ),
+			'website'  => (string) get_post_meta( $post->ID, '_website', true ),
+			'body'     => wpcg_app_home_body( $post->post_content ),
 		);
 	}
 	return $out;
@@ -204,6 +242,7 @@ function wpcg_app_home_news( $limit ) {
 			'url'   => (string) get_permalink( $post ),
 			'date'  => get_the_date( 'Y-m-d', $post ),
 			'image' => wpcg_app_home_image( get_post_thumbnail_id( $post ) ),
+			'body'  => wpcg_app_home_body( $post->post_content ),
 		);
 	}
 	return $out;

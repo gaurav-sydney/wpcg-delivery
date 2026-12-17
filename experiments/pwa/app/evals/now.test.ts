@@ -63,7 +63,7 @@ describe("Now mirrors the home page", () => {
       deals: [{ ...home.deals[0], code: "SECRET1", email: "a@b.com", title: "Call 0435 320 256", url: "javascript:alert(1)" }],
     };
     const h = served(dirty).home as HomePicks;
-    expect(Object.keys(h.deals[0]!).sort()).toEqual(["business", "discount", "ends", "id", "image", "title", "url"]);
+    expect(Object.keys(h.deals[0]!).sort()).toEqual(["body", "business", "category", "claim", "discount", "ends", "id", "image", "title", "url", "website"]);
     expect(JSON.stringify(h)).not.toMatch(/SECRET1|a@b\.com|0435/);
     expect(h.deals[0]!.url).toBe("");
   });

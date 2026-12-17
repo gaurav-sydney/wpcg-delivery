@@ -1,37 +1,14 @@
 import { useMemo, useState } from "react";
-import type { DirectoryScreen, ListingCard } from "../types";
+import type { DirectoryScreen } from "../types";
 import { useScreen } from "../useScreen";
 import { Empty, Loading, Section, Thumb, WebsiteLink } from "../ui";
-
-function ListingDetail({ listing, close }: { listing: ListingCard; close: () => void }) {
-  return (
-    <div className="sheet" role="dialog" aria-label={listing.name}>
-      <button className="link back" onClick={close}>
-        ‹ Back
-      </button>
-      {listing.image ? <img className="hero" src={listing.image} alt="" /> : null}
-      <h2>{listing.name}</h2>
-      <p className="muted">{[listing.categories.join(", "), listing.area].filter(Boolean).join(" · ")}</p>
-      {listing.summary ? <p>{listing.summary}</p> : null}
-      <div className="actions">
-        <a className="primary" href={listing.url} target="_blank" rel="noopener">
-          Open on the website
-        </a>
-        {listing.website ? (
-          <a className="website" href={listing.website} target="_blank" rel="noopener">
-            Business website
-          </a>
-        ) : null}
-      </div>
-    </div>
-  );
-}
+import { useOpen } from "../nav";
 
 export function Find() {
   const { data, error } = useScreen<DirectoryScreen>("directory");
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string | null>(null);
-  const [open, setOpen] = useState<ListingCard | null>(null);
+  const open = useOpen();
   const shown = useMemo(() => {
     if (!data) return [];
     const q = query.trim().toLowerCase();
@@ -42,7 +19,6 @@ export function Find() {
     );
   }, [data, query, category]);
   if (!data) return <Loading error={error} />;
-  if (open) return <ListingDetail listing={open} close={() => setOpen(null)} />;
   return (
     <>
       <input className="search" type="search" aria-label="Search local businesses" placeholder={data.featuredOnly ? "Search featured businesses" : "Search local businesses"} value={query} onChange={(e) => setQuery(e.target.value)} />
@@ -61,7 +37,7 @@ export function Find() {
       <Section title={data.featuredOnly ? "Featured businesses" : "Local businesses"}>
         {shown.length ? (
           shown.map((l) => (
-            <button key={l.id} className="card row" onClick={() => setOpen(l)}>
+            <button key={l.id} className="card row" onClick={() => open(l.url)}>
               <Thumb name={l.name} image={l.image} />
               <span className="row-text">
                 <strong>{l.name}</strong>

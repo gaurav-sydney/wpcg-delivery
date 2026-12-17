@@ -5,6 +5,7 @@ import type { EventCard, ListingCard } from "./cards";
 import { datePart } from "../sydney";
 import { eventCard, listingCard, newsItems, offerCard } from "./cards";
 import { firstLine, link, pageBySlug } from "./common";
+import { items } from "./items";
 
 export interface ScreenInput {
   /** The index after the privacy filter. */
@@ -96,8 +97,16 @@ export function events(input: ScreenInput) {
   };
 }
 
+/**
+ * The member deals. With the home-page block these are the deals the home page shows (the index's offers can be
+ * days old); without it, the index's current offers.
+ */
 export function deals(input: ScreenInput) {
-  return { current: currentOffers(input), page: link(pageBySlug(input.index, pack.pages.deals)) };
+  const home = input.home?.deals ?? [];
+  const current = home.length
+    ? home.map((d) => ({ id: d.id, name: d.title, url: d.url, business: d.business, offer: "", discount: d.discount, category: d.category ?? "", details: "", starts: "", ends: datePart(d.ends), image: d.image }))
+    : currentOffers(input);
+  return { current, page: link(pageBySlug(input.index, pack.pages.deals)) };
 }
 
 /**
@@ -252,4 +261,5 @@ export const SCREEN_FUNCTIONS: Record<ScreenName, (input: ScreenInput) => unknow
   news: newsScreen,
   join,
   more,
+  items,
 };
