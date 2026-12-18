@@ -7,7 +7,7 @@ import { sydneyDate } from "./sydney";
 import { SCREENS, type PartnerIndex, type SiteIndex } from "./types";
 
 /** Bump when a screen function changes shape, so the next run rebuilds even if the site did not change. */
-export const SHAPE = "x1-8";
+export const SHAPE = "x1-9";
 
 export const USER_AGENT = "wpcg-app/x0 (WPCG PWA experiment; read-only)";
 
