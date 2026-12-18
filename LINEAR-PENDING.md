@@ -51,6 +51,8 @@ First build step of the PWA experiment. Anyone with the link can install a WPCG 
 deals, news and membership plans, and use Ask, which answers the way the website assistant does. Read-only: no alerts,
 no forms sent from the app, nothing on the WPCG website changes.
 
+18 Dec: also on live WPCG at /app/ at Gaurav's go-ahead (additive only; undo in experiments/pwa/app/README.md).
+
 A Worker on the HomeBase Cloudflare account reads the site's public index every 15 minutes and writes one small file
 per screen; the app reads one file per screen. Plan, steps and checks (X0-E1 to X0-E7) in the spec.
 

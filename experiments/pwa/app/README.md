@@ -137,3 +137,25 @@ Gaurav: "why it opens all links in website- shouldn't it be fully navigable- all
 - Checks ITEM-E1 to ITEM-E3 (every kind found, privacy fence, one item per address) and SITE-E1 (one place for site
   addresses); 31 checks pass.
 
+
+## X1 fixes and live WPCG (18 Dec)
+
+Gaurav's feedback, fixed on staging (commit 85a7d71) and then put on live WPCG at his go-ahead ("put it on live if it
+is anyway not making any change ... Just update it on a live"):
+- More: plan tiles are pay buttons for each plan's checkout page (from the site's membership plugin, so they follow the
+  site); the home page's six quick actions as tiles (in-app where the app has the screen, else the site or form).
+- Find local: the six Local Guide tiles (open in the app), six featured businesses first, then "Explore more".
+- Pictures: news, listings, events, deals and Ask answers use the home page's pictures; the build keeps the last good
+  home block if a source is briefly unavailable (that is how deals and pictures went missing).
+- Data: `pack/wpcg.json` target is `live`. An app installed on a site shows that site's own data, so the staging
+  copy still shows staging data; tomorrow's market (19 Dec) is only on live.
+
+**Live WPCG:** https://wentworthpointcommunitygroup.com.au/app/ (same files, same commit). Additive only: three new
+paths, plus the app's own option `wpcg_app_last_build` and cron event `wpcg_app_refresh`. Nothing else on live changed;
+the home, events, join and local guide pages were byte-identical (text) before and after. One LiteSpeed cache entry for
+`/app/` (a 404 cached by the pre-install check) was purged. Not added on live: the app to the Agentify `callers` list,
+so the agent's newsletter sign-up and enquiry steps are not open to the live app.
+
+Undo on live: delete `wp-content/mu-plugins/wpcg-app.php`, `wp-content/mu-plugins/wpcg-app/` and
+`wp-content/uploads/wpcg-app/`, then `wp option delete wpcg_app_last_build` and
+`wp cron event delete wpcg_app_refresh`.
