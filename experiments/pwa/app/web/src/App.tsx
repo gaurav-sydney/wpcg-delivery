@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import pack from "../../pack/wpcg.json";
 import { at, BASE } from "./base";
 import { OpenContext, type ItemHint } from "./nav";
-import { loadAlerts, seenId } from "./alerts";
+import { currentRead, loadAlerts, unreadCount } from "./alerts";
+import { badgeText, showBadge } from "./badge";
 import { takeInstallAsk } from "./install";
 import { InstallCard } from "./InstallCard";
 import { Alerts } from "./screens/Alerts";
@@ -40,13 +41,29 @@ export default function App() {
   const [tab, setTab] = useState(() => (viewNow() ? entry().tab ?? "now" : tabFor(location.pathname)));
   const [view, setView] = useState(viewNow);
   const [alerts, setAlerts] = useState(alertsNow);
-  const [unread, setUnread] = useState(false);
+  const [unread, setUnread] = useState(0);
   // Arrived from the website's "Get the WPCG app" bar: the install card leads Now until it is closed.
   const [installAsk, setInstallAsk] = useState(takeInstallAsk);
-  const checkUnread = useCallback(() => {
-    loadAlerts().then((list) => setUnread(!!list[0] && list[0].id > seenId()), () => undefined);
+  // The bell's number and the app icon's are the same: alerts on this phone not yet opened in the bell.
+  const counted = useCallback((n: number) => {
+    setUnread(n);
+    showBadge(n);
   }, []);
-  useEffect(checkUnread, [checkUnread]);
+  const checkUnread = useCallback(() => {
+    loadAlerts().then((list) => counted(unreadCount(list, currentRead(list))), () => undefined);
+  }, [counted]);
+  useEffect(() => {
+    checkUnread();
+    // A new alert while the app is open, or coming back to it later.
+    const onMsg = (e: MessageEvent) => (e.data && e.data.type === "wpcg-alert" ? checkUnread() : undefined);
+    const onShow = () => (document.visibilityState === "visible" ? checkUnread() : undefined);
+    navigator.serviceWorker?.addEventListener("message", onMsg);
+    document.addEventListener("visibilitychange", onShow);
+    return () => {
+      navigator.serviceWorker?.removeEventListener("message", onMsg);
+      document.removeEventListener("visibilitychange", onShow);
+    };
+  }, [checkUnread]);
 
   useEffect(() => {
     const onPop = () => {
@@ -96,7 +113,6 @@ export default function App() {
     setAlerts(true);
     scrollTo(0, 0);
   }
-  const seen = useCallback(() => setUnread(false), []);
 
   const label = pack.tabs.find((t) => t.id === tab)?.label ?? "";
   return (
@@ -105,12 +121,13 @@ export default function App() {
         <header>
           <img src={at("icon-192.png")} alt="" width={32} height={32} />
           <span>{alerts ? "Alerts" : tab === "now" ? pack.shortName : label}</span>
-          <button className={unread ? "bell unread" : "bell"} aria-label={unread ? "Alerts, new" : "Alerts"} aria-current={alerts ? "page" : undefined} onClick={openAlerts}>
+          <button className="bell" aria-label={unread ? `Alerts, ${unread} unread` : "Alerts"} aria-current={alerts ? "page" : undefined} onClick={openAlerts}>
             <TabIcon id="bell" />
+            {unread ? <span className="bell-count" aria-hidden="true">{badgeText(unread)}</span> : null}
           </button>
         </header>
         <main>
-          {alerts && !view ? <Alerts onSeen={seen} /> : null}
+          {alerts && !view ? <Alerts onCount={counted} /> : null}
           {view ? <Detail key={view.url} url={view.url} hint={view.hint} back={back} /> : null}
           {installAsk && !view && !alerts && tab === "now" ? <InstallCard lead onClose={() => setInstallAsk(false)} /> : null}
           {!view && !alerts && tab === "now" ? <Now go={go} /> : null}

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { GROUPS, loadAlerts, markSeen, needsHomeScreenHint, pushState, savedGroups, sendTest, setGroups, turnOff, turnOn, type Alert, type PushState } from "../alerts";
+import { currentRead, GROUPS, isUnread, loadAlerts, needsHomeScreenHint, pushState, readAll, readOne, saveRead, savedGroups, sendTest, setGroups, turnOff, turnOn, unreadCount, type Alert, type PushState, type ReadState } from "../alerts";
 import { day } from "../format";
 import { itemLink, useOpen } from "../nav";
 import { Empty, Loading, Section, TabIcon } from "../ui";
@@ -7,10 +7,12 @@ import { Empty, Loading, Section, TabIcon } from "../ui";
 // The bell's screen (Gaurav, 18 Dec): the alerts that went out, newest first, and this phone's switches. One list on
 // the site feeds both, so someone who never turns push on still sees every alert here.
 
-function AlertRow({ a }: { a: Alert }) {
+function AlertRow({ a, unread, onRead }: { a: Alert; unread: boolean; onRead: () => void }) {
   const open = useOpen();
+  const cls = unread ? "list-row alert-row unread" : "list-row alert-row";
   const inner = (
     <>
+      {unread ? <span className="unread-dot" aria-label="Unread" /> : null}
       <span className="alert-icon"><TabIcon id={a.group === "deals" ? "deals" : a.group === "businesses" ? "business" : a.group === "news" ? "newsletter" : "events"} /></span>
       <span className="list-text">
         <strong>{a.title}</strong>
@@ -19,12 +21,25 @@ function AlertRow({ a }: { a: Alert }) {
       </span>
     </>
   );
-  return a.url && !/\.pdf(\?|$)/i.test(a.url) ? (
-    <a className="list-row alert-row" {...itemLink(open, a.url)}>{inner}</a>
-  ) : a.url ? (
-    <a className="list-row alert-row" href={a.url} target="_blank" rel="noopener">{inner}</a>
+  if (a.url && !/\.pdf(\?|$)/i.test(a.url)) {
+    const link = itemLink(open, a.url);
+    return (
+      <a
+        className={cls}
+        {...link}
+        onClick={(e) => {
+          onRead();
+          link.onClick?.(e);
+        }}
+      >
+        {inner}
+      </a>
+    );
+  }
+  return a.url ? (
+    <a className={cls} href={a.url} target="_blank" rel="noopener" onClick={onRead}>{inner}</a>
   ) : (
-    <div className="list-row alert-row">{inner}</div>
+    <button type="button" className={cls} onClick={onRead}>{inner}</button>
   );
 }
 
@@ -107,23 +122,32 @@ function PushCard() {
   );
 }
 
-export function Alerts({ onSeen }: { onSeen: () => void }) {
+export function Alerts({ onCount }: { onCount: (n: number) => void }) {
   const [alerts, setAlerts] = useState<Alert[] | null>(null);
+  const [read, setRead] = useState<ReadState | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Opening the bell reads nothing (Gaurav, 18 Dec): each alert counts until it is opened, or Mark all read.
   useEffect(() => {
     loadAlerts().then(
       (list) => {
+        const s = currentRead(list);
         setAlerts(list);
-        if (list[0]) markSeen(list[0].id);
-        onSeen();
+        setRead(s);
+        onCount(unreadCount(list, s));
       },
       (e: Error) => setError(e.message),
     );
-  }, [onSeen]);
+  }, [onCount]);
+  const change = (s: ReadState) => {
+    saveRead(s);
+    setRead(s);
+    if (alerts) onCount(unreadCount(alerts, s));
+  };
+  const left = alerts && read ? unreadCount(alerts, read) : 0;
   return (
     <>
       <PushCard />
-      <Section title="Recent alerts">
+      <Section title={left ? `Recent alerts · ${left} unread` : "Recent alerts"} more={left && alerts && read ? { label: "Mark all read", onClick: () => change(readAll(alerts, read)) } : undefined}>
         {alerts === null ? (
           <Loading error={error} />
         ) : alerts.length === 0 ? (
@@ -131,7 +155,7 @@ export function Alerts({ onSeen }: { onSeen: () => void }) {
         ) : (
           <div className="list-rows">
             {alerts.map((a) => (
-              <AlertRow key={a.id} a={a} />
+              <AlertRow key={a.id} a={a} unread={!!read && isUnread(a, read)} onRead={() => read && change(readOne(read, a.id))} />
             ))}
           </div>
         )}

@@ -24,8 +24,53 @@ export async function loadAlerts(): Promise<Alert[]> {
   return ((await res.json()) as { alerts?: Alert[] }).alerts ?? [];
 }
 
-export const seenId = () => Number(localStorage.getItem(SEEN) || 0);
-export const markSeen = (id: number) => localStorage.setItem(SEEN, String(id));
+// Unread alerts (Gaurav, 18 Dec: the number stays "until people clear it"). Kept on this phone only: everything at
+// or below "floor" is read, and "ids" are the newer ones opened one by one. Opening the bell reads nothing; opening
+// an alert reads that one, and Mark all read reads them all.
+const READ = "wpcg-alerts-read";
+export interface ReadState { floor: number; ids: number[] }
+const FIRST_DAYS = 3 * 24 * 3600 * 1000;
+
+export function readState(): ReadState | null {
+  try {
+    const r = JSON.parse(localStorage.getItem(READ) || "null");
+    if (r && typeof r.floor === "number" && Array.isArray(r.ids)) return { floor: r.floor, ids: r.ids.filter((x: unknown) => typeof x === "number") };
+  } catch {
+    /* start again below */
+  }
+  return null;
+}
+
+/** First run on this phone: the last three days' alerts start unread; older ones, or anything already seen with
+ * the earlier "new" dot, start read. */
+export function startState(list: Alert[], seen: number, now = Date.now()): ReadState {
+  const old = list.filter((a) => a.at && now - Date.parse(a.at.replace(" ", "T")) > FIRST_DAYS).reduce((m, a) => Math.max(m, a.id), 0);
+  return { floor: Math.max(seen, old), ids: [] };
+}
+
+export const isUnread = (a: Alert, s: ReadState) => a.id > s.floor && !s.ids.includes(a.id);
+export const unreadCount = (list: Alert[], s: ReadState) => list.filter((a) => isUnread(a, s)).length;
+
+export function readOne(s: ReadState, id: number): ReadState {
+  return id <= s.floor || s.ids.includes(id) ? s : { floor: s.floor, ids: [...s.ids, id].slice(-200) };
+}
+
+export function readAll(list: Alert[], s: ReadState): ReadState {
+  return { floor: list.reduce((m, a) => Math.max(m, a.id), s.floor), ids: [] };
+}
+
+export function saveRead(s: ReadState) {
+  localStorage.setItem(READ, JSON.stringify(s));
+}
+
+/** This phone's read state, made on first use. */
+export function currentRead(list: Alert[]): ReadState {
+  const s = readState();
+  if (s) return s;
+  const made = startState(list, Number(localStorage.getItem(SEEN) || 0));
+  saveRead(made);
+  return made;
+}
 
 export const savedGroups = (): string[] => {
   try {

@@ -81,6 +81,6 @@ describe("AL: alerts", () => {
     expect(notify).not.toMatch(/_wpcg_cpo_(offer_code|primary_contact|internal_notes)/);
     expect(notify).toMatch(/get_option\( 'wpcg_app_vapid' \)/);
     const app = file("../web/src/App.tsx");
-    expect(app).toMatch(/className=\{unread \? "bell unread" : "bell"\}/);
+    expect(app).toMatch(/className="bell-count"/);
   });
 });

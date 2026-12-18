@@ -197,7 +197,7 @@ function wpcg_app_file( $rel ) {
 	header( 'X-Content-Type-Options: nosniff' );
 	if ( 0 === strpos( $rel, '_astro/' ) ) {
 		header( 'Cache-Control: public, max-age=31536000, immutable' ); // hashed names
-	} elseif ( in_array( $rel, array( 'sw.js', 'pwa-config.js', 'manifest.webmanifest', 'index.html' ), true ) || 0 === strpos( $rel, 'agent/' ) ) {
+	} elseif ( in_array( $rel, array( 'sw.js', 'sw-badge.js', 'pwa-config.js', 'manifest.webmanifest', 'index.html' ), true ) || 0 === strpos( $rel, 'agent/' ) ) {
 		// The agent's files keep their names between versions, so the browser checks them each time.
 		wpcg_app_no_cache();
 		if ( 'sw.js' === $rel ) {

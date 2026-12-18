@@ -306,3 +306,10 @@ header .bell.unread::after { content: ""; position: absolute; top: 10px; right: 
 .install-card.lead { margin-bottom: var(--s5); padding-right: calc(var(--s4) + 28px); }
 .install-go { align-self: flex-start; margin-top: var(--s2); padding: 9px 16px; border: 0; border-radius: 999px; background: var(--navy); color: #fff; font: inherit; font-weight: 700; font-size: var(--t-meta); cursor: pointer; }
 .install-close { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: var(--muted); font-size: 22px; line-height: 1; cursor: pointer; }
+
+/* Unread counts (18 Dec): a number on the bell, a dot on each unread alert, and Mark all read. */
+header .bell-count { position: absolute; top: 5px; right: 3px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--yellow); color: var(--navy); font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; box-shadow: 0 0 0 2px var(--navy); }
+.alert-row { position: relative; }
+button.alert-row { width: 100%; border: 0; background: #fff; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.alert-row.unread strong { font-weight: 700; }
+.alert-row .unread-dot { position: absolute; left: 4px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: var(--navy); }
