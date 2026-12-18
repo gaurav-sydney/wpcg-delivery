@@ -63,6 +63,8 @@ Run `npm install && npm test` in this folder. Every event is checked against `@a
 - **AGUI-10:** a provider's streamed tool call and text become AG-UI events, with the key sent only to that provider.
 - **AGUI-11:** member deals are current ones (the home page's when the index has them, else offers not yet ended).
 
+Hosting caches these files for a week, so the build stamps every import with a hash of the source and the plugin adds a hash of the deployed files to every address (`fx_agui_trial_build()`); the app takes `chatUrl` from the config.
+
 Checked by hand on staging, 18 Dec 2026, in demo mode: the site widget on the Twilight Christmas Market page (focus
 line, "What's on this week?" with progress and a card, "I'd like to join WPCG" with the Yes card and the plan cards),
 and the app's Ask screen after opening the same event (focus line, "Any member deals?").

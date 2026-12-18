@@ -9,7 +9,7 @@
 // Site-agnostic: the tools, the instructions and the model come from the caller (see tools.js for WPCG). Any surface
 // that can read these events can show the agent; none of them needs to know how it works.
 
-import { EventType, PROTOCOL_VERSION, event, newId } from "./events.js";
+import { EventType, PROTOCOL_VERSION, event, newId } from "./events.js?v=da2436fff8";
 
 export class BrowserAgent {
   /**

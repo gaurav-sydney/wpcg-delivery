@@ -54,7 +54,11 @@ export function AgentTrial({ visible }: { visible: boolean }) {
       try {
         const probe = await fetch(CONFIG, { credentials: "same-origin" });
         if (!probe.ok) throw new Error(String(probe.status));
-        const { mountChat } = await import(/* @vite-ignore */ MODULE);
+        // The plugin's versioned address for this deploy (hosting caches the files for a week); same folder only.
+        const config = await probe.json().catch(() => ({}));
+        const chat = new URL(String(config.chatUrl || MODULE), location.href);
+        const url = chat.origin === location.origin && chat.pathname === MODULE ? chat.pathname + chat.search : MODULE;
+        const { mountChat } = await import(/* @vite-ignore */ url);
         mounted.current = await mountChat(root.current, {
           surface: "app",
           configUrl: CONFIG,

@@ -4,7 +4,7 @@
  * Description: Experiment. One agent that runs in the visitor's browser with their own AI key and talks AG-UI events,
  * drawn by one chat surface in two places: an "Agent trial" tab in the website assistant and the app's Ask screen.
  * Read-only on the server: one GET route that hands both surfaces their settings. Does nothing on any other host.
- * Version: 0.1.1
+ * Version: 0.1.2
  * Author: FRACTEDGE
  *
  * Source: gaurav-sydney/wpcg-delivery, experiments/agui/ (branch wpcg/agui-trial). P-WPCG-7.
@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'FX_AGUI_TRIAL_VERSION', '0.1.1' );
+define( 'FX_AGUI_TRIAL_VERSION', '0.1.2' );
 define( 'FX_AGUI_TRIAL_HOST', 'darkorchid-swallow-433462.hostingersite.com' );
 
 /** Staging only: on any other host this plugin adds nothing. */
@@ -33,6 +33,19 @@ function fx_agui_trial_url( $path = '' ) {
 	return WPMU_PLUGIN_URL . '/fx-agui-trial/' . ltrim( $path, '/' );
 }
 
+/**
+ * This deploy's id, from the files themselves. Hosting caches the files for a week, so every address carries it and a
+ * new deploy is fetched fresh.
+ */
+function fx_agui_trial_build() {
+	$dir = WPMU_PLUGIN_DIR . '/fx-agui-trial/';
+	$sum = '';
+	foreach ( array( 'site-mount.js', 'chat.js', 'chat.css' ) as $file ) {
+		$sum .= is_readable( $dir . $file ) ? md5_file( $dir . $file ) : '';
+	}
+	return FX_AGUI_TRIAL_VERSION . '-' . substr( md5( $sum ), 0, 10 );
+}
+
 /** What both surfaces need: where the chatbot's modules and index live, its forms, and today's date. */
 function fx_agui_trial_config( WP_REST_Request $request ) {
 	$surface = 'app' === $request->get_param( 'surface' ) ? 'app' : 'site';
@@ -47,8 +60,9 @@ function fx_agui_trial_config( WP_REST_Request $request ) {
 	$config = array(
 		'ok'           => true,
 		'surface'      => $surface,
-		'trialVersion' => FX_AGUI_TRIAL_VERSION,
+		'trialVersion' => fx_agui_trial_build(),
 		'trialUrl'     => fx_agui_trial_url(),
+		'chatUrl'      => add_query_arg( 'v', fx_agui_trial_build(), fx_agui_trial_url( 'chat.js' ) ),
 		'pluginUrl'    => FX_AGENTIC_WPCG_URL . 'assistant/',
 		'version'      => defined( 'FX_AGENTIC_WPCG_VERSION' ) ? FX_AGENTIC_WPCG_VERSION : '',
 		'contentUrl'   => $content,
@@ -127,7 +141,7 @@ add_action(
 			'configUrl' => rest_url( 'fx-agui-trial/v1/config' ) . '?surface=site',
 			'focus'     => fx_agui_trial_focus(),
 		);
-		$src = add_query_arg( 'v', FX_AGUI_TRIAL_VERSION, fx_agui_trial_url( 'site-mount.js' ) );
+		$src = add_query_arg( 'v', fx_agui_trial_build(), fx_agui_trial_url( 'site-mount.js' ) );
 		echo '<script>window.FX_AGUI_TRIAL = ' . wp_json_encode( $trial, JSON_UNESCAPED_SLASHES ) . ';</script>' . "\n";
 		echo '<script type="module" src="' . esc_url( $src ) . '"></script>' . "\n";
 	},
