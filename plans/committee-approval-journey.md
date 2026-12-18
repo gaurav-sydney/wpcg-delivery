@@ -1,7 +1,7 @@
 # Committee approval journey: plan to build on what exists
 
 Status: plan only, nothing built; revised 18 Dec after reading the shared sheets, then with the data and workflow
-design (section 3). Gaurav's ask (19 Dec, Sydney):
+design (section 3), then with the last five files (Process Register, templates, Gig Board). Gaurav's ask (19 Dec, Sydney):
 "You need to first plan and tell me exactly how can you build on top of this." Tracked as P-WPCG-8. No personal details of members or submitters are kept here.
 
 ## 1. What exists today
@@ -62,7 +62,11 @@ holding the link can vote as anyone. That is the main gap to close.
 - The What's On README, an older mail and PRD row F-62: the same majority, "or Gaurav approves".
 - The President role's description: "approve content … publish".
 
-Only the formula is enforced today. Gaurav decides which one the journey uses.
+- The Process Register (step 2.7) and the approval template: more than half carries the decision "without
+  Gaurav's personal supervision"; his own approval is for content never put to a vote.
+
+Only the formula is enforced today, and the register limits the President's approval to items that skip the vote.
+The plan puts every submission to a vote, so it defaults to **more than half only**. Gaurav confirms.
 
 **On the site and in the app (checked in the repo and draft PRs):**
 - Site log-in, sign-up and account pages (F-42) and the committee Operations Hub V4 behind log-in (F-41).
@@ -76,13 +80,32 @@ Only the formula is enforced today. Gaurav decides which one the journey uses.
   (Activepieces chat). Their example specs ask to keep WordPress as the publishing surface, reuse existing
   identity and data, and give contributors no admin access.
 
-**Still not shared:** Gig Board, Email Triage Log, Content Calendar, Process Register and the approval email
-template doc.
-- The Gig Board would show how claims are matched; it matters only when gigs join the journey.
-- The template doc would give the exact mail wording to keep; the two test mails already show its content.
-- The three registers would show what Muse logs today; they matter only for retiring Muse's bridges in step 7.
+**What the last five files add** (shared 18 Dec, read read-only):
 
-None of them changes the pick or the first steps.
+- **Process Register** (17 processes, 79 steps, scheduled jobs):
+  - It describes the voting and roles flows the same way the sheets do. Votes reach the Votes tab by a manual sync.
+    The vote form accepts any proposal ID and doesn't stop duplicate votes.
+  - WordPress contributor accounts are made by hand in wp-admin.
+  - Committee members are added only after they approve the responsible AI usage policy.
+  - Its rule (step 2.7): "If more than 50% of the committee agree, the content goes through without Gaurav's
+    personal supervision"; "Content never put to a vote still needs Gaurav's approval".
+  - Two scheduled jobs read the result:
+    - the daily content job turns items newly marked Approved in Content Approvals into social drafts;
+    - the monthly report job drafts a committee snapshot on the second Friday, for the third-Tuesday meeting.
+- **Content approval email template:**
+  - It sets the wording: full description, type, submitter, the rule with the threshold worked out, and Approve and
+    Reject links.
+  - It goes to the committee's Google Group.
+  - It notes that "Apps Script is blocked" on this route, so a vote needs one extra tap on the form.
+- **Email Template Index** and its Composition Standard:
+  - This is the single source of truth for every WPCG email; each template is marked Notification, Sequence,
+    Broadcast or Invitation.
+  - The committee vote and content approval mails exist. Nothing exists for the submitter ("received",
+    "live", "not accepted").
+- **Gig Board:** a list of open volunteer gigs, each with a time needed, skill, status, who claimed it and when it
+  was done. Claims aren't linked to it, and nothing on it calls for a committee vote.
+- **Email Triage Log:** Muse labels incoming mail, and a labelled mail can be a content submission. It doesn't
+  change the plan; mail stays a second way in, handled by Muse at first.
 
 ## 2. Where the journey runs: the pick
 
@@ -99,8 +122,9 @@ None of them changes the pick or the first steps.
   vote but can't edit or publish.
 - Sheets: become a view-only copy that WordPress keeps up to date, so people who aren't technical keep the view
   they know (section 3.6). Gaurav's existing sheets stay untouched during the trial.
-- n8n stays for outside calls only (for example social posts after approval, Drive folder sharing), not as the
-  journey's engine, because it would add a second place moving data between the same two ends.
+- n8n stays for outside calls only, not as the journey's engine: reading Google Form responses during the trial,
+  writing the Sheet copy, social posts after approval, Drive folder sharing. As an engine it would add a second
+  place moving data between the same two ends.
 
 Options set aside:
 - *Keep Sheets as the logic and add Apps Script triggers:* cheapest, but votes still come from an open form link,
@@ -141,14 +165,25 @@ Each type has a small settings block: the approval rule (section 6), the reminde
 | What's On | Publish the event |
 | Guest post, listing, deal, class | Publish the draft in its category (from the Roles tab) |
 | EOI | Give the WordPress role from the Roles tab; share the Drive folder (Muse at first, later one n8n step) |
-| Gig claim | Mark the gig claimed |
+| Gig claim | No committee vote: the claim marks the gig taken on the Gig Board and tells the claimer and the organiser (question 9) |
+| Proposal (motion) | Record the decision; nothing to publish. Covers the Votes sheet's motions such as event stalls |
 
 ### 3.3 Forms
 
-Google Forms keep collecting for now. A small script on each form sends the answers to one site endpoint, which
-creates the submission. This removes Muse's copy-and-paste bridges. The endpoint checks a secret per form, unlike
-the assistant's public form endpoint (`fx-agentic-wpcg`), because a submission starts a committee vote. Later the
-forms can move into the site and the app, where signed-in contributors submit straight in.
+Every way in ends at one site endpoint, which creates the submission. This removes Muse's copy-and-paste
+bridges. The endpoint checks a secret per source, unlike the assistant's public form endpoint (`fx-agentic-wpcg`),
+because a submission starts a committee vote.
+
+The approval template says Apps Script is blocked, so a script inside each Google Form may not be possible. In
+order of preference:
+1. **What's On, the first flow, moves into a form on the site and in the app.** It posts straight to the endpoint,
+   and the poster is uploaded to the site instead of a folder anyone with the link can open.
+2. **Other Google Forms stay during the trial.** Their response sheets are read every few minutes by one n8n flow
+   (the factory's default integration tool), which posts new rows to the endpoint.
+3. **A script per form,** only if Apps Script turns out to be allowed on the WPCG account.
+
+Later every form moves into the site and the app, where signed-in contributors submit straight in. Mail that
+Muse labels as a submission can use the same endpoint.
 
 ### 3.4 Approvals
 
@@ -161,6 +196,13 @@ The app's alerts table and push are reused, with three audiences: **public** (to
 item, reminder, decided) and **submitter** (received, live, not accepted). Email goes to submitters and to
 committee members without the app. Committee notices go at once, not on the 15-minute tick.
 
+Every mail comes from a template in the Email Template Index and follows its Composition Standard:
+- **Content approval** and **committee vote** mails: kept, but their Approve and Reject form links become one
+  "Vote in the app" link to the item, which asks the member to sign in.
+- **Three new Notification templates** for submitters: "received, we're reviewing", "it's live" and "not accepted".
+  They are drafted as Draft in the Index for Gaurav to approve before use.
+- **A reminder** template for the committee.
+
 ### 3.6 Reporting: wpDataTables, plus a view-only Sheet
 
 - **wpDataTables is the view and report, not the store.** It reads the same tables the workflow writes to, the way
@@ -168,15 +210,19 @@ committee members without the app. Committee notices go at once, not on the 15-m
   - Day to day: a committee table of every submission with type, status, votes so far and days waiting.
   - Monthly report page: submissions by type, approved and rejected, average days to a decision, votes cast per
     member, reminders sent, items that went live.
-  - On the 1st of each month the committee gets a short summary with a link to that page, as a push and an email.
+  - The figures go into the monthly snapshot the committee already gets: it is drafted on the second Friday for the
+    third-Tuesday meeting. There's no separate 1st-of-month mail, and the snapshot stays a draft that Gaurav approves.
+    A push points committee phones to the report page.
 - **A Google Sheet copy for people who aren't technical**, kept up to date one way only: WordPress writes, the
   Sheet shows. It is view only, so a typed-over cell can never undo a vote or a decision; changes go through the
   forms and the app. Each item's row updates when it changes or gets a vote, with a full refresh every night, and a
   Summary tab carries the monthly report. Gaurav's existing Votes and Roles & Access sheets stay as they are during
   the trial; the copy is a new tab or file beside them.
-- **One detail found in the planning:** writing to a Google Sheet from the site needs a Google key stored on
-  WordPress. The alternative is a small script in the Sheet that reads a site feed every few minutes. That keeps
-  Google keys off the site, at the cost of a few minutes' delay. Either works; it's Gaurav's call (question 5).
+- **The Sheet copy keeps the Content Approvals columns** (content ID, title, type, status, counts, threshold), so
+  the daily content job keeps turning newly Approved items into social drafts without being changed.
+- **How the copy is written:** with Apps Script reported as blocked, a script in the Sheet can't pull from the site.
+  Either the site writes to the Sheet (a Google key stored on WordPress), or the same n8n flow does (the key stays
+  in n8n). It's Gaurav's call (question 5).
 
 ### 3.7 Factory or WPCG
 
@@ -205,6 +251,7 @@ engine with a manager instead of a committee.
 1. Each committee member uses a site account (most may already have one for the Operations Hub) with a new
    `wpcg_committee` role (the Roles tab's Committee Member), built like the factory's desk roles, so it can vote
    but never reach wp-admin. The President keeps Editor and gets the committee role too.
+   As the Process Register says, a member gets the role only after approving the responsible AI usage policy.
 2. In the app, a **Committee** tab shows only after sign-in. Sign-in uses the site's existing log-in page and
    returns to `/app/approvals`; the app and site share one address, so the normal site session carries over.
 3. When an item arrives, the plugin adds a notice for the `committee` group and sends it at once (not on the
@@ -233,10 +280,11 @@ changes the threshold without a code change. Switches for what Gaurav decides:
    as acceptance criteria.
 2. **Committee screen in the app** on staging: sign in, list, item, Approve / Reject, push to committee phones.
 3. **First flow end to end: What's On** (it has a test poster, test mails and an unlinked form already).
-   Form script → site endpoint → pending event draft →
+   What's On form on the site and in the app → site endpoint → pending event draft →
    committee vote in the app → event published → submitter told. Runs beside the Sheet flow in test mode.
-4. Submitter mails (received, live, not accepted), the view-only Sheet copy, the monthly report page and the
-   1st-of-month summary.
+4. The three submitter templates (drafted in the Email Template Index for Gaurav's approval), the "Vote in the app"
+   link in the existing approval mails, the view-only Sheet copy (with the Content Approvals columns the daily
+   content job reads), the monthly report page and its figures in the second-Friday snapshot.
 5. Add one type at a time: EOI (approval sets the WordPress role from the Roles tab), guest post, business listing
    (reusing the F-28 listing flow), deal, class.
 6. Live: install additively on Gaurav's go, tried with test members first.
@@ -258,15 +306,16 @@ The PWA stays out of the PRD until Gaurav verifies it; F-56, F-58 and F-62 are u
 
 ## 9. Questions only Gaurav can answer
 
-1. Rule: the formula (more than half of all members) only, or also "Gaurav approves" as the tracker and the
-   President role say?
+1. Rule: more than half only (the plan's default, as the formula and the Process Register have it), or also
+   "Gaurav approves" as the What's On tracker says?
 2. Reminders: how many days before the first nudge, and after the last one, does the item wait for you or
    something else happen?
 3. Who is on the committee? The sheet types the size as 2 but lists only the President, and there are no
    Committee Member rows yet.
 4. Should committee pushes wait out the 9 PM–8 AM quiet hours?
-5. Sheet copy: should the site write to it (needs a Google key on WordPress, updates at once), or should the Sheet
-   read a site feed every few minutes (no Google key on the site)?
+5. Sheet copy: should the site write to it (a Google key stored on WordPress), or the n8n flow (the key stays in
+   n8n)? Is Apps Script blocked on the WPCG Google account altogether, or only on Muse's route?
 6. First flow: What's On (suggested) or EOI?
 7. Is the What's On poster folder meant to stay open to anyone with the link? Submitters' posters sit there.
 8. What should Muse keep doing once the bridges move (triage, registers, Drive folders)?
+9. Gig claims: may anyone claim an open gig straight away, or should a claim be confirmed first?
