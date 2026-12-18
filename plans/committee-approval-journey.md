@@ -1,6 +1,7 @@
 # Committee approval journey: plan to build on what exists
 
-Status: plan only, nothing built; revised 18 Dec after reading the shared sheets. Gaurav's ask (19 Dec, Sydney):
+Status: plan only, nothing built; revised 18 Dec after reading the shared sheets, then with the data and workflow
+design (section 3). Gaurav's ask (19 Dec, Sydney):
 "You need to first plan and tell me exactly how can you build on top of this." Tracked as P-WPCG-8. No personal details of members or submitters are kept here.
 
 ## 1. What exists today
@@ -96,8 +97,8 @@ None of them changes the pick or the first steps.
   Contributor's post waits as "Pending review" until someone publishes it, so the journey follows the
   roles Gaurav already designed instead of adding new ones. It needs one new role, Committee Member, which can
   vote but can't edit or publish.
-- Sheets: kept as the readable register during the trial (WordPress writes a row per item and per decision), so
-  nothing he relies on disappears. Later he decides whether a wpDataTables view replaces them.
+- Sheets: become a view-only copy that WordPress keeps up to date, so people who aren't technical keep the view
+  they know (section 3.6). Gaurav's existing sheets stay untouched during the trial.
 - n8n stays for outside calls only (for example social posts after approval, Drive folder sharing), not as the
   journey's engine, because it would add a second place moving data between the same two ends.
 
@@ -107,23 +108,99 @@ Options set aside:
 - *n8n as the engine:* works, but adds a runtime and credentials for a flow that starts and ends in WordPress.
 - *Activepieces chat approval (F-53):* built for one operator approving a social post, not a committee vote.
 
-## 3. Keep, replace, automate
+## 3. Design: where the data lives and the core workflow
+
+Added 18 Dec at Gaurav's ask ("First tell me the design- where you would store data and design the core workflow
+which will bind with forms and approvals and notifications", then "Add this to PR 5").
+
+### 3.1 Where the data lives: the WPCG WordPress database
+
+| Store | What it holds |
+|---|---|
+| Submissions table | One row per request: type (What's On, guest post, EOI, listing, deal, class, gig claim), status, who sent it, the answers, the poster or file link, the draft post it made, the due date for a decision |
+| Draft post | Made the moment something is submitted, as an event, listing, deal or article in draft (WordPress "Pending review"). Publishing flips it live, so nothing is retyped. Only for types that publish: an EOI or a gig claim makes no post |
+| Votes table | One row per committee member per item: approve or reject, optional comment, time. One vote each, changeable until the item is decided |
+| Committee | WordPress users holding the committee role, matching the Roles & Access "Committee Member" role, with a President flag for the President (Admin) role |
+| Activity log | Every status change and vote. It drives the notifications, the reports and the Sheet copy, and replaces the Audit Log tab Muse writes by hand |
+
+Plain database tables, the same way the app's alerts already work (`wp_wpcg_app_notices`), so no new datastore.
+
+### 3.2 One workflow for every type
+
+1. **Submitted:** the row is saved and, where the type publishes, its draft post is made.
+2. **Acknowledged:** the submitter gets "we received it, we're reviewing".
+3. **In review:** every committee member gets a push and a badge on the app's bell.
+4. **Voting:** members approve or reject in the app; the rule is checked after each vote.
+5. **Decided:** approved runs the type's approve action and tells the submitter; rejected sends a polite note.
+6. **Reminders:** if the item is still open when its reminder time comes, the committee gets a nudge.
+
+Each type has a small settings block: the approval rule (section 6), the reminder timing, and what "approved" does.
+
+| Type | On approve |
+|---|---|
+| What's On | Publish the event |
+| Guest post, listing, deal, class | Publish the draft in its category (from the Roles tab) |
+| EOI | Give the WordPress role from the Roles tab; share the Drive folder (Muse at first, later one n8n step) |
+| Gig claim | Mark the gig claimed |
+
+### 3.3 Forms
+
+Google Forms keep collecting for now. A small script on each form sends the answers to one site endpoint, which
+creates the submission. This removes Muse's copy-and-paste bridges. The endpoint checks a secret per form, unlike
+the assistant's public form endpoint (`fx-agentic-wpcg`), because a submission starts a committee vote. Later the
+forms can move into the site and the app, where signed-in contributors submit straight in.
+
+### 3.4 Approvals
+
+Committee members sign in to the app once with their WPCG account and see a **Pending** list, with Approve and
+Reject on each item (section 5).
+
+### 3.5 Notifications
+
+The app's alerts table and push are reused, with three audiences: **public** (today's alerts), **committee** (new
+item, reminder, decided) and **submitter** (received, live, not accepted). Email goes to submitters and to
+committee members without the app. Committee notices go at once, not on the 15-minute tick.
+
+### 3.6 Reporting: wpDataTables, plus a view-only Sheet
+
+- **wpDataTables is the view and report, not the store.** It reads the same tables the workflow writes to, the way
+  the alerts table is shown today.
+  - Day to day: a committee table of every submission with type, status, votes so far and days waiting.
+  - Monthly report page: submissions by type, approved and rejected, average days to a decision, votes cast per
+    member, reminders sent, items that went live.
+  - On the 1st of each month the committee gets a short summary with a link to that page, as a push and an email.
+- **A Google Sheet copy for people who aren't technical**, kept up to date one way only: WordPress writes, the
+  Sheet shows. It is view only, so a typed-over cell can never undo a vote or a decision; changes go through the
+  forms and the app. Each item's row updates when it changes or gets a vote, with a full refresh every night, and a
+  Summary tab carries the monthly report. Gaurav's existing Votes and Roles & Access sheets stay as they are during
+  the trial; the copy is a new tab or file beside them.
+- **One detail found in the planning:** writing to a Google Sheet from the site needs a Google key stored on
+  WordPress. The alternative is a small script in the Sheet that reads a site feed every few minutes. That keeps
+  Google keys off the site, at the cost of a few minutes' delay. Either works; it's Gaurav's call (question 5).
+
+### 3.7 Factory or WPCG
+
+The engine is the factory capability: statuses, votes, rules, reminders, notification fan-out, reports and Sheet
+sync. WPCG supplies only its types, forms, wording and committee. The quote-to-order idea would reuse the same
+engine with a manager instead of a committee.
+
+## 4. Keep, replace, automate
 
 | Today | Plan |
 |---|---|
 | Google Forms for intake | Keep at first; one bridge turns each submission into a pending item in WordPress. Later, signed-in contributors submit straight into WordPress as Pending review. |
 | Vote form with pre-filled name → Votes tab | Replace with Approve / Reject in the app, tied to the signed-in member (and a log-in link in the mail for anyone without the app). |
-| Proposals `COUNTIFS` + Content Approvals threshold, counts copied by hand | WordPress counts votes and applies the same `FLOOR(n/2)+1` rule, with the committee size counted from the members who hold the role. Both tabs get a mirror row while Gaurav wants them. |
-| Status typed in two sheets | One status in WordPress (Pending, Approved, Rejected, Published), mirrored. |
+| Proposals `COUNTIFS` + Content Approvals threshold, counts copied by hand | WordPress counts votes and applies the same `FLOOR(n/2)+1` rule, with the committee size counted from the members who hold the role. The Sheet copy shows them (section 3.6). |
+| Status typed in two sheets | One status in WordPress, shown in wpDataTables and the Sheet copy. |
 | Muse sends approval and outcome mails | WordPress sends them: "received, reviewing" to the submitter, "for your vote" to the committee, "live" or "not accepted" to the submitter. |
 | Muse publishes the draft | WordPress publishes when the rule is met. |
-| Audit Log written by Muse | Every vote and decision is stored with who and when; the Audit Log tab gets a mirror row. |
+| Audit Log written by Muse | Every vote and decision is stored with who and when; the activity log replaces the hand-written Audit Log. |
 | EOI → role → Drive folder and WordPress role | The EOI itself becomes an item the committee votes on. Approval sets the WordPress role from the Roles tab; Drive folder sharing stays with Muse at first, later one n8n step. |
-| What's On form not linked to the tracker | The form feeds WordPress directly (pending event); the monthly tab gets a mirror row. |
+| What's On form not linked to the tracker | The form feeds WordPress directly (pending event); the Sheet copy shows it. |
 | Gig claims, newsletter submissions | Out of the first slice; same bridge pattern later. |
 | Registers | Unchanged. |
 
-## 4. Committee log-in and approving on the phone
+## 5. Committee log-in and approving on the phone
 
 1. Each committee member uses a site account (most may already have one for the Operations Hub) with a new
    `wpcg_committee` role (the Roles tab's Committee Member), built like the factory's desk roles, so it can vote
@@ -137,7 +214,7 @@ Options set aside:
 5. When the rule is met, the item publishes (or is closed), the committee gets one "decided" notice, and the
    submitter gets their mail. Every vote is kept with the member and time.
 
-## 5. The rule, as settings
+## 6. The rule, as settings
 
 Default, matching the Content Approvals formula: **approve when approvals ≥ FLOOR(n/2)+1, reject when rejections ≥
 FLOOR(n/2)+1, otherwise pending**, where n is the number of people holding the committee role, so adding a member
@@ -147,16 +224,19 @@ changes the threshold without a code change. Switches for what Gaurav decides:
   deadline, then the item waits for Gaurav.
 - Changing a vote before the item is decided.
 
-## 6. Build order (small, additive, staging first, live untouched)
+## 7. Build order (small, additive, staging first, live untouched)
 
 0. Gaurav answers the questions below. On staging, two test members hold the committee role, so the threshold is 2,
    matching the sheet.
-1. **Approvals core** on staging: a small must-use plugin beside the app's (`wpcg-approvals`), its items and votes
-   tables, the committee role, the rule settings, a wpDataTables view, checks as acceptance criteria.
+1. **Workflow core** on staging: a small must-use plugin beside the app's (`wpcg-approvals`) with the submissions,
+   votes and activity tables, the committee role, the per-type settings, the committee wpDataTables view, and checks
+   as acceptance criteria.
 2. **Committee screen in the app** on staging: sign in, list, item, Approve / Reject, push to committee phones.
-3. **First flow end to end: What's On** (it has a test poster, test mails and an unlinked form already). Form → pending event draft →
+3. **First flow end to end: What's On** (it has a test poster, test mails and an unlinked form already).
+   Form script → site endpoint → pending event draft →
    committee vote in the app → event published → submitter told. Runs beside the Sheet flow in test mode.
-4. Submitter mails (received, live, not accepted) and the Sheet mirror row.
+4. Submitter mails (received, live, not accepted), the view-only Sheet copy, the monthly report page and the
+   1st-of-month summary.
 5. Add one type at a time: EOI (approval sets the WordPress role from the Roles tab), guest post, business listing
    (reusing the F-28 listing flow), deal, class.
 6. Live: install additively on Gaurav's go, tried with test members first.
@@ -164,10 +244,10 @@ changes the threshold without a code change. Switches for what Gaurav decides:
 
 Undo at every step: delete the plugin folder and its tables; the app and site work as before.
 
-## 7. Factory or WPCG-only
+## 8. Factory or WPCG-only
 
-- **Reusable (harvest into the factory after WPCG works):** the approval capability (items, votes, rule settings,
-  role), the app's committee screen, push to a role's phones, submitter notices. WPSC's committee could use it as is.
+- **Reusable (harvest into the factory after WPCG works):** the workflow engine (statuses, votes, rules,
+  reminders, notification fan-out, reports, Sheet sync), the app's committee screen, push to a role's phones. WPSC's committee could use it as is.
   Fits beside the journey PWA template (FRACTEDGE-platform draft PR 178). Raised as a factory request, not built
   in the platform from this repo.
 - **WPCG-only:** the content types and their fields (event, guest post, listing, deal, class), the role table and
@@ -176,15 +256,17 @@ Undo at every step: delete the plugin folder and its tables; the app and site wo
 
 The PWA stays out of the PRD until Gaurav verifies it; F-56, F-58 and F-62 are updated only once the journey runs.
 
-## 8. Questions only Gaurav can answer
+## 9. Questions only Gaurav can answer
 
 1. Rule: the formula (more than half of all members) only, or also "Gaurav approves" as the tracker and the
    President role say?
-2. Deadline: when an item passes its deadline without a decision, remind and wait for you, or something else?
+2. Reminders: how many days before the first nudge, and after the last one, does the item wait for you or
+   something else happen?
 3. Who is on the committee? The sheet types the size as 2 but lists only the President, and there are no
    Committee Member rows yet.
 4. Should committee pushes wait out the 9 PM–8 AM quiet hours?
-5. During the trial, are the Sheets still the record, or is WordPress, with the Sheets as a mirror?
+5. Sheet copy: should the site write to it (needs a Google key on WordPress, updates at once), or should the Sheet
+   read a site feed every few minutes (no Google key on the site)?
 6. First flow: What's On (suggested) or EOI?
 7. Is the What's On poster folder meant to stay open to anyone with the link? Submitters' posters sit there.
 8. What should Muse keep doing once the bridges move (triage, registers, Drive folders)?

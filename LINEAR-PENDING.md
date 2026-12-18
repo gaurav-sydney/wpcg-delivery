@@ -36,4 +36,6 @@ committee, is approved on their phones in the WPCG app by more than half of the 
 No Slack or separate chatbot. Plan only: nothing is built until Gaurav says go. The plan picks WordPress for the
 items, votes and rule, the app for voting, Sheets as a mirror during the trial, staging first with What's On as the
 first flow, and lists the questions only he can answer. Revised after reading the shared Votes, Roles & Access and
-What's On sheets: the journey reuses their rule (FLOOR(n/2)+1 to approve or reject) and their role-to-WordPress mapping.
+What's On sheets: the journey reuses their rule (FLOOR(n/2)+1 to approve or reject) and their role-to-WordPress mapping. Then the data and workflow design was added (18 Dec, his ask): WordPress
+tables for submissions, votes and activity, one workflow for every type, forms posting to a site endpoint,
+wpDataTables for the committee view and monthly report, and a one-way, view-only Google Sheet copy.
