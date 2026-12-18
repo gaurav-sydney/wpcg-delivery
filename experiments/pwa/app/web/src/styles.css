@@ -299,3 +299,10 @@ header .bell.unread::after { content: ""; position: absolute; top: 10px; right: 
 .alert-row { align-items: flex-start; }
 .alert-icon { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 12px; background: var(--yellowSoft, #FAF6E2); color: var(--navy); }
 .alert-when { font-size: 12px; color: var(--muted); }
+
+/* Install card (18 Dec): an Install button where the browser offers one; the lead version opens Now when someone
+   comes from the website's "Get the WPCG app" bar. */
+.install-card { position: relative; }
+.install-card.lead { margin-bottom: var(--s5); padding-right: calc(var(--s4) + 28px); }
+.install-go { align-self: flex-start; margin-top: var(--s2); padding: 9px 16px; border: 0; border-radius: 999px; background: var(--navy); color: #fff; font: inherit; font-weight: 700; font-size: var(--t-meta); cursor: pointer; }
+.install-close { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: var(--muted); font-size: 22px; line-height: 1; cursor: pointer; }

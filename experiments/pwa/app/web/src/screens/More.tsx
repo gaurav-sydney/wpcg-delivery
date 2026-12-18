@@ -3,6 +3,7 @@ import { at } from "../base";
 import { useScreen } from "../useScreen";
 import { iconFor, Loading, Section, TabIcon } from "../ui";
 import { itemLink, useOpen, type OpenItem } from "../nav";
+import { InstallCard } from "../InstallCard";
 import pack from "../../../pack/wpcg.json";
 
 // Gaurav, 18 Dec: More loses its news section ("only news comes off"). The join call to action is one picture-led card
@@ -79,20 +80,6 @@ function ActionTile({ href, icon, title, line, open, go }: { href: string; icon:
   );
 }
 
-function Install() {
-  const standalone = typeof window !== "undefined" && (window.matchMedia("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone);
-  if (standalone) return null;
-  const ios = typeof navigator !== "undefined" && /iphone|ipad|ipod/i.test(navigator.userAgent);
-  return (
-    <div className="install-card">
-      <span className="action-icon"><TabIcon id="install" /></span>
-      <span className="install-text">
-        <strong>Add to your home screen</strong>
-        <span>{ios ? "In Safari, tap Share, then Add to Home Screen." : "In your browser's menu, choose Install app or Add to Home screen."}</span>
-      </span>
-    </div>
-  );
-}
 
 export function More({ go }: { go: (tab: string) => void }) {
   const open = useOpen();
@@ -157,7 +144,7 @@ export function More({ go }: { go: (tab: string) => void }) {
           </div>
         </Section>
       ) : null}
-      <Install />
+      <InstallCard />
       <Section title="About WPCG">
         <div className="grid2">
           {more.data.about ? <ActionTile href={more.data.about.url} icon="about" title="About us" line="Who we are" open={open} go={go} /> : null}

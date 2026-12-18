@@ -1,8 +1,8 @@
-935a0fdfec16965e2ea00968962c61d1f1fa33f0d67c2af8503ed27095139f2d  ./wpcg-app.php
-861058dd775155b6d51a7b920aae00468536fc4dfdf929b048556f5cdea7aa9c  ./wpcg-app/app/_astro/App.oY_k6qm4.js
+65a75b708cdba6b5cfaf6a70c06cf5972f5bb6464c5d53ae078f91d4d8e9b4d3  ./wpcg-app.php
+c2b24b147d5a341af4abe4fb50c8fa1e570bec72f344cb5473aa88bfd7b14871  ./wpcg-app/app/_astro/App.DoQvew3E.js
 2ee03a7db44d7f8684db5a65bfecd935f81547d8a38d7229b115a85cf17ba6c0  ./wpcg-app/app/_astro/client.BWQ7xXP0.js
 78ab01de56ae80143f20fba7bdba775ccf676baeac02011d5e97b6ce75a3eac4  ./wpcg-app/app/_astro/index.BF06b7nT.js
-adebc78fcfd98f5ee63a09e187ecc8ee9ca161048d156d0e3e7f9a5383fb0691  ./wpcg-app/app/_astro/index.DvzVEwTw.css
+2cc50fffb3af195e11ffa7d6875a2cded4d5d64d8d0ff8a69a1bc69b8a1679cf  ./wpcg-app/app/_astro/index.EvlzP1jQ.css
 1e49222ea701c03fecc8bc2e6a3a02958bf4bad0b9e64bd5cbd93d3a56c9f172  ./wpcg-app/app/agent/README.md
 a9756125ba8b91e96ff87ee746cd5f23c3ee34bb51057205a3c889f7941dd0ee  ./wpcg-app/app/agent/agent-manifest.json
 eeb33a3db01f0165e652ac07449d7a14b65ce07438301632ab8e58e3bda552a3  ./wpcg-app/app/agent/bridge/action-bridge.html
@@ -53,11 +53,14 @@ a01b041388bd8409e8f73b33bb044398e390e7ac6eedbabff4449b322e1f5a7d  ./wpcg-app/app
 226c906ef9effc7555081e41668a9931051938b369860a2ea5584d7dba6d600b  ./wpcg-app/app/icon-192.png
 ebb96143669e40cfd2035cce17799d53cdf227a5756625f4b6c51908d8eaa587  ./wpcg-app/app/icon-512.png
 bd4226241780368905fa2b9cfaa2aa20c1ab49d5e69e0d509e60dbfc5cf40e65  ./wpcg-app/app/icon-maskable-512.png
-24dec20e292173d269ec101565e9438fe74cbfd60f44c0970d8140f4e1c24895  ./wpcg-app/app/index.html
+cbfe20a826915693b4d74b07192bfe29cf8aa643ebf9bfaa769f2ac728c6b02d  ./wpcg-app/app/index.html
 04fa621c0bea15c68a7c048759b91035742c4b90b763931bc6f4269ed0462203  ./wpcg-app/app/manifest.webmanifest
 c36df078da0187d191c49829c0250501106637b69bcf33a13fa5b94c7305b10e  ./wpcg-app/app/pwa-config.js
 91225982cf2ef23463e1afc1ac6320b3d61db8a612b1d73350df58b321aaff05  ./wpcg-app/app/sw.js
 316f25858d08e0edb0ea6fcbf24387228746925c87a7f22664064663fba1da03  ./wpcg-app/filter.php
 28dea3f6bddbe0f949cf5f19e1b78362c392f8c58cc460fab565faa19b01400e  ./wpcg-app/home.php
 aed6774dcba085cd4deeb64a18ccc02a484744af47192790145dd932551630bc  ./wpcg-app/notify.php
+90745e6911f37e90868dc24693f83b18bb27fa8a1366355373024be4bb8c0923  ./wpcg-app/promo.php
+f3e0ac44369f68c8f3c0026a28a960db09de66ef8cf05c5e6eaa219e549a89ff  ./wpcg-app/promo/promo.css
+b6dd0e90b0b7275a8fddb89b1c4a58800d6b726c477c83d356c6c1a8bc932ccb  ./wpcg-app/promo/promo.js
 d55c90a78362879292866ff4e86cceba7b625f6274d93338e15c3e86a94d5589  ./wpcg-app/webpush.php

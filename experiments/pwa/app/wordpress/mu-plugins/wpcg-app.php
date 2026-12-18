@@ -30,6 +30,7 @@ require_once WPCG_APP_DIR . 'filter.php';
 require_once WPCG_APP_DIR . 'home.php';
 require_once WPCG_APP_DIR . 'webpush.php';
 require_once WPCG_APP_DIR . 'notify.php';
+require_once WPCG_APP_DIR . 'promo.php';
 
 /* ---------- The 15-minute job: read the assistant's index, filter it, write one file. ---------- */
 

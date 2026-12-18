@@ -3,6 +3,8 @@ import pack from "../../pack/wpcg.json";
 import { at, BASE } from "./base";
 import { OpenContext, type ItemHint } from "./nav";
 import { loadAlerts, seenId } from "./alerts";
+import { takeInstallAsk } from "./install";
+import { InstallCard } from "./InstallCard";
 import { Alerts } from "./screens/Alerts";
 import { Ask } from "./screens/Ask";
 import { Deals } from "./screens/Deals";
@@ -39,6 +41,8 @@ export default function App() {
   const [view, setView] = useState(viewNow);
   const [alerts, setAlerts] = useState(alertsNow);
   const [unread, setUnread] = useState(false);
+  // Arrived from the website's "Get the WPCG app" bar: the install card leads Now until it is closed.
+  const [installAsk, setInstallAsk] = useState(takeInstallAsk);
   const checkUnread = useCallback(() => {
     loadAlerts().then((list) => setUnread(!!list[0] && list[0].id > seenId()), () => undefined);
   }, []);
@@ -108,6 +112,7 @@ export default function App() {
         <main>
           {alerts && !view ? <Alerts onSeen={seen} /> : null}
           {view ? <Detail key={view.url} url={view.url} hint={view.hint} back={back} /> : null}
+          {installAsk && !view && !alerts && tab === "now" ? <InstallCard lead onClose={() => setInstallAsk(false)} /> : null}
           {!view && !alerts && tab === "now" ? <Now go={go} /> : null}
           {!view && !alerts && tab === "events" ? <Events /> : null}
           {!view && !alerts && tab === "directory" ? <Find /> : null}
