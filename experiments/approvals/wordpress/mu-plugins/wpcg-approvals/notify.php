@@ -26,8 +26,55 @@ function wpcg_appr_mail( $user_id, $subject, $lines ) {
 	$body    = implode( "\n", array_merge( array( 'Hi ' . ( $u->first_name ?: $u->display_name ) . ',', '' ), $lines, array( '', 'Wentworth Point Community Group' ) ) );
 	$headers = array( 'From: ' . $name . ' <' . $from . '>', 'Content-Type: text/plain; charset=UTF-8', 'X-WPCG-Approvals: 1' );
 	$ok      = wp_mail( $u->user_email, ( wpcg_appr_staging() ? '[STAGING TEST] ' : '' ) . $subject, $body, $headers );
+	if ( ! $ok && empty( $GLOBALS['wpcg_appr_retrying'] ) ) {
+		wpcg_appr_mail_queue( (int) $user_id, $subject, $lines );
+	}
 	return $ok;
 }
+
+/**
+ * The host refuses more than about ten mails a minute from the site (found on staging, 19 Dec), so a mail that fails
+ * waits in a small queue and is tried again a few minutes later, a few at a time, up to five tries.
+ */
+function wpcg_appr_mail_queue( $user_id, $subject, $lines ) {
+	$q   = get_option( 'wpcg_appr_mail_queue', array() );
+	$q   = is_array( $q ) ? $q : array();
+	$q[] = array( 'u' => (int) $user_id, 's' => (string) $subject, 'l' => array_values( (array) $lines ), 't' => 0 );
+	update_option( 'wpcg_appr_mail_queue', array_slice( $q, -200 ), false );
+	if ( ! wp_next_scheduled( 'wpcg_appr_mail_retry' ) ) {
+		wp_schedule_single_event( time() + 120, 'wpcg_appr_mail_retry' );
+	}
+}
+
+add_action(
+	'wpcg_appr_mail_retry',
+	static function () {
+		$q = get_option( 'wpcg_appr_mail_queue', array() );
+		if ( ! is_array( $q ) || ! $q ) {
+			return;
+		}
+		$GLOBALS['wpcg_appr_retrying'] = true;
+		$left                          = array();
+		$sent                          = 0;
+		foreach ( $q as $m ) {
+			if ( $sent < 6 && wpcg_appr_mail( $m['u'], $m['s'], $m['l'] ) ) {
+				++$sent;
+				continue;
+			}
+			if ( $sent < 6 ) {
+				++$m['t'];
+			}
+			if ( $m['t'] < 5 ) {
+				$left[] = $m;
+			}
+		}
+		$GLOBALS['wpcg_appr_retrying'] = false;
+		update_option( 'wpcg_appr_mail_queue', $left, false );
+		if ( $left ) {
+			wp_schedule_single_event( time() + 180, 'wpcg_appr_mail_retry' );
+		}
+	}
+);
 
 /** Push to every phone linked to these users. Returns how many phones took it. */
 function wpcg_appr_push_users( array $user_ids, $title, $body, $path, $tag, $respect_quiet = false ) {
@@ -81,7 +128,7 @@ function wpcg_appr_notify_submitted( array $item ) {
 		$c += (int) wpcg_appr_mail( $uid, 'For your vote: ' . $test . $p['title'], array_merge( array( 'A new item is waiting for the committee.', '' ), wpcg_appr_item_lines( $item ), array( '', $rule, '', 'Vote in the app: ' . wpcg_appr_app_url( 'approvals?item=' . $p['id'] ), '(Sign in with your WPCG website account if asked.)' ) ) );
 	}
 	$phone = wpcg_appr_push_users( wpcg_appr_committee_ids(), 'For your vote: ' . $test . $p['typeLabel'], $p['title'], 'approvals?item=' . $p['id'], 'wpcg-appr-' . $p['id'], ! empty( wpcg_appr_settings()['committee_quiet_hours'] ) );
-	wpcg_appr_log( $item['id'], 'notified', 'submitter mail ' . ( $s ? 'sent' : 'not sent' ) . ", committee mails {$c}, committee phones {$phone}", 0 );
+	wpcg_appr_log( $item['id'], 'notified', 'submitter mail ' . ( $s ? 'sent' : 'queued to retry' ) . ", committee mails {$c}, committee phones {$phone}", 0 );
 }
 
 function wpcg_appr_notify_decided( array $item ) {
@@ -101,7 +148,7 @@ function wpcg_appr_notify_decided( array $item ) {
 	$word  = 'approved' === $item['status'] ? 'Approved' : 'Not accepted';
 	$phone = wpcg_appr_push_users( wpcg_appr_committee_ids(), $word . ': ' . $test . $p['title'], $p['approvals'] . ' approve, ' . $p['rejections'] . ' reject', 'approvals?item=' . $p['id'], 'wpcg-appr-' . $p['id'] );
 	$phone += wpcg_appr_push_users( array( (int) $item['submitter_id'] ), $word . ': ' . $p['title'], 'approved' === $item['status'] ? 'The committee approved it.' : 'The committee decided not to publish it this time.', 'submit', 'wpcg-appr-mine-' . $p['id'] );
-	wpcg_appr_log( $item['id'], 'notified', 'decision: submitter mail ' . ( $s ? 'sent' : 'not sent' ) . ", phones {$phone}", 0 );
+	wpcg_appr_log( $item['id'], 'notified', 'decision: submitter mail ' . ( $s ? 'sent' : 'queued to retry' ) . ", phones {$phone}", 0 );
 }
 
 function wpcg_appr_notify_reminder( array $item ) {

@@ -61,6 +61,8 @@ class WPCG_Appr_CLI {
 	 *
 	 * [--plan=<plan_id>]
 	 * : ProfilePress plan for the test membership. Default 2 (Local Business).
+	 *
+	 * @subcommand setup-test
 	 */
 	public function setup_test( $args, $assoc ) {
 		$this->staging_only();
@@ -140,6 +142,8 @@ class WPCG_Appr_CLI {
 	 *
 	 * [--types=<types>]
 	 * : Comma separated types. Default all.
+	 *
+	 * @subcommand seed-test
 	 */
 	public function seed_test( $args, $assoc ) {
 		$this->staging_only();
@@ -242,6 +246,7 @@ class WPCG_Appr_CLI {
 		$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE 'wpcg\\_appr\\_%'" ); // phpcs:ignore
 		$wpdb->query( "DELETE FROM {$wpdb->usermeta} WHERE meta_key LIKE 'wpcg\\_appr\\_%'" ); // phpcs:ignore
 		wp_clear_scheduled_hook( 'wpcg_appr_hourly' );
+		wp_clear_scheduled_hook( 'wpcg_appr_mail_retry' );
 		WP_CLI::success( 'Approvals trial data removed. To finish, delete mu-plugins/wpcg-approvals.php and mu-plugins/wpcg-approvals/.' );
 	}
 }

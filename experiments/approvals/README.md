@@ -25,7 +25,7 @@ committee and votes; his second account gets a free staging-only test membership
     checks them and taps Submit. No chat. With a WPCG key (option `wpcg_appr_ai`) it makes one forced tool call
     under a hidden monthly cap, a per-minute rate and a per-member monthly ceiling; otherwise, or at any limit or
     error, it quietly uses a rules fill (dates, times, links, title). Staging has no key, so it runs the rules fill.
-  - `cli.php`: `wp wpcg-appr status|setup-test|seed-test|vote|undo`. setup-test and seed-test refuse to run unless
+  - `cli.php`: `wp wpcg-appr status|setup-test|seed-test|vote|undo`; a mail the host refuses (it takes about ten a minute) waits in a small queue and is retried a few minutes later. setup-test and seed-test refuse to run unless
     the staging guard is active.
 - App screens (in `experiments/pwa/app/web/src`): `/app/submit` (sign in, Join card for non-members, pick a type,
   describe it or fill the form, optional file up to 5 MB, Submit, your submissions) and `/app/approvals` (sign in,
