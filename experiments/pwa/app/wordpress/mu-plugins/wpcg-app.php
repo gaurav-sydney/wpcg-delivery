@@ -8,14 +8,18 @@
  * Source: gaurav-sydney/wpcg-delivery, experiments/pwa/app/wordpress/ (branch wpcg/pwa-experiment, draft PR 2).
  * Experimental (Gaurav, 17 Dec 2026): not in the PRD until it works, is tested and he verifies it. P-WPCG-2.
  * Hosting (Gaurav, 18 Dec 2026): on the WPCG WordPress site at Hostinger, not a Cloudflare Worker.
- * Undo: delete this file, the wpcg-app/ folder next to it and wp-content/uploads/wpcg-app/.
+ * Alerts (Gaurav, 18 Dec 2026): notify.php keeps one notifications list (table wp_wpcg_app_notices, shown in
+ * wpDataTables as "WPCG app notifications") and sends it as Web Push to phones that turn alerts on (wp_wpcg_app_push).
+ * Undo: delete this file, the wpcg-app/ folder next to it and wp-content/uploads/wpcg-app/; for alerts also drop the
+ * two tables, delete the wpDataTables entry and the options wpcg_app_notices_* and wpcg_app_vapid (README has the
+ * commands).
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'WPCG_APP_VERSION', '0.1.1' );
+define( 'WPCG_APP_VERSION', '0.2.0' );
 define( 'WPCG_APP_DIR', __DIR__ . '/wpcg-app/' );
 define( 'WPCG_APP_BUILD', WPCG_APP_DIR . 'app/' );
 define( 'WPCG_APP_OPTION', 'wpcg_app_last_build' );
@@ -24,6 +28,8 @@ define( 'WPCG_APP_STALE', 15 * MINUTE_IN_SECONDS );
 
 require_once WPCG_APP_DIR . 'filter.php';
 require_once WPCG_APP_DIR . 'home.php';
+require_once WPCG_APP_DIR . 'webpush.php';
+require_once WPCG_APP_DIR . 'notify.php';
 
 /* ---------- The 15-minute job: read the assistant's index, filter it, write one file. ---------- */
 
@@ -260,6 +266,9 @@ add_action(
 		}
 		if ( 'api/health' === $rel ) {
 			wpcg_app_serve_health();
+		}
+		if ( 'api/alerts' === $rel || 0 === strpos( $rel, 'api/push/' ) ) {
+			wpcg_notice_route( $rel );
 		}
 		if ( 0 === strpos( $rel, 'api/' ) ) {
 			wpcg_app_send_json( '{"error":"Not found."}', 404 );
