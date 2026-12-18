@@ -1,9 +1,9 @@
 0844f98285aebea70bd787b506997061d7663525eb73bf53560c259801f58787  ./fx-agui-trial.php
-4978a428c0f18149b855ce57ffb719944aaa680edb716467dbebd67e69ba1017  ./fx-agui-trial/agent.js
+cdb90063b425951425a1bed772c72d1a1ef8ba4daba31d9cdf1c94f64929935f  ./fx-agui-trial/agent.js
 4bbd03d9d87d2a94c375b52dda15a5d4c41285d54d06737219f6ce31a1332f75  ./fx-agui-trial/chat.css
-00d397839dcd7d51fa9a816eaa45f8f07c79732fff3cd1c536dbc85e6d601d0b  ./fx-agui-trial/chat.js
-cd8c518882ee73fa4d9173a04c238ca79f310ad65560ea3d3432ec2a0104e6b3  ./fx-agui-trial/demo.js
+4601df5fb50e5b3ac64a30c33b1e95a0adc9c7ca3a83c281ce61f2793a03bbcd  ./fx-agui-trial/chat.js
+2f81544b2fcc95ce0378a9c5056fff046d79f6e85d6ec2f0211b9c316bfe5e97  ./fx-agui-trial/demo.js
 7f1b7b722d2ca25991806bb15138364f6e505cf59da7996d765c9a56e687ef3c  ./fx-agui-trial/events.js
 aead057a679c3209c12158420ed338ccb6ece66b36e0d2d66631d8f8f68c9629  ./fx-agui-trial/llm.js
-ca0345adf120a366c8e0445b676cf1cec8104b7e3b856112905d44a37fa686f3  ./fx-agui-trial/site-mount.js
-8e54b134e9e9c8dc15034912c6c8853ef7cb9091159c72cf29715ba48767b27a  ./fx-agui-trial/tools.js
+9e9df1fba45eab6c977c3ee4ef73588badcc093c759830f19810495ab88aab66  ./fx-agui-trial/site-mount.js
+188291a0a7edb1d113d9ed85275d5c8d35011be9b80564bd49ddc29e10bb40cd  ./fx-agui-trial/tools.js

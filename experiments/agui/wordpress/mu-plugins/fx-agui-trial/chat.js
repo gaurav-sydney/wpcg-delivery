@@ -5,11 +5,11 @@
 //
 // mountChat(root, { surface: "site" | "app", configUrl, getFocus?, openPage? })
 
-import { BrowserAgent } from "./agent.js?v=da2436fff8";
-import { EventType, ThreadStore } from "./events.js?v=da2436fff8";
-import { demoModel } from "./demo.js?v=da2436fff8";
-import { openAiCompatible, providerFor } from "./llm.js?v=da2436fff8";
-import { toolLabel, wpcgInstructions, wpcgTools } from "./tools.js?v=da2436fff8";
+import { BrowserAgent } from "./agent.js?v=6b8cdf1449";
+import { EventType, ThreadStore } from "./events.js?v=6b8cdf1449";
+import { demoModel } from "./demo.js?v=6b8cdf1449";
+import { openAiCompatible, providerFor } from "./llm.js?v=6b8cdf1449";
+import { toolLabel, wpcgInstructions, wpcgTools } from "./tools.js?v=6b8cdf1449";
 
 const KEY_STORE = "fx-agui-llm";
 

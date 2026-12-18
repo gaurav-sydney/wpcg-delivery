@@ -102,7 +102,7 @@ export function demoMove(messages) {
       return { calls: [call("list_deals", {})] };
     }
     const deals = (results[0] && results[0].deals) || [];
-    return { text: deals.length ? `Member deals right now: ${deals.map((d) => `${d.business}, ${d.offer}`).join("; ")}.` : "There are no member deals listed right now." };
+    return { text: deals.length ? `Member deals right now: ${deals.map((d) => { const what = d.offer || d.discount || d.name; return what && what !== d.business ? `${d.business} (${what})` : d.business; }).join("; ")}.` : "There are no member deals listed right now." };
   }
   if (!called.includes("search_site")) {
     return { calls: [call("search_site", { query: question.slice(0, 80) })] };

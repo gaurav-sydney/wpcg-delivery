@@ -99,7 +99,7 @@ export function wpcgTools(data) {
       // The app's home-page deals when the index has them (as the app's Deals screen), else the index's current offers.
       const home = (componentCtx.home && componentCtx.home.deals) || [];
       const deals = home.length
-        ? home.map((d) => ({ id: d.id, name: d.title, url: d.url, business: d.business, discount: d.discount, ends: String(d.ends || "").slice(0, 10) }))
+        ? home.map((d) => ({ id: d.id, name: d.title, url: d.url, business: d.business, offer: d.title, discount: d.discount, ends: String(d.ends || "").slice(0, 10) }))
         : (records().partner_offers || [])
           .filter((r) => r.status !== "ended" && (!r.ends || String(r.ends).slice(0, 10) >= today()))
           .map((r) => pick(r, ["id", "name", "url", "business", "offer", "discount", "ends", "status"]));

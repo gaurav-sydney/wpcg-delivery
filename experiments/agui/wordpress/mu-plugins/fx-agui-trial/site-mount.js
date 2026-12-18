@@ -1,6 +1,6 @@
 // The website surface: adds an "Agent trial" tab to the WPCG chatbot's panel and mounts the AG-UI chat there.
 // The chatbot itself is not changed: its own tab ("Website assistant") stays as it was.
-import { mountChat } from "./chat.js?v=da2436fff8";
+import { mountChat } from "./chat.js?v=6b8cdf1449";
 
 const config = globalThis.FX_AGUI_TRIAL || {};
 

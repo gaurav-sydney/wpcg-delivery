@@ -182,7 +182,14 @@ test("AGUI-11: member deals are current ones: the home page's when the index car
   ];
   assert.deepEqual((await deals({ records: { ...snapshot.records, partner_offers: offers } })).map((d) => d.name), ["Current"]);
   const home = { deals: [{ id: "h1", title: "Home deal", business: "D", url: "https://x/d/", discount: "10%", ends: "2026-12-31 00:00:00" }] };
-  assert.deepEqual(await deals({ records: { ...snapshot.records, partner_offers: offers }, home }), [{ id: "h1", name: "Home deal", url: "https://x/d/", business: "D", discount: "10%", ends: "2026-12-31" }]);
+  assert.deepEqual(await deals({ records: { ...snapshot.records, partner_offers: offers }, home }), [{ id: "h1", name: "Home deal", url: "https://x/d/", business: "D", offer: "Home deal", discount: "10%", ends: "2026-12-31" }]);
+  // The demo's answer names each deal and never prints a missing field.
+  const data = site();
+  Object.assign(data.componentCtx, { home: { deals: [{ id: "h2", title: "Free quote", business: "E", url: "https://x/e/", discount: "", ends: "" }] } });
+  const out = await collect(new BrowserAgent({ llm: demoModel({ delayMs: 0 }), tools: wpcgTools(data), instructions: (s) => wpcgInstructions(s, TODAY) }), new ThreadStore({ surface: "app", focus: null, shown: [] }).userInput("Any member deals?"));
+  const text = out.filter((e) => e.type === EventType.TEXT_MESSAGE_CONTENT).map((e) => e.delta).join("");
+  assert.match(text, /E \(Free quote\)/);
+  assert.doesNotMatch(text, /undefined/);
 });
 
 test("AGUI-8: one agent module, two surfaces: same events apart from ids and the surface in state", async () => {
