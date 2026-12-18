@@ -151,3 +151,25 @@ clears it, opening the app or the bell alone changes nothing. The same number go
 service worker adds one for each alert that arrives (sw-badge.js, loaded from pwa-config.js; the template's sw.js is not
 edited). Shows as a number on iPhone (Home Screen app) and installed desktop Chrome or Edge; Android shows its own
 notification dot instead. Checks BADGE-1 to BADGE-4. On staging and live (commit 3b636f4); live pages read the same.
+
+## P-WPCG-7: AG-UI agent trial: one browser agent in the website chat and the app's Ask screen
+- state: In Review
+- linear: none
+- team: FE
+- project: WPCG: Wentworth Point Community Group
+- labels: experiment, Feature
+- requester: Gaurav (owner)
+- kind: client feature request; experiment, not in the PRD or feature register until it works and Gaurav verifies it
+- related: P-WPCG-2
+- spec: experiments/agui/README.md
+- filed: 2026-12-18
+
+Gaurav (18 Dec): "WPCG already has a chatbot, and I try to build it over OpenUI. How the experience would differ if
+AGUI and OpenUI both are built into that chatbot. Can we give it a quick try?", "Can this experiment be tested on both
+PWA and the chatbot? Can this work on both the experience layer simultaneously?", then "Yes, try it on staging".
+
+Built on WPCG STAGING only: one agent module that runs in the visitor's browser with their own AI key (or a scripted
+demo), reads the existing indexes and emits AG-UI events (streamed text, tool progress, shared state, a Yes / Not now
+pause before any form). The website chat gets an "Agent trial" tab (must-use plugin fx-agui-trial.php) and the app's
+Ask screen gets a third tab; both draw the chatbot's own cards. Checks AGUI-1 to AGUI-11. Not tried with a real key yet.
+Live untouched. Undo steps in the spec.

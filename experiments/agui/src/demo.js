@@ -32,6 +32,7 @@ export function demoMove(messages) {
   const called = since.filter((m) => m.role === "assistant").flatMap((m) => m.tool_calls || []).map((c) => c.function.name);
   const system = String((messages[0] && messages[0].content) || "");
   const focus = (system.match(/has this open right now: "([^"]+)"/) || [])[1] || "";
+  const focusKind = (system.match(/has this open right now: "[^"]+" \(([a-z]+),/) || [])[1] || "";
 
   const action = /\b(join|membership|become a member)\b/.test(q) ? "join"
     : /\b(newsletter|subscribe)\b/.test(q) ? "newsletter"
@@ -41,7 +42,7 @@ export function demoMove(messages) {
       return { text: "I can open that for you here.", calls: [call("request_action", { action, why: "So you can do it right here." })] };
     }
     const answer = results[results.length - 1] || {};
-    return { text: answer.approved ? "Done, it's open below. Nothing is sent until you fill it in and press the button." : "No problem. Ask me any time." };
+    return { text: answer.approved ? "Done, it's open above. Nothing is sent or paid until you choose and finish it yourself." : "No problem. Ask me any time." };
   }
 
   const eventsQ = /\b(event|events|on this|what's on|whats on|happening|market|weekend|week)\b/.test(q);
@@ -50,10 +51,24 @@ export function demoMove(messages) {
   const focusQ = focus && /\b(this|it|free|cost|when|where)\b/.test(q) && !/\b(this|next) (week|weekend)\b|what'?s on/.test(q);
 
   if (focusQ) {
+    if (focusKind === "event") {
+      // The open event, from the calendar, shown as its card: the agent answers about what the visitor is looking at.
+      if (!called.includes("list_events")) {
+        return { calls: [call("list_events", { when: "upcoming", query: focus })] };
+      }
+      const ev = ((results.find((x) => x.events) || {}).events || [])[0];
+      if (ev && !called.includes("show_cards")) {
+        return { calls: [call("show_cards", { cards: [{ type: "event_card", id: String(ev.id) }] })] };
+      }
+      if (ev) {
+        const price = /\bfree\b/i.test(JSON.stringify(ev)) ? "The listing says it's free." : "The listing doesn't give a price, so the event page is the place to check.";
+        return { text: `That's the event you have open. ${price}` };
+      }
+    }
     if (!called.includes("search_site")) {
       return { calls: [call("search_site", { query: focus })] };
     }
-    const r = (results[0] && results[0].results && results[0].results[0]) || null;
+    const r = ((results.find((x) => x.results) || {}).results || [])[0] || null;
     return { text: r ? `From the website page "${r.title}": ${r.excerpt.slice(0, 220)}` : `I couldn't find more about "${focus}" on the website.` };
   }
   if (eventsQ) {

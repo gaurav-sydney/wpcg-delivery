@@ -1,4 +1,4 @@
-// P-WPCG-7 acceptance tests (AGUI-1 to AGUI-8 in ../README.md). One agent, run with the scripted demo model over the
+// P-WPCG-7 acceptance tests (AGUI-1 to AGUI-11 in ../README.md). One agent, run with the scripted demo model over the
 // chatbot's own test index and component set; every event it emits is checked against the official AG-UI schemas.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -134,10 +134,10 @@ test("AGUI-5: opening the join form pauses the run for the visitor's yes (interr
   assert.match(result.content, /"approved":true/);
   assert.equal(resumed.at(-1).outcome.type, "success");
   const reply = resumed.filter((e) => e.type === EventType.TEXT_MESSAGE_CONTENT).map((e) => e.delta).join("");
-  assert.match(reply, /Nothing is sent until you fill it in/);
+  assert.match(reply, /Nothing is sent or paid until you choose/);
 });
 
-test("AGUI-6b: Not now cancels the action and the agent says so", async () => {
+test("AGUI-6: Not now cancels the action and the agent says so", async () => {
   const store = new ThreadStore({ surface: "app", focus: null, shown: [] });
   const a = agent();
   const first = await collect(a, store.userInput("Sign me up for the newsletter"));
@@ -162,6 +162,27 @@ test("AGUI-7: the page the visitor has open is shared state the agent uses (\"is
   assert.match(wpcgInstructions(store.state, TODAY), /has this open right now: "Twilight Christmas Market"/);
   const args = events.filter((e) => e.type === EventType.TOOL_CALL_ARGS).map((e) => e.delta).join("");
   assert.match(args, /Twilight Christmas Market/);
+  // The open event comes back as its own card, and the answer is about it.
+  const delta = events.find((e) => e.type === EventType.STATE_DELTA);
+  assert.match(JSON.stringify(delta.delta), /Twilight Christmas Market/);
+  const text = events.filter((e) => e.type === EventType.TEXT_MESSAGE_CONTENT).map((e) => e.delta).join("");
+  assert.match(text, /event you have open/);
+});
+
+test("AGUI-11: member deals are current ones: the home page's when the index carries them, else offers not yet ended", async () => {
+  const deals = async (ctxExtra) => {
+    const data = site();
+    Object.assign(data.componentCtx, ctxExtra);
+    return (await wpcgTools(data).run("list_deals", {}, {})).result.deals;
+  };
+  const offers = [
+    { id: "1", name: "Old", business: "A", status: "ended", ends: "2026-12-31" },
+    { id: "2", name: "Past", business: "B", ends: "2026-11-30" },
+    { id: "3", name: "Current", business: "C", ends: "2026-12-31" },
+  ];
+  assert.deepEqual((await deals({ records: { ...snapshot.records, partner_offers: offers } })).map((d) => d.name), ["Current"]);
+  const home = { deals: [{ id: "h1", title: "Home deal", business: "D", url: "https://x/d/", discount: "10%", ends: "2026-12-31 00:00:00" }] };
+  assert.deepEqual(await deals({ records: { ...snapshot.records, partner_offers: offers }, home }), [{ id: "h1", name: "Home deal", url: "https://x/d/", business: "D", discount: "10%", ends: "2026-12-31" }]);
 });
 
 test("AGUI-8: one agent module, two surfaces: same events apart from ids and the surface in state", async () => {

@@ -112,6 +112,8 @@ async function loadSite(config) {
     enabled: ["event_card", "listing_card", "plan_options", "subscribe_form", "intake_form", "lead_form"],
     forms,
     records: { ...(snapshot.records || {}), plans },
+    // The app's index also carries what the home page features (its deals are fresher than the index's offers).
+    home: snapshot.home && typeof snapshot.home === "object" ? snapshot.home : null,
     today: config.today || SiteSearch.today(),
     sameHost,
     formatDate: (v) => SiteAnswer.when(v),

@@ -96,7 +96,14 @@ export function wpcgTools(data) {
       return { result: { count: rows.length, businesses: rows } };
     }
     if (name === "list_deals") {
-      return { result: { today: today(), deals: (records().partner_offers || []).map((r) => pick(r, ["id", "name", "url", "business", "offer", "discount", "ends", "status"])) } };
+      // The app's home-page deals when the index has them (as the app's Deals screen), else the index's current offers.
+      const home = (componentCtx.home && componentCtx.home.deals) || [];
+      const deals = home.length
+        ? home.map((d) => ({ id: d.id, name: d.title, url: d.url, business: d.business, discount: d.discount, ends: String(d.ends || "").slice(0, 10) }))
+        : (records().partner_offers || [])
+          .filter((r) => r.status !== "ended" && (!r.ends || String(r.ends).slice(0, 10) >= today()))
+          .map((r) => pick(r, ["id", "name", "url", "business", "offer", "discount", "ends", "status"]));
+      return { result: { today: today(), deals } };
     }
     if (name === "membership_plans") {
       return { result: { plans: (records().plans || []).map((r) => pick(r, ["id", "label", "name", "price_label", "period", "who", "url"])) } };

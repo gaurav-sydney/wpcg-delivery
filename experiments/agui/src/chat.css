@@ -1,5 +1,6 @@
 /* AG-UI trial chat: one look for the website chat and the app's Ask screen. Colours follow WPCG's navy (#2E3975). */
 .fx-agui{--fx-navy:#2E3975;--fx-line:#e3e5ef;--fx-soft:#f4f5fa;display:flex;flex-direction:column;gap:8px;font:inherit;color:inherit;min-height:0}
+.fx-agui [hidden]{display:none!important}
 .fx-agui button{font:inherit;cursor:pointer;border:1px solid var(--fx-line);background:#fff;color:var(--fx-navy);border-radius:999px;padding:8px 14px;min-height:40px}
 .fx-agui button:disabled{opacity:.5;cursor:default}
 .fx-agui .fx-agui-primary{background:var(--fx-navy);color:#fff;border-color:var(--fx-navy)}

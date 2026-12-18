@@ -4,7 +4,7 @@
  * Description: Experiment. One agent that runs in the visitor's browser with their own AI key and talks AG-UI events,
  * drawn by one chat surface in two places: an "Agent trial" tab in the website assistant and the app's Ask screen.
  * Read-only on the server: one GET route that hands both surfaces their settings. Does nothing on any other host.
- * Version: 0.1.0
+ * Version: 0.1.1
  * Author: FRACTEDGE
  *
  * Source: gaurav-sydney/wpcg-delivery, experiments/agui/ (branch wpcg/agui-trial). P-WPCG-7.
@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'FX_AGUI_TRIAL_VERSION', '0.1.0' );
+define( 'FX_AGUI_TRIAL_VERSION', '0.1.1' );
 define( 'FX_AGUI_TRIAL_HOST', 'darkorchid-swallow-433462.hostingersite.com' );
 
 /** Staging only: on any other host this plugin adds nothing. */
