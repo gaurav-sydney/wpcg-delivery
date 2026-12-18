@@ -66,7 +66,8 @@ holding the link can vote as anyone. That is the main gap to close.
   Gaurav's personal supervision"; his own approval is for content never put to a vote.
 
 Only the formula is enforced today, and the register limits the President's approval to items that skip the vote.
-The plan puts every submission to a vote, so it defaults to **more than half only**. Gaurav confirms.
+**Decided (Gaurav, 19 Dec Sydney): "Yes, more than half only".** More than half of all committee members approve or
+reject; the President's approval alone does not decide an item that is put to a vote.
 
 **On the site and in the app (checked in the repo and draft PRs):**
 - Site log-in, sign-up and account pages (F-42) and the committee Operations Hub V4 behind log-in (F-41).
@@ -165,7 +166,7 @@ Each type has a small settings block: the approval rule (section 6), the reminde
 | What's On | Publish the event |
 | Guest post, listing, deal, class | Publish the draft in its category (from the Roles tab) |
 | EOI | Give the WordPress role from the Roles tab; share the Drive folder (Muse at first, later one n8n step) |
-| Gig claim | No committee vote: the claim marks the gig taken on the Gig Board and tells the claimer and the organiser (question 9) |
+| Gig claim | No committee vote: the claim marks the gig taken on the Gig Board and tells the claimer and the organiser (question 8) |
 | Proposal (motion) | Record the decision; nothing to publish. Covers the Votes sheet's motions such as event stalls |
 
 ### 3.3 Forms
@@ -222,7 +223,7 @@ Every mail comes from a template in the Email Template Index and follows its Com
   the daily content job keeps turning newly Approved items into social drafts without being changed.
 - **How the copy is written:** with Apps Script reported as blocked, a script in the Sheet can't pull from the site.
   Either the site writes to the Sheet (a Google key stored on WordPress), or the same n8n flow does (the key stays
-  in n8n). It's Gaurav's call (question 5).
+  in n8n). It's Gaurav's call (question 4).
 
 ### 3.7 Factory or WPCG
 
@@ -263,10 +264,10 @@ engine with a manager instead of a committee.
 
 ## 6. The rule, as settings
 
-Default, matching the Content Approvals formula: **approve when approvals ≥ FLOOR(n/2)+1, reject when rejections ≥
+Decided, matching the Content Approvals formula: **approve when approvals ≥ FLOOR(n/2)+1, reject when rejections ≥
 FLOOR(n/2)+1, otherwise pending**, where n is the number of people holding the committee role, so adding a member
 changes the threshold without a code change. Switches for what Gaurav decides:
-- President override: off unless he chooses it.
+- President override: none (decided).
 - Deadline: the Proposals tab already has a deadline column but nothing uses it. Suggested use: a reminder at the
   deadline, then the item waits for Gaurav.
 - Changing a vote before the item is decided.
@@ -306,16 +307,14 @@ The PWA stays out of the PRD until Gaurav verifies it; F-56, F-58 and F-62 are u
 
 ## 9. Questions only Gaurav can answer
 
-1. Rule: more than half only (the plan's default, as the formula and the Process Register have it), or also
-   "Gaurav approves" as the What's On tracker says?
-2. Reminders: how many days before the first nudge, and after the last one, does the item wait for you or
+1. Reminders: how many days before the first nudge, and after the last one, does the item wait for you or
    something else happen?
-3. Who is on the committee? The sheet types the size as 2 but lists only the President, and there are no
+2. Who is on the committee? The sheet types the size as 2 but lists only the President, and there are no
    Committee Member rows yet.
-4. Should committee pushes wait out the 9 PM–8 AM quiet hours?
-5. Sheet copy: should the site write to it (a Google key stored on WordPress), or the n8n flow (the key stays in
+3. Should committee pushes wait out the 9 PM–8 AM quiet hours?
+4. Sheet copy: should the site write to it (a Google key stored on WordPress), or the n8n flow (the key stays in
    n8n)? Is Apps Script blocked on the WPCG Google account altogether, or only on Muse's route?
-6. First flow: What's On (suggested) or EOI?
-7. Is the What's On poster folder meant to stay open to anyone with the link? Submitters' posters sit there.
-8. What should Muse keep doing once the bridges move (triage, registers, Drive folders)?
-9. Gig claims: may anyone claim an open gig straight away, or should a claim be confirmed first?
+5. First flow: What's On (suggested) or EOI?
+6. Is the What's On poster folder meant to stay open to anyone with the link? Submitters' posters sit there.
+7. What should Muse keep doing once the bridges move (triage, registers, Drive folders)?
+8. Gig claims: may anyone claim an open gig straight away, or should a claim be confirmed first?
