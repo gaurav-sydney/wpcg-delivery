@@ -314,3 +314,28 @@ header .bell-count { position: absolute; top: 5px; right: 3px; min-width: 18px; 
 button.alert-row { width: 100%; border: 0; background: #fff; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 .alert-row.unread strong { font-weight: 700; }
 .alert-row .unread-dot { position: absolute; left: 4px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: var(--navy); }
+
+/* Approval journey (P-WPCG-8): committee votes and member submissions. */
+.appr-badge { display: inline-flex; align-items: center; min-height: 24px; padding: 0 var(--s2); border-radius: 999px; font-size: 12px; font-weight: 700; background: #eef3fb; color: var(--navy); }
+.appr-badge.test { background: var(--yellow); }
+.appr-badge.approved { background: #e3f4e8; color: #1d6b35; }
+.appr-badge.rejected { background: #fbe9e9; color: #9b2c2c; }
+.appr-head { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
+.appr-fields { display: grid; gap: var(--s2); margin: var(--s3) 0; }
+.appr-fields div { display: flex; flex-direction: column; gap: 2px; }
+.appr-fields dt { font-size: var(--t-meta); color: var(--muted); }
+.appr-fields dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.appr-img { width: 100%; max-height: 260px; object-fit: cover; border-radius: var(--radius-sm); }
+.appr-bar { height: 8px; border-radius: 999px; background: #e9eef6; overflow: hidden; display: flex; }
+.appr-bar span { background: #2f9e57; }
+.appr-bar span.no { background: #d9534f; }
+.appr-vote { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); }
+.appr-vote .on { box-shadow: inset 0 0 0 2px var(--navy); }
+.appr-form { display: flex; flex-direction: column; gap: var(--s3); }
+.appr-form label { display: flex; flex-direction: column; gap: var(--s1); font-weight: 600; font-size: var(--t-meta); }
+.appr-form input, .appr-form textarea, .appr-form select { font: inherit; font-weight: 400; min-height: var(--tap); padding: var(--s2) var(--s3); border: 1px solid var(--line); border-radius: var(--radius-sm); background: #fff; color: var(--ink); }
+.appr-form textarea { min-height: 110px; resize: vertical; }
+.appr-form .err { color: #9b2c2c; font-weight: 600; }
+.appr-form .hint { font-weight: 400; color: var(--muted); }
+.appr-types { display: grid; gap: var(--s2); }
+.appr-note { padding: var(--s3); border-radius: var(--radius-sm); background: #fff8dc; font-size: var(--t-meta); }

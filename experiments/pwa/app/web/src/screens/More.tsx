@@ -81,7 +81,7 @@ function ActionTile({ href, icon, title, line, open, go }: { href: string; icon:
 }
 
 
-export function More({ go }: { go: (tab: string) => void }) {
+export function More({ go, openExtra }: { go: (tab: string) => void; openExtra?: (id: "approvals" | "submit") => void }) {
   const open = useOpen();
   const more = useScreen<MoreScreen>("more");
   const join = useScreen<JoinScreen>("join");
@@ -141,6 +141,22 @@ export function More({ go }: { go: (tab: string) => void }) {
         <Section title={homeActions.length ? "What would you like to do?" : "Get involved"}>
           <div className="grid2">
             {actions.map((g) => <ActionTile key={g.label} href={g.url} icon={homeActions.length ? iconFor(g.label) : actionIcon(g.label)} title={g.label} line={g.blurb} open={open} go={go} />)}
+          </div>
+        </Section>
+      ) : null}
+      {openExtra ? (
+        <Section title="Members and committee">
+          <div className="grid2">
+            <a className="action-tile action-more" href={at("submit")} onClick={(e) => { e.preventDefault(); openExtra("submit"); }}>
+              <span className="action-icon"><TabIcon id="calendar" /></span>
+              <strong>Send something</strong>
+              <span className="action-line">Events, classes, posts, listings and deals for approval</span>
+            </a>
+            <a className="action-tile action-more" href={at("approvals")} onClick={(e) => { e.preventDefault(); openExtra("approvals"); }}>
+              <span className="action-icon"><TabIcon id="share" /></span>
+              <strong>Committee votes</strong>
+              <span className="action-line">Approve or reject what members send</span>
+            </a>
           </div>
         </Section>
       ) : null}
