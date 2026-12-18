@@ -1,0 +1,24 @@
+# WPCG's acceptance suite: the lean set that shows the site works (P-WPCG-1 in LINEAR-PENDING.md).
+# Run with the factory's acceptance kit (FRACTEDGE-platform capabilities/engineering/acceptance-kit); see README.md.
+kit: "0.1"
+delivery: wpcg
+composition:
+  stack: wordpress
+  domain: community-group          # business.yaml archetype (DP-035)
+  packs: [agentic-web, newsletter]  # newsletter: SendFox
+targets:
+  live: https://wentworthpointcommunitygroup.com.au
+  staging: https://darkorchid-swallow-433462.hostingersite.com
+pages:                             # paths that differ from the community-group domain's defaults
+  news: /community-news/
+  join: /join-wpcg/
+values:
+  agent_manifest: /wp-content/plugins/agentify/agent/wpcg_community_agent/agent-manifest.json
+acceptance_criteria:               # the retrospective specs in PR #1 (wpcg/fe-211-retro-prd-specs)
+  files:
+    - ../../specs/website/L1.md
+    - ../../specs/membership-and-portal/L1.md
+    - ../../specs/directory-and-offers/L1.md
+    - ../../specs/community-operations/L1.md
+    - ../../specs/agentic-web/L1.md
+  pattern: '^\| (AC-[A-Z][0-9]+) \|'
