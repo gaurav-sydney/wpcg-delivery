@@ -143,7 +143,10 @@ which will bind with forms and approvals and notifications", then "Add this to P
 
 Added 19 Dec at Gaurav's ask ("I would like to have every resident to have agentic experience", then "Add it to
 PR 5"), then changed the same day: "I need a way to confirm the user is a paid member... We need to verify it through
-Profile Press". He chose **A** (paid members only) and **Y** (small allowance, then bring your own key).
+Profile Press". He chose **A** (paid members only) and **Y** (small allowance, then bring your own key). He then
+replaced Y the same day: "does really member need to know? I mean, I just need to prevent an abuse by having an
+umbrella number... We just need to restrict that to whatever MCP and AGUI can generate... No chat is allowed after
+all", then "Update PR 5".
 
 **Who can submit: paid members only (A).**
 - A member signs in to the app with their site account (the same log-in page as section 5). Before the app shows
@@ -167,20 +170,26 @@ Profile Press". He chose **A** (paid members only) and **Y** (small allowance, t
   whether any members joined outside the checkout get checked on staging as the first build step. The site also runs
   a `wpcg-portal-manager` plugin. That step also checks whether it already does a member check that can be reused.
 
-**Who gets the agent and who pays: small allowance, then their own key (Y).**
+**The agent: submissions only, with one hidden cap for WPCG.**
 - The agent lives in the app's Ask, for signed-in paid members only. A member types "I want to post a yoga class".
   The agent asks only the questions that type needs, fills in the same form, shows a preview card, and sends it only
   when the member taps Submit. It never submits on its own and can't approve or publish.
-- Each paid member gets a small monthly AI allowance on a WPCG server key, with a hard cap per session. When either
-  runs out, the member can add their own key (kept in their browser only) or carry on with the plain form, which
-  always works. The amounts are Gaurav's to set (question 12).
+- **No free chat.** The agent can only call a fixed set of submission tools: start a submission, fill fields,
+  attach a file, show a preview. It answers only with cards (AG-UI and OpenUI), never with open text. Anything off
+  topic gets one fixed line pointing back to what it can help with, and that line makes no AI call.
+- **One hidden monthly cap for WPCG**, set in WordPress, plus a spending limit on the AI provider's account. The
+  key stays on the server: the app calls WordPress, and WordPress calls the AI. Members never see an allowance or a
+  number, and there's no bring-your-own-key in this flow.
+- **Two quiet guards against abuse:** a limit on requests per minute, and a high ceiling per member that only a
+  script would ever reach.
+- **When the cap is reached,** the agent quietly hands over to the plain form with everything filled in so far.
+  Nobody gets a "you've run out" message, and the plain form always works.
+- **Usage is logged** (calls and cost per month, no member details) and goes into the monthly report (section 3.6).
 - This reuses the factory's agent assistant engines (FRACTEDGE-platform
-  `capabilities/experience/agent-assistant-factory`). They define a rules fallback that always works, the visitor's
-  own key in the browser, and capped generation on the site's key, with a monthly budget, a rate limit and a reply
-  size limit. They also define the welcoming wording for the key and the limit. What's missing there is a budget per
-  member per month and a cap per session. That gets raised as a factory request, not built in this repo. A
-  WPSC-specific allowance plan wasn't found in the repos this session can read, so the plan builds on the factory
-  design.
+  `capabilities/experience/agent-assistant-factory`): capped generation on the site's key with a monthly budget, a
+  rate limit and a reply size limit, and a rules fallback that always works. A ceiling per member (beside the rate
+  per address) and a tools-only, cards-only mode aren't there yet. They get raised as a factory request, not built
+  in this repo.
 - It builds on the Ask trial that is on staging only (draft PR 4); the live app has no Ask yet.
 
 **After Submit, the journey in 3.2 runs unchanged:** WordPress draft, committee email and phone alert, vote. Once
@@ -340,8 +349,9 @@ changes the threshold without a code change. Switches for what Gaurav decides:
 5. Add one type at a time: EOI (approval sets the WordPress role from the Roles tab), guest post, business listing
    (reusing the F-28 listing flow), deal, class.
 6. **Agent in the app's Ask** on staging, for paid members, from the draft PR 4 trial: asks the type's questions,
-   shows the preview card, calls the same endpoint on the member's tap of Submit. Runs on the monthly allowance
-   with the per-session cap, then the member's own key or the plain form (factory request for the per-member budget).
+   shows the preview card, calls the same endpoint on the member's tap of Submit. Runs
+   under the hidden WPCG cap, then hands over to the plain form (factory request for the per-member ceiling and
+   tools-only mode).
 7. Live: install additively on Gaurav's go, tried with test members first.
 8. Retire the vote form and Muse's bridges for flows that have moved, once he is happy.
 
@@ -377,8 +387,8 @@ The PWA stays out of the PRD until Gaurav verifies it; F-56, F-58 and F-62 are u
 10. Approved items with no publish date go on a daily review list: who looks at it, and should an item publish by
     itself at a set time if nobody acts?
 11. File limits: is 10 MB per file, up to 3 files per submission, about right?
-12. The AI allowance: how much does each paid member get per month, and what is the cap per session? (No numbers
-    are assumed; nothing runs on the WPCG key until you set them.)
+12. The monthly cap for the Ask agent across all of WPCG: how much? (No number is assumed; nothing runs on the WPCG
+    key until you set it.)
 13. Plans and types: may General Members and Local Business members submit every type, or are offers and deals for
     business members only?
 14. If a membership lapses while the member's item is in review, should the item carry on or be withdrawn?
