@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { downloadCalendar, isSaved, shareItem, SOURCE_NAMES, toggleSaved, type AgentItem } from "../agent/items";
 import { itemKey } from "../../../worker/src/screens/items";
 import type { ItemHint } from "../nav";
+import { setTrialFocus } from "../agent/AgentTrial";
 import type { ItemView, ItemsScreen } from "../types";
 import { day, when } from "../format";
 import { useScreen } from "../useScreen";
@@ -115,6 +116,10 @@ export function Detail({ url, hint, back }: { url: string; hint?: ItemHint; back
   const agentItem: AgentItem | null = shown
     ? { source: shown.source, kind: shown.kind === "place" ? "listing" : shown.kind, title: shown.title, url: shown.url, start: shown.start, end: shown.end, where: shown.where || undefined }
     : null;
+  // Staging experiment (P-WPCG-7): the agent trial can see the item you last opened ("is this free?").
+  useEffect(() => {
+    if (shown) setTrialFocus({ title: shown.title, url: shown.url, kind: shown.kind === "place" ? "business" : shown.kind, when: shown.start });
+  }, [shown?.url, shown?.title]); // eslint-disable-line react-hooks/exhaustive-deps
   const [saved, setSaved] = useState(() => isSaved(url));
   const [note, setNote] = useState("");
   useEffect(() => {
