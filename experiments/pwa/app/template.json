@@ -1,0 +1,9 @@
+{
+  "template": "fe.js/journey-pwa-template",
+  "version": "0.1.0",
+  "port": "public-index",
+  "from": "gaurav-sydney/FRACTEDGE-platform, branch claude/journey-pwa-template (draft PR 178)",
+  "commit": "fbbb1d1",
+  "copied": "2026-12-18",
+  "note": "Copied by the template's starter. Not edited here; a newer template is copied in again."
+}

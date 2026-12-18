@@ -1,0 +1,26 @@
+---
+import App from "../App";
+import pack from "../../../pack/wpcg.json";
+import "../styles.css";
+const base = import.meta.env.BASE_URL;
+---
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{pack.name}</title>
+    <meta name="description" content="Events, local businesses and member deals from the Wentworth Point Community Group." />
+    <meta name="theme-color" content={pack.brand.navy} />
+    <meta name="robots" content="noindex" />
+    <link rel="manifest" href={`${base}manifest.webmanifest`} />
+    <link rel="icon" href={`${base}icon-192.png`} />
+    <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content={pack.shortName} />
+    <style set:html={`:root{--navy:${pack.brand.navy};--yellow:${pack.brand.yellow};--yellow-soft:${pack.brand.yellowSoft};--blue:${pack.brand.blue};--ink:${pack.brand.ink};--soft:${pack.brand.soft};--line:${pack.brand.line};--font:${pack.brand.font}}`} />
+  </head>
+  <body>
+    <App client:only="react" />
+  </body>
+</html>
