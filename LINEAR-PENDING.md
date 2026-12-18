@@ -161,6 +161,7 @@ notification dot instead. Checks BADGE-1 to BADGE-4. On staging and live (commit
 - requester: Gaurav (owner)
 - kind: client feature request; experiment, not in the PRD or feature register until it works and Gaurav verifies it
 - related: P-WPCG-2
+- pr: wpcg-delivery draft PR 4 (base wpcg/pwa-experiment)
 - spec: experiments/agui/README.md
 - filed: 2026-12-18
 
@@ -173,3 +174,6 @@ demo), reads the existing indexes and emits AG-UI events (streamed text, tool pr
 pause before any form). The website chat gets an "Agent trial" tab (must-use plugin fx-agui-trial.php) and the app's
 Ask screen gets a third tab; both draw the chatbot's own cards. Checks AGUI-1 to AGUI-11. Not tried with a real key yet.
 Live untouched. Undo steps in the spec.
+Factory follow-up (not done here: delivery work does not edit the factory): add a watch entry for AG-UI and
+CopilotKit to the tech radar (FRACTEDGE-platform docs/tech-radar/radar.yaml, beside TR-016 OpenUI and TR-017 OpenDuet),
+pointing at this trial. To be raised as a factory request.
