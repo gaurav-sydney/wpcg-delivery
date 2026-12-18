@@ -1,7 +1,8 @@
 # Committee approval journey: plan to build on what exists
 
 Status: plan only, nothing built; revised 18 Dec after reading the shared sheets, then with the data and workflow
-design (section 3), then with the last five files (Process Register, templates, Gig Board). Gaurav's ask (19 Dec, Sydney):
+design (section 3), then with the last five files (Process Register, templates, Gig Board), then 19 Dec with the open,
+agent-assisted front door (section 3.0). Gaurav's ask (19 Dec, Sydney):
 "You need to first plan and tell me exactly how can you build on top of this." Tracked as P-WPCG-8. No personal details of members or submitters are kept here.
 
 ## 1. What exists today
@@ -138,11 +139,40 @@ Options set aside:
 Added 18 Dec at Gaurav's ask ("First tell me the design- where you would store data and design the core workflow
 which will bind with forms and approvals and notifications", then "Add this to PR 5").
 
+### 3.0 Front door: open to every resident, with an agent to help
+
+Added 19 Dec at Gaurav's ask ("I would like to have every resident to have agentic experience... if it is always due
+for committee approval, then I think we can allow open access for whoever wants to submit", then "Add it to PR 5").
+
+- **Open access, no log-in to submit.** Any resident can send an offer, a news post, a class or an event. It's safe
+  because nothing goes live until more than half the committee approves (section 6). Log-in stays for the committee
+  only (section 5).
+- **Three light guards instead of a log-in:**
+  1. *Spam check:* an invisible bot check on the form, verified by the endpoint, so the committee never votes on
+     junk. The service is picked at build; its key is stored by name only.
+  2. *Email confirm:* the submitter taps a link in the "we received it, we're reviewing" mail before the item
+     reaches the committee. It proves the address is real. Items not confirmed expire and never reach the committee.
+  3. *File limits:* text, Word, PDF and images only, with a size cap (question 11). Files sit in a private folder
+     on the site, open only to signed-in committee members, until the item is approved; then only what the post
+     uses goes public.
+- **Uploads go on the site's own form, not Google Forms.** Google Forms only takes files from people signed in to
+  Google, and many residents won't have an account. The file lands in WordPress, and a copy is filed in the Drive
+  folder for the committee to see. Drive is read-only to us today, so that copy step needs write access to the
+  folder (question 9).
+- **The agent lives in the app's Ask.** A resident types "I want to post a yoga class". The agent asks only the
+  questions that type needs, fills in the same form, shows a preview card, and sends it only when the resident taps
+  Submit. It calls the same endpoint as the form, so there's one way in and one set of guards. It never submits on
+  its own and can't approve or publish. It builds on the Ask trial that is on staging only (draft PR 4); the live
+  app has no Ask yet.
+- **After Submit, the journey in 3.2 runs unchanged:** WordPress draft, committee email and phone alert, vote. Once
+  more than half approve, the post is published at the date the submitter asked for (WordPress schedules it) or, if
+  no date was given, goes on a daily review list (question 10).
+
 ### 3.1 Where the data lives: the WPCG WordPress database
 
 | Store | What it holds |
 |---|---|
-| Submissions table | One row per request: type (What's On, guest post, EOI, listing, deal, class, gig claim), status, who sent it, the answers, the poster or file link, the draft post it made, the due date for a decision |
+| Submissions table | One row per request: type (What's On, guest post, EOI, listing, deal, class, gig claim), status, who sent it (contact email kept on the site only, never in the Sheet copy or reports), when they confirmed, the answers, the poster or file link, the publish date they asked for, the draft post it made, the due date for a decision |
 | Draft post | Made the moment something is submitted, as an event, listing, deal or article in draft (WordPress "Pending review"). Publishing flips it live, so nothing is retyped. Only for types that publish: an EOI or a gig claim makes no post |
 | Votes table | One row per committee member per item: approve or reject, optional comment, time. One vote each, changeable until the item is decided |
 | Committee | WordPress users holding the committee role, matching the Roles & Access "Committee Member" role, with a President flag for the President (Admin) role |
@@ -152,11 +182,13 @@ Plain database tables, the same way the app's alerts already work (`wp_wpcg_app_
 
 ### 3.2 One workflow for every type
 
-1. **Submitted:** the row is saved and, where the type publishes, its draft post is made.
-2. **Acknowledged:** the submitter gets "we received it, we're reviewing".
+1. **Submitted:** the row is saved, files are stored privately and, where the type publishes, its draft post is made.
+2. **Confirmed:** the submitter gets "we received it, we're reviewing" and taps its confirm link; only then does
+   the item go on (section 3.0).
 3. **In review:** every committee member gets a push and a badge on the app's bell.
 4. **Voting:** members approve or reject in the app; the rule is checked after each vote.
-5. **Decided:** approved runs the type's approve action and tells the submitter; rejected sends a polite note.
+5. **Decided:** approved runs the type's approve action (now, at the requested date, or onto the daily review
+   list) and tells the submitter; rejected sends a polite note.
 6. **Reminders:** if the item is still open when its reminder time comes, the committee gets a nudge.
 
 Each type has a small settings block: the approval rule (section 6), the reminder timing, and what "approved" does.
@@ -164,7 +196,7 @@ Each type has a small settings block: the approval rule (section 6), the reminde
 | Type | On approve |
 |---|---|
 | What's On | Publish the event |
-| Guest post, listing, deal, class | Publish the draft in its category (from the Roles tab) |
+| Guest post, listing, deal, class, news post | Publish the draft in its category (from the Roles tab) at the requested date, or put it on the daily review list if none was given |
 | EOI | Give the WordPress role from the Roles tab; share the Drive folder (Muse at first, later one n8n step) |
 | Gig claim | No committee vote: the claim marks the gig taken on the Gig Board and tells the claimer and the organiser (question 8) |
 | Proposal (motion) | Record the decision; nothing to publish. Covers the Votes sheet's motions such as event stalls |
@@ -172,8 +204,8 @@ Each type has a small settings block: the approval rule (section 6), the reminde
 ### 3.3 Forms
 
 Every way in ends at one site endpoint, which creates the submission. This removes Muse's copy-and-paste
-bridges. The endpoint checks a secret per source, unlike the assistant's public form endpoint (`fx-agentic-wpcg`),
-because a submission starts a committee vote.
+bridges. Bridges such as n8n call it with a secret per source. The public form and the Ask agent call it with
+no secret but with the three guards in section 3.0, so a submission still can't reach the committee unchecked.
 
 The approval template says Apps Script is blocked, so a script inside each Google Form may not be possible. In
 order of preference:
@@ -183,7 +215,7 @@ order of preference:
    (the factory's default integration tool), which posts new rows to the endpoint.
 3. **A script per form,** only if Apps Script turns out to be allowed on the WPCG account.
 
-Later every form moves into the site and the app, where signed-in contributors submit straight in. Mail that
+Later every form moves into the site and the app, where any resident submits with no log-in (section 3.0). Mail that
 Muse labels as a submission can use the same endpoint.
 
 ### 3.4 Approvals
@@ -200,7 +232,7 @@ committee members without the app. Committee notices go at once, not on the 15-m
 Every mail comes from a template in the Email Template Index and follows its Composition Standard:
 - **Content approval** and **committee vote** mails: kept, but their Approve and Reject form links become one
   "Vote in the app" link to the item, which asks the member to sign in.
-- **Three new Notification templates** for submitters: "received, we're reviewing", "it's live" and "not accepted".
+- **Three new Notification templates** for submitters: "received, we're reviewing" (with the confirm link), "it's live" and "not accepted".
   They are drafted as Draft in the Index for Gaurav to approve before use.
 - **A reminder** template for the committee.
 
@@ -216,7 +248,7 @@ Every mail comes from a template in the Email Template Index and follows its Com
     A push points committee phones to the report page.
 - **A Google Sheet copy for people who aren't technical**, kept up to date one way only: WordPress writes, the
   Sheet shows. It is view only, so a typed-over cell can never undo a vote or a decision; changes go through the
-  forms and the app. Each item's row updates when it changes or gets a vote, with a full refresh every night, and a
+  forms and the app. Submitters' contact details never go into it. Each item's row updates when it changes or gets a vote, with a full refresh every night, and a
   Summary tab carries the monthly report. Gaurav's existing Votes and Roles & Access sheets stay as they are during
   the trial; the copy is a new tab or file beside them.
 - **The Sheet copy keeps the Content Approvals columns** (content ID, title, type, status, counts, threshold), so
@@ -235,7 +267,7 @@ engine with a manager instead of a committee.
 
 | Today | Plan |
 |---|---|
-| Google Forms for intake | Keep at first; one bridge turns each submission into a pending item in WordPress. Later, signed-in contributors submit straight into WordPress as Pending review. |
+| Google Forms for intake | Keep at first; one bridge turns each submission into a pending item in WordPress. Later, any resident submits on the site's own form or through the app's Ask, with no log-in (section 3.0). |
 | Vote form with pre-filled name → Votes tab | Replace with Approve / Reject in the app, tied to the signed-in member (and a log-in link in the mail for anyone without the app). |
 | Proposals `COUNTIFS` + Content Approvals threshold, counts copied by hand | WordPress counts votes and applies the same `FLOOR(n/2)+1` rule, with the committee size counted from the members who hold the role. The Sheet copy shows them (section 3.6). |
 | Status typed in two sheets | One status in WordPress, shown in wpDataTables and the Sheet copy. |
@@ -281,15 +313,17 @@ changes the threshold without a code change. Switches for what Gaurav decides:
    as acceptance criteria.
 2. **Committee screen in the app** on staging: sign in, list, item, Approve / Reject, push to committee phones.
 3. **First flow end to end: What's On** (it has a test poster, test mails and an unlinked form already).
-   What's On form on the site and in the app → site endpoint → pending event draft →
+   What's On form on the site and in the app, with the three guards → site endpoint → confirmed → pending event draft →
    committee vote in the app → event published → submitter told. Runs beside the Sheet flow in test mode.
 4. The three submitter templates (drafted in the Email Template Index for Gaurav's approval), the "Vote in the app"
    link in the existing approval mails, the view-only Sheet copy (with the Content Approvals columns the daily
    content job reads), the monthly report page and its figures in the second-Friday snapshot.
 5. Add one type at a time: EOI (approval sets the WordPress role from the Roles tab), guest post, business listing
    (reusing the F-28 listing flow), deal, class.
-6. Live: install additively on Gaurav's go, tried with test members first.
-7. Retire the vote form and Muse's bridges for flows that have moved, once he is happy.
+6. **Agent in the app's Ask** on staging, from the draft PR 4 trial: asks the type's questions, shows the preview
+   card, calls the same endpoint on the resident's tap of Submit.
+7. Live: install additively on Gaurav's go, tried with test members first.
+8. Retire the vote form and Muse's bridges for flows that have moved, once he is happy.
 
 Undo at every step: delete the plugin folder and its tables; the app and site work as before.
 
@@ -318,3 +352,10 @@ The PWA stays out of the PRD until Gaurav verifies it; F-56, F-58 and F-62 are u
 6. Is the What's On poster folder meant to stay open to anyone with the link? Submitters' posters sit there.
 7. What should Muse keep doing once the bridges move (triage, registers, Drive folders)?
 8. Gig claims: may anyone claim an open gig straight away, or should a claim be confirmed first?
+9. Uploads copied to the Drive folder: which Google account should file them, and may it get write access to
+   that folder? Today we can only read it. Or should files stay on the site only?
+10. Approved items with no publish date go on a daily review list: who looks at it, and should an item publish by
+    itself at a set time if nobody acts?
+11. File limits: is 10 MB per file, up to 3 files per submission, about right?
+12. The Ask agent needs a paid AI model on the live site (the trial ran in demo mode): may it, and with what
+    monthly spending cap?
