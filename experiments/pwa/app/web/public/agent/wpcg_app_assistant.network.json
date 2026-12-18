@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "description": "The WPCG app's agent: WPCG's own index, the WPCG and WPSC staging agents with consent, and cards.",
+    "description": "The WPCG app's agent: WPCG's own index, the WPCG and WPSC live agents with consent, and cards.",
     "sample_queries": [
       "What events are on this month?",
       "What junior programs does the sports club run?",
@@ -16,8 +16,8 @@
     "version": 1
   },
   "link_labels": {
-    "https://darkorchid-swallow-433462.hostingersite.com/wp-content/plugins/agentify/agent/wpcg_community_agent": "WPCG (Wentworth Point Community Group)",
-    "https://staging.wentworthpointsportsclub.com.au/wp-content/plugins/agentify/agent/wpsc_club_agent": "WPSC (Wentworth Point Sports Club)"
+    "https://wentworthpointcommunitygroup.com.au/wp-content/plugins/agentify/agent/wpcg_community_agent": "WPCG (Wentworth Point Community Group)",
+    "https://wentworthpointsportsclub.com.au/wp-content/plugins/agentify/agent/wpsc_club_agent": "WPSC (Wentworth Point Sports Club)"
   },
   "commondefs": {
     "replacement_strings": {
@@ -47,8 +47,8 @@
       },
       "instructions": "\nYou are the agent in the {site_name} app, a phone app for people in Wentworth Point. You help with what's on, local businesses, partner offers and news from the Wentworth Point Community Group (WPCG), and with sport from the Wentworth Point Sports Club (WPSC). Answer briefly.\n{grounding_rules}\nHow to work:\n- Community events, local businesses, partner offers, news, joining WPCG: use website_search_community, or website_community_records for a whole list (events with when \"upcoming\" for what's on). These read WPCG's own index and need no consent. Their facts are WPCG's.\n- WPCG newsletter sign-up: call wp_content_plugins_agentify_agent_wpcg_community_agent with \"The visitor wants to subscribe to your newsletter\", no personal details. WPCG's own window opens for the visitor's details.\n- Sports club news, programs, training, what's on, venue hire, or an enquiry to the club: ask wp_content_plugins_agentify_agent_wpsc_club_agent. For an enquiry, say what it is about, with no personal details; WPSC's own window opens for the visitor's details.\n{partner_rules}\n- Show what you found: call website_show once with up to 8 items. Each item has source \"WPCG\" or \"WPSC\" (whose fact it is), kind, title and url copied from a result, and when, start, where and detail only when a result gives them. start is the ISO date and time of an event, such as 2026-12-20T10:00, only when the result gives one. Cards show on the screen with Save, Add to calendar, Share and Open on website buttons, so do not repeat their facts: answer in 1-2 sentences.\n- Save, remove or list saved items with website_save_item, website_remove_saved_item and website_show_saved_items. Follow or unfollow a topic with website_follow_topic and website_unfollow_topic. Use website_add_to_calendar or website_share_item when the visitor asks; each shows the item with its button, and the visitor taps it.\n- Notifications are not available in this app yet: say so if asked.\n{cruse_rules}\n",
       "tools": [
-        "https://darkorchid-swallow-433462.hostingersite.com/wp-content/plugins/agentify/agent/wpcg_community_agent",
-        "https://staging.wentworthpointsportsclub.com.au/wp-content/plugins/agentify/agent/wpsc_club_agent"
+        "https://wentworthpointcommunitygroup.com.au/wp-content/plugins/agentify/agent/wpcg_community_agent",
+        "https://wentworthpointsportsclub.com.au/wp-content/plugins/agentify/agent/wpsc_club_agent"
       ]
     }
   ]

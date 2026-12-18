@@ -29,6 +29,9 @@ export const HOME_FIELDS: Record<string, string[]> = {
   deals: ["id", "title", "business", "category", "discount", "ends", "url", "website", "image", "body", "claim"],
   featured: ["id", "name", "url", "category", "address", "website", "image", "body"],
   news: ["title", "url", "date", "image", "body"],
+  guide: ["title", "url", "icon"],
+  actions: ["label", "url"],
+  pictures: ["url", "image"],
 };
 
 function page(p: IndexPage): IndexPage {

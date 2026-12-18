@@ -285,19 +285,128 @@ function wpcg_app_home_newsletter() {
 	);
 }
 
-/** Everything above, or null when WordPress cannot give it (the app then draws Now from the index alone). */
-function wpcg_app_home() {
+/** An address from the home page made whole: "/events/" becomes the site's own address. */
+function wpcg_app_home_abs( $href ) {
+	$href = trim( html_entity_decode( (string) $href, ENT_QUOTES, 'UTF-8' ) );
+	if ( '' === $href || '#' === $href[0] ) {
+		return '';
+	}
+	return '/' === $href[0] ? home_url( $href ) : $href;
+}
+
+/** The front page's own content, where the home page writes its hand-made blocks. */
+function wpcg_app_home_front_content() {
+	$front = (int) get_option( 'page_on_front' );
+	return $front ? (string) get_post_field( 'post_content', $front ) : '';
+}
+
+/**
+ * Gaurav, 18 Dec: "The local guide is completely missing." The home page's Local Guide tiles (its "The Local Guide"
+ * block): each tile's title, icon name and link. A tile with no link on the home page links to its Local Guide page
+ * when the site has one with that title, else to the Local Guide page.
+ */
+function wpcg_app_home_guide() {
+	$content = wpcg_app_home_front_content();
+	$at      = stripos( $content, 'The Local Guide' );
+	if ( false === $at ) {
+		return array();
+	}
+	$block = substr( $content, $at, 20000 );
+	$end   = stripos( $block, '<!-- /wp:kadence/rowlayout' );
+	$block = false === $end ? $block : substr( $block, 0, $end );
+	$guide = get_page_by_path( 'local-guide' );
+	$out   = array();
+	foreach ( preg_split( '#<!-- wp:kadence/infobox#', $block ) as $i => $box ) {
+		if ( 0 === $i || ! preg_match( '#<h[1-6][^>]*>(.*?)</h[1-6]>#is', $box, $t ) ) {
+			continue;
+		}
+		$title = wpcg_app_home_text( $t[1] );
+		$href  = preg_match( '#<a[^>]+href="([^"]+)"#i', $box, $m ) ? wpcg_app_home_abs( $m[1] ) : '';
+		if ( '' === $href && $guide ) {
+			$child = get_page_by_path( 'local-guide/' . sanitize_title( str_replace( '&', '', $title ) ) );
+			$href  = $child ? (string) get_permalink( $child ) : (string) get_permalink( $guide );
+		}
+		$out[] = array(
+			'title' => $title,
+			'url'   => $href,
+			'icon'  => preg_match( '#data-name="([a-z0-9_-]+)"#i', $box, $m ) ? $m[1] : '',
+		);
+	}
+	return $out;
+}
+
+/** Gaurav, 18 Dec: More should have "those 6 cards" of the home page's Quick actions block, as the home page lists them. */
+function wpcg_app_home_actions() {
+	$content = wpcg_app_home_front_content();
+	if ( ! preg_match_all( '#<a[^>]*class="wpcg-action-card"[^>]*href="([^"]+)"[^>]*>.*?wpcg-action-label">(.*?)</span>#is', $content, $m, PREG_SET_ORDER ) ) {
+		return array();
+	}
+	$out = array();
+	foreach ( $m as $row ) {
+		$out[] = array( 'label' => wpcg_app_home_text( $row[2] ), 'url' => wpcg_app_home_abs( $row[1] ) );
+	}
+	return $out;
+}
+
+/**
+ * Gaurav, 18 Dec: "we have lost a lot of images". The site index has pictures for some pages only, so the app also
+ * gets each news post's and each business's own picture, by page, for every screen that shows one.
+ */
+function wpcg_app_home_pictures() {
+	$out  = array();
+	$type = defined( 'ATBDP_POST_TYPE' ) ? ATBDP_POST_TYPE : 'at_biz_dir';
+	$ids  = get_posts( array( 'post_type' => 'post', 'post_status' => 'publish', 'posts_per_page' => 60, 'fields' => 'ids' ) );
+	foreach ( $ids as $id ) {
+		$image = wpcg_app_home_image( get_post_thumbnail_id( $id ) );
+		if ( '' !== $image ) {
+			$out[] = array( 'url' => (string) get_permalink( $id ), 'image' => $image );
+		}
+	}
+	if ( post_type_exists( $type ) ) {
+		$ids = get_posts( array( 'post_type' => $type, 'post_status' => 'publish', 'posts_per_page' => 200, 'fields' => 'ids' ) );
+		foreach ( $ids as $id ) {
+			$image = wpcg_app_home_image( get_post_meta( $id, '_listing_prv_img', true ) ?: get_post_thumbnail_id( $id ) );
+			if ( '' !== $image ) {
+				$out[] = array( 'url' => (string) get_permalink( $id ), 'image' => $image );
+			}
+		}
+	}
+	return $out;
+}
+
+/**
+ * Everything above. Gaurav, 18 Dec: deals, news pictures and featured businesses went missing after a rebuild that ran
+ * while the site's plugins were updating. So a list whose source plugin is not there just now (or a build that fails)
+ * keeps what the last good build had ($previous, the served home block), and an empty result only replaces it when its
+ * plugin was there to give it. Null only when there was never a good build.
+ */
+function wpcg_app_home( $previous = null ) {
+	$previous = is_array( $previous ) ? $previous : array();
+	$keep     = static function ( $list, $ready, $fresh ) use ( $previous ) {
+		if ( $ready || ! isset( $previous[ $list ] ) ) {
+			return $fresh;
+		}
+		return $previous[ $list ];
+	};
 	try {
+		$events   = function_exists( 'tribe_get_events' );
+		$deals    = post_type_exists( 'wpcg_partner_offer' );
+		$listings = post_type_exists( defined( 'ATBDP_POST_TYPE' ) ? ATBDP_POST_TYPE : 'at_biz_dir' );
+		$front    = '' !== wpcg_app_home_front_content();
+		$stats    = wpcg_app_home_stats();
 		return array(
-			'stats'      => wpcg_app_home_stats(),
-			'events'     => wpcg_app_home_events( false, WPCG_APP_HOME_LIMITS['events'], true ),
-			'classes'    => wpcg_app_home_events( true, WPCG_APP_HOME_LIMITS['classes'] ),
-			'deals'      => wpcg_app_home_deals( WPCG_APP_HOME_LIMITS['deals'] ),
-			'featured'   => wpcg_app_home_featured( WPCG_APP_HOME_LIMITS['featured'] ),
+			'stats'      => $keep( 'stats', ! empty( $stats ), $stats ),
+			'events'     => $keep( 'events', $events, wpcg_app_home_events( false, WPCG_APP_HOME_LIMITS['events'], true ) ),
+			'classes'    => $keep( 'classes', $events, wpcg_app_home_events( true, WPCG_APP_HOME_LIMITS['classes'] ) ),
+			'deals'      => $keep( 'deals', $deals, wpcg_app_home_deals( WPCG_APP_HOME_LIMITS['deals'] ) ),
+			'featured'   => $keep( 'featured', $listings, wpcg_app_home_featured( WPCG_APP_HOME_LIMITS['featured'] ) ),
 			'news'       => wpcg_app_home_news( WPCG_APP_HOME_LIMITS['news'] ),
 			'newsletter' => wpcg_app_home_newsletter(),
+			'guide'      => $keep( 'guide', $front, wpcg_app_home_guide() ),
+			'actions'    => $keep( 'actions', $front, wpcg_app_home_actions() ),
+			'pictures'   => $keep( 'pictures', $listings, wpcg_app_home_pictures() ),
 		);
 	} catch ( Throwable $e ) {
-		return null;
+		return $previous ? $previous : null;
 	}
 }

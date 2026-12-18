@@ -8,7 +8,7 @@ import { datePart } from "../sydney";
 import { eventCard, listingCard, offerCard } from "./cards";
 import { decode } from "./common";
 
-export type ItemKind = "event" | "place" | "deal" | "news";
+export type ItemKind = "event" | "place" | "deal" | "news" | "page";
 
 export interface ItemView {
   kind: ItemKind;
@@ -101,6 +101,13 @@ export function itemList(input: ScreenInput): ItemView[] {
     put({ kind: "news", title: decode(n.title), url: n.url, image: "", body: known?.body ? "" : decode(n.summary), date: known?.date || datePart(n.date) });
   }
 
+  // Gaurav, 18 Dec: "still not fully navigable". Every other page of the site (the Local Guide pages, About us,
+  // Contact) opens in the app with its words; the more specific items above win.
+  for (const p of index.pages) {
+    if (!p.url || !p.title || items.has(itemKey(p.url))) continue;
+    put({ kind: "page", title: decode(p.title), url: p.url, image: "", body: String(p.text ?? "") });
+  }
+
   if (home) {
     for (const h of [...(home.events ?? []), ...(home.classes ?? [])]) put(fromHomeEvent(h));
     for (const d of home.deals ?? []) {
@@ -110,6 +117,11 @@ export function itemList(input: ScreenInput): ItemView[] {
       put({ kind: "place", title: f.name, url: f.url, image: f.image, body: f.body ?? "", category: items.get(itemKey(f.url))?.category || f.category, address: f.address, website: f.website });
     }
     for (const n of home.news ?? []) put({ kind: "news", title: n.title, url: n.url, image: n.image, body: n.body ?? "", date: datePart(n.date) });
+    // Gaurav, 18 Dec: "we have lost a lot of images". Pages with no picture yet take their own one from the home block.
+    for (const p of home.pictures ?? []) {
+      const item = items.get(itemKey(p.url));
+      if (item && !item.image && p.image) items.set(itemKey(p.url), { ...item, image: p.image });
+    }
   }
   return [...items.values()];
 }

@@ -3,8 +3,8 @@
   "id": "wpcg",
   "name": "Wentworth Point Community Group",
   "shortName": "WPCG",
-  "$sites": "Every website address the app uses lives in \"sites\". \"target\" picks the set: staging now; set it to \"live\" and rebuild (npm run build:wordpress) to move the app to the live sites. scripts/sites.mjs writes the agent's peers, link labels and card hosts from it; on WordPress the app's own address also follows the site it is installed on (home_url).",
-  "target": "staging",
+  "$sites": "Every website address the app uses lives in \"sites\". \"target\" picks the set the agent talks to: live since 18 Dec (Gaurav: put it on live); set it to \"staging\" and rebuild (npm run build:wordpress) to point the agent at the staging sites. scripts/sites.mjs writes the agent's peers, link labels and card hosts from it; on WordPress the app's own address also follows the site it is installed on (home_url).",
+  "target": "live",
   "sites": {
     "staging": { "wpcg": "https://darkorchid-swallow-433462.hostingersite.com", "wpsc": "https://staging.wentworthpointsportsclub.com.au" },
     "live": { "wpcg": "https://wentworthpointcommunitygroup.com.au", "wpsc": "https://wentworthpointsportsclub.com.au" }
@@ -50,6 +50,7 @@
     "nowEvents": 6,
     "events": 6,
     "nowFeatured": 6,
+    "findFeatured": 6,
     "nowNews": 3,
     "nowDeals": 4,
     "pastEvents": 20,

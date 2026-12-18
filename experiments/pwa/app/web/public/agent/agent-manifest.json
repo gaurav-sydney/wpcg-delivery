@@ -5,7 +5,7 @@
       "name": "wpcg_app_assistant",
       "front_man": "wpcg_app_guide",
       "hocon": "./wpcg_app_assistant.network.json",
-      "description": "The WPCG app's agent (experiment, not in the PRD): answers from the community group's own index, asks the WPCG and WPSC staging agents with the visitor's consent, and shows answers as cards.",
+      "description": "The WPCG app's agent (experiment, not in the PRD): answers from the community group's own index, asks the WPCG and WPSC live agents with the visitor's consent, and shows answers as cards.",
       "tags": ["pwa-experiment"],
       "sample_queries": [
         "What events are on this month?",
@@ -23,13 +23,13 @@
     "byok_router": "https://api.otari.ai/api/v1"
   },
   "allowed_peers": [
-    "https://darkorchid-swallow-433462.hostingersite.com",
-    "https://staging.wentworthpointsportsclub.com.au"
+    "https://wentworthpointcommunitygroup.com.au",
+    "https://wentworthpointsportsclub.com.au"
   ],
   "peer_policy": {
     "mode": "closed",
     "deny_origins": [],
-    "note": "Calls the WPCG and WPSC staging agents only after the visitor agrees on a consent card. Their networks run in this browser on the visitor's key, with only the actions each partner's bridge shares with this app."
+    "note": "Calls the WPCG and WPSC live agents only after the visitor agrees on a consent card. Their networks run in this browser on the visitor's key, with only the actions each partner's bridge shares with this app."
   },
   "theme": {
     "primary": "#2E3975"

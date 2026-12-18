@@ -91,16 +91,25 @@ describe("Now mirrors the home page", () => {
     expect(plain.upcoming.length + plain.past.length).toBeLessThanOrEqual(6);
   });
 
-  test("NOW-E6: with the home page's picks, Find local lists the featured businesses only", () => {
+  test("NOW-E6: Find local is the Local Guide tiles, the featured businesses first, then every other business A to Z", () => {
+    // Gaurav, 18 Dec: "tiles for local guide and only 6 featured listings and then explore more"; "featured first".
     const featured = [
       { id: "9", name: "Fone Galaxy", url: "https://example.org/b/9/", category: "Shopping & Retail", image: "" },
       { id: "8", name: "Barber Dept", url: "https://example.org/b/8/", category: "Services", image: "" },
     ];
-    const input = { index: publicIndex(siteIndex()), partner: partnerIndex, today: "2026-12-11", home: { ...home, featured } };
+    const guide = [{ title: "Food & Drink", url: "https://example.org/local-guide/food-drink/", icon: "fas_cocktail" }];
+    const pictures = [{ url: "https://example.org/b/9", image: "https://example.org/fone.jpg" }];
+    const input = { index: publicIndex(siteIndex()), partner: partnerIndex, today: "2026-12-11", home: { ...home, featured, guide, pictures } };
     const d = directory(input);
-    expect(d.featuredOnly).toBe(true);
-    expect(d.listings.map((l) => l.name)).toEqual(["Barber Dept", "Fone Galaxy"]);
+    expect(d.featured.map((l) => l.name)).toEqual(["Fone Galaxy", "Barber Dept"]);
+    expect(d.listings.slice(0, 2).map((l) => l.name)).toEqual(["Fone Galaxy", "Barber Dept"]);
+    const rest = d.listings.slice(2).map((l) => l.name);
+    expect(rest).toEqual([...rest].sort((a, b) => a.localeCompare(b)));
+    expect(d.guide).toEqual(guide);
+    expect(d.featured[0]!.image).toBe("https://example.org/fone.jpg");
     expect(now(input).featured.length).toBe(2);
-    expect(directory({ ...input, home: null }).featuredOnly).toBe(false);
+    const plain = directory({ ...input, home: null });
+    expect(plain.featured).toEqual([]);
+    expect(plain.guide).toEqual([]);
   });
 });

@@ -1,25 +1,13 @@
 import type { NowScreen, NowStat, NowTile } from "../types";
 import { useScreen } from "../useScreen";
-import { day, dateParts } from "../format";
-import { Loading, Section, TabIcon } from "../ui";
-import { itemLink, useOpen } from "../nav";
+import { day } from "../format";
+import { Loading, PictureCard, Section, TabIcon } from "../ui";
 
 // The Now screen mirrors the website's home page: its totals, events, classes, member deals, featured businesses,
 // latest news and newsletter, as picture cards with a title and one line each. Every card opens its item in the app.
 
 const STAT_TAB: Record<string, string> = { events: "events", classes: "events", deals: "deals", businesses: "directory" };
 const STAT_ICON: Record<string, string> = { events: "events", classes: "events", deals: "deals", businesses: "directory" };
-
-/** A picture, or a soft panel with the first letter when there is none. */
-function Picture({ image, name }: { image: string; name: string }) {
-  if (image) return <img className="tile-img" src={image} alt="" loading="lazy" />;
-  const hue = [...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 4, 0);
-  return (
-    <span className={`tile-img initial t${hue}`} aria-hidden="true">
-      {name.replace(/[^A-Za-z0-9]/g, "").charAt(0).toUpperCase() || "•"}
-    </span>
-  );
-}
 
 function StatTile({ stat, go }: { stat: NowStat; go: (tab: string) => void }) {
   return (
@@ -33,24 +21,19 @@ function StatTile({ stat, go }: { stat: NowStat; go: (tab: string) => void }) {
 
 /** A picture card: the picture (with a date chip or badge on it), a title and one line. */
 function Tile({ tile, kind, line }: { tile: NowTile; kind: string; line: string }) {
-  const d = kind === "event" && tile.date ? dateParts(tile.date) : null;
-  const open = useOpen();
+  const name = kind === "deal" ? tile.meta || tile.title : tile.title;
+  const badge = kind === "deal" ? tile.badge || "Member deal" : kind === "event" ? tile.badge : "";
   return (
-    <a className={`tile ${kind}-tile`} {...itemLink(open, tile.url)}>
-      <span className="tile-media">
-        <Picture image={tile.image} name={kind === "deal" ? tile.meta || tile.title : tile.title} />
-        {d ? (
-          <span className="date-chip" aria-hidden="true">
-            <span className="dday">{d.day}</span>
-            <span className="dmonth">{d.month}</span>
-          </span>
-        ) : null}
-        {kind === "deal" ? <span className="tile-badge">{tile.badge || "Member deal"}</span> : null}
-        {kind === "event" && tile.badge ? <span className="tile-badge past">{tile.badge}</span> : null}
-      </span>
-      <strong className="tile-title">{kind === "deal" ? tile.meta || tile.title : tile.title}</strong>
-      {line ? <span className="tile-meta">{line}</span> : null}
-    </a>
+    <PictureCard
+      className={`${kind}-tile`}
+      url={tile.url}
+      image={tile.image}
+      title={name}
+      line={line}
+      date={kind === "event" ? tile.date : undefined}
+      badge={badge || undefined}
+      badgeTone={kind === "event" && badge ? "past" : undefined}
+    />
   );
 }
 
@@ -119,13 +102,13 @@ export function Now({ go }: { go: (tab: string) => void }) {
       ) : null}
 
       {data.join ? (
-        <a className="join-banner" href={data.join.url} target="_blank" rel="noopener">
+        <button className="join-banner" onClick={() => go("more")}>
           <span className="join-text">
             <strong>Become a member</strong>
-            <span>Join WPCG on the website</span>
+            <span>See the plans and pay in a few taps</span>
           </span>
           <span className="join-go" aria-hidden="true">›</span>
-        </a>
+        </button>
       ) : null}
     </div>
   );

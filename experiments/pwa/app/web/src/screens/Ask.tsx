@@ -4,6 +4,10 @@ import { AgentPanel } from "../agent/AgentPanel";
 import { agentWasStarted, savedItems } from "../agent/items";
 import pack from "../../../pack/wpcg.json";
 import { itemLink, useOpen } from "../nav";
+import { itemKey } from "../../../worker/src/screens/items";
+import { useScreen } from "../useScreen";
+import type { ItemsScreen } from "../types";
+import { Picture } from "../ui";
 // The website assistant's own answer code, copied at build by scripts/copy-ask.mjs. It reads the index from
 // /api/index (set in App), so the app answers exactly as the website's assistant does, with no model.
 // @ts-expect-error plain JS module with no types
@@ -50,6 +54,12 @@ export function Ask() {
 
 function QuickAnswers() {
   const open = useOpen();
+  // Gaurav, 18 Dec: answers lost their pictures. Each answer item that is a page the app knows gets that page's picture.
+  const known = useScreen<ItemsScreen>("items").data;
+  const pictureFor = (url: string) => {
+    const key = itemKey(url);
+    return (Array.isArray(known?.items) ? known.items : []).find((i) => itemKey(i.url) === key) ?? null;
+  };
   const [question, setQuestion] = useState("");
   const [turns, setTurns] = useState<{ q: string; a: Answer | null; failed?: boolean }[]>([]);
   const [busy, setBusy] = useState(false);
@@ -97,18 +107,22 @@ function QuickAnswers() {
             <div className="a">
               <p>{t.a.lead}</p>
               {t.a.items.length ? (
-                <ul>
-                  {t.a.items.map((it, j) => (
-                    <li key={j}>
-                      {it.url ? (
-                        <a {...itemLink(open, it.url)}>
-                          {it.text}
-                        </a>
-                      ) : (
-                        it.text
-                      )}
-                    </li>
-                  ))}
+                <ul className="answer-items">
+                  {t.a.items.map((it, j) => {
+                    const found = it.url ? pictureFor(it.url) : null;
+                    return (
+                      <li key={j}>
+                        {it.url ? (
+                          <a className="answer-item" {...itemLink(open, it.url)}>
+                            <span className="answer-thumb"><Picture image={found?.image || ""} name={found?.title || it.text} /></span>
+                            <span>{it.text}</span>
+                          </a>
+                        ) : (
+                          it.text
+                        )}
+                      </li>
+                    );
+                  })}
                 </ul>
               ) : null}
               {t.a.links.map((l) => (

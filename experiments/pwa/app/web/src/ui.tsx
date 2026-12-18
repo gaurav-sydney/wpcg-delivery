@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { dateParts } from "./format";
+import { itemLink, useOpen } from "./nav";
 
 export const Card = ({ children, href }: { children: ReactNode; href?: string }) =>
   href ? (
@@ -101,10 +102,82 @@ const PATHS: Record<string, string> = {
   back: "M15 18l-6-6 6-6",
   calendar: "M7 3v3M17 3v3M4 8h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM12 11v6M9 14h6",
   share: "M12 3v12M8 7l4-4 4 4M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6",
+  school: "M2 9l10-5 10 5-10 5zM6 11v5c3 2.5 9 2.5 12 0v-5M22 9v5",
+  food: "M5 3v8a3 3 0 0 0 6 0V3M8 3v18M16 21V3c2.5 1 4 4 4 8h-4",
+  health: "M12 20s-8-4.6-8-10.2A4.8 4.8 0 0 1 12 7a4.8 4.8 0 0 1 8 2.8C20 15.4 12 20 12 20z",
+  transport: "M6 17V6a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v11M6 11h12M6 17h12M8 17v3M16 17v3M8.5 14h.01M15.5 14h.01",
+  shopping: "M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2",
+  park: "M12 21v-6M12 3l-6 8h4l-3 4h10l-3-4h4z",
+  class: "M4 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-7v15M20 5v13h-7",
+  search: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-5-5",
+  guide: "M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15",
 };
+
+/** An icon for a Local Guide tile or a quick action, from its words or the site's own icon name. */
+export function iconFor(words: string): string {
+  const w = words.toLowerCase();
+  if (/school|family|educat/.test(w)) return "school";
+  if (/food|drink|cocktail|utensil|coffee/.test(w)) return "food";
+  if (/health|well|heart/.test(w)) return "health";
+  if (/getting|transport|bus|ferry|train/.test(w)) return "transport";
+  if (/shop|service|bag/.test(w)) return "shopping";
+  if (/park|tree|things to do/.test(w)) return "park";
+  if (/class/.test(w)) return "class";
+  if (/what.s on|event|calendar/.test(w)) return "events";
+  if (/deal|offer/.test(w)) return "deals";
+  if (/business|list/.test(w)) return "business";
+  if (/guide|ask/.test(w)) return "guide";
+  return "more";
+}
 
 export const TabIcon = ({ id }: { id: string }) => (
   <svg className="tab-icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
     <path d={PATHS[id] ?? PATHS.more} />
   </svg>
 );
+
+/** A picture, or a soft panel with the first letter when there is none. */
+export function Picture({ image, name }: { image?: string; name: string }) {
+  if (image) return <img className="tile-img" src={image} alt="" loading="lazy" decoding="async" />;
+  const hue = [...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 4, 0);
+  return (
+    <span className={`tile-img initial t${hue}`} aria-hidden="true">
+      {name.replace(/[^A-Za-z0-9]/g, "").charAt(0).toUpperCase() || "•"}
+    </span>
+  );
+}
+
+/** A picture card used on every list (Now, Events, Find local, Deals): picture with an optional date chip and badge,
+ * a title and one line. A tap opens the item in the app. */
+export function PictureCard({ url, image, title, line, date, badge, badgeTone, extra, className }: {
+  url: string;
+  image?: string;
+  title: string;
+  line?: string;
+  /** Shows a date chip on the picture. */
+  date?: string;
+  badge?: string;
+  badgeTone?: "past";
+  extra?: string;
+  className?: string;
+}) {
+  const open = useOpen();
+  const d = date ? dateParts(date) : null;
+  return (
+    <a className={`tile ${className ?? ""}`} {...itemLink(open, url)}>
+      <span className="tile-media">
+        <Picture image={image} name={title} />
+        {d ? (
+          <span className="date-chip" aria-hidden="true">
+            <span className="dday">{d.day}</span>
+            <span className="dmonth">{d.month}</span>
+          </span>
+        ) : null}
+        {badge ? <span className={`tile-badge ${badgeTone ?? ""}`}>{badge}</span> : null}
+      </span>
+      <strong className="tile-title">{title}</strong>
+      {line ? <span className="tile-meta">{line}</span> : null}
+      {extra ? <span className="tile-extra">{extra}</span> : null}
+    </a>
+  );
+}

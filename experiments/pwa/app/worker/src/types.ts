@@ -42,6 +42,12 @@ export interface HomePicks {
   featured: { id: string; name: string; url: string; category: string; image: string; address?: string; website?: string; body?: string }[];
   news: { title: string; url: string; date: string; image: string; body?: string }[];
   newsletter: { title: string; url: string; image: string; archive: string } | null;
+  /** Added 18 Dec: the home page's Local Guide tiles (icon is the site's icon name, e.g. fas_school). */
+  guide?: { title: string; url: string; icon: string }[];
+  /** Added 18 Dec: the home page's six Quick actions cards. */
+  actions?: { label: string; url: string }[];
+  /** Added 18 Dec: each news post's and business's own picture, by page. */
+  pictures?: { url: string; image: string }[];
 }
 
 export interface HomeEvent {

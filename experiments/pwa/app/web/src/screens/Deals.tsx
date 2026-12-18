@@ -1,22 +1,19 @@
 import type { DealsScreen, OfferCard } from "../types";
 import { day } from "../format";
 import { useScreen } from "../useScreen";
-import { Empty, Loading, Section, Thumb, WebsiteLink } from "../ui";
-import { itemLink, useOpen } from "../nav";
+import { Empty, Loading, PictureCard, Section, WebsiteLink } from "../ui";
 
+/** A member deal as a picture card: the offer's picture, the business, and the end date. */
 export function DealRow({ offer }: { offer: OfferCard }) {
-  const open = useOpen();
   return (
-    <a className="card row" {...itemLink(open, offer.url)}>
-      <Thumb name={offer.business || offer.name} image={offer.image} />
-      <span className="row-text">
-        {offer.discount ? <span className="badge">{offer.discount}</span> : null}
-        <strong>{offer.business || offer.name}</strong>
-        <span className="muted">{[offer.business ? offer.name : "", offer.ends ? `Until ${day(offer.ends)}` : ""].filter(Boolean).join(" · ")}</span>
-        {offer.offer ? <span>{offer.offer}</span> : null}
-      </span>
-      <span className="chev" aria-hidden="true">›</span>
-    </a>
+    <PictureCard
+      url={offer.url}
+      image={offer.image}
+      title={offer.business || offer.name}
+      line={offer.ends ? `Until ${day(offer.ends)}` : offer.name}
+      badge={offer.discount || "Member deal"}
+      extra={offer.business && offer.name !== offer.business ? offer.name : undefined}
+    />
   );
 }
 
@@ -26,7 +23,7 @@ export function Deals() {
   return (
     <>
       <Section title="Member deals">
-        {data.current.length ? data.current.map((o) => <DealRow key={o.id} offer={o} />) : <Empty>No partner offers are on right now.</Empty>}
+        {data.current.length ? <div className="grid2">{data.current.map((o) => <DealRow key={o.id} offer={o} />)}</div> : <Empty>No partner offers are on right now.</Empty>}
       </Section>
       <p className="muted small">Deals are claimed on the website.</p>
       <WebsiteLink page={data.page} label="See partner offers on the website" />

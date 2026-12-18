@@ -72,10 +72,12 @@ function wpcg_app_build() {
 		return $summary;
 	}
 	$partner = wpcg_app_partner();
-	$json    = wpcg_app_served_json( $raw, $partner, wpcg_app_home() );
-	$rev     = substr( sha1( $json ), 0, 16 );
 	$dir     = wpcg_app_data_dir();
 	$file    = $dir . 'index.json';
+	// The last served home block, kept for any list whose plugin is not there during this build (see wpcg_app_home).
+	$served  = is_readable( $file ) ? json_decode( (string) file_get_contents( $file ), true ) : null;
+	$json    = wpcg_app_served_json( $raw, $partner, wpcg_app_home( is_array( $served ) ? ( $served['home'] ?? null ) : null ) );
+	$rev     = substr( sha1( $json ), 0, 16 );
 	$written = false;
 	if ( ! is_array( $last ) || ( $last['rev'] ?? '' ) !== $rev || ! is_readable( $file ) ) {
 		wp_mkdir_p( $dir );

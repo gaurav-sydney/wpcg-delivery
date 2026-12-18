@@ -5,7 +5,7 @@ import type { EventCard, ListingCard } from "./cards";
 import { datePart } from "../sydney";
 import { eventCard, listingCard, newsItems, offerCard } from "./cards";
 import { firstLine, link, pageBySlug } from "./common";
-import { items } from "./items";
+import { itemKey, items } from "./items";
 
 export interface ScreenInput {
   /** The index after the privacy filter. */
@@ -48,6 +48,16 @@ function news(input: ScreenInput) {
 function pageLine(input: ScreenInput, slugs: string[]) {
   const page = pageBySlug(input.index, slugs);
   return page ? { title: page.title, url: page.url, line: firstLine(page.text) } : null;
+}
+
+/**
+ * Gaurav, 18 Dec: "we have lost a lot of images". Each news post's and business's own picture, by page (the home
+ * block's pictures list), for cards whose index row has none.
+ */
+export function pictureFor(input: ScreenInput): (url: string, image?: string) => string {
+  const map = new Map<string, string>();
+  for (const p of input.home?.pictures ?? []) if (p.url && p.image) map.set(itemKey(p.url), p.image);
+  return (url, image) => image || map.get(itemKey(url)) || "";
 }
 
 /** Whether an event has ended by Sydney's date. */
@@ -134,9 +144,21 @@ function featuredListings(input: ScreenInput): ListingCard[] | null {
   });
 }
 
+/**
+ * Gaurav, 18 Dec: Find local is the home page's Local Guide tiles, then the six featured businesses ("featured first and
+ * then anything else"), then Explore more for every other business, A to Z. Without the home block (the Worker
+ * binding) there are no guide tiles or featured flag, so every business is listed A to Z.
+ */
 export function directory(input: ScreenInput) {
-  const featured = featuredListings(input);
-  const listings = (featured ?? (input.index.records.listings ?? []).map(listingCard)).sort((a, b) => a.name.localeCompare(b.name));
+  const picture = pictureFor(input);
+  const featured = (featuredListings(input) ?? []).map((l) => ({ ...l, image: picture(l.url, l.image) }));
+  const seen = new Set(featured.map((l) => itemKey(l.url)));
+  const rest = (input.index.records.listings ?? [])
+    .map(listingCard)
+    .filter((l) => !seen.has(itemKey(l.url)))
+    .map((l) => ({ ...l, image: picture(l.url, l.image) }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  const listings = [...featured, ...rest];
   const counts = new Map<string, number>();
   for (const l of listings) {
     for (const c of l.categories) {
@@ -144,11 +166,15 @@ export function directory(input: ScreenInput) {
     }
   }
   return {
-    featuredOnly: featured !== null,
+    featuredOnly: false,
+    guide: (input.home?.guide ?? []).filter((g) => g.title),
+    featured: featured.slice(0, L.findFeatured),
+    featuredCount: featured.length,
     listings,
     categories: [...counts].map(([name, count]) => ({ name, count })).sort((a, b) => a.name.localeCompare(b.name)),
     areas: [...new Set(listings.map((l) => l.area).filter(Boolean))].sort(),
     page: link(pageBySlug(input.index, pack.pages.directory)),
+    guidePage: link(pageBySlug(input.index, ["local-guide"])),
   };
 }
 
@@ -229,10 +255,10 @@ export function now(input: ScreenInput) {
     deals: home
       ? home.deals.map((d): NowTile => ({ id: d.id, title: d.title, meta: d.business, date: d.ends, badge: d.discount, url: d.url, image: d.image }))
       : offers.slice(0, L.nowDeals).map((o): NowTile => ({ id: o.id, title: o.name, meta: o.business, date: o.ends, badge: o.discount, url: o.url, image: "" })),
-    featured: (home ? home.featured.slice(0, L.nowFeatured) : []).map((f): NowTile => ({ id: f.id, title: f.name, meta: f.category, url: f.url, image: f.image })),
+    featured: (home ? home.featured.slice(0, L.nowFeatured) : []).map((f): NowTile => ({ id: f.id, title: f.name, meta: f.category, url: f.url, image: pictureFor(input)(f.url, f.image) })),
     news: home
-      ? home.news.map((n): NowTile => ({ id: n.url, title: n.title, meta: "", date: n.date, url: n.url, image: n.image }))
-      : news(input).slice(0, L.nowNews).map((n): NowTile => ({ id: n.url, title: n.title, meta: "", date: n.date, url: n.url, image: "" })),
+      ? home.news.map((n): NowTile => ({ id: n.url, title: n.title, meta: "", date: n.date, url: n.url, image: pictureFor(input)(n.url, n.image) }))
+      : news(input).slice(0, L.nowNews).map((n): NowTile => ({ id: n.url, title: n.title, meta: "", date: n.date, url: n.url, image: pictureFor(input)(n.url) })),
     newsletter: home?.newsletter && (home.newsletter.url || home.newsletter.archive) ? home.newsletter : null,
     join: pageLine(input, pack.pages.join),
   };
@@ -240,6 +266,8 @@ export function now(input: ScreenInput) {
 
 export function more(input: ScreenInput) {
   return {
+    // Gaurav, 18 Dec: the home page's six Quick actions cards ("those 6 cards which is in the homepage section").
+    actions: (input.home?.actions ?? []).filter((a) => a.label && a.url),
     getInvolved: pack.getInvolved
       .map((g) => {
         const page = pageBySlug(input.index, g.pages);

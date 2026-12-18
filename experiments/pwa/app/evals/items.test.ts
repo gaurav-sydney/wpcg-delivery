@@ -60,6 +60,14 @@ describe("Detail screens", () => {
     const keys = itemList(input).map((i) => itemKey(i.url));
     expect(new Set(keys).size).toBe(keys.length);
   });
+
+  test("ITEM-E4: other site pages open in the app, and an item with no picture takes its page's own one", () => {
+    // Gaurav, 18 Dec: "still not fully navigable" and "we have lost a lot of images".
+    const plain = index.pages.find((p) => p.kind !== "News" && !itemList({ ...input, home: null }).some((i) => i.kind !== "page" && itemKey(i.url) === itemKey(p.url)))!;
+    expect(itemFor(input, plain.url)).toMatchObject({ kind: "page", title: plain.title });
+    const withPicture = { ...input, home: { ...home, pictures: [{ url: newsPage.url, image: "https://example.org/n.jpg" }] } };
+    expect(itemFor(withPicture, newsPage.url)!.image).toBe("https://example.org/n.jpg");
+  });
 });
 
 describe("One site config", () => {

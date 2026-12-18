@@ -89,7 +89,7 @@ export default function App() {
           <div hidden={!!view || tab !== "ask"}>
             <Ask />
           </div>
-          {!view && tab === "more" ? <More /> : null}
+          {!view && tab === "more" ? <More go={go} /> : null}
         </main>
         <nav aria-label="Main">
           {pack.tabs.map((t) => (

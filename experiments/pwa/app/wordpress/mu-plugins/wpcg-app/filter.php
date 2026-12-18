@@ -121,6 +121,9 @@ if ( ! defined( 'WPCG_APP_FILTER' ) ) {
 			'deals'    => array( 'id', 'title', 'business', 'category', 'discount', 'ends', 'url', 'website', 'image', 'body', 'claim' ),
 			'featured' => array( 'id', 'name', 'url', 'category', 'address', 'website', 'image', 'body' ),
 			'news'     => array( 'title', 'url', 'date', 'image', 'body' ),
+			'guide'    => array( 'title', 'url', 'icon' ),
+			'actions'  => array( 'label', 'url' ),
+			'pictures' => array( 'url', 'image' ),
 		);
 	}
 

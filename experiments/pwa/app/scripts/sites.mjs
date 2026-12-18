@@ -46,7 +46,10 @@ writeFileSync(networkPath, network);
 
 // A site at its own domain (example.com.au) is also reached with www; a subdomain is not.
 const ownDomain = (h) => h.replace(/\.(com|org|net)(\.au)?$/, "").split(".").length === 1;
-const hosts = [...new Set([wpcg, wpsc].flatMap((o) => {
+// Hosts from every target in the pack, so the same build works on staging and on live (Gaurav, 18 Dec: the app goes on
+// live WPCG too, and stays on staging). The agent's peers and site addresses are still this target's.
+const allOrigins = Object.values(pack.sites).flatMap((t) => [origin(t.wpcg), origin(t.wpsc)]);
+const hosts = [...new Set([wpcg, wpsc, ...allOrigins].flatMap((o) => {
   const h = new URL(o).hostname.replace(/^www\./, "");
   return ownDomain(h) ? [h, `www.${h}`] : [h];
 }))];
@@ -55,7 +58,7 @@ writeFileSync(
   `// Written by scripts/sites.mjs from pack/wpcg.json (target "${target}"). Edit the pack, not this file.\n` +
     `export const TARGET = ${JSON.stringify(target)};\n` +
     `export const SITES = ${JSON.stringify({ wpcg, wpsc })};\n` +
-    `/** Hosts a card may link to: this target's two sites, with and without www. Any other link is dropped. */\n` +
+    `/** Hosts a card may link to: the pack's sites (this target's first), with and without www. Any other link is dropped. */\n` +
     `export const CARD_HOSTS = ${JSON.stringify(hosts)};\n`,
 );
 console.log(`Sites (${target}): WPCG ${wpcg}, WPSC ${wpsc}`);

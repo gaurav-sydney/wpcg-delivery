@@ -19,11 +19,12 @@ export interface NowScreen {
   join: PageLine;
 }
 export interface EventsScreen { upcoming: EventCard[]; past: EventCard[]; categories: string[]; page: PageLink }
-export interface DirectoryScreen { featuredOnly?: boolean; listings: ListingCard[]; categories: { name: string; count: number }[]; areas: string[]; page: PageLink }
+export interface GuideTile { title: string; url: string; icon: string }
+export interface DirectoryScreen { featuredOnly?: boolean; guide?: GuideTile[]; featured?: ListingCard[]; featuredCount?: number; listings: ListingCard[]; categories: { name: string; count: number }[]; areas: string[]; page: PageLink; guidePage?: PageLink }
 export interface DealsScreen { current: OfferCard[]; page: PageLink }
 export interface NewsScreen { items: NewsItem[]; page: PageLink }
 export interface JoinScreen { plans: { id: string; name: string; priceLabel: string; period: string; checkoutUrl: string }[]; perks: string[]; page: PageLine }
-export interface MoreScreen { getInvolved: { label: string; blurb: string; url: string }[]; about: PageLine; contact: PageLink; site: string }
+export interface MoreScreen { actions?: { label: string; url: string }[]; getInvolved: { label: string; blurb: string; url: string }[]; about: PageLine; contact: PageLink; site: string }
 export type { ItemView } from "../../worker/src/screens/items";
 import type { ItemView } from "../../worker/src/screens/items";
 export interface ItemsScreen { items: ItemView[] }
