@@ -1,10 +1,12 @@
 import type { NowScreen, NowStat, NowTile } from "../types";
 import { useScreen } from "../useScreen";
 import { day } from "../format";
-import { Loading, PictureCard, Section, TabIcon } from "../ui";
+import { ListRow, Loading, PictureCard, Section, TabIcon } from "../ui";
 
 // The Now screen mirrors the website's home page: its totals, events, classes, member deals, featured businesses,
-// latest news and newsletter, as picture cards with a title and one line each. Every card opens its item in the app.
+// latest news and newsletter. At most two sideways rows (events, and classes when there are any), each a short preview
+// with the next card peeking in and "See all" opening the full list; everything else reads top to bottom.
+// Every card opens its item in the app.
 
 const STAT_TAB: Record<string, string> = { events: "events", classes: "events", deals: "deals", businesses: "directory" };
 const STAT_ICON: Record<string, string> = { events: "events", classes: "events", deals: "deals", businesses: "directory" };
@@ -51,7 +53,7 @@ export function Now({ go }: { go: (tab: string) => void }) {
         </div>
       ) : null}
 
-      <Section title={data.events.some((e) => !e.badge) ? "What's on" : "Recent events"} more={{ label: "All events", onClick: () => go("events") }}>
+      <Section title={data.events.some((e) => !e.badge) ? "What's on" : "Recent events"} more={{ label: "See all", onClick: () => go("events") }}>
         {data.events.length ? (
           <div className="rail">{data.events.map((e) => <Tile key={e.id} tile={e} kind="event" line={e.meta || day(e.date ?? "")} />)}</div>
         ) : (
@@ -69,20 +71,20 @@ export function Now({ go }: { go: (tab: string) => void }) {
       ) : null}
 
       {data.deals.length ? (
-        <Section title="Member deals" more={{ label: "All deals", onClick: () => go("deals") }}>
+        <Section title="Member deals" more={{ label: "See all", onClick: () => go("deals") }}>
           <div className="grid2">{data.deals.map((d) => <Tile key={d.id} tile={d} kind="deal" line={until(d.date) || d.title} />)}</div>
         </Section>
       ) : null}
 
       {data.featured.length ? (
-        <Section title="Featured businesses" more={{ label: "Find local", onClick: () => go("directory") }}>
+        <Section title="Featured businesses" more={{ label: "See all", onClick: () => go("directory") }}>
           <div className="grid2">{data.featured.map((f) => <Tile key={f.id} tile={f} kind="place" line={f.meta} />)}</div>
         </Section>
       ) : null}
 
       {data.news.length ? (
         <Section title="Latest news">
-          <div className="rail">{data.news.map((n) => <Tile key={n.id} tile={n} kind="news" line={n.date ? day(n.date) : ""} />)}</div>
+          <div className="list-rows">{data.news.map((n) => <ListRow key={n.id} url={n.url} image={n.image} title={n.title} line={n.date ? day(n.date) : ""} />)}</div>
         </Section>
       ) : null}
 

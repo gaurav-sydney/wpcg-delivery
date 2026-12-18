@@ -31,4 +31,16 @@ describe("DS: design rules", () => {
   test("DS-E4 motion respects reduced motion", () => {
     expect(css).toMatch(/prefers-reduced-motion: reduce/);
   });
+
+  test("DS-E5 at most two sideways rows a screen, each with See all and a peeking next card; full lists read down", () => {
+    const dir = new URL("../web/src/screens/", import.meta.url);
+    for (const f of ["Now.tsx", "Events.tsx", "Find.tsx", "Deals.tsx", "More.tsx", "Ask.tsx"]) {
+      const src = readFileSync(new URL(f, dir), "utf8");
+      expect((src.match(/className="rail"/g) ?? []).length, f).toBeLessThanOrEqual(f === "Now.tsx" ? 2 : 0);
+    }
+    const now = readFileSync(new URL("Now.tsx", dir), "utf8");
+    expect(now).toMatch(/label: "See all", onClick: \(\) => go\("events"\)/);
+    expect(now).toMatch(/className="list-rows"/);
+    expect(css).toMatch(/\.rail \.tile \{ flex: 0 0 74%/);
+  });
 });

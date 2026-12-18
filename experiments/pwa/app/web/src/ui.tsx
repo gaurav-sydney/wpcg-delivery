@@ -147,6 +147,21 @@ export function Picture({ image, name }: { image?: string; name: string }) {
   );
 }
 
+/** A compact row for a vertical list: a small picture on the left, the title (two lines at most) and one line.
+ * Used where a list is read top to bottom, such as the latest news on Now. A tap opens the item in the app. */
+export function ListRow({ url, image, title, line }: { url: string; image?: string; title: string; line?: string }) {
+  const open = useOpen();
+  return (
+    <a className="list-row" {...itemLink(open, url)}>
+      <span className="list-thumb"><Picture image={image} name={title} /></span>
+      <span className="list-text">
+        <strong>{title}</strong>
+        {line ? <span>{line}</span> : null}
+      </span>
+    </a>
+  );
+}
+
 /** A picture card used on every list (Now, Events, Find local, Deals): picture with an optional date chip and badge,
  * a title and one line. A tap opens the item in the app. */
 export function PictureCard({ url, image, title, line, date, badge, badgeTone, extra, className }: {

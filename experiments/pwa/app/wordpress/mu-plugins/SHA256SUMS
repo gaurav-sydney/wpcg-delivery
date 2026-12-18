@@ -1,8 +1,8 @@
 b39a3f92cc35a25685bbddf1c35b7d501ce85a25402c4d2bb5c8e27dcd2330f2  ./wpcg-app.php
-f25b139e9e43886285b683ae3588d4e6c65a53a23f4cc7d77f0f410d7f1aa728  ./wpcg-app/app/_astro/App.CBY647d-.js
+dcd2f18004d24b655829d82746517ec55afa9072c8707a2dbf672c28fb4c0fbf  ./wpcg-app/app/_astro/App.BimL-5JR.js
 2ee03a7db44d7f8684db5a65bfecd935f81547d8a38d7229b115a85cf17ba6c0  ./wpcg-app/app/_astro/client.BWQ7xXP0.js
 78ab01de56ae80143f20fba7bdba775ccf676baeac02011d5e97b6ce75a3eac4  ./wpcg-app/app/_astro/index.BF06b7nT.js
-bed1a18e82e53d0a3eeb82ec38ae99c723d8540531929b099b9ba2be4b5d0b66  ./wpcg-app/app/_astro/index.Ic1rK7FP.css
+6be099baf7730ec2eb8b089503600449e25a628857eaa975a0ecaba337e3f7cc  ./wpcg-app/app/_astro/index.Bs_kd_8i.css
 1e49222ea701c03fecc8bc2e6a3a02958bf4bad0b9e64bd5cbd93d3a56c9f172  ./wpcg-app/app/agent/README.md
 a9756125ba8b91e96ff87ee746cd5f23c3ee34bb51057205a3c889f7941dd0ee  ./wpcg-app/app/agent/agent-manifest.json
 eeb33a3db01f0165e652ac07449d7a14b65ce07438301632ab8e58e3bda552a3  ./wpcg-app/app/agent/bridge/action-bridge.html
@@ -53,9 +53,9 @@ a01b041388bd8409e8f73b33bb044398e390e7ac6eedbabff4449b322e1f5a7d  ./wpcg-app/app
 226c906ef9effc7555081e41668a9931051938b369860a2ea5584d7dba6d600b  ./wpcg-app/app/icon-192.png
 ebb96143669e40cfd2035cce17799d53cdf227a5756625f4b6c51908d8eaa587  ./wpcg-app/app/icon-512.png
 bd4226241780368905fa2b9cfaa2aa20c1ab49d5e69e0d509e60dbfc5cf40e65  ./wpcg-app/app/icon-maskable-512.png
-4ab479c0a8cc29b6a89e7bb192e1b6f0ce53a4c0128c9bff6e1c7aede23fbd12  ./wpcg-app/app/index.html
+25fb9ff41b54f0dc2344ba13cdae139fba978ddcf6fbcbef8d8cce5c34b705ad  ./wpcg-app/app/index.html
 04fa621c0bea15c68a7c048759b91035742c4b90b763931bc6f4269ed0462203  ./wpcg-app/app/manifest.webmanifest
-f62dfda3967093a0d49c99515081e97fc0ca5e47fcd41f45f4ec21f82a6d6e81  ./wpcg-app/app/pwa-config.js
+646c645b0f5cbf1db91fdb50c26c4644cf2d7c0f54fc970908a3c0b45df7ed7b  ./wpcg-app/app/pwa-config.js
 91225982cf2ef23463e1afc1ac6320b3d61db8a612b1d73350df58b321aaff05  ./wpcg-app/app/sw.js
 316f25858d08e0edb0ea6fcbf24387228746925c87a7f22664064663fba1da03  ./wpcg-app/filter.php
 28dea3f6bddbe0f949cf5f19e1b78362c392f8c58cc460fab565faa19b01400e  ./wpcg-app/home.php
