@@ -195,3 +195,30 @@ the host), then run
 delete the wpDataTables entry "WPCG app notifications" (in wpDataTables, or delete its `wp_wpdatatables` row and the
 `wp_wpdatatables_columns` rows with that `table_id`), `wp option delete wpcg_app_notices_db wpcg_app_notices_since
 wpcg_app_notices_known wpcg_app_notices_newsletter wpcg_app_vapid` and `wp cron event delete wpcg_app_notices_tick`.
+
+## Get the app bar (X1, 18 Dec)
+
+P-WPCG-5. `wordpress/mu-plugins/wpcg-app/promo.php` adds `promo/promo.css` and `promo/promo.js` to website pages (never
+/app/, the admin or feeds). The bar shows on a second visit or on an event page, never on a first page load; closing it
+or tapping Get the app keeps it away for 21 days (localStorage `wpcg-app-promo`); it never shows inside the installed
+app or where the app can't be added. On phones it sits above the chat button. A "Get the WPCG app" link goes at the end
+of the footer's Explore column. The bar's button opens `/app/?install=1`, where the app leads with its install card.
+QR code for /app/: `qr/wpcg-app-qr.png` and `qr/wpcg-app-qr.svg`.
+
+Undo (bar only): delete `wp-content/mu-plugins/wpcg-app/promo.php` and `wpcg-app/promo/`, remove the
+`require_once WPCG_APP_DIR . 'promo.php';` line from `wpcg-app.php`, then `wp litespeed-purge all`. Or put back the copy
+from before it in `$HOME/wpcg-x1/prev-live-promo/` (and `prev-stg-promo/` on staging).
+
+## Unread counts (X1, 18 Dec)
+
+P-WPCG-6. The bell shows how many alerts this phone hasn't opened (localStorage `wpcg-alerts-read`: a floor id plus the
+ids opened one by one). Opening an alert reads it; Mark all read reads them all; opening the app or the bell reads
+nothing. On first use the last three days' alerts start unread. The same number goes on the app icon with the Badging
+API (`web/src/badge.ts`), and `web/public/sw-badge.js` adds one for each alert that arrives while the app is shut (the
+test alert doesn't count, because it isn't in the list). `pwa-config.js` loads `sw-badge.js` inside the service worker,
+so the template's `sw.js` is unchanged. The count is kept in IndexedDB `wpcg-badge`, because the template's worker
+clears other caches when it updates. iPhone shows the number on Home Screen apps; Android shows its own notification dot
+while the alert is in the tray.
+
+Undo: put back `$HOME/wpcg-x1/prev-live-badge/` (the app as it was before counts) over `wp-content/mu-plugins/`, run
+`wp eval 'delete_transient("wpcg_app_building"); wpcg_app_build();'` and `wp litespeed-purge all`.

@@ -109,3 +109,45 @@ between 9 PM and 8 AM. Checks AL-1 to AL-6. On staging and live (commit f9f1ed0)
 
 Gaurav's step: on his phone, open /app/alerts on live (iPhone: Add to Home Screen first), turn on alerts and send a test.
 
+
+## P-WPCG-5: "Get the WPCG app" bar and footer link on the WPCG website, QR code for /app/
+- state: In Review
+- linear: none
+- team: FE
+- project: WPCG: Wentworth Point Community Group
+- labels: experiment, Feature
+- requester: Gaurav (owner)
+- kind: client feature request; experiment, not in the PRD or feature register until it works and Gaurav verifies it
+- related: P-WPCG-2, P-WPCG-4
+- spec: experiments/pwa/app/README.md (Get the app bar)
+- filed: 2026-12-18
+
+Gaurav (18 Dec): "I am happy with the app now - make it live", as a small change.
+
+Built: a dismissible bar on website pages (not on /app/), shown on a second visit or on an event page, never on a first
+page load; closed for 21 days once closed or tapped; hidden inside the installed app and where the app can't be added.
+"Get the WPCG app" link at the end of the footer's Explore column. In the app, an Install button where the browser
+offers one, otherwise the iPhone steps. QR code in experiments/pwa/app/qr/. All from the app's own must-use plugin
+(promo.php, promo/), no theme edits. Checks PROMO-1 to PROMO-3. On staging and live (commit 701da36); live pages /,
+/events/, /join-wpcg/, /local-guide/ read the same before and after. Undo in the README.
+
+## P-WPCG-6: WPCG app unread count on the bell and the app icon
+- state: In Review
+- linear: none
+- team: FE
+- project: WPCG: Wentworth Point Community Group
+- labels: experiment, Feature
+- requester: Gaurav (owner)
+- kind: client feature request; experiment, not in the PRD or feature register until it works and Gaurav verifies it
+- related: P-WPCG-4
+- spec: experiments/pwa/app/README.md (Unread counts)
+- filed: 2026-12-18
+
+Gaurav (18 Dec): "I want notifications to remain on app tile for until people clear it" and "let number be there on bell
+inside app as well".
+
+Built: the bell shows the number of alerts not yet opened on this phone; opening one drops it by one, Mark all read
+clears it, opening the app or the bell alone changes nothing. The same number goes on the app icon (Badging API) and the
+service worker adds one for each alert that arrives (sw-badge.js, loaded from pwa-config.js; the template's sw.js is not
+edited). Shows as a number on iPhone (Home Screen app) and installed desktop Chrome or Edge; Android shows its own
+notification dot instead. Checks BADGE-1 to BADGE-4. On staging and live (commit 3b636f4); live pages read the same.
