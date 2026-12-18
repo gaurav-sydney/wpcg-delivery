@@ -87,7 +87,7 @@ share, back; View on website as a small link), as Gaurav asked ("shouldn't it be
 moved to one setting in pack/wpcg.json ("keep the main url in config to port it to live website"). Staging only.
 Checks ITEM-E1 to E3 and SITE-E1 pass (31 in all).
 
-## P-WPCG-3: WPCG app alerts: one notifications list sent as push and shown in the app
+## P-WPCG-4: WPCG app alerts: one notifications list sent as push and shown in the app
 - state: In Review
 - linear: none
 - team: FE
