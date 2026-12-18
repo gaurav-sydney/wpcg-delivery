@@ -159,3 +159,39 @@ so the agent's newsletter sign-up and enquiry steps are not open to the live app
 Undo on live: delete `wp-content/mu-plugins/wpcg-app.php`, `wp-content/mu-plugins/wpcg-app/` and
 `wp-content/uploads/wpcg-app/`, then `wp option delete wpcg_app_last_build` and
 `wp cron event delete wpcg_app_refresh`.
+
+## Alerts (X1, 18 Dec)
+
+Gaurav's ask (18 Dec): one list of every notification, for things that are added (new event, deal, business, news,
+newsletter) and things that are due (the evening before an event, a deal's end date), kept in a wpDataTables table, on
+staging and live without changing anything else on live.
+
+**One list.** The plugin owns table `wp_wpcg_app_notices`, shown in wpDataTables as "WPCG app notifications" (editable,
+so a row can be changed or cancelled by hand). Each row is one notice with a unique key, a send time and a status
+(pending, sending, sent, cancelled, expired). Every 15 minutes, and a minute after anything is published, the plugin:
+- adds rows for new items, by comparing what is published with what it saw last time (the first run only records);
+- works out the due rows from the dates the site already has: an event's start (`_EventStartDate`): 6 PM the day
+  before, plus 8 AM on the day for people who turn that on; a deal's end date (`_wpcg_cpo_end_date`): 9 AM three days
+  before (28 Dec for a deal ending 31 Dec);
+- cancels and rewrites rows when a date moves (and sends "New date"), and sends "Cancelled" when an event's status says so;
+- cancels rows for items no longer published, and marks old rows expired;
+- sends due rows as Web Push to the phones that turned alerts on, for the groups each phone chose. Nothing is sent
+  between 9 PM and 8 AM (Sydney); a row due then goes at 8 AM, and an evening-before reminder sent on the day reads
+  "Today:".
+
+The app's bell shows the last 30 sent rows. Phones subscribe at `/app/alerts`; iPhone needs Add to Home Screen first.
+Push keys (VAPID) are made on the site on first use and kept in option `wpcg_app_vapid`; subscriptions are in
+`wp_wpcg_app_push`. Deal codes and partner contact fields never go into a notice. The test button sends only to the
+phone that pressed it. Checks AL-1 to AL-6 in `evals/alerts.test.ts`.
+
+**Where it is:** staging and live WPCG, commit f9f1ed0. On live the home, events, join and local guide pages read the
+same (text) before and after. Added on live: the plugin files, the two tables, one wpDataTables entry (its row in
+`wp_wpdatatables` and its rows in `wp_wpdatatables_columns`), options `wpcg_app_notices_db`, `wpcg_app_notices_since`,
+`wpcg_app_notices_known`, `wpcg_app_notices_newsletter`, `wpcg_app_vapid`, and cron event `wpcg_app_notices_tick`.
+
+Undo the alerts only (keeps the app): put back the plugin from before (a copy is in `~/wpcg-x1/prev-live-alerts/` on
+the host), then run
+`wp db query "DROP TABLE wp_wpcg_app_notices, wp_wpcg_app_push"`,
+delete the wpDataTables entry "WPCG app notifications" (in wpDataTables, or delete its `wp_wpdatatables` row and the
+`wp_wpdatatables_columns` rows with that `table_id`), `wp option delete wpcg_app_notices_db wpcg_app_notices_since
+wpcg_app_notices_known wpcg_app_notices_newsletter wpcg_app_vapid` and `wp cron event delete wpcg_app_notices_tick`.

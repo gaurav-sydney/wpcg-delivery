@@ -86,3 +86,26 @@ Note 2026-12-18 (X1 detail screens): cards open in-app detail screens (picture, 
 share, back; View on website as a small link), as Gaurav asked ("shouldn't it be fully navigable"). Site addresses
 moved to one setting in pack/wpcg.json ("keep the main url in config to port it to live website"). Staging only.
 Checks ITEM-E1 to E3 and SITE-E1 pass (31 in all).
+
+## P-WPCG-3: WPCG app alerts: one notifications list sent as push and shown in the app
+- state: In Review
+- linear: none
+- team: FE
+- project: WPCG: Wentworth Point Community Group
+- labels: experiment, Feature
+- requester: Gaurav (owner)
+- kind: client feature request; experiment, not in the PRD or feature register until it works and Gaurav verifies it
+- related: P-WPCG-1, P-WPCG-2
+- spec: experiments/pwa/app/README.md (Alerts)
+- filed: 2026-12-18
+
+Gaurav (18 Dec): alerts when something is added (event, deal, business, news) and when something is due (the day before
+an event, a deal about to end on 31 Dec), from one list kept in wpDataTables, on staging and live without changing the
+live site.
+
+Built: table `wp_wpcg_app_notices` (wpDataTables "WPCG app notifications") filled every 15 minutes from what is published
+and from event start and deal end dates; Web Push to phones that opt in, by group; bell and switches in the app; nothing
+between 9 PM and 8 AM. Checks AL-1 to AL-6. On staging and live (commit f9f1ed0); undo in the README.
+
+Gaurav's step: on his phone, open /app/alerts on live (iPhone: Add to Home Screen first), turn on alerts and send a test.
+
