@@ -187,6 +187,7 @@ pointing at this trial. To be raised as a factory request.
 - requester: Gaurav (owner)
 - kind: client feature request (owner's operating model for WPCG); experiment, not in the PRD until it works and Gaurav verifies it
 - related: P-WPCG-8 (the plan, draft PR 5), P-WPCG-4 app alerts, P-WPCG-7 AG-UI trial (this branch builds on it)
+- pr: draft PR 6 (wpcg/approval-journey-build, stacked on draft PR 4)
 - spec: experiments/approvals/README.md
 - filed: 2026-12-19
 
