@@ -1,7 +1,7 @@
 # Committee approval journey: plan to build on what exists
 
 Status: plan only, nothing built; revised 18 Dec after reading the shared sheets, then with the data and workflow
-design (section 3), then with the last five files (Process Register, templates, Gig Board), then 19 Dec with the open,
+design (section 3), then with the last five files (Process Register, templates, Gig Board), then 19 Dec with the members-only,
 agent-assisted front door (section 3.0). Gaurav's ask (19 Dec, Sydney):
 "You need to first plan and tell me exactly how can you build on top of this." Tracked as P-WPCG-8. No personal details of members or submitters are kept here.
 
@@ -139,40 +139,59 @@ Options set aside:
 Added 18 Dec at Gaurav's ask ("First tell me the design- where you would store data and design the core workflow
 which will bind with forms and approvals and notifications", then "Add this to PR 5").
 
-### 3.0 Front door: open to every resident, with an agent to help
+### 3.0 Front door: paid members submit, with an agent to help
 
-Added 19 Dec at Gaurav's ask ("I would like to have every resident to have agentic experience... if it is always due
-for committee approval, then I think we can allow open access for whoever wants to submit", then "Add it to PR 5").
+Added 19 Dec at Gaurav's ask ("I would like to have every resident to have agentic experience", then "Add it to
+PR 5"), then changed the same day: "I need a way to confirm the user is a paid member... We need to verify it through
+Profile Press". He chose **A** (paid members only) and **Y** (small allowance, then bring your own key).
 
-- **Open access, no log-in to submit.** Any resident can send an offer, a news post, a class or an event. It's safe
-  because nothing goes live until more than half the committee approves (section 6). Log-in stays for the committee
-  only (section 5).
-- **Three light guards instead of a log-in:**
-  1. *Spam check:* an invisible bot check on the form, verified by the endpoint, so the committee never votes on
-     junk. The service is picked at build; its key is stored by name only.
-  2. *Email confirm:* the submitter taps a link in the "we received it, we're reviewing" mail before the item
-     reaches the committee. It proves the address is real. Items not confirmed expire and never reach the committee.
-  3. *File limits:* text, Word, PDF and images only, with a size cap (question 11). Files sit in a private folder
-     on the site, open only to signed-in committee members, until the item is approved; then only what the post
-     uses goes public.
-- **Uploads go on the site's own form, not Google Forms.** Google Forms only takes files from people signed in to
-  Google, and many residents won't have an account. The file lands in WordPress, and a copy is filed in the Drive
-  folder for the committee to see. Drive is read-only to us today, so that copy step needs write access to the
-  folder (question 9).
-- **The agent lives in the app's Ask.** A resident types "I want to post a yoga class". The agent asks only the
-  questions that type needs, fills in the same form, shows a preview card, and sends it only when the resident taps
-  Submit. It calls the same endpoint as the form, so there's one way in and one set of guards. It never submits on
-  its own and can't approve or publish. It builds on the Ask trial that is on staging only (draft PR 4); the live
-  app has no Ask yet.
-- **After Submit, the journey in 3.2 runs unchanged:** WordPress draft, committee email and phone alert, vote. Once
-  more than half approve, the post is published at the date the submitter asked for (WordPress schedules it) or, if
-  no date was given, goes on a daily review list (question 10).
+**Who can submit: paid members only (A).**
+- A member signs in to the app with their site account (the same log-in page as section 5). Before the app shows
+  Submit, the site checks ProfilePress for an active subscription to either plan. Others see a "Join to submit" card
+  with the two plans and their checkout links, using the plan card the site assistant already has (`plan_options`
+  in `fx-agentic-wpcg`).
+- The endpoint checks the membership again on every submission, so the app can't be bypassed.
+- Because the member is signed in, the email-confirm step is dropped: the account already proves who they are. The
+  bot check is replaced by a per-member rate limit. File limits stay: text, Word, PDF and images, with a size cap
+  (question 11), kept private on the site until the item is approved.
+- Uploads go on the site's own form. A copy is filed in the Drive folder for the committee to see (question 9).
+
+**What ProfilePress holds on WPCG today** (checked 19 Dec, read only):
+- ProfilePress 4.18.3 and ProfilePress Pro 4.19.0 are active on the live site.
+- The Join page offers two plans through the ProfilePress checkout: **General Member**, $20 a year (plan 1), and
+  **Local Business**, $99 a year (plan 2). The site assistant already reads these plans from ProfilePress.
+- The check uses ProfilePress's own customer record for the signed-in user: does it hold an active subscription to
+  plan 1 or plan 2? Plan 1 counts as an individual member and plan 2 as a business. Expired, cancelled or pending
+  subscriptions don't count.
+- Not yet confirmed: the database and member records couldn't be read from here, so the exact status values and
+  whether any members joined outside the checkout get checked on staging as the first build step. The site also runs
+  a `wpcg-portal-manager` plugin. That step also checks whether it already does a member check that can be reused.
+
+**Who gets the agent and who pays: small allowance, then their own key (Y).**
+- The agent lives in the app's Ask, for signed-in paid members only. A member types "I want to post a yoga class".
+  The agent asks only the questions that type needs, fills in the same form, shows a preview card, and sends it only
+  when the member taps Submit. It never submits on its own and can't approve or publish.
+- Each paid member gets a small monthly AI allowance on a WPCG server key, with a hard cap per session. When either
+  runs out, the member can add their own key (kept in their browser only) or carry on with the plain form, which
+  always works. The amounts are Gaurav's to set (question 12).
+- This reuses the factory's agent assistant engines (FRACTEDGE-platform
+  `capabilities/experience/agent-assistant-factory`). They define a rules fallback that always works, the visitor's
+  own key in the browser, and capped generation on the site's key, with a monthly budget, a rate limit and a reply
+  size limit. They also define the welcoming wording for the key and the limit. What's missing there is a budget per
+  member per month and a cap per session. That gets raised as a factory request, not built in this repo. A
+  WPSC-specific allowance plan wasn't found in the repos this session can read, so the plan builds on the factory
+  design.
+- It builds on the Ask trial that is on staging only (draft PR 4); the live app has no Ask yet.
+
+**After Submit, the journey in 3.2 runs unchanged:** WordPress draft, committee email and phone alert, vote. Once
+more than half approve, the post is published at the date the member asked for (WordPress schedules it) or, if no
+date was given, goes on a daily review list (question 10).
 
 ### 3.1 Where the data lives: the WPCG WordPress database
 
 | Store | What it holds |
 |---|---|
-| Submissions table | One row per request: type (What's On, guest post, EOI, listing, deal, class, gig claim), status, who sent it (contact email kept on the site only, never in the Sheet copy or reports), when they confirmed, the answers, the poster or file link, the publish date they asked for, the draft post it made, the due date for a decision |
+| Submissions table | One row per request: type (What's On, guest post, EOI, listing, deal, class, gig claim), status, the member's site account and plan (no contact details copied into the Sheet copy or reports), the answers, the poster or file link, the publish date they asked for, the draft post it made, the due date for a decision |
 | Draft post | Made the moment something is submitted, as an event, listing, deal or article in draft (WordPress "Pending review"). Publishing flips it live, so nothing is retyped. Only for types that publish: an EOI or a gig claim makes no post |
 | Votes table | One row per committee member per item: approve or reject, optional comment, time. One vote each, changeable until the item is decided |
 | Committee | WordPress users holding the committee role, matching the Roles & Access "Committee Member" role, with a President flag for the President (Admin) role |
@@ -183,8 +202,7 @@ Plain database tables, the same way the app's alerts already work (`wp_wpcg_app_
 ### 3.2 One workflow for every type
 
 1. **Submitted:** the row is saved, files are stored privately and, where the type publishes, its draft post is made.
-2. **Confirmed:** the submitter gets "we received it, we're reviewing" and taps its confirm link; only then does
-   the item go on (section 3.0).
+2. **Acknowledged:** the member gets "we received it, we're reviewing".
 3. **In review:** every committee member gets a push and a badge on the app's bell.
 4. **Voting:** members approve or reject in the app; the rule is checked after each vote.
 5. **Decided:** approved runs the type's approve action (now, at the requested date, or onto the daily review
@@ -204,8 +222,8 @@ Each type has a small settings block: the approval rule (section 6), the reminde
 ### 3.3 Forms
 
 Every way in ends at one site endpoint, which creates the submission. This removes Muse's copy-and-paste
-bridges. Bridges such as n8n call it with a secret per source. The public form and the Ask agent call it with
-no secret but with the three guards in section 3.0, so a submission still can't reach the committee unchecked.
+bridges. Bridges such as n8n call it with a secret per source. The site form and the Ask agent call it as the
+signed-in member, and the endpoint checks the paid membership again (section 3.0).
 
 The approval template says Apps Script is blocked, so a script inside each Google Form may not be possible. In
 order of preference:
@@ -215,7 +233,7 @@ order of preference:
    (the factory's default integration tool), which posts new rows to the endpoint.
 3. **A script per form,** only if Apps Script turns out to be allowed on the WPCG account.
 
-Later every form moves into the site and the app, where any resident submits with no log-in (section 3.0). Mail that
+Later every form moves into the site and the app, where paid members submit once signed in (section 3.0). Mail that
 Muse labels as a submission can use the same endpoint.
 
 ### 3.4 Approvals
@@ -232,7 +250,7 @@ committee members without the app. Committee notices go at once, not on the 15-m
 Every mail comes from a template in the Email Template Index and follows its Composition Standard:
 - **Content approval** and **committee vote** mails: kept, but their Approve and Reject form links become one
   "Vote in the app" link to the item, which asks the member to sign in.
-- **Three new Notification templates** for submitters: "received, we're reviewing" (with the confirm link), "it's live" and "not accepted".
+- **Three new Notification templates** for submitters: "received, we're reviewing", "it's live" and "not accepted".
   They are drafted as Draft in the Index for Gaurav to approve before use.
 - **A reminder** template for the committee.
 
@@ -267,7 +285,7 @@ engine with a manager instead of a committee.
 
 | Today | Plan |
 |---|---|
-| Google Forms for intake | Keep at first; one bridge turns each submission into a pending item in WordPress. Later, any resident submits on the site's own form or through the app's Ask, with no log-in (section 3.0). |
+| Google Forms for intake | Keep at first; one bridge turns each submission into a pending item in WordPress. Later, paid members submit on the site's own form or through the app's Ask, once signed in (section 3.0). |
 | Vote form with pre-filled name → Votes tab | Replace with Approve / Reject in the app, tied to the signed-in member (and a log-in link in the mail for anyone without the app). |
 | Proposals `COUNTIFS` + Content Approvals threshold, counts copied by hand | WordPress counts votes and applies the same `FLOOR(n/2)+1` rule, with the committee size counted from the members who hold the role. The Sheet copy shows them (section 3.6). |
 | Status typed in two sheets | One status in WordPress, shown in wpDataTables and the Sheet copy. |
@@ -306,22 +324,24 @@ changes the threshold without a code change. Switches for what Gaurav decides:
 
 ## 7. Build order (small, additive, staging first, live untouched)
 
-0. Gaurav answers the questions below. On staging, two test members hold the committee role, so the threshold is 2,
+0. Gaurav answers the questions below. On staging, read only: confirm how ProfilePress records an active
+   subscription and whether `wpcg-portal-manager` already checks membership. On staging, two test members hold the committee role, so the threshold is 2,
    matching the sheet.
 1. **Workflow core** on staging: a small must-use plugin beside the app's (`wpcg-approvals`) with the submissions,
    votes and activity tables, the committee role, the per-type settings, the committee wpDataTables view, and checks
    as acceptance criteria.
 2. **Committee screen in the app** on staging: sign in, list, item, Approve / Reject, push to committee phones.
 3. **First flow end to end: What's On** (it has a test poster, test mails and an unlinked form already).
-   What's On form on the site and in the app, with the three guards → site endpoint → confirmed → pending event draft →
+   What's On form on the site and in the app, for a signed-in paid member → site endpoint → pending event draft →
    committee vote in the app → event published → submitter told. Runs beside the Sheet flow in test mode.
 4. The three submitter templates (drafted in the Email Template Index for Gaurav's approval), the "Vote in the app"
    link in the existing approval mails, the view-only Sheet copy (with the Content Approvals columns the daily
    content job reads), the monthly report page and its figures in the second-Friday snapshot.
 5. Add one type at a time: EOI (approval sets the WordPress role from the Roles tab), guest post, business listing
    (reusing the F-28 listing flow), deal, class.
-6. **Agent in the app's Ask** on staging, from the draft PR 4 trial: asks the type's questions, shows the preview
-   card, calls the same endpoint on the resident's tap of Submit.
+6. **Agent in the app's Ask** on staging, for paid members, from the draft PR 4 trial: asks the type's questions,
+   shows the preview card, calls the same endpoint on the member's tap of Submit. Runs on the monthly allowance
+   with the per-session cap, then the member's own key or the plain form (factory request for the per-member budget).
 7. Live: install additively on Gaurav's go, tried with test members first.
 8. Retire the vote form and Muse's bridges for flows that have moved, once he is happy.
 
@@ -357,5 +377,8 @@ The PWA stays out of the PRD until Gaurav verifies it; F-56, F-58 and F-62 are u
 10. Approved items with no publish date go on a daily review list: who looks at it, and should an item publish by
     itself at a set time if nobody acts?
 11. File limits: is 10 MB per file, up to 3 files per submission, about right?
-12. The Ask agent needs a paid AI model on the live site (the trial ran in demo mode): may it, and with what
-    monthly spending cap?
+12. The AI allowance: how much does each paid member get per month, and what is the cap per session? (No numbers
+    are assumed; nothing runs on the WPCG key until you set them.)
+13. Plans and types: may General Members and Local Business members submit every type, or are offers and deals for
+    business members only?
+14. If a membership lapses while the member's item is in review, should the item carry on or be withdrawn?

@@ -39,5 +39,5 @@ first flow, and lists the questions only he can answer. Revised after reading th
 What's On sheets: the journey reuses their rule (FLOOR(n/2)+1 to approve or reject) and their role-to-WordPress mapping. Then the data and workflow design was added (18 Dec, his ask): WordPress
 tables for submissions, votes and activity, one workflow for every type, forms posting to a site endpoint,
 wpDataTables for the committee view and monthly report, and a one-way, view-only Google Sheet copy. Then the Process Register, email templates and Gig Board were read:
-the rule is more than half only (Gaurav decided 19 Dec); open to every resident with no log-in, guarded by a bot check, an email confirm and file limits, with an agent in the app's Ask that fills the form and submits only on the resident's tap (Gaurav, 19 Dec), What's On intake moves into a site form (Apps Script
+the rule is more than half only (Gaurav decided 19 Dec); paid members only (ProfilePress active subscription, General Member or Local Business), signed in, with an agent in the app's Ask on a small monthly allowance with a per-session cap, then their own key or the plain form; submits only on the member's tap (Gaurav chose A and Y, 19 Dec), What's On intake moves into a site form (Apps Script
 is reported blocked), mails use the Email Template Index, and the monthly figures go into the existing snapshot.
