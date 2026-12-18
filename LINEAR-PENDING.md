@@ -177,3 +177,26 @@ Live untouched. Undo steps in the spec.
 Factory follow-up (not done here: delivery work does not edit the factory): add a watch entry for AG-UI and
 CopilotKit to the tech radar (FRACTEDGE-platform docs/tech-radar/radar.yaml, beside TR-016 OpenUI and TR-017 OpenDuet),
 pointing at this trial. To be raised as a factory request.
+
+## P-WPCG-9: Build the committee approval journey on staging, with one test item of each type
+- state: In Review
+- linear: none
+- team: FE
+- project: WPCG: Wentworth Point Community Group
+- labels: experiment, Feature
+- requester: Gaurav (owner)
+- kind: client feature request (owner's operating model for WPCG); experiment, not in the PRD until it works and Gaurav verifies it
+- related: P-WPCG-8 (the plan, draft PR 5), P-WPCG-4 app alerts, P-WPCG-7 AG-UI trial (this branch builds on it)
+- spec: experiments/approvals/README.md
+- filed: 2026-12-19
+
+Gaurav (19 Dec, Sydney): "Would you be able to build this end-to-end and send me at least one submission for each
+type for approval? Can you keep it only for my account". He chose his main account as the whole test committee and
+his second account as a test member who submits.
+
+Built as the plan says, on WPCG STAGING only: a must-use plugin (types, items, votes, the more-than-half rule,
+activity log, mails, app pushes, view-only wpDataTables table, submission helper with a hidden cap and a quiet rules
+fallback, WP-CLI setup, seed and undo) and two app screens, Submit and Committee votes. The staging guard lets
+approvals test mail reach only addresses kept in a staging-only option. Checks AC-R1 to AC-R4, AC-G1 to AC-G5 and
+AC-S1 to AC-S7 in the spec. Open questions keep safe trial defaults (listed in the spec). Live untouched; putting it
+on live waits for his yes.
