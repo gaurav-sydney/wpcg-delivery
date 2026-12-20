@@ -246,7 +246,8 @@ export function now(input: ScreenInput) {
         { id: "events", label: "Upcoming events", count: up.length, note: "", url: "" },
         { id: "deals", label: "Local deals", count: offers.length, note: "", url: "" },
         { id: "businesses", label: "Local businesses", count: listingsCount, note: "", url: "" },
-      ];
+        // A brand app (the P&C app) has no home-page totals of its own; a tile that says 0 tells it nothing.
+      ].filter((s) => s.count > 0);
   return {
     from: home ? "home" : "index",
     stats,

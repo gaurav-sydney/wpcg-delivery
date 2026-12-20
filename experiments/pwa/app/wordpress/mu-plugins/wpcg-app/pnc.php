@@ -123,6 +123,15 @@ function wpcg_pnc_home( array $owned ) {
 	return array(
 		'events'  => array_map( 'wpcg_app_home_event_row', array_slice( array_merge( $up, $past ), 0, $limits['events'] ) ),
 		'classes' => array(),
-		'news'    => array_map( 'wpcg_app_home_news_row', array_slice( $news, 0, $limits['news'] ) ),
+		'news'    => array_map( 'wpcg_pnc_news_row', array_slice( $news, 0, $limits['news'] ) ),
 	);
+}
+
+/** A news row as WPCG's, with the post's first picture when it has no featured image (the P&C's posts have none). */
+function wpcg_pnc_news_row( $post ) {
+	$row = wpcg_app_home_news_row( $post );
+	if ( '' === $row['image'] && preg_match( '/wp-image-(\d+)/', (string) $post->post_content, $m ) ) {
+		$row['image'] = wpcg_app_home_image( (int) $m[1] );
+	}
+	return $row;
 }

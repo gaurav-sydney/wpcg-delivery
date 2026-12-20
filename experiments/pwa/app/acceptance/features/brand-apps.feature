@@ -27,9 +27,9 @@ Feature: The P&C app and the WPCG app each answer at their own address
   @kind:ui-journey @tier:lean @ac:AC-BA4 @targets:pnc-live+pnc-staging
   Scenario: The P&C app's tabs open
     Given I open "events"
-    Then the page shows "WPPS P&C"
+    Then the page shows "Events"
     Given I open "ask"
-    Then the page shows "P&C"
+    Then the page shows "Instant answers about P&C events and news"
     Given I open "more"
     Then the page shows "About the P&C"
     And the page shows "Powered by Wentworth Point Community Group"
