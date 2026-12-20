@@ -45,6 +45,7 @@ existing feature gets a change entry `CH-YYYYMMDD-nn` in the PRD change ledger (
 | F-30 | Local Deals page: member deals from partners and businesses | CFR | CLIENT:<committee> | 19 Aug 2026 | SRC-1, SRC-9 | live | — |
 | F-31 | Partner, newsletter-issue and venue lists read from three wpDataTables tables with "On site" and "Sort" columns (`[wpcg_partners]`, `[wpcg_newsletters]`, `[wpcg_venues]`) | REFINE of F-08, F-09, F-12 | CLIENT:<Gaurav, President> | 12 Dec 2026 | SRC-5 | live | — |
 | F-32 | Listing data posted on live by the content agent (e.g. Fone Galaxy) | DATA | OWNER (content agent); individual requests untraced | Nov–Dec 2026 | SRC-4 | live | — |
+| F-33 | Premium business listing page: a richer page for chosen listings (long description, events, FAQs, hours, gallery, QR code, corrected schema), empty sections hidden, Google Business Profile optional; demo on Little Rainbow Makers | CFR | CLIENT:<Gaurav, President>; designed from Muse's prototypes (20 Dec 2026) | 21 Dec 2026 | SRC-19 | staging | P-WPCG-11 |
 
 ## Membership and portal (spec: [membership-and-portal/L1.md](membership-and-portal/L1.md))
 

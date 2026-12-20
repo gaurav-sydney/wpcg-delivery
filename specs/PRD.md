@@ -164,6 +164,7 @@ FEATURES.md and the release history (§5); the entries below are the decisions t
 | CH-20261212-04 | F-31 | REFINE | CLIENT:<Gaurav, President> | SRC-5 | CLIENT:<Gaurav, President> | hard-coded partner, issue and venue blocks | live | none (gap) |
 | CH-20261212-05 | X-1 | DATA | CLIENT:<Gaurav, President> | SRC-15 | CLIENT:<Gaurav, President> | 12 advocacy drafts | dropped | none (gap) |
 | CH-20261212-06 | F-93 | OPS | OWNER | SRC-15 | OWNER | — | approved | FE-184 |
+| CH-20261221-01 | F-33 | CFR | CLIENT:<Gaurav, President> | SRC-19 | CLIENT:<Gaurav, President> (staging only, 21 Dec 2026) | — | staging | P-WPCG-11 |
 | CH-20261213-01 | F-94 | OPS | OWNER | SRC-17 | OWNER | — | built | FE-211 |
 
 ### Document change log
@@ -203,3 +204,4 @@ FEATURES.md and the release history (§5); the entries below are the decisions t
 | SRC-16 | Drive: treasury drafts (30 Sep 2026); WPCG Responsible AI & Data Use Policy draft (7 Sep 2026) | Sep 2026 |
 | SRC-17 | Gaurav's request for this PRD set, wpsc channel | 13 Dec 2026 |
 | SRC-18 | FE-164 brand kit (WPCG brand guide received 5 Dec 2026), branch `wpcg/brand-kit-and-brain` | 5 Dec 2026 |
+| SRC-19 | Gaurav's messages of 21 Dec 2026 (premium listing for businesses that don't invest in their own SEO; Little Rainbow Makers as the demo; staging only) and Muse's "WPCG Platform PRD — 20 Dec 2026" §4.1, §7.1, §7.8, §9.2 with prototypes 2286 to 2292 (drafts on live) | 21 Dec 2026 |

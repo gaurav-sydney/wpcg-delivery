@@ -1,0 +1,42 @@
+# Linear pending
+
+Issues that Linear can't take yet (the workspace is at its free plan limit), kept here so work isn't blocked.
+Same format in every FRACTEDGE repo. When Linear has room, each entry is filed there retroactively and gets its
+FE id on the `linear:` line; from then on Linear is the record and the entry stays here as history.
+
+How to use it:
+
+- **Add an issue:** a new `## P-<KEY>-<n>: <title>` heading (KEY is the repo's short name, n counts up and is
+  never reused), the fields below, a blank line, then the description as you'd write it in Linear.
+- **Fields:** `state` (Backlog, Todo, Ready, In Progress, In Review, Blocked, Done, Canceled), `linear` (`none`
+  until filed), `team`, `project`, `labels`, `requester`, `kind`, `related`, `spec`, `filed` (date).
+- **Ready is Gaurav's.** The pickup only reads this file on `origin/main`, so an entry is Ready once Gaurav has
+  merged it as Ready. Sessions never set Ready or Done. Done and Canceled are set here on main too.
+- **Filing in Linear later:** create the issue with the same text, put its FE id on the `linear:` line and
+  commit. The pickup then leaves the entry to Linear.
+Note: this branch is stacked on the PRD branch (draft PR 1), which has no LINEAR-PENDING.md yet. P-WPCG-1 to
+P-WPCG-10 sit on other open branches; keep every entry when the files meet (add/add conflict, keep both).
+
+## P-WPCG-11: Premium business listing page, first on Little Rainbow Makers (staging)
+- state: In Review
+- linear: none
+- team: FE
+- project: WPCG: Wentworth Point Community Group
+- labels: Feature, directory
+- requester: Gaurav, as WPCG President (CLIENT) and owner
+- kind: client feature request (new listing page structure; demo data for one real listing)
+- related: F-23 featured listing, F-25 service-area rule, F-22 listing tiers; Muse's prototypes (drafts 2286 to 2292 on live); "WPCG Platform PRD — 20 Dec 2026" sections 4.1, 7.1, 7.8, 9.2
+- pr: draft PR on branch wpcg/premium-listing (stacked on draft PR 1)
+- spec: specs/directory-and-offers/L1.md (F-33, AC-D9 to AC-D17), L2.md (UC-D17 to UC-D20)
+- filed: 2026-12-21
+
+Gaurav (21 Dec, Sydney): build the premium business listing page Muse started, for businesses that don't invest in
+their own SEO, so the WPCG site's search reach works for them. Google Business Profile stays an optional part.
+Start with Little Rainbow Makers as the demo he shows other businesses: upgrade the existing listing itself, not a
+copy, published and public on STAGING only ("I'm not saying that you need to move to live site").
+
+Built as a small plugin, `wpcg-premium-listing`, that gives a chosen listing a premium page through the theme's own
+header and footer. It reads the listing's own fields and a few premium fields (long description, hours, gallery,
+FAQs, optional Google links, events organiser). Empty sections hide; in demo mode they show as labelled samples.
+One corrected LocalBusiness + FAQPage + BreadcrumbList schema replaces the directory's own block. Turning the
+plugin off returns every listing to the directory layout. Live untouched.
