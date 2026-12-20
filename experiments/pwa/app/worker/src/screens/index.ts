@@ -270,6 +270,9 @@ export function more(input: ScreenInput) {
     actions: (input.home?.actions ?? []).filter((a) => a.label && a.url),
     getInvolved: pack.getInvolved
       .map((g) => {
+        // A brand pack (pack/pnc.json) may give an address outside the WPCG website in place of page slugs.
+        const fixed = (g as { url?: string }).url;
+        if (fixed) return { label: g.label, blurb: g.blurb, url: fixed };
         const page = pageBySlug(input.index, g.pages);
         return page ? { label: g.label, blurb: g.blurb, url: page.url } : null;
       })

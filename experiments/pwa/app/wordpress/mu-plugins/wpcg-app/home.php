@@ -96,6 +96,22 @@ function wpcg_app_home_event_address( $event_id ) {
 	return implode( ', ', array_filter( array( $street, $city, trim( $state . ' ' . $zip ) ) ) );
 }
 
+/** One event as the app's cards show it (home block shape). */
+function wpcg_app_home_event_row( $event ) {
+	return array(
+		'id'    => (string) $event->ID,
+		'name'  => wpcg_app_home_text( get_the_title( $event ) ),
+		'url'   => (string) get_permalink( $event ),
+		'start' => function_exists( 'tribe_get_start_date' ) ? (string) tribe_get_start_date( $event, false, 'Y-m-d H:i:s' ) : '',
+		'end'   => function_exists( 'tribe_get_end_date' ) ? (string) tribe_get_end_date( $event, false, 'Y-m-d H:i:s' ) : '',
+		'venue' => function_exists( 'tribe_get_venue' ) ? wpcg_app_home_text( tribe_get_venue( $event->ID ) ) : '',
+		'cost'  => function_exists( 'tribe_get_cost' ) ? wpcg_app_home_text( tribe_get_cost( $event->ID, true ) ) : '',
+		'image' => wpcg_app_home_image( get_post_thumbnail_id( $event ) ),
+		'address' => wpcg_app_home_event_address( $event->ID ),
+		'body'  => wpcg_app_home_body( $event->post_content ),
+	);
+}
+
 /**
  * Events from The Events Calendar, with or without the class and workshop categories: upcoming ones first, soonest
  * first; with $fill_past, the latest past ones fill the rest, newest first, so there are $limit in all.
@@ -121,18 +137,7 @@ function wpcg_app_home_events( $classes, $limit, $fill_past = false ) {
 			if ( $is_class !== $classes ) {
 				continue;
 			}
-			$out[] = array(
-				'id'    => (string) $event->ID,
-				'name'  => wpcg_app_home_text( get_the_title( $event ) ),
-				'url'   => (string) get_permalink( $event ),
-				'start' => function_exists( 'tribe_get_start_date' ) ? (string) tribe_get_start_date( $event, false, 'Y-m-d H:i:s' ) : '',
-				'end'   => function_exists( 'tribe_get_end_date' ) ? (string) tribe_get_end_date( $event, false, 'Y-m-d H:i:s' ) : '',
-				'venue' => function_exists( 'tribe_get_venue' ) ? wpcg_app_home_text( tribe_get_venue( $event->ID ) ) : '',
-				'cost'  => function_exists( 'tribe_get_cost' ) ? wpcg_app_home_text( tribe_get_cost( $event->ID, true ) ) : '',
-				'image' => wpcg_app_home_image( get_post_thumbnail_id( $event ) ),
-				'address' => wpcg_app_home_event_address( $event->ID ),
-				'body'  => wpcg_app_home_body( $event->post_content ),
-			);
+			$out[] = wpcg_app_home_event_row( $event );
 		}
 	}
 	return $out;
@@ -236,6 +241,17 @@ function wpcg_app_home_featured( $limit ) {
 	return $out;
 }
 
+/** One news post as the app's cards show it (home block shape). */
+function wpcg_app_home_news_row( $post ) {
+	return array(
+		'title' => wpcg_app_home_text( get_the_title( $post ) ),
+		'url'   => (string) get_permalink( $post ),
+		'date'  => get_the_date( 'Y-m-d', $post ),
+		'image' => wpcg_app_home_image( get_post_thumbnail_id( $post ) ),
+		'body'  => wpcg_app_home_body( $post->post_content ),
+	);
+}
+
 /** The latest news posts, with their pictures, as in the home page's Community news block. */
 function wpcg_app_home_news( $limit ) {
 	$args = array(
@@ -250,13 +266,7 @@ function wpcg_app_home_news( $limit ) {
 	}
 	$out = array();
 	foreach ( get_posts( $args ) as $post ) {
-		$out[] = array(
-			'title' => wpcg_app_home_text( get_the_title( $post ) ),
-			'url'   => (string) get_permalink( $post ),
-			'date'  => get_the_date( 'Y-m-d', $post ),
-			'image' => wpcg_app_home_image( get_post_thumbnail_id( $post ) ),
-			'body'  => wpcg_app_home_body( $post->post_content ),
-		);
+		$out[] = wpcg_app_home_news_row( $post );
 	}
 	return $out;
 }

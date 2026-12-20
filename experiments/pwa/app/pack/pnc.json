@@ -1,0 +1,108 @@
+{
+  "$comment": "P&C pack (21 Dec 2026, Gaurav: white label the WPCG app for the Wentworth Point Public School P&C, P&C items only, P&C logo and colours). Same shape as pack/wpcg.json. Colours are taken from the P&C logo (WPCG media library, uploads/2026/04/WWPS_PC_Logo.png): green #019a49 darkened for white text, lime #cada2a, teal #7dced2 darkened for links, brown #694639 deepened for text.",
+  "id": "pnc",
+  "name": "Wentworth Point Public School P&C",
+  "shortName": "WPPS P&C",
+  "description": "P&C events and news for Wentworth Point Public School families, powered by Wentworth Point Community Group.",
+  "$brand": "Brand apps (21 Dec 2026): the same app is built once per pack (PACK=<id>, scripts/build-brands.sh). These keys hold what differs between WPCG and a white-label brand such as pack/pnc.json: wording, logo, whether Ask has the agent, and a powered-by line.",
+  "agent": false,
+  "logo": "https://wentworthpointcommunitygroup.com.au/wp-content/uploads/2026/04/WWPS_PC_Logo.png",
+  "poweredBy": {
+    "label": "Powered by Wentworth Point Community Group",
+    "url": "https://wentworthpointcommunitygroup.com.au/"
+  },
+  "copy": {
+    "eventsEmpty": "New P&C events show here as soon as they are added to the community calendar. Past events are below.",
+    "askQuick": "Instant answers about P&C events and news. No AI key needed.",
+    "installLead": "Add the P&C app to your phone",
+    "installLine": "Get reminders for P&C events.",
+    "alertsIphone": "On iPhone, alerts work once the app is on your Home Screen. Tap Share, then Add to Home Screen, and open the P&C app from there.",
+    "aboutTitle": "About the P&C",
+    "sourceNote": "An experimental app. P&C events and news come from the Wentworth Point Community Group website.",
+    "dealCode": "Members get the offer code on the WPCG website."
+  },
+  "$sites": "Every website address the app uses lives in \"sites\". \"target\" picks the set the agent talks to: live since 18 Dec (Gaurav: put it on live); set it to \"staging\" and rebuild (npm run build:wordpress) to point the agent at the staging sites. scripts/sites.mjs writes the agent's peers, link labels and card hosts from it; on WordPress the app's own address also follows the site it is installed on (home_url).",
+  "target": "live",
+  "sites": {
+    "staging": {
+      "wpcg": "https://darkorchid-swallow-433462.hostingersite.com",
+      "wpsc": "https://staging.wentworthpointsportsclub.com.au"
+    },
+    "live": {
+      "wpcg": "https://wentworthpointcommunitygroup.com.au",
+      "wpsc": "https://wentworthpointsportsclub.com.au"
+    }
+  },
+  "indexPath": "/wp-content/uploads/fx-agentic-wpcg/site-content.json",
+  "partnerIndexPath": "/wp-json/agentify/v1/index",
+  "brand": {
+    "navy": "#00733A",
+    "yellow": "#CADA2A",
+    "yellowSoft": "#F5F8DC",
+    "blue": "#137C84",
+    "ink": "#3B2A22",
+    "soft": "#F3FAFA",
+    "line": "#DDEEEF",
+    "font": "\"Open Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif"
+  },
+  "tabs": [
+    {
+      "id": "now",
+      "label": "Now",
+      "path": "/"
+    },
+    {
+      "id": "events",
+      "label": "Events",
+      "path": "/events"
+    },
+    {
+      "id": "ask",
+      "label": "Ask",
+      "path": "/ask"
+    },
+    {
+      "id": "more",
+      "label": "More",
+      "path": "/more"
+    }
+  ],
+  "starters": [
+    "What events are on?",
+    "Tell me about the Summer Fair",
+    "Mother's Day Breakfast"
+  ],
+  "pages": {
+    "join": [],
+    "news": [],
+    "events": [],
+    "directory": [],
+    "deals": [],
+    "about": [],
+    "contact": []
+  },
+  "getInvolved": [
+    {
+      "label": "Contact the P&C",
+      "blurb": "Meetings, minutes and volunteering, on the school's P&C page.",
+      "pages": [],
+      "url": "https://wentworthpointpublic.schools.nsw.gov.au/supporting-our-students/parents--carers-and-the-community/parents-and-citizens-association.html"
+    },
+    {
+      "label": "Wentworth Point Public School",
+      "blurb": "The school's own website.",
+      "pages": [],
+      "url": "https://wentworthpointpublic.schools.nsw.gov.au/"
+    }
+  ],
+  "limits": {
+    "nowEvents": 6,
+    "events": 6,
+    "nowFeatured": 6,
+    "findFeatured": 6,
+    "nowNews": 3,
+    "nowDeals": 4,
+    "pastEvents": 20,
+    "news": 20
+  }
+}

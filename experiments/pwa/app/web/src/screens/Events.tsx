@@ -3,6 +3,7 @@ import type { EventCard, EventsScreen } from "../types";
 import { timeOf, when } from "../format";
 import { useScreen } from "../useScreen";
 import { Empty, Loading, PictureCard, Section, WebsiteLink } from "../ui";
+import pack from "../../../pack/wpcg.json";
 
 /** An event as a picture card: its picture with the date on it, the name, the time and place, and the price. */
 export function EventRow({ event, past }: { event: EventCard; past?: boolean }) {
@@ -47,7 +48,7 @@ export function Events() {
             title="No upcoming events yet"
             action={data.page ? <a className="secondary" href={data.page.url} target="_blank" rel="noopener">Check the events page</a> : null}
           >
-            New events show here as soon as WPCG adds them to its website. Past events are below.
+            {pack.copy.eventsEmpty}
           </Empty>
         )}
       </Section>

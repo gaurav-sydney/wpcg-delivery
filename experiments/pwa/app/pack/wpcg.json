@@ -3,6 +3,21 @@
   "id": "wpcg",
   "name": "Wentworth Point Community Group",
   "shortName": "WPCG",
+  "description": "What's on, local businesses, deals and news on the Wentworth Point peninsula.",
+  "$brand": "Brand apps (21 Dec 2026): the same app is built once per pack (PACK=<id>, scripts/build-brands.sh). These keys hold what differs between WPCG and a white-label brand such as pack/pnc.json: wording, logo, whether Ask has the agent, and a powered-by line.",
+  "agent": true,
+  "logo": "",
+  "poweredBy": { "label": "", "url": "" },
+  "copy": {
+    "eventsEmpty": "New events show here as soon as WPCG adds them to its website. Past events are below.",
+    "askQuick": "Instant answers from the WPCG website about events, local businesses and member deals. No AI key needed.",
+    "installLead": "Add the WPCG app to your phone",
+    "installLine": "Get reminders for events and deals before they end.",
+    "alertsIphone": "On iPhone, alerts work once the app is on your Home Screen. Tap Share, then Add to Home Screen, and open WPCG from there.",
+    "aboutTitle": "About WPCG",
+    "sourceNote": "An experimental app. Everything here comes from the WPCG website.",
+    "dealCode": "Members get the offer code on the WPCG website."
+  },
   "$sites": "Every website address the app uses lives in \"sites\". \"target\" picks the set the agent talks to: live since 18 Dec (Gaurav: put it on live); set it to \"staging\" and rebuild (npm run build:wordpress) to point the agent at the staging sites. scripts/sites.mjs writes the agent's peers, link labels and card hosts from it; on WordPress the app's own address also follows the site it is installed on (home_url).",
   "target": "live",
   "sites": {

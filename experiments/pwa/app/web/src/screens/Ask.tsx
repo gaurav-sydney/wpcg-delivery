@@ -24,13 +24,22 @@ interface Answer {
 // Ask has two modes. Quick answers need no AI key: the website assistant's own rule-based answers. The agent runs on
 // the visitor's own key and asks WPCG and WPSC (see agent/AgentPanel). Saved items show in both.
 export function Ask() {
-  const [mode, setMode] = useState<"quick" | "agent">(() => (agentWasStarted() ? "agent" : "quick"));
+  const [mode, setMode] = useState<"quick" | "agent">(() => (pack.agent && agentWasStarted() ? "agent" : "quick"));
   const [saved, setSaved] = useState(() => savedItems());
   useEffect(() => {
     const sync = () => setSaved(savedItems());
     document.addEventListener("wpcg-app:changed", sync);
     return () => document.removeEventListener("wpcg-app:changed", sync);
   }, []);
+  // A brand app without the agent (the P&C app) has quick answers only: the agent asks WPCG and WPSC.
+  if (!pack.agent) {
+    return (
+      <div className="ask">
+        <QuickAnswers />
+        {saved.length ? <AgentCards title="Saved" items={saved} /> : null}
+      </div>
+    );
+  }
   return (
     <div className="ask">
       <div className="segmented" role="tablist" aria-label="How to ask">
@@ -85,7 +94,7 @@ function QuickAnswers() {
       {turns.length === 0 ? (
         <div className="intro">
           <strong>Ask about Wentworth Point</strong>
-          <span className="muted">Instant answers from the WPCG website about events, local businesses and member deals. No AI key needed.</span>
+          <span className="muted">{pack.copy.askQuick}</span>
           <div className="suggestions">
             {pack.starters.map((s) => (
               <button key={s} className="suggestion" onClick={() => ask(s)}>

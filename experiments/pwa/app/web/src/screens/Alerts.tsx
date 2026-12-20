@@ -3,6 +3,7 @@ import { currentRead, GROUPS, isUnread, loadAlerts, needsHomeScreenHint, pushSta
 import { day } from "../format";
 import { itemLink, useOpen } from "../nav";
 import { Empty, Loading, Section, TabIcon } from "../ui";
+import pack from "../../../pack/wpcg.json";
 
 // The bell's screen (Gaurav, 18 Dec): the alerts that went out, newest first, and this phone's switches. One list on
 // the site feeds both, so someone who never turns push on still sees every alert here.
@@ -77,7 +78,7 @@ function PushCard() {
   if (state === "needs-home-screen" || (state === "unsupported" && needsHomeScreenHint())) {
     return (
       <Empty title="Add the app to your Home Screen first">
-        On iPhone, alerts work once the app is on your Home Screen. Tap Share, then Add to Home Screen, and open WPCG from there.
+        {pack.copy.alertsIphone}
       </Empty>
     );
   }

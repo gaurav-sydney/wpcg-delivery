@@ -523,9 +523,15 @@ function wpcg_notice_vapid() {
 	return array( 'private' => $keys['private'], 'public' => $keys['public'], 'subject' => home_url( '/app/' ) );
 }
 
-/** The in-app address a tap opens: the item's detail screen in the app, or the app's front for anything else. */
-function wpcg_notice_app_link( $link ) {
-	$base = rtrim( (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH ), '/' ) . '/app/';
+/**
+ * The in-app address a tap opens: the item's detail screen in the app, or the app's front for anything else.
+ * $app is the app the phone signed up in (wpcg_notice_sub_app): its own subdomain, or /app/ on the site.
+ */
+function wpcg_notice_app_link( $link, $app = 'wpcg' ) {
+	$apps = function_exists( 'wpcg_app_instances' ) ? wpcg_app_instances() : array();
+	$base = ! empty( $apps[ $app ]['host'] )
+		? 'https://' . $apps[ $app ]['host'] . '/'
+		: rtrim( (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH ), '/' ) . ( $apps[ $app ]['path'] ?? '/app/' );
 	$link = (string) $link;
 	if ( preg_match( '#^https?://#i', $link ) && ! preg_match( '#\.pdf(\?|$)#i', $link ) ) {
 		return $base . 'view?u=' . rawurlencode( $link );
@@ -533,12 +539,12 @@ function wpcg_notice_app_link( $link ) {
 	return $base . ( 0 === strpos( $link, 'alerts' ) ? 'alerts' : '' );
 }
 
-function wpcg_notice_payload( array $row, DateTimeImmutable $now ) {
+function wpcg_notice_payload( array $row, DateTimeImmutable $now, $app = 'wpcg' ) {
 	return wp_json_encode(
 		array(
 			'title' => wpcg_notice_title_now( $row, $now ),
 			'body'  => (string) $row['message'],
-			'url'   => wpcg_notice_app_link( $row['link'] ),
+			'url'   => wpcg_notice_app_link( $row['link'], $app ),
 			'tag'   => 'wpcg-' . $row['kind'] . '-' . (int) $row['item_id'],
 		),
 		JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
@@ -578,11 +584,17 @@ function wpcg_notice_send_due() {
 		if ( ! $claimed ) {
 			continue;
 		}
-		$group   = $kinds[ $row['kind'] ] ?? '';
-		$payload = wpcg_notice_payload( $row, $now );
-		$sent    = 0;
+		$group    = $kinds[ $row['kind'] ] ?? '';
+		$payloads = array();
+		$sent     = 0;
 		foreach ( (array) $subs as $sub ) {
-			if ( $vapid && in_array( $group, explode( ',', (string) $sub['alert_groups'] ), true ) && wpcg_notice_push_one( $sub, $payload, $vapid ) ) {
+			// A phone in a brand app (the P&C app) gets only that brand's items (wpcg_notice_for_app).
+			$app = wpcg_notice_sub_app( $sub );
+			if ( ! $vapid || ! in_array( $group, explode( ',', (string) $sub['alert_groups'] ), true ) || ! wpcg_notice_for_app( $row, $app ) ) {
+				continue;
+			}
+			$payloads[ $app ] = $payloads[ $app ] ?? wpcg_notice_payload( $row, $now, $app );
+			if ( wpcg_notice_push_one( $sub, $payloads[ $app ], $vapid ) ) {
 				++$sent;
 			}
 		}
@@ -641,12 +653,59 @@ function wpcg_notice_body() {
 function wpcg_notice_same_origin() {
 	$origin = isset( $_SERVER['HTTP_ORIGIN'] ) ? (string) wp_unslash( $_SERVER['HTTP_ORIGIN'] ) : '';
 	$home   = wp_parse_url( home_url( '/' ) );
-	return '' === $origin || strtolower( $origin ) === strtolower( $home['scheme'] . '://' . $home['host'] );
+	$ok     = array( strtolower( $home['scheme'] . '://' . $home['host'] ) );
+	foreach ( function_exists( 'wpcg_app_instances' ) ? wpcg_app_instances() : array() as $app ) {
+		if ( '' !== $app['host'] ) {
+			$ok[] = 'https://' . $app['host']; // the app's own subdomain
+		}
+	}
+	return '' === $origin || in_array( strtolower( $origin ), $ok, true );
 }
 
 function wpcg_notice_clean_groups( $list ) {
 	$all = array_keys( wpcg_notice_groups() );
 	return implode( ',', array_values( array_intersect( $all, array_map( 'strval', (array) $list ) ) ) );
+}
+
+/*
+ * Brand apps (21 Dec 2026). A phone that turns alerts on in an app other than /app/ (its own subdomain, or the P&C
+ * app) is marked with "app:<id>" after its switches in alert_groups, so the table needs no new column and phones
+ * that signed up at /app/ are unchanged. A brand app's phones get only alerts about that brand's own items.
+ */
+
+/** The app a phone signed up in: "wpcg" (/app/) unless its switches carry an "app:<id>" mark. */
+function wpcg_notice_sub_app( array $sub ) {
+	foreach ( explode( ',', (string) ( $sub['alert_groups'] ?? '' ) ) as $g ) {
+		if ( 0 === strpos( $g, 'app:' ) ) {
+			return substr( $g, 4 );
+		}
+	}
+	return 'wpcg';
+}
+
+/** The brand of an app id ("pnc" for the P&C app), "wpcg" otherwise. */
+function wpcg_notice_app_brand( $app ) {
+	$apps = function_exists( 'wpcg_app_instances' ) ? wpcg_app_instances() : array();
+	return $apps[ $app ]['brand'] ?? 'wpcg';
+}
+
+/** Whether an alert row goes to phones in this app: every row in a WPCG app, only the brand's items in a brand app. */
+function wpcg_notice_for_app( array $row, $app ) {
+	static $owned = array();
+	$brand = wpcg_notice_app_brand( $app );
+	if ( 'wpcg' === $brand ) {
+		return true;
+	}
+	if ( ! isset( $owned[ $brand ] ) ) {
+		$fn              = function_exists( 'wpcg_brands' ) ? ( wpcg_brands()[ $brand ]['owned'] ?? '' ) : '';
+		$owned[ $brand ] = $fn ? array_flip( call_user_func( $fn )['ids'] ) : array();
+	}
+	return ! empty( $row['item_id'] ) && isset( $owned[ $brand ][ (string) (int) $row['item_id'] ] );
+}
+
+/** The app this request came from, as an id: the subdomain or folder it was served at. */
+function wpcg_notice_request_app() {
+	return function_exists( 'wpcg_app_current_instance' ) ? wpcg_app_current_instance()['id'] : 'wpcg';
 }
 
 /** /app/api/alerts (GET): the latest sent alerts, for the bell. /app/api/push/* (POST): the phone's switches. */
@@ -656,10 +715,13 @@ function wpcg_notice_route( $rel ) {
 	if ( 'api/alerts' === $rel ) {
 		wpcg_notice_install();
 		$rows = WPCG_NOTICE_DB === get_option( 'wpcg_app_notices_db' )
-			? $wpdb->get_results( 'SELECT wdt_ID, kind, title, message, link, sent_at FROM ' . wpcg_notice_table() . " WHERE status = 'sent' ORDER BY sent_at DESC, wdt_ID DESC LIMIT 30", ARRAY_A ) // phpcs:ignore
+			? $wpdb->get_results( 'SELECT wdt_ID, kind, item_id, title, message, link, sent_at FROM ' . wpcg_notice_table() . " WHERE status = 'sent' ORDER BY sent_at DESC, wdt_ID DESC LIMIT 30", ARRAY_A ) // phpcs:ignore
 			: array();
 		$out = array();
 		foreach ( (array) $rows as $r ) {
+			if ( ! wpcg_notice_for_app( array( 'item_id' => $r['item_id'] ?? 0 ), wpcg_notice_request_app() ) ) {
+				continue;
+			}
 			$out[] = array( 'id' => (int) $r['wdt_ID'], 'kind' => $r['kind'], 'group' => wpcg_notice_kinds()[ $r['kind'] ] ?? '', 'title' => $r['title'], 'message' => $r['message'], 'url' => preg_match( '#^https?://#i', (string) $r['link'] ) ? $r['link'] : '', 'at' => $r['sent_at'] );
 		}
 		wpcg_app_send_json( wpcg_app_json( array( 'alerts' => $out, 'groups' => wpcg_notice_groups() ) ) );
@@ -696,7 +758,9 @@ function wpcg_notice_route( $rel ) {
 		}
 		set_transient( $limit, $count + 1, HOUR_IN_SECONDS );
 		$groups = wpcg_notice_clean_groups( $body['groups'] ?? array_keys( array_filter( wpcg_notice_groups() ) ) );
-		$wpdb->query( $wpdb->prepare( "INSERT INTO {$table} (endpoint_hash, endpoint, p256dh, auth, alert_groups, created_at, seen_at, fails) VALUES (%s,%s,%s,%s,%s,%s,%s,0) ON DUPLICATE KEY UPDATE p256dh = VALUES(p256dh), auth = VALUES(auth), alert_groups = VALUES(alert_groups), seen_at = VALUES(seen_at), fails = 0", $hash, $end, $p256, $auth, $groups, $now, $now ) ); // phpcs:ignore
+		$app    = wpcg_notice_request_app();
+		$stored = 'wpcg' === $app ? $groups : trim( $groups . ',app:' . $app, ',' );
+		$wpdb->query( $wpdb->prepare( "INSERT INTO {$table} (endpoint_hash, endpoint, p256dh, auth, alert_groups, created_at, seen_at, fails) VALUES (%s,%s,%s,%s,%s,%s,%s,0) ON DUPLICATE KEY UPDATE p256dh = VALUES(p256dh), auth = VALUES(auth), alert_groups = VALUES(alert_groups), seen_at = VALUES(seen_at), fails = 0", $hash, $end, $p256, $auth, $stored, $now, $now ) ); // phpcs:ignore
 		wpcg_app_send_json( wpcg_app_json( array( 'ok' => true, 'groups' => '' === $groups ? array() : explode( ',', $groups ) ) ) );
 	}
 	if ( 'api/push/unsubscribe' === $rel ) {
@@ -713,7 +777,9 @@ function wpcg_notice_route( $rel ) {
 		}
 		set_transient( 'wpcg_app_test_' . $hash, 1, 30 );
 		$vapid   = wpcg_notice_vapid();
-		$payload = wp_json_encode( array( 'title' => 'WPCG test alert', 'body' => 'Alerts are on for this phone.', 'url' => wpcg_notice_app_link( 'alerts' ), 'tag' => 'wpcg-test' ), JSON_UNESCAPED_SLASHES );
+		$app     = wpcg_notice_sub_app( $sub );
+		$name    = 'pnc' === wpcg_notice_app_brand( $app ) ? 'P&C' : 'WPCG';
+		$payload = wp_json_encode( array( 'title' => $name . ' test alert', 'body' => 'Alerts are on for this phone.', 'url' => wpcg_notice_app_link( 'alerts', $app ), 'tag' => 'wpcg-test' ), JSON_UNESCAPED_SLASHES );
 		$ok      = $vapid && wpcg_notice_push_one( $sub, $payload, $vapid );
 		wpcg_app_send_json( $ok ? '{"ok":true}' : '{"error":"The push service did not take the test."}', $ok ? 200 : 502 );
 	}

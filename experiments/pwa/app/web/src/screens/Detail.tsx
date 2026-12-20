@@ -6,6 +6,7 @@ import type { ItemView, ItemsScreen } from "../types";
 import { day, when } from "../format";
 import { useScreen } from "../useScreen";
 import { Loading, TabIcon } from "../ui";
+import pack from "../../../pack/wpcg.json";
 
 // One item inside the app: picture, title, the key facts, the post's words, and what the visitor can do with it.
 // Everything comes from what the site already gives the app (see worker/src/screens/items.ts); a fact the site does
@@ -202,7 +203,7 @@ export function Detail({ url, hint, back }: { url: string; hint?: ItemHint; back
           <div className="claim">
             <strong>How to claim</strong>
             {shown.claim ? <Body text={shown.claim} /> : null}
-            <span className="small">Members get the offer code on the WPCG website.</span>
+            <span className="small">{pack.copy.dealCode}</span>
           </div>
         ) : null}
 

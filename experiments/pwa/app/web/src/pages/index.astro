@@ -10,7 +10,7 @@ const base = import.meta.env.BASE_URL;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{pack.name}</title>
-    <meta name="description" content="Events, local businesses and member deals from the Wentworth Point Community Group." />
+    <meta name="description" content={pack.description} />
     <meta name="theme-color" content={pack.brand.navy} />
     <meta name="robots" content="noindex" />
     <link rel="manifest" href={`${base}manifest.webmanifest`} />

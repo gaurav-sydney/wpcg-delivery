@@ -86,9 +86,11 @@ describe("One site config", () => {
     const walk = (dir: string) => {
       for (const name of readdirSync(join(root, dir))) {
         const rel = dir ? `${dir}/${name}` : name;
-        if (/^(node_modules|evals|dist|web\/dist|\.astro|wordpress\/mu-plugins\/wpcg-app\/app|web\/src\/ask\/vendor)$/.test(rel) || /package-lock|\.md$|\.png$/.test(name)) continue;
+        // Brand apps (21 Dec): every pack is a site config, the acceptance suite names the addresses it tests, and the
+        // brand builds are generated like app/.
+        if (/^(node_modules|evals|dist|web\/dist|\.astro|acceptance|wordpress\/mu-plugins\/wpcg-app\/(app|app-root|pnc|pnc-app)|web\/src\/ask\/vendor)$/.test(rel) || /package-lock|\.md$|\.png$/.test(name)) continue;
         if (statSync(join(root, rel)).isDirectory()) walk(rel);
-        else if (!written.has(rel) && rel !== "pack/wpcg.json" && hosts.some((h) => readFileSync(join(root, rel), "utf8").includes(h))) found.push(rel);
+        else if (!written.has(rel) && !/^pack\/[a-z-]+\.json$/.test(rel) && hosts.some((h) => readFileSync(join(root, rel), "utf8").includes(h))) found.push(rel);
       }
     };
     walk("");

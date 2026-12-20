@@ -31,6 +31,8 @@ require_once WPCG_APP_DIR . 'home.php';
 require_once WPCG_APP_DIR . 'webpush.php';
 require_once WPCG_APP_DIR . 'notify.php';
 require_once WPCG_APP_DIR . 'promo.php';
+require_once WPCG_APP_DIR . 'brands.php';
+require_once WPCG_APP_DIR . 'pnc.php';
 
 /* ---------- The 15-minute job: read the assistant's index, filter it, write one file. ---------- */
 
@@ -111,6 +113,8 @@ function wpcg_app_build() {
 		'shape'         => WPCG_APP_VERSION,
 	);
 	update_option( WPCG_APP_OPTION, $summary, false );
+	// The brand apps (P&C, 21 Dec 2026): the same served index, cut down to each brand's own items.
+	wpcg_brand_build_all( json_decode( (string) file_get_contents( $file ), true ) );
 	delete_transient( 'wpcg_app_building' );
 	return $summary;
 }
@@ -139,24 +143,103 @@ function wpcg_app_current() {
 	$source = (int) @filemtime( wpcg_app_source_path() );
 	$fresh  = is_array( $last ) && ! empty( $last['ok'] ) && is_readable( $file )
 		&& ( time() - strtotime( $last['checked_at'] ?? '1970-01-01' ) ) < WPCG_APP_STALE
-		&& (int) ( $last['source_mtime'] ?? 0 ) === $source;
+		&& (int) ( $last['source_mtime'] ?? 0 ) === $source
+		&& wpcg_brand_files_ready();
 	if ( ! $fresh ) {
 		$last = wpcg_app_build();
 	}
 	return array( is_array( $last ) ? $last : array(), $file );
 }
 
-/* ---------- Serving /app/ ---------- */
+/* ---------- Serving the apps ---------- */
 
-/** The request path below the site's home path, for example "/app/" or "/app/sw.js"; '' when it is not the app. */
-function wpcg_app_path() {
+/**
+ * Where each app is served (21 Dec 2026, Gaurav: "white label that same app, put it on a new subdomain, and also
+ * WPCG app in a dedicated subdomain"). Every app is the same code with its own pack, built into its own folder:
+ * - wpcg:        /app/ on the site, as before (kept working; the website's "Get the WPCG app" bar links here).
+ * - wpcg-root:   app.<site domain>, the WPCG app at the root of its own subdomain.
+ * - pnc:         pnc.<site domain>, the Wentworth Point Public School P&C app (white label, P&C items only).
+ * - pnc-preview: /pnc-app/ on a site that hides itself from search engines (staging), to try the P&C app where the
+ *   subdomain does not exist. Live never answers /pnc-app/.
+ * A subdomain points at this same WordPress folder, so the app, its data and its alerts stay one install.
+ */
+function wpcg_app_instances() {
+	$host = strtolower( preg_replace( '#^www\.#i', '', (string) wp_parse_url( home_url( '/' ), PHP_URL_HOST ) ) );
+	$list = array(
+		'wpcg'      => array( 'brand' => 'wpcg', 'dir' => 'app/', 'host' => '', 'path' => '/app/' ),
+		'wpcg-root' => array( 'brand' => 'wpcg', 'dir' => 'app-root/', 'host' => 'app.' . $host, 'path' => '/' ),
+		'pnc'       => array( 'brand' => 'pnc', 'dir' => 'pnc/', 'host' => 'pnc.' . $host, 'path' => '/' ),
+	);
+	if ( '0' === (string) get_option( 'blog_public' ) ) {
+		$list['pnc-preview'] = array( 'brand' => 'pnc', 'dir' => 'pnc-app/', 'host' => '', 'path' => '/pnc-app/' );
+	}
+	return $list;
+}
+
+/** The host this request came to, lower case, without www. or a port. */
+function wpcg_app_request_host() {
+	$host = isset( $_SERVER['HTTP_HOST'] ) ? strtolower( (string) wp_unslash( $_SERVER['HTTP_HOST'] ) ) : '';
+	return preg_replace( array( '#:\d+$#', '#^www\.#' ), '', $host );
+}
+
+/** The request path below the site's home path, for example "/app/" or "/app/sw.js". */
+function wpcg_app_request_path() {
 	$uri  = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_unslash( $_SERVER['REQUEST_URI'] ) : '';
 	$path = (string) wp_parse_url( $uri, PHP_URL_PATH );
 	$base = '/' . trim( (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH ), '/' );
 	if ( '/' !== $base && 0 === strpos( $path, $base ) ) {
 		$path = substr( $path, strlen( $base ) );
 	}
-	return preg_match( '#^/app(/.*)?$#', $path ) ? $path : '';
+	return '' === $path ? '/' : $path;
+}
+
+/**
+ * The app this request is for: array( id, settings, path below the app's folder ), or null when it is a page of the
+ * website. On an app's own subdomain every path belongs to the app.
+ */
+function wpcg_app_match() {
+	static $match = false;
+	if ( false !== $match ) {
+		return $match;
+	}
+	$match = null;
+	$host  = wpcg_app_request_host();
+	$path  = wpcg_app_request_path();
+	foreach ( wpcg_app_instances() as $id => $app ) {
+		if ( '' !== $app['host'] && $host === $app['host'] ) {
+			$match = array( $id, $app, $path );
+			return $match;
+		}
+	}
+	foreach ( wpcg_app_instances() as $id => $app ) {
+		$folder = rtrim( $app['path'], '/' );
+		if ( '' === $app['host'] && preg_match( '#^' . preg_quote( $folder, '#' ) . '(/.*)?$#', $path ) ) {
+			$match = array( $id, $app, $path );
+			return $match;
+		}
+	}
+	return $match;
+}
+
+/** The current app's settings (the one this request is for), or the WPCG app at /app/ outside a request. */
+function wpcg_app_current_instance() {
+	$m = wpcg_app_match();
+	return $m ? $m[1] + array( 'id' => $m[0] ) : wpcg_app_instances()['wpcg'] + array( 'id' => 'wpcg' );
+}
+
+/** The request path below the site's home path when it is the WPCG app at /app/; '' otherwise (kept for promo.php). */
+function wpcg_app_path() {
+	$m = wpcg_app_match();
+	return $m && '' === $m[1]['host'] ? $m[2] : '';
+}
+
+/** The address of a path in the current app: its subdomain, or its folder on the site. */
+function wpcg_app_url( $rel = '' ) {
+	$app = wpcg_app_current_instance();
+	if ( '' !== $app['host'] ) {
+		return 'https://' . $app['host'] . '/' . ltrim( $rel, '/' );
+	}
+	return home_url( $app['path'] . ltrim( $rel, '/' ) );
 }
 
 function wpcg_app_no_cache() {
@@ -181,10 +264,20 @@ function wpcg_app_types() {
 	);
 }
 
-/** A file from the built app, only from inside its folder and only of a known type. */
+/** A file from the current app's built folder, only from inside that folder and only of a known type. */
 function wpcg_app_file( $rel ) {
-	$root = realpath( WPCG_APP_BUILD );
-	$full = $root ? realpath( WPCG_APP_BUILD . $rel ) : false;
+	$app  = wpcg_app_current_instance();
+	$dir  = WPCG_APP_DIR . $app['dir'];
+	$full = false;
+	// A brand's app icons are drawn on the site from the brand's logo (brands.php), when it has one.
+	$icon = wpcg_brand_icon_file( $app['brand'], $rel );
+	if ( $icon ) {
+		$full = $icon;
+		$root = dirname( $icon );
+	} else {
+		$root = realpath( $dir );
+		$full = $root ? realpath( $dir . $rel ) : false;
+	}
 	$ext  = strtolower( pathinfo( (string) $full, PATHINFO_EXTENSION ) );
 	$type = wpcg_app_types()[ $ext ] ?? '';
 	if ( ! $full || '' === $type || 0 !== strpos( $full, $root . DIRECTORY_SEPARATOR ) || ! is_file( $full ) ) {
@@ -201,7 +294,7 @@ function wpcg_app_file( $rel ) {
 		// The agent's files keep their names between versions, so the browser checks them each time.
 		wpcg_app_no_cache();
 		if ( 'sw.js' === $rel ) {
-			header( 'Service-Worker-Allowed: /app/' );
+			header( 'Service-Worker-Allowed: ' . $app['path'] );
 		}
 	} else {
 		header( 'Cache-Control: public, max-age=3600' );
@@ -226,6 +319,10 @@ function wpcg_app_serve_index() {
 		wpcg_app_send_json( '{"error":"This app is read-only."}', 405 );
 	}
 	list( $last, $file ) = wpcg_app_current();
+	$brand = wpcg_app_current_instance()['brand'];
+	if ( 'wpcg' !== $brand ) {
+		list( $last, $file ) = wpcg_brand_current( $brand );
+	}
 	if ( empty( $last['rev'] ) || ! is_readable( $file ) ) {
 		wpcg_app_send_json( '{"error":"The site index is not ready yet."}', 503 );
 	}
@@ -246,22 +343,33 @@ function wpcg_app_serve_index() {
 
 function wpcg_app_serve_health() {
 	list( $last ) = wpcg_app_current();
-	$keep = array( 'ok', 'rev', 'built_at', 'checked_at', 'source_built', 'partner_built', 'bytes', 'counts', 'shape', 'last_error' );
-	wpcg_app_send_json( wpcg_app_json( array_intersect_key( $last, array_flip( $keep ) ) ) );
+	$brand        = wpcg_app_current_instance()['brand'];
+	if ( 'wpcg' !== $brand ) {
+		list( $last ) = wpcg_brand_current( $brand );
+	}
+	$keep = array( 'ok', 'rev', 'built_at', 'checked_at', 'source_built', 'partner_built', 'bytes', 'counts', 'shape', 'last_error', 'brand', 'rule' );
+	wpcg_app_send_json( wpcg_app_json( array_intersect_key( (array) $last, array_flip( $keep ) ) ) );
 }
 
 add_action(
 	'init',
 	static function () {
-		$path = wpcg_app_path();
-		if ( '' === $path ) {
+		$match = wpcg_app_match();
+		if ( ! $match ) {
 			return;
 		}
-		if ( '/app' === $path ) {
-			wp_safe_redirect( home_url( '/app/' ), 301 );
+		list( , $app, $path ) = $match;
+		$folder = rtrim( $app['path'], '/' );
+		if ( '' === $app['host'] && $folder === $path ) {
+			wp_safe_redirect( home_url( $app['path'] ), 301 );
 			exit;
 		}
-		$rel = substr( $path, strlen( '/app/' ) );
+		$rel = '' === $app['host'] ? substr( $path, strlen( $app['path'] ) ) : ltrim( $path, '/' );
+		if ( '' !== $app['host'] && ( 0 === strpos( $rel, 'wp-' ) || false !== strpos( $rel, '.php' ) ) ) {
+			// An app's subdomain is only the app: the website and its admin stay on the website's own address.
+			wp_redirect( home_url( '/' . $rel ), 302 ); // phpcs:ignore WordPress.Security.SafeRedirect -- same site.
+			exit;
+		}
 		if ( 'api/index' === $rel ) {
 			wpcg_app_serve_index();
 		}

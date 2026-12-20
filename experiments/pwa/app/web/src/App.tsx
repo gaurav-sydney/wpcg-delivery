@@ -119,7 +119,8 @@ export default function App() {
     <OpenContext.Provider value={open}>
       <div className={view ? "app viewing" : "app"}>
         <header>
-          <img src={at("icon-192.png")} alt="" width={32} height={32} />
+          {/* A brand app (the P&C app) shows its own logo, which is wide, on a white plate; WPCG keeps its round icon. */}
+          {pack.logo ? <img className="wordmark" src={pack.logo} alt="" height={32} /> : <img src={at("icon-192.png")} alt="" width={32} height={32} />}
           <span>{alerts ? "Alerts" : tab === "now" ? pack.shortName : label}</span>
           <button className="bell" aria-label={unread ? `Alerts, ${unread} unread` : "Alerts"} aria-current={alerts ? "page" : undefined} onClick={openAlerts}>
             <TabIcon id="bell" />

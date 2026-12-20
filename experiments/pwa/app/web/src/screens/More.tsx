@@ -98,7 +98,7 @@ export function More({ go }: { go: (tab: string) => void }) {
   return (
     <div className="join-page">
       {join.data && joinUrl ? (
-        <section className="join-hero" aria-label="Join WPCG">
+        <section className="join-hero" aria-label={`Join ${pack.shortName}`}>
           <span className="join-art" aria-hidden="true">
             <img src={at("icon-192.png")} alt="" width={88} height={88} />
           </span>
@@ -145,12 +145,17 @@ export function More({ go }: { go: (tab: string) => void }) {
         </Section>
       ) : null}
       <InstallCard />
-      <Section title="About WPCG">
+      <Section title={pack.copy.aboutTitle}>
         <div className="grid2">
           {more.data.about ? <ActionTile href={more.data.about.url} icon="about" title="About us" line="Who we are" open={open} go={go} /> : null}
           {more.data.contact ? <ActionTile href={more.data.contact.url} icon="contact" title="Contact the team" line="Questions, ideas or volunteering" open={open} go={go} /> : null}
         </div>
-        <p className="muted small">An experimental app. Everything here comes from the WPCG website.</p>
+        <p className="muted small">{pack.copy.sourceNote}</p>
+        {pack.poweredBy.url ? (
+          <a className="powered-by" href={pack.poweredBy.url} target="_blank" rel="noopener">
+            {pack.poweredBy.label}
+          </a>
+        ) : null}
       </Section>
     </div>
   );
