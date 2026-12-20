@@ -26,7 +26,7 @@ P-WPCG-10 sit on other open branches; keep every entry when the files meet (add/
 - requester: Gaurav, as WPCG President (CLIENT) and owner
 - kind: client feature request (new listing page structure; demo data for one real listing)
 - related: F-23 featured listing, F-25 service-area rule, F-22 listing tiers; Muse's prototypes (drafts 2286 to 2292 on live); "WPCG Platform PRD — 20 Dec 2026" sections 4.1, 7.1, 7.8, 9.2
-- pr: draft PR on branch wpcg/premium-listing (stacked on draft PR 1)
+- pr: draft PR 7 (wpcg/premium-listing, stacked on draft PR 1)
 - spec: specs/directory-and-offers/L1.md (F-33, AC-D9 to AC-D17), L2.md (UC-D17 to UC-D20)
 - filed: 2026-12-21
 
