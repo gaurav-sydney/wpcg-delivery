@@ -270,7 +270,7 @@ function wpcg_pl_related( $post_id, $name, $ids ) {
 }
 
 /**
- * Other published listings in the same location, same category first. Test items and drafts are left out.
+ * Other published listings in the same location: same category first, then featured ones. Test items and drafts are left out.
  *
  * @param int          $post_id Listing ID.
  * @param WP_Term|null $cat     Category.
@@ -303,7 +303,8 @@ function wpcg_pl_nearby( $post_id, $cat, $loc ) {
 		$pc     = get_the_terms( $p->ID, 'at_biz_dir-category' );
 		$pcname = ( $pc && ! is_wp_error( $pc ) ) ? html_entity_decode( $pc[0]->name ) : '';
 		$same   = $cat && $pc && ! is_wp_error( $pc ) && (int) $pc[0]->term_id === (int) $cat->term_id;
-		$rows[] = array( $same ? 0 : 1, $title, get_permalink( $p ), $pcname );
+		$featured = '1' === (string) get_post_meta( $p->ID, '_featured', true );
+		$rows[]   = array( ( $same ? 0 : 2 ) + ( $featured ? 0 : 1 ), $title, get_permalink( $p ), $pcname );
 	}
 	usort(
 		$rows,

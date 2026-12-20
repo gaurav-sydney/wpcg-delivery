@@ -56,6 +56,10 @@ add_action(
 		if ( ! $d ) {
 			return;
 		}
+		// All in One SEO already prints a BreadcrumbList for every page; add ours only when it is not there.
+		if ( function_exists( 'aioseo' ) ) {
+			$d['breadcrumbs'] = array();
+		}
 		echo "\n<script type=\"application/ld+json\" class=\"wpcg-premium-schema\">" . wp_json_encode( wpcg_pl_schema( $d ), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . "</script>\n";
 	},
 	30

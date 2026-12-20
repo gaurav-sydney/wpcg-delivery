@@ -25,7 +25,7 @@ Google Business Profile links are optional. Spec: `specs/directory-and-offers/L1
   with a download link. Nothing is sent to a QR service.
 - Events: the business's The Events Calendar organiser record (`_wpcg_premium_organizer`); upcoming ones, or the
   latest past ones. Related reading: news that names the business, plus chosen post IDs. Nearby: other listings
-  in the same location, same category first, test items left out.
+  in the same location, same category first, then featured listings, test items left out.
 - Jobs: the `wpcg_premium_listing_jobs` filter (no jobs board is published yet, so this section is hidden).
 
 ## Tests (test-first)

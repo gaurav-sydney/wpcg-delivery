@@ -153,8 +153,9 @@ get_header();
 					<ul class="wpcg-pl-events">
 						<?php
 						foreach ( $d['events_upcoming'] ?: $d['events_past'] as $e ) {
-							$ts = strtotime( $e[2] );
-							echo '<li><a href="' . esc_url( $e[1] ) . '"><span class="wpcg-pl-date"><b>' . esc_html( wp_date( 'j', $ts, wp_timezone() ) ) . '</b>' . esc_html( wp_date( 'M Y', $ts, wp_timezone() ) ) . '</span><span>' . esc_html( $e[0] ) . '<small>' . esc_html( wp_date( 'l, g:ia', $ts, wp_timezone() ) ) . '</small></span></a></li>';
+							// The Events Calendar stores _EventStartDate in the site's local time already.
+							$dt = new DateTimeImmutable( $e[2], wp_timezone() );
+							echo '<li><a href="' . esc_url( $e[1] ) . '"><span class="wpcg-pl-date"><b>' . esc_html( $dt->format( 'j' ) ) . '</b>' . esc_html( $dt->format( 'M Y' ) ) . '</span><span>' . esc_html( $e[0] ) . '<small>' . esc_html( $dt->format( 'l, g:ia' ) ) . '</small></span></a></li>';
 						}
 						?>
 					</ul>
