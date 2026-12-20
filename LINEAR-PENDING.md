@@ -26,3 +26,11 @@ parties, so they stay at capability level on the twins; TidyCal has no twin yet.
 
 Done when a lean run on live from the VPS browser server is green, or each red result is either fixed or filed,
 and that report is committed under tests/acceptance/reports/live/.
+
+First live run (Gaurav, VPS, 20 Dec): 10 of 14 passed. None of the four failures is a site fault so far.
+WP-1 (/wp-json/), WP-2 (/wp-sitemap.xml) and COM-1 (/events/) answered 503 while the link checks ran, and
+/wp-json/ answered normally minutes later, so the host was throttling the run: kit 0.1.1 spaces requests (this
+suite asks for one a second), follows at most 20 links per check and retries a 503 once. AGW-1 read the manifest
+under the network name, but agentify publishes one manifest at `/wp-content/plugins/agentify/agent/agent-manifest.json`
+(the suite now names that path and `agent_network: wpcg_community_agent`); AGW-2's pass was false, because the
+kit accepted the site-wide CORS header on a 404, which 0.1.1 fixes.

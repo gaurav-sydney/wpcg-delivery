@@ -13,7 +13,12 @@ pages:                             # paths that differ from the community-group 
   news: /community-news/
   join: /join-wpcg/
 values:
-  agent_manifest: /wp-content/plugins/agentify/agent/wpcg_community_agent/agent-manifest.json
+  # The agentify plugin publishes one manifest for the site; partners use .../agentify/agent/wpcg_community_agent
+  # as the network URL, and the runtime reads the manifest from that URL's folder.
+  agent_manifest: /wp-content/plugins/agentify/agent/agent-manifest.json
+  agent_network: wpcg_community_agent
+  # Hostinger answered 503 during the first live run's link checks (20 Dec): one request a second to this host.
+  request_gap_ms: 1000
 acceptance_criteria:               # the retrospective specs in PR #1 (wpcg/fe-211-retro-prd-specs)
   files:
     - ../../specs/website/L1.md
