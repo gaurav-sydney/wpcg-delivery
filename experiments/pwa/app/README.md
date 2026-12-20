@@ -222,3 +222,25 @@ while the alert is in the tray.
 
 Undo: put back `$HOME/wpcg-x1/prev-live-badge/` (the app as it was before counts) over `wp-content/mu-plugins/`, run
 `wp eval 'delete_transient("wpcg_app_building"); wpcg_app_build();'` and `wp litespeed-purge all`.
+
+## Brand apps: the P&C app and the WPCG app on their own subdomains (P-WPCG-10, 21 Dec 2026)
+
+Spec: [../BRAND-APPS.md](../BRAND-APPS.md). Gaurav: white label the app for the Wentworth Point Public School P&C on its
+own subdomain, and the WPCG app on a dedicated subdomain.
+
+- `pack/pnc.json` is the P&C pack. `npm run build:brands` builds `wpcg-app/app-root/` (WPCG at a site root),
+  `wpcg-app/pnc/` (P&C at a site root) and `wpcg-app/pnc-app/` (P&C at `/pnc-app/`, answered on staging only).
+- `wpcg-app.php` picks the app by host (`app.` and `pnc.` of the site's domain) or folder (`/app/`, `/pnc-app/`).
+  `brands.php`, `brand-cut.php` and `pnc.php` build `uploads/wpcg-app/pnc-index.json` each 15 minutes, draw the P&C
+  icons and add the hidden App owner tag. `notify.php` sends a P&C phone only P&C alerts.
+- Checks: `npm run evals` (BA-E1 to BA-E5) and the acceptance suite in `acceptance/` (README there).
+
+Where it runs (21 Dec, commit 6d606ca): staging `/pnc-app/`; live https://pnc.wentworthpointcommunitygroup.com.au/ and
+https://app.wentworthpointcommunitygroup.com.au/ (Hostinger subdomains pointing at the WPCG site's own folder). `/app/`
+on live is unchanged: its built files were not touched. Backups of the three changed PHP files: `~/wpcg-x1/pnc/prev-live`
+and `prev-stg` on the hosting account.
+
+Undo: restore `wpcg-app.php`, `wpcg-app/home.php` and `wpcg-app/notify.php` from the backup; delete
+`wpcg-app/brands.php`, `brand-cut.php`, `pnc.php`, `app-root/`, `pnc/`, `pnc-app/`, `uploads/wpcg-app/pnc-index.json`,
+`uploads/wpcg-app/brand/` and the option `wpcg_app_pnc_build`; remove the two subdomains in hPanel (or the Hostinger
+connector). The App owner tag's one term (`pnc`) can stay or be deleted with `wp term delete wpcg_owner pnc --by=slug`.

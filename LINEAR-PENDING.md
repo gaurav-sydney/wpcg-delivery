@@ -151,3 +151,26 @@ clears it, opening the app or the bell alone changes nothing. The same number go
 service worker adds one for each alert that arrives (sw-badge.js, loaded from pwa-config.js; the template's sw.js is not
 edited). Shows as a number on iPhone (Home Screen app) and installed desktop Chrome or Edge; Android shows its own
 notification dot instead. Checks BADGE-1 to BADGE-4. On staging and live (commit 3b636f4); live pages read the same.
+
+## P-WPCG-10: P&C white-label app and the WPCG app on their own subdomains
+- state: In Review
+- linear: none
+- team: FE
+- project: WPCG: Wentworth Point Community Group
+- labels: experiment, Feature
+- requester: Gaurav (owner)
+- kind: new service (P&C hub, white label for P&C operations), first deliverable; experiment, not in the PRD until
+  Gaurav verifies it
+- related: P-WPCG-2, P-WPCG-4, P-WPCG-8, P-WPCG-9
+- spec: experiments/pwa/BRAND-APPS.md
+- filed: 2026-12-21
+
+Gaurav (21 Dec): white label the WPCG app for the Wentworth Point Public School P&C on its own subdomain, and put the
+WPCG app on a dedicated subdomain; P&C logo and colours, same data filtered to the P&C, no new features. Filter as
+Muse's P&C hub prototype (draft post 2295).
+
+Built: pnc.wentworthpointcommunitygroup.com.au (P&C app) and app.wentworthpointcommunitygroup.com.au (WPCG app),
+Hostinger subdomains of the WPCG site; `/app/` unchanged; `/pnc-app/` on staging only. Acceptance suite
+`experiments/pwa/app/acceptance/` (AC-BA1 to AC-BA7, runs on the VPS browser) and evals BA-E1 to BA-E5. Live pages /,
+/events/, /join-wpcg/ and /local-guide/ read the same before and after. Undo in experiments/pwa/app/README.md
+(Brand apps).

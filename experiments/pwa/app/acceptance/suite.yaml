@@ -14,5 +14,5 @@ targets:
 values:
   request_gap_ms: 1000              # Hostinger answers 503 to fast link checks (20 Dec)
 acceptance_criteria:
-  file: ../../../../specs/apps/brand-apps.md
+  file: ../../BRAND-APPS.md
   pattern: '^\| (AC-BA[0-9]+) \|'

@@ -1,5 +1,5 @@
 // Brand apps (P-WPCG-10, 21 Dec 2026): the P&C app is the WPCG app cut to the P&C's items with its own pack.
-// Criteria AC-BA2 and AC-BA8 to AC-BA10 in specs/apps/brand-apps.md. Needs php on the PATH.
+// Criteria AC-BA2 and AC-BA8 to AC-BA10 in experiments/pwa/BRAND-APPS.md. Needs php on the PATH.
 import { describe, expect, test } from "vitest";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";

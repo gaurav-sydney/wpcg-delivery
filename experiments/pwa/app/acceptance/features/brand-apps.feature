@@ -1,5 +1,5 @@
 # The P&C white-label app and the WPCG app on their own subdomains (P-WPCG-10). Criteria in
-# specs/apps/brand-apps.md. Read only: nothing here signs up, subscribes or posts.
+# experiments/pwa/BRAND-APPS.md. Read only: nothing here signs up, subscribes or posts.
 @cap:brand-apps @readonly
 Feature: The P&C app and the WPCG app each answer at their own address
 

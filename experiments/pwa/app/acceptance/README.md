@@ -1,7 +1,7 @@
 # Brand apps acceptance tests (P-WPCG-10)
 
 Checks for the P&C app (`pnc.` subdomain, and `/pnc-app/` on staging only) and the WPCG app on its own subdomain
-(`app.`), plus a regression check that `/app/` on the website is unchanged. Criteria: `specs/apps/brand-apps.md`.
+(`app.`), plus a regression check that `/app/` on the website is unchanged. Criteria: `experiments/pwa/BRAND-APPS.md`.
 Value checks that need the data itself (only P&C items, nothing private) run anywhere in `npm run evals`
 (`evals/brands.test.ts`).
 
