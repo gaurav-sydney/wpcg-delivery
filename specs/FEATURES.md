@@ -46,6 +46,8 @@ existing feature gets a change entry `CH-YYYYMMDD-nn` in the PRD change ledger (
 | F-31 | Partner, newsletter-issue and venue lists read from three wpDataTables tables with "On site" and "Sort" columns (`[wpcg_partners]`, `[wpcg_newsletters]`, `[wpcg_venues]`) | REFINE of F-08, F-09, F-12 | CLIENT:<Gaurav, President> | 12 Dec 2026 | SRC-5 | live | — |
 | F-32 | Listing data posted on live by the content agent (e.g. Fone Galaxy) | DATA | OWNER (content agent); individual requests untraced | Nov–Dec 2026 | SRC-4 | live | — |
 | F-33 | Premium business listing page: a richer page for chosen listings (long description, events, FAQs, hours, gallery, QR code, corrected schema), empty sections hidden, Google Business Profile optional; demo on Little Rainbow Makers | CFR | CLIENT:<Gaurav, President>; designed from Muse's prototypes (20 Dec 2026) | 21 Dec 2026 | SRC-19 | staging | P-WPCG-11 |
+| F-34 | Listing tiers journey: featured ($99) kept apart from the Premium Business Page; premium paid through its own membership plan, switched on by the active plan, reverted on expiry; managed over REST and abilities (MCP) | CFR | OWNER (factory test feature, 21 Dec 2026), for CLIENT:<Gaurav, President>; pricing from Muse's Platform PRD v1.1 | 21 Dec 2026 | SRC-20 | staging | P-WPCG-15 |
+| F-35 | On-page SEO score per listing, published per listing and compared basic vs premium; Search Console reporting later, on live | CFR | OWNER (21 Dec 2026), for CLIENT:<Gaurav, President> | 21 Dec 2026 | SRC-20 | staging | P-WPCG-16 |
 
 ## Membership and portal (spec: [membership-and-portal/L1.md](membership-and-portal/L1.md))
 

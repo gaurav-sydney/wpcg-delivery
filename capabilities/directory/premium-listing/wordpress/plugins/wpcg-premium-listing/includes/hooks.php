@@ -91,7 +91,7 @@ add_filter(
 			return $title;
 		}
 		$what = $d['tagline'] ?: ( $d['category'] ? $d['category'][0] : '' );
-		return $d['name'] . ( $what ? ' | ' . $what : '' ) . ' | WPCG';
+		return wpcg_pl_title( $d['name'], $what );
 	}
 );
 

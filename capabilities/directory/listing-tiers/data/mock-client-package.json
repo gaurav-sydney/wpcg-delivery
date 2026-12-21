@@ -1,0 +1,22 @@
+{
+  "_note": "Mock client package for the listing tiers test (F-34, F-35). A made-up business: no real business data. Staging only. Phone from the range set aside for fiction; email on example.com.",
+  "business": {
+    "slug": "bayside-clay-studio-test",
+    "name": "Bayside Clay Studio (test)",
+    "category_slug": "art-craft",
+    "suburb": "Wentworth Point",
+    "phone": "0491 570 156",
+    "email": "hello@bayside-clay.example.com",
+    "short_description": "Pottery classes for adults and kids in Wentworth Point. Wheel and hand-building sessions in small groups."
+  },
+  "owner": { "login": "fx-test-bayside-clay", "email": "bayside-clay-owner@example.com", "display_name": "Bayside Clay owner (test)" },
+  "premium_details": {
+    "tagline": "Pottery classes for adults and kids in Wentworth Point",
+    "copy_status": "approved",
+    "hide_street": true,
+    "demo": false,
+    "hours": { "monday": "closed", "tuesday": "10:00-18:00", "wednesday": "10:00-18:00", "thursday": "10:00-20:00", "friday": "10:00-18:00", "saturday": "09:00-17:00", "sunday": "10:00-16:00" },
+    "faqs": "Q: Do I need experience to join a class?\nA: No. Beginner classes start from centring clay on the wheel, and the teacher helps every student.\n\nQ: What ages are the kids classes for?\nA: Kids classes are for ages six to twelve, with hand building rather than the wheel.\n\nQ: Can I book a private group?\nA: Yes. Private sessions for birthdays, teams and community groups can be booked by email.\n\nQ: Is the studio step-free?\nA: Yes. The studio is on the ground floor with step-free entry.",
+    "copy": "<p>Bayside Clay Studio is a small pottery studio for adults and children in Wentworth Point. It is a sample business, made up to test the Wentworth Point Community Group directory, so none of these details belong to a real studio. Classes run in small groups, so every student gets time at the wheel and help from the teacher. Beginners are welcome, and nobody needs to bring tools or clay: the studio supplies both, along with aprons and glazes.</p><h3>Classes for adults</h3><p>Adult classes cover wheel throwing, hand building with coils and slabs, trimming, and glazing. Each six week course ends with a firing, so students take home bowls, cups and plates they made themselves. Drop-in sessions on weekend afternoons suit people who want to try clay once before signing up for a course.</p><h3>Classes for kids</h3><p>Kids classes are for ages six to twelve and focus on hand building: pinch pots, small animals, tiles and simple vessels. Pieces are fired and glazed in bright colours, then ready to collect two weeks later. School holiday workshops run as half-day sessions with a snack break.</p><h3>Finding the studio</h3><p>The studio is a short walk from the ferry wharf and the shops at Marina Square. Parking is in the street, and the studio is on the ground floor with step-free entry. Private group sessions can be booked for birthdays, team events and community groups, with a quote given on request.</p><h3>Part of the community</h3><p>Bayside Clay Studio supports local events and offers free clay tables at community days, where residents of all ages can make a small piece and take it home after firing. Questions about classes, prices and dates are best sent by email or a phone call during studio hours.</p>"
+  }
+}

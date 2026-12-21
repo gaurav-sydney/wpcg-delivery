@@ -1,0 +1,11 @@
+# Listing tiers configuration for WPCG (F-34). Simple flat keys; data/setup-premium-plan.php applies them on staging.
+# Prices from Muse's WPCG Platform PRD v1.1 §10.4 (proposed, committee to approve; renewal price is OQ-D9).
+environment: staging            # env:staging only: ProfilePress is licensed, payments are test-only
+premium_plan_name: Premium Business Page
+premium_plan_price: 250
+premium_plan_billing: 1_year     # ProfilePress billing frequency
+premium_plan_length: renew_indefinitely
+premium_plan_description: Managed, SEO-optimised premium page for your directory listing. The page reverts to a basic listing if the plan ends.
+featured_tier: directorist_featured_flag   # the $99 featured tier stays the directory's own flag (D-D13)
+manager_roles: administrator, wpcg_committee, fx_agent_role
+test_payment_method: bank_transfer          # offline, no card; Stripe test mode needs test keys (OQ-D10)
