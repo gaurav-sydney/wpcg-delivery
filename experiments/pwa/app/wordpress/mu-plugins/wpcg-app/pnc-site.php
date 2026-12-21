@@ -411,6 +411,7 @@ function wpcg_pnc_site_menu( $items, $args ) {
 		$path = trim( (string) wp_parse_url( (string) $item->url, PHP_URL_PATH ), '/' );
 		if ( 0 === (int) $item->menu_item_parent && in_array( $path, array( 'community-news', 'events' ), true ) ) {
 			$item->classes = array_diff( (array) $item->classes, array( 'menu-item-has-children' ) );
+			$item->url     = home_url( '/' . $path . '/' ); // A menu link saved with WPCG's full address stays on this site.
 			$keep[]        = $item;
 			$tmpl          = $tmpl ? $tmpl : $item;
 		}
@@ -458,6 +459,8 @@ function wpcg_pnc_site_assistant() {
 var t=function(s,v){var e=document.querySelector(s);if(e)e.textContent=v;};
 t('#assistant-launcher span','Ask the P&C');t('#assistant-heading','P&C Assistant');t('.assistant-brand p','Wentworth Point Public School P&C');t('.assistant-welcome .assistant-eyebrow','P&C Assistant');
 t('.assistant-welcome p','Ask about P&C events and news. Answers come from the P&C’s pages on this site, with a link. No sign-in or AI key needed.');
-var q=["What events are on?","Tell me about the Summer Fair","Mother's Day Breakfast"];document.querySelectorAll('.assistant-starters button').forEach(function(b,i){if(q[i]){b.textContent=q[i];b.setAttribute('data-starter',q[i]);}});})();</script>
+var q=["What events are on?","Tell me about the Summer Fair","Mother's Day Breakfast"];document.querySelectorAll('.assistant-starters button').forEach(function(b,i){if(q[i]){b.textContent=q[i];b.setAttribute('data-starter',q[i]);}});
+var g='Hi! Ask me about P&C events and news at Wentworth Point Public School. I answer from the P&C’s pages on this site and give you the link.';
+new MutationObserver(function(){var f=document.querySelector('#ns-msgs .ns-msg.bot');if(f&&f.textContent.indexOf('Wentworth Point Community Group')>-1)f.textContent=g;}).observe(document.body,{childList:true,subtree:true,characterData:true});})();</script>
 	<?php
 }
