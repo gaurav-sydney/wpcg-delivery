@@ -1,4 +1,4 @@
-// The P&C site (P-WPCG-11, 21 Dec 2026): which WPCG home sections it keeps and the P&C words they get.
+// The P&C site (P-WPCG-14, 21 Dec 2026): which WPCG home sections it keeps and the P&C words they get.
 // Criteria AC-BS7 and AC-BS8 in experiments/pwa/PNC-SITE.md. Needs php on the PATH.
 import { describe, expect, test } from "vitest";
 import { execFileSync } from "node:child_process";
@@ -23,7 +23,11 @@ const EVENTS = `<div id="whats-on"><p class="wpcg-v2-section-label">UPCOMING EVE
 <!-- wp:shortcode -->
 [wpcg_event_cards_v2 limit="3" exclude_category="class, Workshop" more_url="/events/" title=""]
 <!-- /wp:shortcode --></div>`;
-const NEWS = `<p class="wpcg-v2-section-label">COMMUNITY NEWS</p><h2>Latest from the peninsula</h2>[wpcg_post_cards limit="3"]`;
+const NEWS = `<p class="wpcg-v2-section-label">COMMUNITY NEWS</p><h2>Latest from the peninsula</h2>[wpcg_post_cards limit="3"]
+<!-- wp:html -->
+<section class="wpcg-latest-newsletter"><h3>Community Newsletter — Latest</h3><p>Catch up on local stories, upcoming events, community initiatives</p></section>
+<style>.wpcg-latest-newsletter{display:grid}</style>
+<!-- /wp:html --></div>`;
 
 describe("P&C site", () => {
   test("PS-E1 (AC-BS7): only the hero, events and news sections of the WPCG home page are kept", () => {
@@ -37,7 +41,7 @@ describe("P&C site", () => {
         ["wpcg-v2-section", "", "LOCAL DEALS"],
         ["wpcg-v2-section wpcg-v2-section-soft", "", "EXPLORE WENTWORTH POINT The Local Guide"],
         ["", "", "QUICK ACTIONS What would you like to do?"],
-        ["wpcg-v2-section wpcg-v2-section-soft", "", "COMMUNITY NEWS Latest from the peninsula"],
+        ["wpcg-v2-section wpcg-v2-section-soft", "", "COMMUNITY NEWS Latest from the peninsula FROM OUR NEWSLETTER Catch up on local stories, upcoming events, community initiatives"],
         ["wpcg-v2-section", "", "FIND LOCAL Businesses around Wentworth Point"],
         ["", "", "STAY CONNECTED"],
         ["", "", ""],
@@ -65,6 +69,8 @@ describe("P&C site", () => {
     expect(events).toContain("What’s on at our school");
     expect(news).toContain("Latest from the P&amp;C");
     expect(news).toContain("[wpcg_post_cards");
+    expect(news).not.toMatch(/wpcg-latest-newsletter|Community Newsletter/);
+    expect(news).toContain("</div>");
     expect(hero).toContain("bridge.jpg");
   });
 });

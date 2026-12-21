@@ -43,4 +43,10 @@ describe("DS: design rules", () => {
     expect(now).toMatch(/className="list-rows"/);
     expect(css).toMatch(/\.rail \.tile \{ flex: 0 0 74%/);
   });
+  test("DS-E6 every app page has a main heading before the app draws: the app's name, read by screen readers, not shown", () => {
+    const page = readFileSync(new URL("../web/src/pages/index.astro", import.meta.url), "utf8");
+    expect(page).toMatch(/<h1 class="sr-only">\{pack\.name\} \(\{pack\.shortName\}\)<\/h1>\s*<App /);
+    expect(rule(".sr-only")).toMatch(/clip: rect\(0, 0, 0, 0\)/);
+    expect(rule(".sr-only")).toMatch(/width: 1px/);
+  });
 });

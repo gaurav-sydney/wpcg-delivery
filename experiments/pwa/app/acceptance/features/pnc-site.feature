@@ -1,4 +1,4 @@
-# The P&C site on pnc.<WPCG domain> (P-WPCG-11): the WPCG site with the P&C's name, logo, colours and items only.
+# The P&C site on pnc.<WPCG domain> (P-WPCG-14): the WPCG site with the P&C's name, logo, colours and items only.
 # Criteria in experiments/pwa/PNC-SITE.md. Read only. Staging shows it after ?wpcg_brand=pnc (a cookie for that browser).
 @cap:pnc-site @readonly
 Feature: The P&C site is the WPCG site for the P&C's items

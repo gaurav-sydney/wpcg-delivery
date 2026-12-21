@@ -7,6 +7,7 @@ Feature: The P&C app and the WPCG app each answer at their own address
   Scenario: The P&C app opens with the P&C's name
     Given I open the home page
     Then the page shows "WPPS P&C"
+    And the page has a main heading
     And the page fits a 390 px wide screen
 
   @kind:api @tier:smoke @ac:AC-BA2 @targets:pnc-live+pnc-staging

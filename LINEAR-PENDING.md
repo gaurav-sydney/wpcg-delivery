@@ -174,3 +174,28 @@ Hostinger subdomains of the WPCG site; `/app/` unchanged; `/pnc-app/` on staging
 `experiments/pwa/app/acceptance/` (AC-BA1 to AC-BA7, runs on the VPS browser) and evals BA-E1 to BA-E5. Live pages /,
 /events/, /join-wpcg/ and /local-guide/ read the same before and after. Undo in experiments/pwa/app/README.md
 (Brand apps).
+
+## P-WPCG-14: P&C website on pnc.<WPCG domain>, the P&C app moved to pnc.../app/
+- state: In Progress
+- linear: none
+- team: FE
+- project: WPCG: Wentworth Point Community Group
+- labels: experiment, Feature
+- requester: Gaurav (owner)
+- kind: new service (P&C hub, WPCG white label for the P&C), second deliverable; experiment, not in the PRD until
+  Gaurav verifies it
+- related: P-WPCG-10, P-WPCG-13
+- spec: experiments/pwa/PNC-SITE.md
+- filed: 2026-12-21
+- note: numbered 14 because P-WPCG-11 to 13 are on the premium listing branch (draft PR 7); commit 830583d calls it 11.
+
+Gaurav (21 Dec): "a live site, exactly a replica of WPCG, but with PNC branding, only PNC data with the same kind of
+hero", the assistant answering only about P&C items, on the pnc. subdomain.
+
+Built: the WPCG site read through P&C filters on pnc. (hero, events and news sections with P&C words; P&C items only;
+other pages open on the WPCG site; noindex); the assistant on the P&C cut, instant answers only; the P&C app moved to
+`/app/` with a self-removing worker at the old root. Also from the VPS run of 21 Dec: the app pages now have a main
+heading (hidden, the app's name), so BASE-1 and AC-BA1 pass before the app draws. Staging first, then live, additive.
+Open: the acceptance kit reads a page before a script-drawn app has drawn (AC-BA4, AC-BS5); asked the factory for
+"the page shows" to wait a few seconds for the text.
+

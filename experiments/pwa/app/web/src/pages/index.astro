@@ -21,6 +21,7 @@ const base = import.meta.env.BASE_URL;
     <style set:html={`:root{--navy:${pack.brand.navy};--yellow:${pack.brand.yellow};--yellow-soft:${pack.brand.yellowSoft};--blue:${pack.brand.blue};--ink:${pack.brand.ink};--soft:${pack.brand.soft};--line:${pack.brand.line};--font:${pack.brand.font}}`} />
   </head>
   <body>
+    <h1 class="sr-only">{pack.name} ({pack.shortName})</h1>
     <App client:only="react" />
   </body>
 </html>

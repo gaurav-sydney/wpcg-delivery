@@ -1,6 +1,6 @@
 <?php
 /**
- * The P&C site (P-WPCG-11, Gaurav, 21 Dec 2026): "a live site, exactly a replica of WPCG, but with PNC branding, only
+ * The P&C site (P-WPCG-14, Gaurav, 21 Dec 2026): "a live site, exactly a replica of WPCG, but with PNC branding, only
  * PNC data with the same kind of hero ... if the chatbot can successfully filter the data and answer only about the
  * PNC related stuff ... Should be available on the same PNC new domain".
  *
@@ -87,11 +87,19 @@ function wpcg_pnc_site_section( $class, $anchor, $text ) {
 	if ( false !== strpos( $class, 'wpcg-v2-hero' ) ) {
 		return 'hero';
 	}
-	if ( 'whats-on' === $anchor || ( false !== strpos( $class, 'wpcg-v2-section' ) && false !== stripos( $text, 'UPCOMING EVENTS' ) ) ) {
+	if ( 'whats-on' === $anchor ) {
 		return 'events';
 	}
-	if ( false !== strpos( $class, 'wpcg-v2-section' ) && false !== stripos( $text, 'COMMUNITY NEWS' ) ) {
+	if ( false === strpos( $class, 'wpcg-v2-section' ) ) {
+		return '';
+	}
+	// By the section's own label, which leads its words: the news section's newsletter card also mentions "upcoming events".
+	$lead = strtoupper( substr( ltrim( (string) $text ), 0, 40 ) );
+	if ( 0 === strpos( $lead, 'COMMUNITY NEWS' ) ) {
 		return 'news';
+	}
+	if ( 0 === strpos( $lead, 'UPCOMING EVENTS' ) ) {
+		return 'events';
 	}
 	return '';
 }
@@ -131,6 +139,8 @@ function wpcg_pnc_site_words( $section, $markup, $main_url, $photo ) {
 			'COMMUNITY NEWS'            => 'P&amp;C NEWS',
 			'Latest from the peninsula' => 'Latest from the P&amp;C',
 		);
+		// WPCG's own newsletter card is not P&C news.
+		$markup = preg_replace( '#<!-- wp:html -->\s*<section class="wpcg-latest-newsletter".*?<!-- /wp:html -->#s', '', $markup );
 	}
 	return strtr( $markup, $swap );
 }
@@ -293,7 +303,8 @@ function wpcg_pnc_site_home( $content ) {
 		if ( empty( $block['blockName'] ) ) {
 			continue;
 		}
-		$text    = wp_strip_all_tags( implode( ' ', array_filter( (array) $block['innerContent'], 'is_string' ) ) . ' ' . wp_json_encode( $block['innerBlocks'] ) );
+		// The section's words in page order (block comments, styles and scripts left out).
+		$text    = trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( preg_replace( '#<!--.*?-->#s', ' ', serialize_block( $block ) ) ) ) );
 		$section = wpcg_pnc_site_section( $block['attrs']['className'] ?? '', $block['attrs']['anchor'] ?? '', $text );
 		if ( '' !== $section ) {
 			$keep[] = wpcg_pnc_site_words( $section, serialize_block( $block ), 'https://' . wpcg_pnc_main_host() . '/', $photo );

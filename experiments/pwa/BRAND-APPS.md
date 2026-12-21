@@ -13,7 +13,7 @@
 
 | Address | App | Data |
 | --- | --- | --- |
-| https://pnc.wentworthpointcommunitygroup.com.au/ | WPPS P&C app | P&C items only |
+| https://pnc.wentworthpointcommunitygroup.com.au/app/ | WPPS P&C app (at the subdomain's root until P-WPCG-14 put the P&C site there) | P&C items only |
 | https://app.wentworthpointcommunitygroup.com.au/ | WPCG app | everything, as `/app/` |
 | https://wentworthpointcommunitygroup.com.au/app/ | WPCG app (unchanged) | everything |
 | staging `/pnc-app/` | WPPS P&C app, to try it on staging | staging's P&C items |
@@ -36,7 +36,7 @@ website and says it is powered by WPCG. Alerts: a phone in the P&C app gets only
 ## L2: how
 
 - One app, one pack per brand: `experiments/pwa/app/pack/pnc.json` (same shape as `pack/wpcg.json`). `PACK=pnc` builds
-  it (`npm run build:brands`) into `wordpress/mu-plugins/wpcg-app/pnc/` (root) and `pnc-app/` (staging folder);
+  it (`npm run build:brands`) into `wordpress/mu-plugins/wpcg-app/pnc/` (served at pnc.../app/) and `pnc-app/` (staging folder);
   `app-root/` is the WPCG app built for a site root. `app/` (the live `/app/` build) is not rebuilt.
 - Hosting: both subdomains are Hostinger subdomains of the WPCG website that point at its own folder, so WordPress
   answers them and the must-use plugin serves the app for that host (`wpcg_app_instances()` in `wpcg-app.php`).
