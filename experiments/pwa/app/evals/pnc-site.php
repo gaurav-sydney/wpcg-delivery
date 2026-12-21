@@ -1,0 +1,16 @@
+<?php
+// Runs the P&C site's pure parts (wordpress/mu-plugins/wpcg-app/pnc-site.php) outside WordPress.
+// php evals/pnc-site.php <json input> prints the answers as JSON. See pnc-site.test.ts.
+define( 'ABSPATH', __DIR__ );
+function add_action() {}
+function did_action() { return 0; }
+require __DIR__ . '/../wordpress/mu-plugins/wpcg-app/pnc-site.php';
+$in  = json_decode( $argv[1], true );
+$out = array( 'sections' => array(), 'words' => array() );
+foreach ( $in['sections'] as $s ) {
+	$out['sections'][] = wpcg_pnc_site_section( $s[0], $s[1], $s[2] );
+}
+foreach ( $in['words'] as $w ) {
+	$out['words'][] = wpcg_pnc_site_words( $w[0], $w[1], 'https://wpcg.example/', $w[2] );
+}
+echo json_encode( $out );

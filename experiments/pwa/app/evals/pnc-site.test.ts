@@ -1,0 +1,70 @@
+// The P&C site (P-WPCG-11, 21 Dec 2026): which WPCG home sections it keeps and the P&C words they get.
+// Criteria AC-BS7 and AC-BS8 in experiments/pwa/PNC-SITE.md. Needs php on the PATH.
+import { describe, expect, test } from "vitest";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+const PHP = fileURLToPath(new URL("./pnc-site.php", import.meta.url));
+const run = (input: unknown) => JSON.parse(execFileSync("php", [PHP, JSON.stringify(input)], { encoding: "utf8" }));
+
+// Shortened copies of the WPCG home page's own markup (page 1699, 21 Dec 2026).
+const HERO = `<!-- wp:group {"align":"full","className":"wpcg-v2-hero","style":{"background":{"backgroundImage":{"url":"https://wpcg.example/wp-content/uploads/2025/03/bridge.jpg","id":136,"source":"file"},"backgroundSize":"cover"}}} -->
+<div class="wp-block-group alignfull wpcg-v2-hero"><p class="wpcg-v2-eyebrow">WENTWORTH POINT, NSW</p>
+<h1 class="wp-block-heading wpcg-v2-title">Wentworth Point Community Hub</h1>
+<p><strong><a href="https://wpcg.example/about-us/" title="Home V2">An initiative of Wentworth Point Community Group →</a></strong></p>
+<p class="wpcg-v2-lead">Local news, events, classes, deals, services and useful community information.</p>
+<div class="wp-block-button"><a class="wp-block-button__link" href="https://wpcg.example/join-wpcg/">Become a Member</a></div>
+<!-- wp:social-links -->
+<ul class="wp-block-social-links"><!-- wp:social-link {"url":"https://www.instagram.com/wentworthpointcg/","service":"instagram"} /--></ul>
+<!-- /wp:social-links --></div>
+<!-- /wp:group -->`;
+const EVENTS = `<div id="whats-on"><p class="wpcg-v2-section-label">UPCOMING EVENTS</p><h2>What’s on in Wentworth Point</h2>
+<p>Community events, festivals and local activities happening next.</p>
+<!-- wp:shortcode -->
+[wpcg_event_cards_v2 limit="3" exclude_category="class, Workshop" more_url="/events/" title=""]
+<!-- /wp:shortcode --></div>`;
+const NEWS = `<p class="wpcg-v2-section-label">COMMUNITY NEWS</p><h2>Latest from the peninsula</h2>[wpcg_post_cards limit="3"]`;
+
+describe("P&C site", () => {
+  test("PS-E1 (AC-BS7): only the hero, events and news sections of the WPCG home page are kept", () => {
+    const r = run({
+      sections: [
+        ["wpcg-v2-hero", "", "WENTWORTH POINT, NSW"],
+        ["", "", "WORKING WITH OUR COMMUNITY WPCG works alongside local organisations"],
+        ["wpcg-v2-floating-wrap", "", "WHAT'S HAPPENING NOW [wpcg_portal_stats]"],
+        ["wpcg-v2-section", "whats-on", "UPCOMING EVENTS What’s on"],
+        ["wpcg-v2-section wpcg-v2-section-soft", "", "CLASSES & ACTIVITIES"],
+        ["wpcg-v2-section", "", "LOCAL DEALS"],
+        ["wpcg-v2-section wpcg-v2-section-soft", "", "EXPLORE WENTWORTH POINT The Local Guide"],
+        ["", "", "QUICK ACTIONS What would you like to do?"],
+        ["wpcg-v2-section wpcg-v2-section-soft", "", "COMMUNITY NEWS Latest from the peninsula"],
+        ["wpcg-v2-section", "", "FIND LOCAL Businesses around Wentworth Point"],
+        ["", "", "STAY CONNECTED"],
+        ["", "", ""],
+      ],
+      words: [],
+    });
+    expect(r.sections).toEqual(["hero", "", "", "events", "", "", "", "", "news", "", "", ""]);
+  });
+
+  test("PS-E2 (AC-BS8): the hero says P&C, links WPCG and the P&C app, drops WPCG's social links and uses a P&C photo", () => {
+    const [hero] = run({ sections: [], words: [["hero", HERO, "https://wpcg.example/wp-content/uploads/2025/05/pc-bbq.jpg"]] }).words;
+    expect(hero).toContain("WENTWORTH POINT PUBLIC SCHOOL");
+    expect(hero).toContain("Your P&amp;C Hub");
+    expect(hero).toContain('href="https://wpcg.example/"');
+    expect(hero).toContain("Powered by Wentworth Point Community Group →");
+    expect(hero).toContain('href="/app/">Get the P&amp;C app');
+    expect(hero).toContain('"url":"https://wpcg.example/wp-content/uploads/2025/05/pc-bbq.jpg"');
+    expect(hero).not.toMatch(/Community Hub|Become a Member|instagram|bridge\.jpg|join-wpcg/);
+  });
+
+  test("PS-E3 (AC-BS8): events show the P&C's own cards; news gets P&C words; no photo keeps WPCG's", () => {
+    const [events, news, hero] = run({ sections: [], words: [["events", EVENTS, ""], ["news", NEWS, ""], ["hero", HERO, ""]] }).words;
+    expect(events).toContain('[wpcg_pnc_event_cards limit="3" more_url="/events/" title=""]');
+    expect(events).not.toContain("wpcg_event_cards_v2");
+    expect(events).toContain("What’s on at our school");
+    expect(news).toContain("Latest from the P&amp;C");
+    expect(news).toContain("[wpcg_post_cards");
+    expect(hero).toContain("bridge.jpg");
+  });
+});

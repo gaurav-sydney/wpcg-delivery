@@ -49,7 +49,7 @@ Feature: The P&C app and the WPCG app each answer at their own address
     And "api/health" returns JSON with "counts"
     And "api/index" returns JSON with "records.plans"
 
-  @kind:api @tier:smoke @ac:AC-BA7 @targets:pnc-live+app-live
+  @kind:api @tier:smoke @ac:AC-BA7 @targets:app-live+pnc-site-live
   Scenario: The website stays on the website's own address
     Then "wp-login.php" redirects to "https://wentworthpointcommunitygroup.com.au/wp-login.php"
     And "wp-admin/" redirects to "https://wentworthpointcommunitygroup.com.au/wp-admin/"

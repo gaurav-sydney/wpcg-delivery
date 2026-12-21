@@ -33,6 +33,7 @@ require_once WPCG_APP_DIR . 'notify.php';
 require_once WPCG_APP_DIR . 'promo.php';
 require_once WPCG_APP_DIR . 'brands.php';
 require_once WPCG_APP_DIR . 'pnc.php';
+require_once WPCG_APP_DIR . 'pnc-site.php';
 
 /* ---------- The 15-minute job: read the assistant's index, filter it, write one file. ---------- */
 
@@ -158,17 +159,20 @@ function wpcg_app_current() {
  * WPCG app in a dedicated subdomain"). Every app is the same code with its own pack, built into its own folder:
  * - wpcg:        /app/ on the site, as before (kept working; the website's "Get the WPCG app" bar links here).
  * - wpcg-root:   app.<site domain>, the WPCG app at the root of its own subdomain.
- * - pnc:         pnc.<site domain>, the Wentworth Point Public School P&C app (white label, P&C items only).
+ * - pnc:         pnc.<site domain>/app/, the Wentworth Point Public School P&C app (white label, P&C items only).
+ *   The rest of pnc.<site domain> is the P&C site (pnc-site.php, 21 Dec 2026: "a live site, exactly a replica of
+ *   WPCG, but with PNC branding, only PNC data"), the way the WPCG site has its app at /app/.
  * - pnc-preview: /pnc-app/ on a site that hides itself from search engines (staging), to try the P&C app where the
  *   subdomain does not exist. Live never answers /pnc-app/.
  * A subdomain points at this same WordPress folder, so the app, its data and its alerts stay one install.
  */
 function wpcg_app_instances() {
-	$host = strtolower( preg_replace( '#^www\.#i', '', (string) wp_parse_url( home_url( '/' ), PHP_URL_HOST ) ) );
+	// The stored address, not home_url(): on the P&C site home_url() is filtered to the pnc. host (pnc-site.php).
+	$host = strtolower( preg_replace( '#^www\.#i', '', (string) wp_parse_url( (string) get_option( 'home' ), PHP_URL_HOST ) ) );
 	$list = array(
 		'wpcg'      => array( 'brand' => 'wpcg', 'dir' => 'app/', 'host' => '', 'path' => '/app/' ),
 		'wpcg-root' => array( 'brand' => 'wpcg', 'dir' => 'app-root/', 'host' => 'app.' . $host, 'path' => '/' ),
-		'pnc'       => array( 'brand' => 'pnc', 'dir' => 'pnc/', 'host' => 'pnc.' . $host, 'path' => '/' ),
+		'pnc'       => array( 'brand' => 'pnc', 'dir' => 'pnc/', 'host' => 'pnc.' . $host, 'path' => '/app/' ),
 	);
 	if ( '0' === (string) get_option( 'blog_public' ) ) {
 		$list['pnc-preview'] = array( 'brand' => 'pnc', 'dir' => 'pnc-app/', 'host' => '', 'path' => '/pnc-app/' );
@@ -206,7 +210,8 @@ function wpcg_app_match() {
 	$host  = wpcg_app_request_host();
 	$path  = wpcg_app_request_path();
 	foreach ( wpcg_app_instances() as $id => $app ) {
-		if ( '' !== $app['host'] && $host === $app['host'] ) {
+		$folder = rtrim( $app['path'], '/' );
+		if ( '' !== $app['host'] && $host === $app['host'] && ( '' === $folder || preg_match( '#^' . preg_quote( $folder, '#' ) . '(/.*)?$#', $path ) ) ) {
 			$match = array( $id, $app, $path );
 			return $match;
 		}
@@ -237,7 +242,7 @@ function wpcg_app_path() {
 function wpcg_app_url( $rel = '' ) {
 	$app = wpcg_app_current_instance();
 	if ( '' !== $app['host'] ) {
-		return 'https://' . $app['host'] . '/' . ltrim( $rel, '/' );
+		return 'https://' . $app['host'] . $app['path'] . ltrim( $rel, '/' );
 	}
 	return home_url( $app['path'] . ltrim( $rel, '/' ) );
 }
@@ -360,12 +365,12 @@ add_action(
 		}
 		list( , $app, $path ) = $match;
 		$folder = rtrim( $app['path'], '/' );
-		if ( '' === $app['host'] && $folder === $path ) {
-			wp_safe_redirect( home_url( $app['path'] ), 301 );
+		if ( '' !== $folder && $folder === $path ) {
+			wp_redirect( wpcg_app_url( '' ), 301 ); // phpcs:ignore WordPress.Security.SafeRedirect -- the app's own address.
 			exit;
 		}
-		$rel = '' === $app['host'] ? substr( $path, strlen( $app['path'] ) ) : ltrim( $path, '/' );
-		if ( '' !== $app['host'] && ( 0 === strpos( $rel, 'wp-' ) || false !== strpos( $rel, '.php' ) ) ) {
+		$rel = substr( $path, strlen( $app['path'] ) );
+		if ( '' !== $app['host'] && '' === $folder && ( 0 === strpos( $rel, 'wp-' ) || false !== strpos( $rel, '.php' ) ) ) {
 			// An app's subdomain is only the app: the website and its admin stay on the website's own address.
 			wp_redirect( home_url( '/' . $rel ), 302 ); // phpcs:ignore WordPress.Security.SafeRedirect -- same site.
 			exit;

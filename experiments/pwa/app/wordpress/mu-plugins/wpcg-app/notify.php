@@ -530,7 +530,7 @@ function wpcg_notice_vapid() {
 function wpcg_notice_app_link( $link, $app = 'wpcg' ) {
 	$apps = function_exists( 'wpcg_app_instances' ) ? wpcg_app_instances() : array();
 	$base = ! empty( $apps[ $app ]['host'] )
-		? 'https://' . $apps[ $app ]['host'] . '/'
+		? 'https://' . $apps[ $app ]['host'] . $apps[ $app ]['path']
 		: rtrim( (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH ), '/' ) . ( $apps[ $app ]['path'] ?? '/app/' );
 	$link = (string) $link;
 	if ( preg_match( '#^https?://#i', $link ) && ! preg_match( '#\.pdf(\?|$)#i', $link ) ) {

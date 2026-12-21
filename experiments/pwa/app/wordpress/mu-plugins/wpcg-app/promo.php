@@ -9,7 +9,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const WPCG_APP_PROMO_VERSION = '1';
+const WPCG_APP_PROMO_VERSION = '2';
 
 add_action(
 	'wp_enqueue_scripts',
@@ -27,6 +27,8 @@ add_action(
 			'icon'    => home_url( '/app/icon-192.png' ),
 			'base'    => '/' === $base ? '' : rtrim( $base, '/' ) . '/',
 		);
+		// The P&C site (pnc-site.php) names its own app; home_url() already points at its own /app/ there.
+		$cfg  = apply_filters( 'wpcg_app_promo_config', $cfg );
 		wp_add_inline_script( 'wpcg-app-promo', 'window.wpcgAppPromoConfig=' . wp_json_encode( $cfg ) . ';', 'before' );
 	}
 );

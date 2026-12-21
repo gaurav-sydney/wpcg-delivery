@@ -33,12 +33,12 @@ var wpcgAppPromoLogic = (function () {
     } catch (e) {}
   }
 
-  function footerLink(d, url) {
+  function footerLink(d, url, name) {
     var list = d.querySelector(".wpcg-footer .wpcg-footer-column");
     if (!list || list.querySelector('a[href$="/app/"]')) return;
     var a = d.createElement("a");
     a.href = url;
-    a.textContent = "Get the WPCG app";
+    a.textContent = "Get the " + (name || "WPCG") + " app";
     list.appendChild(a);
   }
 
@@ -46,14 +46,17 @@ var wpcgAppPromoLogic = (function () {
     var el = d.createElement("div");
     el.className = "wpcg-app-promo";
     el.setAttribute("role", "region");
-    el.setAttribute("aria-label", "WPCG app");
+    el.setAttribute("aria-label", (cfg.name || "WPCG") + " app");
     el.innerHTML =
       '<img class="wpcg-app-promo-icon" alt="" width="40" height="40">' +
-      '<span class="wpcg-app-promo-text"><strong>Get the WPCG app</strong>' +
-      "<span>Reminders for events and deals before they end.</span></span>" +
+      '<span class="wpcg-app-promo-text"><strong></strong>' +
+      "<span></span></span>" +
       '<a class="wpcg-app-promo-go">Get the app</a>' +
       '<button type="button" class="wpcg-app-promo-close" aria-label="Not now">&times;</button>';
     el.querySelector("img").src = cfg.icon;
+    // Brand sites (21 Dec 2026): the P&C site passes its own app name and line; WPCG keeps its words.
+    el.querySelector("strong").textContent = "Get the " + (cfg.name || "WPCG") + " app";
+    el.querySelector(".wpcg-app-promo-text span").textContent = cfg.line || "Reminders for events and deals before they end.";
     el.querySelector("a").href = cfg.install;
     function away() {
       s.dismissed = Date.now();
@@ -72,7 +75,7 @@ var wpcgAppPromoLogic = (function () {
   function run(w, d) {
     var cfg = w.wpcgAppPromoConfig;
     if (!cfg || !cfg.app) return;
-    footerLink(d, cfg.app);
+    footerLink(d, cfg.app, cfg.name);
     var nav = w.navigator || {};
     var ua = nav.userAgent || "";
     var ios = /iphone|ipad|ipod/i.test(ua) || (nav.platform === "MacIntel" && nav.maxTouchPoints > 1);
