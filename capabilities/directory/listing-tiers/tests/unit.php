@@ -27,7 +27,8 @@ check( 'J-S3 premium pending keeps featured layout', wpcg_lt_state( flags( true,
 check( 'J-S4 premium active', wpcg_lt_state( flags( false, true, 'active' ) ), array( 'state' => 'premium_active', 'layout' => 'premium' ) );
 check( 'J-S5 expired reverts to basic', wpcg_lt_state( flags( false, false, 'expired' ) ), array( 'state' => 'expired', 'layout' => 'basic' ) );
 check( 'J-S6 cancelled while featured reverts to featured', wpcg_lt_state( flags( true, false, 'cancelled' ) ), array( 'state' => 'expired', 'layout' => 'featured' ) );
-check( 'J-S7 premium flag without an active plan is not premium', wpcg_lt_state( flags( false, true, null ) ), array( 'state' => 'basic', 'layout' => 'basic' ) );
+check( 'J-S7 premium flag set by hand with no plan (F-33 demo) is reported apart', wpcg_lt_state( flags( false, true, null ) ), array( 'state' => 'premium_manual', 'layout' => 'premium' ) );
+check( 'J-S8 premium flag left on after the plan ended is not premium', wpcg_lt_state( flags( false, true, 'expired' ) ), array( 'state' => 'expired', 'layout' => 'basic' ) );
 
 // --- Transitions (AC-D19 to AC-D23) ---
 $r = wpcg_lt_apply( flags( false, false, null ), 'feature_on' );

@@ -27,8 +27,9 @@ const WPCG_LT_EVENTS = array(
 );
 
 /**
- * Journey state and the page layout it gives. Premium shows only while the linked plan is active, so a stray
- * premium flag without a plan never counts as premium.
+ * Journey state and the page layout it gives. Premium shows only while the linked plan is active, so a premium
+ * flag left on after a plan ended never counts as premium. A flag ticked by hand with no plan at all (the F-33 demo)
+ * is reported as premium_manual.
  *
  * @param array $f Flags.
  * @return array{state:string,layout:string}
@@ -45,6 +46,10 @@ function wpcg_lt_state( array $f ) {
 	}
 	if ( in_array( $sub, array( 'expired', 'cancelled' ), true ) ) {
 		return array( 'state' => 'expired', 'layout' => $fallback );
+	}
+	if ( null === $sub && ! empty( $f['premium'] ) ) {
+		// Ticked by hand in the premium page box (F-33 demo), outside the paid journey.
+		return array( 'state' => 'premium_manual', 'layout' => 'premium' );
 	}
 	return array( 'state' => $fallback, 'layout' => $fallback );
 }
