@@ -15,4 +15,5 @@ foreach ( $in['words'] as $w ) {
 }
 $out['share'] = isset( $in['share'] ) ? wpcg_pnc_site_share_tags( $in['share'] ) : null;
 $out['robots'] = isset( $in['robots'] ) ? wpcg_pnc_site_robots( $in['robots'] ) : null;
+$out['hero'] = isset( $in['hero'] ) ? array( 'file' => WPCG_PNC_SITE_HERO_FILE, 'pick' => wpcg_pnc_site_hero_pick( $in['hero'][0], $in['hero'][1], $in['hero'][2] ) ) : null;
 echo json_encode( $out );

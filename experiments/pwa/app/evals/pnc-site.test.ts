@@ -86,4 +86,10 @@ describe("P&C site", () => {
     const { robots } = run({ sections: [], words: [], robots: { noindex: "", nofollow: "", "max-image-preview": "max-image-preview:large" } });
     expect(robots).toEqual({ noindex: "noindex", nofollow: "nofollow", "max-image-preview": "max-image-preview:large" });
   });
+  test("PS-E6 (AC-BS8): the hero uses the chosen stock photo once it is on the server, else the newest P&C post's picture", () => {
+    const hero = (has: boolean) => run({ sections: [], words: [], hero: [has, "https://site.example/wp-content/uploads", "https://site.example/post-photo.jpg"] }).hero;
+    expect(hero(true).file).toBe("wpcg-app/brand/pnc/hero-pexels-8457621.jpg");
+    expect(hero(true).pick).toBe("https://site.example/wp-content/uploads/wpcg-app/brand/pnc/hero-pexels-8457621.jpg");
+    expect(hero(false).pick).toBe("https://site.example/post-photo.jpg");
+  });
 });

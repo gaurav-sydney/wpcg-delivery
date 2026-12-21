@@ -35,6 +35,14 @@ website. The site asks search engines not to list it (noindex), so it does not c
 (`/app/api/index` on pnc.), so it only knows and links P&C items. It runs in instant-answer mode only: no visitor AI
 key and no WPCG/WPSC peers, so it cannot reach WPCG's wider data.
 
+**Hero photo** (Gaurav, 21 Dec: "a nice representative photo from free photo sites like Pexels"): "Group of Children
+Walking on the Street" by Norma Mortenson, https://www.pexels.com/photo/group-of-children-walking-on-the-street-8457621/,
+under the Pexels licence (https://www.pexels.com/license/: free to use, attribution not required; identifiable people
+may not appear in a bad light, no implied endorsement). Chosen for a mixed group of primary-age children in an
+apartment-style setting, like Wentworth Point, with no school name or logo in it. Kept at
+`uploads/wpcg-app/brand/pnc/hero-pexels-8457621.jpg` (1920 px wide), put there by `scripts/pnc-hero.sh`, which checks a
+pinned checksum. Without the file the hero falls back to the newest P&C post's picture.
+
 ## Acceptance criteria
 
 - **AC-BS1** The P&C home page has the WPCG hero with the P&C's words, events and news sections, and fits a phone.
@@ -46,7 +54,7 @@ key and no WPCG/WPSC peers, so it cannot reach WPCG's wider data.
 - **AC-BS6** The WPCG home page is unchanged (hero, assistant).
 - **AC-BS7** (eval PS-E1) Only the hero, events and news sections are kept, found by each section's own label; the news
   section's newsletter card mentions "upcoming events" and must not make it the events section.
-- **AC-BS8** (evals PS-E2 to PS-E4) The kept sections get P&C words, links and photo; WPCG's social links and newsletter
+- **AC-BS8** (evals PS-E2 to PS-E4, PS-E6) The kept sections get P&C words, links and photo; WPCG's social links and newsletter
   card are left out. The home page's description and share previews say what the P&C site is.
 
 Browser checks: `experiments/pwa/app/acceptance/features/pnc-site.feature`, run on the VPS browser server. Evals:

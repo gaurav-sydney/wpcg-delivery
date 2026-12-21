@@ -350,8 +350,23 @@ function wpcg_pnc_site_home( $content ) {
 	return $keep ? implode( "\n\n", $keep ) : $content;
 }
 
+/**
+ * The hero photo Gaurav asked for on 21 Dec: a free stock photo, kept in uploads (not the media library) by
+ * scripts/pnc-hero.sh, which checks it against a pinned checksum. Source and licence: experiments/pwa/PNC-SITE.md.
+ */
+const WPCG_PNC_SITE_HERO_FILE = 'wpcg-app/brand/pnc/hero-pexels-8457621.jpg';
+
+/** The stock photo's address when the file is on the server, else the fallback (a P&C post's picture). */
+function wpcg_pnc_site_hero_pick( $stock_exists, $uploads_url, $fallback ) {
+	return $stock_exists ? rtrim( (string) $uploads_url, '/' ) . '/' . WPCG_PNC_SITE_HERO_FILE : (string) $fallback;
+}
+
 /** A P&C photo for the hero: the first picture of the P&C's newest news post that has one. */
 function wpcg_pnc_site_photo() {
+	$up = wp_upload_dir( null, false );
+	if ( is_readable( $up['basedir'] . '/' . WPCG_PNC_SITE_HERO_FILE ) ) {
+		return wpcg_pnc_site_hero_pick( true, $up['baseurl'], '' );
+	}
 	foreach ( wpcg_pnc_site_owned()['by']['posts'] ?? array() as $id ) {
 		$img = get_the_post_thumbnail_url( $id, 'full' );
 		if ( ! $img && preg_match( '/wp-image-(\d+)/', (string) get_post_field( 'post_content', $id ), $m ) ) {
