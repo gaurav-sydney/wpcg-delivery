@@ -70,7 +70,7 @@ replaces the core sitemap). The site is fine; the suite should override the site
 before changing anything; any fix goes to staging first. Not this PR's code.
 
 ## P-WPCG-15: Listing tiers journey: featured vs Premium Business Page, premium paid through a ProfilePress plan (staging)
-- state: In Progress
+- state: In Review
 - linear: none
 - team: FE
 - project: WPCG: Wentworth Point Community Group
@@ -78,6 +78,7 @@ before changing anything; any fix goes to staging first. Not this PR's code.
 - requester: Gaurav, as owner (factory test feature), for WPCG
 - kind: client feature request
 - related: F-33 premium page (P-WPCG-11), F-23 featured, F-40 membership plans; GitHub issue #10
+- pr: draft PR 12 (wpcg/listing-tiers, stacked on draft PR 7)
 - spec: specs/directory-and-offers/L1.md (F-34, AC-D18 to AC-D27, D-D13 to D-D16), L2.md (UC-D21 to UC-D24)
 - filed: 2026-12-21
 
@@ -85,7 +86,7 @@ Staging only (ProfilePress is licensed; payments test-only). Featured stays the 
 switched by an active "Premium Business Page" membership plan and reverts on expiry. One journey, REST and abilities.
 
 ## P-WPCG-16: On-page SEO score per listing, basic vs premium (staging)
-- state: In Progress
+- state: In Review
 - linear: none
 - team: FE
 - project: WPCG: Wentworth Point Community Group
@@ -93,6 +94,7 @@ switched by an active "Premium Business Page" membership plan and reverts on exp
 - requester: Gaurav, as owner, for WPCG
 - kind: client feature request
 - related: F-33, F-34; GitHub issue #11
+- pr: draft PR 12
 - spec: specs/directory-and-offers/L1.md (F-35, AC-D28 to AC-D30, D-D17), L2.md (UC-D25)
 - filed: 2026-12-21
 

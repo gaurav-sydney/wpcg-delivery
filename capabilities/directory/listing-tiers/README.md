@@ -54,7 +54,7 @@ Stripe keys and the staging guard blocks Stripe, so a card test needs Stripe tes
 
 | What | Where | Run |
 |---|---|---|
-| Unit: journey rules, change log, staging-only payments, SEO scorer on fixtures (39 checks) | `tests/unit.php` | `php capabilities/directory/listing-tiers/tests/unit.php` |
+| Unit: journey rules, change log, staging-only payments, SEO scorer on fixtures (42 checks) | `tests/unit.php` | `php capabilities/directory/listing-tiers/tests/unit.php` |
 | Staging: each part alone (plan, abilities, roles, details, featured, request, payment, page, JSON-LD, SEO, expiry, cancel), then the whole journey | `tests/staging-check.php` | on staging: `wp eval-file tests/staging-check.php data/mock-client-package.json` |
 
 ## Deploy to staging, and undo
