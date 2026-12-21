@@ -173,10 +173,10 @@ Built: pnc.wentworthpointcommunitygroup.com.au (P&C app) and app.wentworthpointc
 Hostinger subdomains of the WPCG site; `/app/` unchanged; `/pnc-app/` on staging only. Acceptance suite
 `experiments/pwa/app/acceptance/` (AC-BA1 to AC-BA7, runs on the VPS browser) and evals BA-E1 to BA-E5. Live pages /,
 /events/, /join-wpcg/ and /local-guide/ read the same before and after. Undo in experiments/pwa/app/README.md
-(Brand apps).
+(Brand apps). Since P-WPCG-14 the P&C app is at pnc.../app/ and the P&C website has the subdomain's root.
 
 ## P-WPCG-14: P&C website on pnc.<WPCG domain>, the P&C app moved to pnc.../app/
-- state: In Progress
+- state: In Review
 - linear: none
 - team: FE
 - project: WPCG: Wentworth Point Community Group
@@ -196,6 +196,7 @@ Built: the WPCG site read through P&C filters on pnc. (hero, events and news sec
 other pages open on the WPCG site; noindex); the assistant on the P&C cut, instant answers only; the P&C app moved to
 `/app/` with a self-removing worker at the old root. Also from the VPS run of 21 Dec: the app pages now have a main
 heading (hidden, the app's name), so BASE-1 and AC-BA1 pass before the app draws. Staging first, then live, additive.
-Open: the acceptance kit reads a page before a script-drawn app has drawn (AC-BA4, AC-BS5); asked the factory for
-"the page shows" to wait a few seconds for the text.
+Live since 21 Dec (commit e958e11); WPCG pages read the same before and after. Open: the acceptance kit reads a page
+before a script-drawn app has drawn (AC-BA4, AC-BS5); asked the factory for "the page shows" to wait a few seconds for
+the text. The footer is still WPCG's.
 
