@@ -158,6 +158,14 @@ function wpcg_pnc_site_share_tags( $tags ) {
 	return $tags;
 }
 
+/** Robots directives with noindex and nofollow, so the copy of WPCG's pages is not listed (All in One SEO's list). */
+function wpcg_pnc_site_robots( $attrs ) {
+	$attrs             = is_array( $attrs ) ? $attrs : array();
+	$attrs['noindex']  = 'noindex';
+	$attrs['nofollow'] = 'nofollow';
+	return $attrs;
+}
+
 /** On the front page only: other pages keep their own descriptions. */
 function wpcg_pnc_site_description( $text ) {
 	return is_front_page() ? WPCG_PNC_SITE_ABOUT : $text;
@@ -208,6 +216,8 @@ function wpcg_pnc_site_boot() {
 	add_filter( 'wpcg_app_promo_config', 'wpcg_pnc_site_promo' );
 	add_action( 'wp_footer', 'wpcg_pnc_site_assistant', 1000 );
 	// The home page's description is otherwise made from WPCG's home text (All in One SEO and Directorist both write one).
+	// All in One SEO writes the robots tag itself (WordPress's wp_robots is switched off) and never noindexes a home page.
+	add_filter( 'aioseo_robots_meta', 'wpcg_pnc_site_robots', 99 );
 	add_filter( 'aioseo_description', 'wpcg_pnc_site_description' );
 	add_filter( 'atbdp_seo_meta_description', 'wpcg_pnc_site_description' );
 	add_filter( 'aioseo_facebook_tags', 'wpcg_pnc_site_front_share_tags' );

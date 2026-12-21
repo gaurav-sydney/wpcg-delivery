@@ -82,4 +82,8 @@ describe("P&C site", () => {
     expect(share["twitter:description"]).toBe(share["og:description"]);
     expect(share["og:title"]).toBe("Wentworth Point Public School P&C");
   });
+  test("PS-E5 (AC-BS1): the P&C site asks search engines not to list it, even on its home page", () => {
+    const { robots } = run({ sections: [], words: [], robots: { noindex: "", nofollow: "", "max-image-preview": "max-image-preview:large" } });
+    expect(robots).toEqual({ noindex: "noindex", nofollow: "nofollow", "max-image-preview": "max-image-preview:large" });
+  });
 });
