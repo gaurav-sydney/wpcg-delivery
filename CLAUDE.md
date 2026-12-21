@@ -1,5 +1,8 @@
 # Delivery repo: lane rules (Gaurav, 4 Dec 2026)
 
+**Before any work:** read `workstreams/wpcg.md` in the FRACTEDGE-Brain repo first (current state), then the issue you
+are picking up. Rules stay in this file; state stays in that one.
+
 This repo is **delivery work for one business only** (Automationworker, WPSC or WPCG). It is worked by parallel Claude
 Code sessions (claude-squad `cs`), each on its own branch and worktree.
 
