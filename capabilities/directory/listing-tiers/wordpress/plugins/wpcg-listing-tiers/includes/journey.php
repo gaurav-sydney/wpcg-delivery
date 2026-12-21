@@ -58,8 +58,11 @@ function wpcg_lt_sub_status( $s ) {
 	if ( in_array( $st, array( 'active', 'completed', 'trialling' ), true ) ) {
 		return 'active';
 	}
-	if ( in_array( $st, array( 'expired', 'cancelled' ), true ) ) {
-		return $st;
+	if ( 'cancelled' === $st ) {
+		return $s->is_active() ? 'ending' : 'cancelled';
+	}
+	if ( 'expired' === $st ) {
+		return 'expired';
 	}
 	return 'pending';
 }
@@ -288,18 +291,30 @@ function wpcg_lt_on_plan_expired( $sub ) {
 }
 function wpcg_lt_on_plan_cancelled( $sub ) {
 	$id = wpcg_lt_listing_for_subscription( $sub );
-	if ( $id && '1' === (string) get_post_meta( $id, '_wpcg_premium', true ) ) {
-		wpcg_lt_plan_end( $id, 'subscription_cancelled', $sub );
+	if ( ! $id || '1' !== (string) get_post_meta( $id, '_wpcg_premium', true ) ) {
+		return;
 	}
+	if ( $sub->is_active() ) {
+		// Won't renew, but the paid year still runs (the membership plugin's rule): the page stays premium until expiry.
+		$log = get_post_meta( $id, WPCG_LT_META_LOG, true );
+		$log = wpcg_lt_log_append( is_array( $log ) ? $log : array(), array( 'at' => gmdate( 'c' ), 'event' => 'subscription_cancelled', 'from' => 'premium_active', 'to' => 'premium_ending', 'by' => 'plan:' . $sub->get_id() . ( get_current_user_id() ? ' via user:' . get_current_user_id() : '' ) ) );
+		update_post_meta( $id, WPCG_LT_META_LOG, $log );
+		do_action( 'wpcg_lt_changed', $id, 'subscription_cancelled', 'premium_active', 'premium_ending' );
+		return;
+	}
+	wpcg_lt_plan_end( $id, 'subscription_cancelled', $sub );
 }
 /** Premium off; premium details stay on the listing for a renewal (D-D16). */
 function wpcg_lt_plan_end( $id, $event, $sub ) {
+	$log  = get_post_meta( $id, WPCG_LT_META_LOG, true );
+	$last = is_array( $log ) && $log ? end( $log ) : null;
+	$from = $last && in_array( $last['to'], array( 'premium_active', 'premium_ending' ), true ) ? $last['to'] : 'premium_active';
 	update_post_meta( $id, '_wpcg_premium', '0' );
 	$to  = wpcg_lt_state( wpcg_lt_flags( $id ) )['state'];
 	$log = get_post_meta( $id, WPCG_LT_META_LOG, true );
-	$log = wpcg_lt_log_append( is_array( $log ) ? $log : array(), array( 'at' => gmdate( 'c' ), 'event' => $event, 'from' => 'premium_active', 'to' => $to, 'by' => 'plan:' . $sub->get_id() . ( get_current_user_id() ? ' via user:' . get_current_user_id() : '' ) ) );
+	$log = wpcg_lt_log_append( is_array( $log ) ? $log : array(), array( 'at' => gmdate( 'c' ), 'event' => $event, 'from' => $from, 'to' => $to, 'by' => 'plan:' . $sub->get_id() . ( get_current_user_id() ? ' via user:' . get_current_user_id() : '' ) ) );
 	update_post_meta( $id, WPCG_LT_META_LOG, $log );
-	do_action( 'wpcg_lt_changed', $id, $event, 'premium_active', $to );
+	do_action( 'wpcg_lt_changed', $id, $event, $from, $to );
 }
 add_action( 'ppress_subscription_activated', 'wpcg_lt_on_plan_active' );
 add_action( 'ppress_subscription_expired', 'wpcg_lt_on_plan_expired' );

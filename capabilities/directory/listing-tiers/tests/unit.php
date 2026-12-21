@@ -28,6 +28,7 @@ check( 'J-S4 premium active', wpcg_lt_state( flags( false, true, 'active' ) ), a
 check( 'J-S5 expired reverts to basic', wpcg_lt_state( flags( false, false, 'expired' ) ), array( 'state' => 'expired', 'layout' => 'basic' ) );
 check( 'J-S6 cancelled while featured reverts to featured', wpcg_lt_state( flags( true, false, 'cancelled' ) ), array( 'state' => 'expired', 'layout' => 'featured' ) );
 check( 'J-S7 premium flag set by hand with no plan (F-33 demo) is reported apart', wpcg_lt_state( flags( false, true, null ) ), array( 'state' => 'premium_manual', 'layout' => 'premium' ) );
+check( 'J-S9 cancelled but paid: premium until the year ends', wpcg_lt_state( flags( false, true, 'ending' ) ), array( 'state' => 'premium_ending', 'layout' => 'premium' ) );
 check( 'J-S8 premium flag left on after the plan ended is not premium', wpcg_lt_state( flags( false, true, 'expired' ) ), array( 'state' => 'expired', 'layout' => 'basic' ) );
 
 // --- Transitions (AC-D19 to AC-D23) ---
@@ -48,7 +49,13 @@ check( 'J-T7 payment with nothing pending refused', array( $r['ok'], $r['error']
 $r = wpcg_lt_apply( flags( true, true, 'active' ), 'subscription_expired' );
 check( 'J-T8 expiry -> premium off, featured kept (AC-D23)', $r['flags'], flags( true, false, 'expired' ) );
 $r = wpcg_lt_apply( flags( false, true, 'active' ), 'subscription_cancelled' );
-check( 'J-T9 cancel -> premium off', $r['flags'], flags( false, false, 'cancelled' ) );
+check( 'J-T9 cancel stops renewal; premium stays until the paid year ends (membership plugin rule)', $r['flags'], flags( false, true, 'ending' ) );
+$r = wpcg_lt_apply( flags( false, true, 'ending' ), 'subscription_expired' );
+check( 'J-T13 paid year ends after a cancel -> premium off', $r['flags'], flags( false, false, 'expired' ) );
+$r = wpcg_lt_apply( flags( true, false, 'pending' ), 'subscription_cancelled' );
+check( 'J-T14 cancel while unpaid -> no premium', $r['flags'], flags( true, false, 'cancelled' ) );
+$r = wpcg_lt_apply( flags( false, true, 'ending' ), 'premium_request' );
+check( 'J-T15 request while the paid year runs is refused', array( $r['ok'], $r['error'] ), array( false, 'already_premium' ) );
 $r = wpcg_lt_apply( flags( false, false, 'expired' ), 'subscription_activated' );
 check( 'J-T10 renewal brings premium back', $r['flags'], flags( false, true, 'active' ) );
 $r = wpcg_lt_apply( flags( false, false, 'expired' ), 'premium_request' );

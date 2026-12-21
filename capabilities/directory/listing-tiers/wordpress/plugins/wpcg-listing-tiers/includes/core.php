@@ -3,7 +3,9 @@
  * Listing tiers journey rules (F-34). Pure: no WordPress calls, so tests/unit.php runs them alone.
  *
  * Flags: featured (the directory's own featured flag, the $99 tier), premium (the premium page flag, F-33) and
- * sub_status (the linked "Premium Business Page" membership subscription: null, pending, active, expired, cancelled).
+ * sub_status (the linked "Premium Business Page" membership subscription: null, pending, active, ending (cancelled,
+ * so it won't renew, but the paid year still runs: the membership plugin counts it as active), expired, cancelled
+ * (cancelled before it was paid)).
  *
  * @package wpcg-listing-tiers
  */
@@ -22,7 +24,7 @@ const WPCG_LT_EVENTS = array(
 	'premium_request'        => null,
 	'payment_recorded'       => array( 'pending' ),
 	'subscription_activated' => null,
-	'subscription_expired'   => array( 'active', 'pending' ),
+	'subscription_expired'   => array( 'active', 'ending', 'pending' ),
 	'subscription_cancelled' => array( 'active', 'pending' ),
 );
 
@@ -40,6 +42,9 @@ function wpcg_lt_state( array $f ) {
 	$fallback = $featured ? 'featured' : 'basic';
 	if ( 'active' === $sub && ! empty( $f['premium'] ) ) {
 		return array( 'state' => 'premium_active', 'layout' => 'premium' );
+	}
+	if ( 'ending' === $sub && ! empty( $f['premium'] ) ) {
+		return array( 'state' => 'premium_ending', 'layout' => 'premium' );
 	}
 	if ( 'pending' === $sub ) {
 		return array( 'state' => 'premium_pending', 'layout' => $fallback );
@@ -84,7 +89,7 @@ function wpcg_lt_apply( array $f, $event ) {
 			$new['featured'] = false;
 			break;
 		case 'premium_request':
-			if ( 'active' === $sub ) {
+			if ( in_array( $sub, array( 'active', 'ending' ), true ) ) {
 				return array( 'ok' => false, 'error' => 'already_premium' );
 			}
 			$new['sub_status'] = 'pending';
@@ -99,8 +104,12 @@ function wpcg_lt_apply( array $f, $event ) {
 			$new['premium']    = false;
 			break;
 		case 'subscription_cancelled':
-			$new['sub_status'] = 'cancelled';
-			$new['premium']    = false;
+			if ( 'active' === $sub ) {
+				$new['sub_status'] = 'ending'; // Won't renew; the page stays until the paid year ends.
+			} else {
+				$new['sub_status'] = 'cancelled';
+				$new['premium']    = false;
+			}
 			break;
 	}
 	return array( 'ok' => true, 'flags' => $new, 'changed' => $new !== $f );

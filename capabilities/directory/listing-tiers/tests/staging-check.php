@@ -68,9 +68,13 @@ $id = $p->ID;
 
 // Reset to basic so every run starts the same (test data only).
 $as( $admin );
-$s = wpcg_lt_subscription( $id );
-if ( $s && in_array( $s->get_status(), array( 'active', 'pending' ), true ) ) {
-	$s->cancel( false );
+$cust = \ProfilePress\Core\Membership\Models\Customer\CustomerFactory::fromUserId( $owner->ID );
+if ( $cust->exists() ) {
+	foreach ( $cust->get_subscriptions() as $old ) {
+		if ( (int) $old->get_plan_id() === absint( get_option( 'wpcg_lt_premium_plan_id' ) ) && 'expired' !== $old->get_status() ) {
+			$old->expire( false, false, true ); // Test data from earlier runs.
+		}
+	}
 }
 delete_post_meta( $id, WPCG_LT_META_SUB );
 delete_post_meta( $id, WPCG_LT_META_LOG );
@@ -185,12 +189,15 @@ $as( $admin );
 list( , $t ) = $rest( 'POST', "/listings/{$id}/tier/premium/payment", array( 'reference' => 'renewal' ) );
 $check( 'T-36 renewal paid: premium page back', 'premium_active' === $t['state'] && false !== strpos( $page( $id ), 'id="wpcg-premium"' ) );
 list( $st, $t ) = $rest( 'POST', "/listings/{$id}/tier/premium/cancel" );
-$check( 'T-37 cancel through REST: premium off (AC-D23)', 200 === $st && 'expired' === $t['state'] && false === $t['premium'] && 'cancelled' === $t['subscription']['status'] );
+$check( 'T-37 cancel through REST: won\'t renew, premium stays for the paid year (AC-D23)', 200 === $st && 'premium_ending' === $t['state'] && true === $t['premium'] && 'cancelled' === $t['subscription']['status'] && false !== strpos( $page( $id ), 'id="wpcg-premium"' ), "HTTP {$st} " . ( $t['state'] ?? '' ) );
+wpcg_lt_subscription( $id )->expire( false, false, true ); // The paid year ends.
+list( , $t ) = $rest( 'GET', "/listings/{$id}/tier" );
+$check( 'T-37b when the paid year ends the page reverts', 'expired' === $t['state'] && false === $t['premium'] && false === strpos( $page( $id ), 'id="wpcg-premium"' ), $t['state'] );
 
 echo "-- change log\n";
 $log    = get_post_meta( $id, WPCG_LT_META_LOG, true );
 $events = array_column( (array) $log, 'event' );
-$check( 'T-38 every change logged with who and when (AC-D24)', array( 'feature_on', 'premium_request', 'subscription_activated', 'feature_off', 'feature_on', 'subscription_expired', 'premium_request', 'subscription_activated', 'subscription_cancelled' ) === $events && count( array_filter( (array) $log, 'wpcg_lt_log_entry_ok' ) ) === count( $events ), implode( ' > ', $events ) );
+$check( 'T-38 every change logged with who and when (AC-D24)', array( 'feature_on', 'premium_request', 'subscription_activated', 'feature_off', 'feature_on', 'subscription_expired', 'premium_request', 'subscription_activated', 'subscription_cancelled', 'subscription_expired' ) === $events && count( array_filter( (array) $log, 'wpcg_lt_log_entry_ok' ) ) === count( $events ), implode( ' > ', $events ) );
 
 // Leave the listing as a premium page for review.
 $as( $owner );

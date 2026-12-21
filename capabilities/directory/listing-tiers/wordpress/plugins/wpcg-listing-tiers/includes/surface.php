@@ -121,7 +121,7 @@ function wpcg_lt_operations() {
 			'run' => function ( $a ) { return wpcg_lt_run( $a['id'], 'payment_recorded', array( 'reference' => isset( $a['reference'] ) ? $a['reference'] : '' ) ); },
 		),
 		'premium-cancel'         => array(
-			'label' => 'Cancel premium', 'desc' => 'Cancels the linked premium plan. The premium page switches off; the premium details stay for a renewal.', 'destructive' => true,
+			'label' => 'Cancel premium', 'desc' => 'Cancels the linked premium plan so it will not renew. A paid plan keeps the premium page until its year ends (the membership plugin\'s rule); an unpaid one ends now. Premium details stay for a renewal.', 'destructive' => true,
 			'route' => '/listings/(?P<id>\d+)/tier/premium/cancel', 'method' => 'POST', 'perm' => 'wpcg_lt_perm_manage',
 			'in' => array( 'id' => $id ), 'out' => $tier,
 			'run' => function ( $a ) { return wpcg_lt_run( $a['id'], 'subscription_cancelled' ); },
