@@ -119,6 +119,8 @@ $before = $dir_meta( $id );
 list( $st, $t ) = $rest( 'POST', "/listings/{$id}/tier/featured", array( 'featured' => true ) );
 $check( 'T-13 featured on: state featured, premium off (AC-D19)', 200 === $st && 'featured' === $t['state'] && true === $t['featured'] && false === $t['premium'], "HTTP {$st} " . ( $t['state'] ?? wp_json_encode( $t ) ) );
 $check( 'T-14 featured changed no other listing field', $dir_meta( $id ) === $before );
+$dr = rest_do_request( new WP_REST_Request( 'GET', '/directorist/v2/listings/' . $id ) )->get_data();
+$check( 'T-14b the directory\'s own API shows the listing as featured', is_array( $dr ) && ! empty( $dr['featured'] ), is_array( $dr ) && array_key_exists( 'featured', $dr ) ? 'featured=' . wp_json_encode( $dr['featured'] ) : 'no featured field' );
 $html = $page( $id );
 $check( 'T-15 featured page keeps the directory layout', false === strpos( $html, 'id="wpcg-premium"' ) );
 list( , $seo ) = $rest( 'POST', "/listings/{$id}/seo-score" );
@@ -149,7 +151,8 @@ $check( 'T-25 one business JSON-LD block, phone +61 (AC-D11)', 1 === count( $biz
 $check( 'T-26 FAQPage in the page', false !== strpos( $html, '"FAQPage"' ) );
 list( $st, $seo ) = $rest( 'POST', "/listings/{$id}/seo-score" );
 $prem = isset( $seo['scores']['premium']['score'] ) ? $seo['scores']['premium']['score'] : -1;
-$check( 'T-27 premium page scores higher than the basic page (AC-D30)', $prem > $basic && $prem > $featured_score, "basic {$basic}, featured {$featured_score}, premium {$prem}" );
+$check( 'T-27 premium page scores higher than the basic and featured pages (AC-D30)', $prem > $basic && $prem > $featured_score, "basic {$basic}, featured {$featured_score}, premium {$prem}" );
+$check( 'T-27b premium title fits search results (65 characters or fewer)', ! empty( $seo['scores']['premium']['checks']['title']['pass'] ), $seo['scores']['premium']['checks']['title']['note'] ?? '' );
 $failed_checks = isset( $seo['scores']['premium']['checks'] ) ? array_keys( array_filter( $seo['scores']['premium']['checks'], function ( $c ) { return ! $c['pass']; } ) ) : array();
 echo '     premium checks not passed: ' . ( $failed_checks ? implode( ', ', $failed_checks ) : 'none' ) . "\n";
 list( $st, $rep ) = $rest( 'GET', '/listings/seo-report' );

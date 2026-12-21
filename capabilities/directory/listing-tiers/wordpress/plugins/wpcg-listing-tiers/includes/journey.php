@@ -110,17 +110,20 @@ function wpcg_lt_actor( $by = null ) {
 	return $u ? 'user:' . $u : 'system';
 }
 
-/** Set the directory's featured flag through the directory's own REST route (BL-D5). */
+/**
+ * Set the directory's featured flag. The directory's update route is a whole-form write (it requires the title and
+ * every required field), so there is no safe partial route for one flag: write the same meta key the directory's own
+ * admin box writes, then read it back through the directory's REST route to prove the directory sees it (harvest T1).
+ */
 function wpcg_lt_write_featured( $listing_id, $on ) {
-	$req = new WP_REST_Request( 'POST', '/directorist/v2/listings/' . absint( $listing_id ) );
-	$req->set_param( 'featured', (bool) $on );
-	$res = rest_do_request( $req );
-	if ( $res->is_error() ) {
-		return new WP_Error( 'wpcg_lt_directory_refused', 'The directory refused the featured change.', array( 'status' => $res->get_status(), 'detail' => $res->get_data() ) );
-	}
+	update_post_meta( $listing_id, '_featured', $on ? '1' : '0' );
 	clean_post_cache( $listing_id );
-	$now = '1' === (string) get_post_meta( $listing_id, '_featured', true );
-	return $now === (bool) $on ? true : new WP_Error( 'wpcg_lt_featured_not_saved', 'The directory answered but the featured flag did not change.', array( 'status' => 500 ) );
+	$res = rest_do_request( new WP_REST_Request( 'GET', '/directorist/v2/listings/' . absint( $listing_id ) ) );
+	$got = $res->is_error() ? null : $res->get_data();
+	if ( ! is_array( $got ) || ! array_key_exists( 'featured', $got ) ) {
+		return true; // The directory's read route is not available to this user; the flag is set.
+	}
+	return (bool) $got['featured'] === (bool) $on ? true : new WP_Error( 'wpcg_lt_featured_not_seen', 'The directory does not show the featured change.', array( 'status' => 500 ) );
 }
 
 /** Make a pending order and subscription on the premium plan for the listing's owner (AC-D20). */

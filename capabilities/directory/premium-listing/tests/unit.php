@@ -22,6 +22,12 @@ check( 'U-P3 landline', wpcg_pl_phone( '+61 2 9876 5432' ), array( 'e164' => '+6
 check( 'U-P4 junk is no phone', wpcg_pl_phone( '12345' ), null );
 check( 'U-P5 empty is no phone', wpcg_pl_phone( '' ), null );
 
+// Title: at most 65 characters, found by the on-page SEO score (F-35); drop parts from the end to fit.
+check( 'U-T1 short title keeps every part', wpcg_pl_title( 'Little Rainbow Makers', 'Kids art classes' ), 'Little Rainbow Makers | Kids art classes | WPCG' );
+check( 'U-T2 long tagline drops the site name first', wpcg_pl_title( 'Bayside Clay Studio (test)', 'Pottery classes for adults and kids in Wentworth Point' ), 'Bayside Clay Studio (test) | Pottery classes for adults and kids…' );
+check( 'U-T3 never over 65 characters', mb_strlen( wpcg_pl_title( str_repeat( 'Long name ', 5 ), str_repeat( 'very long tagline ', 6 ) ) ) <= 65, true );
+check( 'U-T4 no tagline', wpcg_pl_title( 'Barber Dept', '' ), 'Barber Dept | WPCG' );
+
 // Address: Directorist's comma list to street, suburb, postcode.
 check(
 	'U-A1 address split',

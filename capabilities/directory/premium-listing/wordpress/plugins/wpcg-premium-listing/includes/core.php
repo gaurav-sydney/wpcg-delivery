@@ -385,3 +385,32 @@ function wpcg_pl_address( $raw, $suburb = '' ) {
 		'postcode' => $postcode,
 	);
 }
+
+/**
+ * Page title for a premium page, at most $max characters: "Name | what | WPCG", dropping the site name, then
+ * shortening "what" at a word, so search results show it whole (F-35 found 90-character titles).
+ *
+ * @param string $name Business name.
+ * @param string $what Tagline or category.
+ * @param int    $max  Limit.
+ * @return string
+ */
+function wpcg_pl_title( $name, $what, $max = 65 ) {
+	$name = trim( (string) $name );
+	$what = trim( (string) $what );
+	foreach ( array( $what ? "{$name} | {$what} | WPCG" : "{$name} | WPCG", $what ? "{$name} | {$what}" : '' ) as $t ) {
+		if ( '' !== $t && mb_strlen( $t ) <= $max ) {
+			return $t;
+		}
+	}
+	$room = $max - mb_strlen( $name ) - 4; // " | " and the ellipsis.
+	if ( $what && $room >= 12 ) {
+		$cut  = mb_substr( $what, 0, $room );
+		$next = mb_substr( $what, $room, 1 );
+		if ( '' !== $next && ! preg_match( '/\s/u', $next ) ) {
+			$cut = preg_replace( '/\s+\S*$/u', '', $cut ); // Don't end on half a word.
+		}
+		return "{$name} | " . rtrim( $cut, ' ,.;:' ) . '…';
+	}
+	return mb_strlen( $name ) <= $max ? $name : rtrim( mb_substr( $name, 0, $max - 1 ) ) . '…';
+}
