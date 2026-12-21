@@ -13,4 +13,5 @@ foreach ( $in['sections'] as $s ) {
 foreach ( $in['words'] as $w ) {
 	$out['words'][] = wpcg_pnc_site_words( $w[0], $w[1], 'https://wpcg.example/', $w[2] );
 }
+$out['share'] = isset( $in['share'] ) ? wpcg_pnc_site_share_tags( $in['share'] ) : null;
 echo json_encode( $out );

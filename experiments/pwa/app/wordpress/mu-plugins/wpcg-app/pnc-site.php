@@ -145,6 +145,28 @@ function wpcg_pnc_site_words( $section, $markup, $main_url, $photo ) {
 	return strtr( $markup, $swap );
 }
 
+/** What the P&C site is, for its home page's description and share previews. */
+const WPCG_PNC_SITE_ABOUT = 'Events, news and fundraising for our school community, from the Wentworth Point Public School P&C.';
+
+/** Share tags (og:..., twitter:...) with the P&C's description in place of the one made from WPCG's home page. */
+function wpcg_pnc_site_share_tags( $tags ) {
+	foreach ( array( 'og:description', 'twitter:description' ) as $key ) {
+		if ( is_array( $tags ) && array_key_exists( $key, $tags ) ) {
+			$tags[ $key ] = WPCG_PNC_SITE_ABOUT;
+		}
+	}
+	return $tags;
+}
+
+/** On the front page only: other pages keep their own descriptions. */
+function wpcg_pnc_site_description( $text ) {
+	return is_front_page() ? WPCG_PNC_SITE_ABOUT : $text;
+}
+
+function wpcg_pnc_site_front_share_tags( $tags ) {
+	return is_front_page() ? wpcg_pnc_site_share_tags( $tags ) : $tags;
+}
+
 /* ---------- WordPress parts: only when the request is for the P&C site ---------- */
 
 add_action( 'muplugins_loaded', 'wpcg_pnc_site_boot' );
@@ -185,6 +207,11 @@ function wpcg_pnc_site_boot() {
 	add_filter( 'wp_nav_menu_objects', 'wpcg_pnc_site_menu', 10, 2 );
 	add_filter( 'wpcg_app_promo_config', 'wpcg_pnc_site_promo' );
 	add_action( 'wp_footer', 'wpcg_pnc_site_assistant', 1000 );
+	// The home page's description is otherwise made from WPCG's home text (All in One SEO and Directorist both write one).
+	add_filter( 'aioseo_description', 'wpcg_pnc_site_description' );
+	add_filter( 'atbdp_seo_meta_description', 'wpcg_pnc_site_description' );
+	add_filter( 'aioseo_facebook_tags', 'wpcg_pnc_site_front_share_tags' );
+	add_filter( 'aioseo_twitter_tags', 'wpcg_pnc_site_front_share_tags' );
 	add_shortcode( 'wpcg_pnc_event_cards', 'wpcg_pnc_site_event_cards' );
 }
 

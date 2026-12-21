@@ -73,4 +73,13 @@ describe("P&C site", () => {
     expect(news).toContain("</div>");
     expect(hero).toContain("bridge.jpg");
   });
+  test("PS-E4 (AC-BS8): the home page's description and share previews say what the P&C site is, not WPCG's home text", () => {
+    const { share } = run({
+      sections: [], words: [],
+      share: { "og:description": "WENTWORTH POINT, NSW Wentworth Point Community Hub WORKING WITH OUR COMMUNITY", "og:title": "Wentworth Point Public School P&C", "twitter:description": "WENTWORTH POINT, NSW" },
+    });
+    expect(share["og:description"]).toBe("Events, news and fundraising for our school community, from the Wentworth Point Public School P&C.");
+    expect(share["twitter:description"]).toBe(share["og:description"]);
+    expect(share["og:title"]).toBe("Wentworth Point Public School P&C");
+  });
 });

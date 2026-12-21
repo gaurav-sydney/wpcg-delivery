@@ -46,8 +46,8 @@ key and no WPCG/WPSC peers, so it cannot reach WPCG's wider data.
 - **AC-BS6** The WPCG home page is unchanged (hero, assistant).
 - **AC-BS7** (eval PS-E1) Only the hero, events and news sections are kept, found by each section's own label; the news
   section's newsletter card mentions "upcoming events" and must not make it the events section.
-- **AC-BS8** (evals PS-E2, PS-E3) The kept sections get P&C words, links and photo; WPCG's social links and newsletter
-  card are left out.
+- **AC-BS8** (evals PS-E2 to PS-E4) The kept sections get P&C words, links and photo; WPCG's social links and newsletter
+  card are left out. The home page's description and share previews say what the P&C site is.
 
 Browser checks: `experiments/pwa/app/acceptance/features/pnc-site.feature`, run on the VPS browser server. Evals:
 `experiments/pwa/app/evals/pnc-site.test.ts`.
