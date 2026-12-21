@@ -145,3 +145,15 @@
 }
 .wpcg-pl-tile small { display: block; color: var(--pl-brand); font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
 .wpcg-pl-legend { margin-top: 24px; font-size: .85rem; color: var(--pl-muted); }
+
+/* The site's floating "Ask WPCG" launcher covered the description at phone width (VPS run, 21 Dec 2026).
+   On premium pages only: the launcher shrinks to its round logo (its label stays for screen readers), and the
+   page ends with room to scroll the last lines clear of it. The assistant plugin itself is unchanged. */
+@media (max-width: 760px) {
+	body.wpcg-premium-listing .assistant-launcher { padding: 8px; gap: 0; }
+	body.wpcg-premium-listing .assistant-launcher > span {
+		position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+	}
+	body.wpcg-premium-listing .assistant-launcher-logo { width: 40px; height: 40px; }
+	.wpcg-pl { padding-bottom: 96px; }
+}

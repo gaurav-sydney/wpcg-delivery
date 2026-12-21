@@ -40,3 +40,31 @@ header and footer. It reads the listing's own fields and a few premium fields (l
 FAQs, optional Google links, events organiser). Empty sections hide; in demo mode they show as labelled samples.
 One corrected LocalBusiness + FAQPage + BreadcrumbList schema replaces the directory's own block. Turning the
 plugin off returns every listing to the directory layout. Live untouched.
+
+## P-WPCG-12: Acceptance suite: WordPress sitemap check expects /wp-sitemap.xml, the site redirects it to /sitemap.xml
+- state: Backlog
+- linear: none
+- team: FE
+- project: WPCG: Wentworth Point Community Group
+- labels: Bug, tests
+- requester: Claude, from the VPS acceptance run of 21 Dec 2026
+- kind: defect (test expectation)
+- related: P-WPCG-1 (acceptance suite, branch claude/acceptance-tests), kit check WP-2
+- filed: 2026-12-21
+
+The kit's WordPress check WP-2 fails on staging because /wp-sitemap.xml answers 302 to /sitemap.xml (All in One SEO
+replaces the core sitemap). The site is fine; the suite should override the sitemap path for WPCG. Not this PR's code.
+
+## P-WPCG-13: Join and Contact pages on staging have no main heading (h1)
+- state: Backlog
+- linear: none
+- team: FE
+- project: WPCG: Wentworth Point Community Group
+- labels: Bug, accessibility, SEO
+- requester: Claude, from the VPS acceptance run of 21 Dec 2026
+- kind: defect
+- related: P-WPCG-1, kit check COM-1
+- filed: 2026-12-21
+
+/join-wpcg/ and /contact/ on staging render no h1, so the community-group check COM-1 fails. Check live the same way
+before changing anything; any fix goes to staging first. Not this PR's code.

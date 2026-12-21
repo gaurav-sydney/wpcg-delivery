@@ -3,7 +3,7 @@
  * Plugin Name: WPCG Premium Listing
  * Description: A premium page layout for chosen business listings in the WPCG directory. Reads the listing's own
  *              details; empty sections hide. Turn it off and every listing goes back to the directory's own layout.
- * Version:     0.1.0
+ * Version:     0.1.1
  * Author:      FRACTEDGE for WPCG
  * Requires PHP: 7.4
  *
@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'WPCG_PL_VERSION', '0.1.0' );
+define( 'WPCG_PL_VERSION', '0.1.1' );
 define( 'WPCG_PL_DIR', plugin_dir_path( __FILE__ ) );
 define( 'WPCG_PL_URL', plugin_dir_url( __FILE__ ) );
 
