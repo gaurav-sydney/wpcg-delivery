@@ -16,7 +16,12 @@
     "alertsIphone": "On iPhone, alerts work once the app is on your Home Screen. Tap Share, then Add to Home Screen, and open WPCG from there.",
     "aboutTitle": "About WPCG",
     "sourceNote": "An experimental app. Everything here comes from the WPCG website.",
-    "dealCode": "Members get the offer code on the WPCG website."
+    "dealCode": "Members get the offer code on the WPCG website.",
+    "joinEyebrow": "Membership",
+    "joinTitle": "Be part of Wentworth Point",
+    "joinLead": "Support WPCG and stay connected with your local community, its events, member deals and news.",
+    "joinNote": "Each plan opens its payment page on the WPCG website. Payments stay on the website.",
+    "joinCta": "Join WPCG"
   },
   "$sites": "Every website address the app uses lives in \"sites\". \"target\" picks the set the agent talks to: live since 18 Dec (Gaurav: put it on live); set it to \"staging\" and rebuild (npm run build:wordpress) to point the agent at the staging sites. scripts/sites.mjs writes the agent's peers, link labels and card hosts from it; on WordPress the app's own address also follows the site it is installed on (home_url).",
   "target": "live",

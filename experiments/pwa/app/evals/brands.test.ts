@@ -31,6 +31,8 @@ const wpcgHome = {
 function cut(owned: { ids: string[]; urls: string[] }, brandHome: unknown = null, plans: unknown = null) {
   const dir = mkdtempSync(join(tmpdir(), "wpcg-brand-"));
   const site = siteIndex();
+  // WPCG's own membership plan, which no brand app shows.
+  site.records.plans = [{ id: "1", name: "General Member", price: "20.00", price_label: "$20", period: "year", checkout_url: "https://example.org/checkout-3/?plan=1", url: "https://example.org/join-wpcg/" }];
   const firstEvent = site.records.events[0];
   const files: Record<string, unknown> = { site, partner: partnerIndex, home: wpcgHome, owned };
   if (brandHome) files.brand = brandHome;
@@ -112,7 +114,6 @@ describe("Brand apps (P&C)", () => {
 
   test("AC-D1 (#35): the P&C app lists the P&C Donation, each option opening its own checkout; WPCG's plans stay out", () => {
     const r = cut({ ids: [], urls: [] }, null, donations);
-    expect(r.site.records.plans.length).toBeGreaterThan(0); // the WPCG index has its membership plans
     expect(r.cut.records.plans.map((p: { id: string }) => p.id)).toEqual(["10", "11"]);
     const screen = SCREEN_FUNCTIONS.join({ index: r.cut, partner: r.cut.partner ?? null, today: "2026-12-22", home: r.cut.home }) as { plans: { name: string; priceLabel: string; period: string; checkoutUrl: string }[] };
     expect(screen.plans).toEqual([

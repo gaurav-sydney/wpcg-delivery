@@ -8,7 +8,8 @@ import pack from "../../../pack/wpcg.json";
 
 // Gaurav, 18 Dec: More loses its news section ("only news comes off"). The join call to action is one picture-led card
 // with the plans as the site lists them. Gaurav, 18 Dec: each plan goes straight to that plan's payment page on the
-// WPCG website (the checkout address the site's membership plugin gives), not to the join page. Get involved, add to home screen,
+// WPCG website (the checkout address the site's membership plugin gives), not to the join page. Issue #35: the card's
+// words come from the pack, so the P&C app shows its P&C Donation options as a donation. Get involved, add to home screen,
 // about and contact stay. The AI key settings live in Ask.
 
 /** An icon for each Get involved action, by what its label says. */
@@ -98,17 +99,14 @@ export function More({ go }: { go: (tab: string) => void }) {
   return (
     <div className="join-page">
       {join.data && joinUrl ? (
-        <section className="join-hero" aria-label={`Join ${pack.shortName}`}>
+        <section className="join-hero" aria-label={`${pack.copy.joinEyebrow}: ${pack.shortName}`}>
           <span className="join-art" aria-hidden="true">
             <img src={at("icon-192.png")} alt="" width={88} height={88} />
           </span>
           <div className="join-body">
-            <span className="join-eyebrow">Membership</span>
-            <h2>Be part of Wentworth Point</h2>
-            <p>
-              Support WPCG and stay connected with your local community, its
-              events, member deals and news.
-            </p>
+            <span className="join-eyebrow">{pack.copy.joinEyebrow}</span>
+            <h2>{pack.copy.joinTitle}</h2>
+            <p>{pack.copy.joinLead}</p>
             {join.data.plans.length ? (
               <div className="join-plans">
                 {join.data.plans.map((p) => (
@@ -128,12 +126,10 @@ export function More({ go }: { go: (tab: string) => void }) {
               </div>
             ) : (
               <a className="primary join-cta" href={joinUrl} target="_blank" rel="noopener">
-                Join WPCG
+                {pack.copy.joinCta}
               </a>
             )}
-            <span className="join-note">
-              Each plan opens its payment page on the WPCG website. Payments stay on the website.
-            </span>
+            <span className="join-note">{pack.copy.joinNote}</span>
           </div>
         </section>
       ) : null}

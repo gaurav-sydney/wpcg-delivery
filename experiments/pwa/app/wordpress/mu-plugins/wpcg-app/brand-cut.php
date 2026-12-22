@@ -21,7 +21,8 @@ if ( ! defined( 'WPCG_BRAND_CUT' ) ) {
 	 *
 	 * @param array      $served The WPCG app's served index (decoded).
 	 * @param array      $owned  array( 'ids' => post ids, 'urls' => their addresses ) of the brand's items.
-	 * @param array      $brand  array( 'site' => name, 'contact' => array( 'title', 'url' ) or null ).
+	 * @param array      $brand  array( 'site' => name, 'contact' => array( 'title', 'url' ) or null, 'plans' => the
+	 *                           brand's own plans in the index's plan shape (optional) ).
 	 * @param array|null $home   The brand's own home block (events and news it picked); its other lists are cut
 	 *                           from the WPCG home block. Null: every list is cut from the WPCG home block.
 	 */
@@ -53,11 +54,13 @@ if ( ! defined( 'WPCG_BRAND_CUT' ) ) {
 			if ( in_array( $name, array( 'events', 'listings', 'partner_offers' ), true ) ) {
 				$cut[ $name ] = $keep( $rows );
 			} elseif ( 'plans' === $name ) {
-				$cut[ $name ] = array(); // WPCG's membership plans are not the brand's
+				continue; // WPCG's membership plans are not the brand's; the brand's own come below
 			} else {
 				$cut[ $name ] = is_array( $rows ) ? array_values( $rows ) : array();
 			}
 		}
+		// The brand's own plans (the P&C Donation, issue #35), already in the index's plan shape; none if it has none.
+		$cut['plans'] = array_values( (array) ( $brand['plans'] ?? array() ) );
 		// Venues only where the brand's events are.
 		$venues = array();
 		foreach ( $cut['events'] ?? array() as $e ) {

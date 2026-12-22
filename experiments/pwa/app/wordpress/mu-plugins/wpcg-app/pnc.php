@@ -135,3 +135,34 @@ function wpcg_pnc_news_row( $post ) {
 	}
 	return $row;
 }
+
+/**
+ * The P&C's own plans for its app (issue #35): the two P&C Donation plans (capabilities/engagement/pnc-donation
+ * keeps their ids in the option wpcg_pnc_donation_plan_ids), active ones only, in the index's plan shape so the
+ * app's Join list shows them as it shows WPCG's. None when ProfilePress or the plans are missing.
+ */
+function wpcg_pnc_plans() {
+	$repo = 'ProfilePress\\Core\\Membership\\Repositories\\PlanRepository';
+	if ( ! class_exists( $repo ) ) {
+		return array();
+	}
+	$periods = array( '1_year' => 'year', '6_month' => '6 months', '3_month' => '3 months', 'monthly' => 'month', 'weekly' => 'week', 'lifetime' => '' );
+	$out     = array();
+	foreach ( (array) get_option( 'wpcg_pnc_donation_plan_ids', array() ) as $id ) {
+		$plan = $repo::init()->retrieve( (int) $id );
+		if ( ! $plan || ! $plan->is_active() ) {
+			continue;
+		}
+		$price = (float) $plan->get_price();
+		$out[] = array(
+			'id'           => (string) (int) $id,
+			'name'         => html_entity_decode( (string) $plan->get_name(), ENT_QUOTES, 'UTF-8' ),
+			'price'        => number_format( $price, 2, '.', '' ),
+			'price_label'  => $price > 0 ? '$' . ( floor( $price ) == $price ? number_format( $price, 0 ) : number_format( $price, 2 ) ) : 'Free',
+			'period'       => $periods[ $plan->get_billing_frequency() ] ?? '',
+			'checkout_url' => esc_url_raw( $plan->get_checkout_url() ),
+			'url'          => '',
+		);
+	}
+	return $out;
+}

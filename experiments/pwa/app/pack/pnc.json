@@ -19,7 +19,12 @@
     "alertsIphone": "On iPhone, alerts work once the app is on your Home Screen. Tap Share, then Add to Home Screen, and open the P&C app from there.",
     "aboutTitle": "About the P&C",
     "sourceNote": "An experimental app. P&C events and news come from the Wentworth Point Community Group website.",
-    "dealCode": "Members get the offer code on the WPCG website."
+    "dealCode": "Members get the offer code on the WPCG website.",
+    "joinEyebrow": "P&C Donation",
+    "joinTitle": "Give to the P&C",
+    "joinLead": "Support the P&C's work for Wentworth Point Public School families. Give each month, or make a single gift.",
+    "joinNote": "Each option opens its secure payment page. Payments stay on the website.",
+    "joinCta": "Donate"
   },
   "$sites": "Every website address the app uses lives in \"sites\". \"target\" picks the set the agent talks to: live since 18 Dec (Gaurav: put it on live); set it to \"staging\" and rebuild (npm run build:wordpress) to point the agent at the staging sites. scripts/sites.mjs writes the agent's peers, link labels and card hosts from it; on WordPress the app's own address also follows the site it is installed on (home_url).",
   "target": "live",

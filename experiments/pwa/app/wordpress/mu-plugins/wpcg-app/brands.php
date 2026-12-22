@@ -37,6 +37,7 @@ function wpcg_brands() {
 			),
 			'owned'   => 'wpcg_pnc_owned',
 			'home'    => 'wpcg_pnc_home',
+			'plans'   => 'wpcg_pnc_plans', // the P&C Donation (issue #35)
 			'logo'    => 'wp-content/uploads/2026/04/WWPS_PC_Logo.png',
 			'term'    => 'P&C hub',
 		),
@@ -74,7 +75,8 @@ function wpcg_brand_build( $brand, array $served ) {
 	// The brand's own lists go through the same fence as the WPCG home block (filter.php); only the lists it gave.
 	$fence = wpcg_app_public_home( $home );
 	$home  = is_array( $fence ) ? array_intersect_key( $fence, (array) $home ) : null;
-	$cut   = wpcg_brand_cut( $served, $owned, array( 'site' => $cfg['site'], 'contact' => $cfg['contact'] ), $home );
+	$plans = isset( $cfg['plans'] ) ? (array) call_user_func( $cfg['plans'] ) : array();
+	$cut   = wpcg_brand_cut( $served, $owned, array( 'site' => $cfg['site'], 'contact' => $cfg['contact'], 'plans' => $plans ), $home );
 	$json  = wpcg_app_json( $cut );
 	$rev   = substr( sha1( $json ), 0, 16 );
 	$file  = wpcg_brand_index_file( $brand );
