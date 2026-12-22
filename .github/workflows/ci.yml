@@ -39,3 +39,9 @@ jobs:
         run: |
           python3 -m pytest -q $(find capabilities -path '*/tests' -type d | tr '\n' ' ')
           php capabilities/engagement/pnc-donation/tests/unit.php
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Community assistant unit tests (node --test, must pass)
+        working-directory: capabilities/agentic-web/community-assistant/plugin/fx-agentic-wpcg/assistant
+        run: node --test "tests/*.test.mjs"
