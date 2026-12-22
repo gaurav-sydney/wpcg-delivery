@@ -28,14 +28,15 @@ const wpcgHome = {
   pictures: [{ url: "https://example.org/fair-recap/", image: "https://example.org/a.jpg" }, { url: "https://example.org/council/", image: "https://example.org/b.jpg" }],
 };
 
-function cut(owned: { ids: string[]; urls: string[] }, brandHome: unknown = null) {
+function cut(owned: { ids: string[]; urls: string[] }, brandHome: unknown = null, plans: unknown = null) {
   const dir = mkdtempSync(join(tmpdir(), "wpcg-brand-"));
   const site = siteIndex();
   const firstEvent = site.records.events[0];
   const files: Record<string, unknown> = { site, partner: partnerIndex, home: wpcgHome, owned };
   if (brandHome) files.brand = brandHome;
+  if (plans) files.plans = plans;
   for (const [k, v] of Object.entries(files)) writeFileSync(join(dir, `${k}.json`), JSON.stringify(v));
-  const out = execFileSync("php", [PHP, ...["site", "partner", "home", "owned"].map((k) => join(dir, `${k}.json`)), brandHome ? join(dir, "brand.json") : ""], { encoding: "utf8" });
+  const out = execFileSync("php", [PHP, ...["site", "partner", "home", "owned"].map((k) => join(dir, `${k}.json`)), brandHome ? join(dir, "brand.json") : "", plans ? join(dir, "plans.json") : ""], { encoding: "utf8" });
   return { ...JSON.parse(out), raw: out, firstEvent, site };
 }
 
@@ -101,5 +102,32 @@ describe("Brand apps (P&C)", () => {
     };
     const ratio = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
     for (const c of [p.brand.navy, p.brand.blue, p.brand.ink]) expect(ratio(c, "#FFFFFF"), c).toBeGreaterThanOrEqual(4.5);
+  });
+
+  // Issue #35 (Gaurav, 22 Dec 2026): the P&C Donation is a P&C feature, so it is on the P&C app and not on WPCG's.
+  const donations = [
+    { id: "10", name: "P&C Donation (monthly)", price: "10.00", price_label: "$10", period: "month", checkout_url: "https://example.org/checkout-3/?plan=10", url: "" },
+    { id: "11", name: "P&C Donation (one-time)", price: "25.00", price_label: "$25", period: "", checkout_url: "https://example.org/checkout-3/?plan=11", url: "" },
+  ];
+
+  test("AC-D1 (#35): the P&C app lists the P&C Donation, each option opening its own checkout; WPCG's plans stay out", () => {
+    const r = cut({ ids: [], urls: [] }, null, donations);
+    expect(r.site.records.plans.length).toBeGreaterThan(0); // the WPCG index has its membership plans
+    expect(r.cut.records.plans.map((p: { id: string }) => p.id)).toEqual(["10", "11"]);
+    const screen = SCREEN_FUNCTIONS.join({ index: r.cut, partner: r.cut.partner ?? null, today: "2026-12-22", home: r.cut.home }) as { plans: { name: string; priceLabel: string; period: string; checkoutUrl: string }[] };
+    expect(screen.plans).toEqual([
+      { id: "10", name: "P&C Donation (monthly)", priceLabel: "$10", period: "month", checkoutUrl: "https://example.org/checkout-3/?plan=10" },
+      { id: "11", name: "P&C Donation (one-time)", priceLabel: "$25", period: "", checkoutUrl: "https://example.org/checkout-3/?plan=11" },
+    ]);
+    expect(hasContact(r.raw)).toBe(false);
+  });
+
+  test("AC-D1 (#35): the P&C app calls its plan card a P&C donation, not a WPCG membership", () => {
+    const p = packFile("pnc");
+    const card = [p.copy.joinEyebrow, p.copy.joinTitle, p.copy.joinLead, p.copy.joinNote].join(" ");
+    expect(p.copy.joinEyebrow).toMatch(/donat/i);
+    expect(card).not.toMatch(/WPCG|membership|join/i);
+    const w = packFile("wpcg");
+    expect(w.copy.joinEyebrow).toBe("Membership"); // the WPCG app's card reads as before
   });
 });
