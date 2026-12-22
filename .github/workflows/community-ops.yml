@@ -69,7 +69,7 @@ jobs:
         if: always()
         run: python3 tools/compact_report.py tests/acceptance/community-ops/reports/twin/lean.json --marker
   staging:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: twin
     continue-on-error: true   # staging is shared and slow; its verdict is evidence, not a merge gate
     steps:
@@ -79,9 +79,15 @@ jobs:
       - run: pip install -r env/requirements.lock
       - uses: actions/setup-node@v4
         with: {node-version: "22"}
-      - run: cd vendor/factory/acceptance-kit && npm ci
+      - name: Kit and browser
+        run: |
+          cd vendor/factory/acceptance-kit && npm ci
+          npx playwright@1.55.0 install --with-deps chromium
+          echo "CHROME=$(node -e "import('playwright-core').then(p=>console.log(p.chromium.executablePath()))")" >> "$GITHUB_ENV"
       - name: Visitor checks on WPCG staging (no keys)
-        run: node vendor/factory/acceptance-kit/run.mjs --suite tests/acceptance/community-ops/suite.yaml --target staging --tier smoke
+        # Exit 3 = partial: nothing failed, but keyed checks did not run (keys live only on the hosting account,
+        # where run-acceptance.sh runs them). Any failure (exit 1) still fails the job.
+        run: node vendor/factory/acceptance-kit/run.mjs --suite tests/acceptance/community-ops/suite.yaml --target staging --tier smoke || [ $? -eq 3 ]
       - name: Summary
         if: always()
         run: cat tests/acceptance/community-ops/reports/staging/smoke.md >> "$GITHUB_STEP_SUMMARY" || true
