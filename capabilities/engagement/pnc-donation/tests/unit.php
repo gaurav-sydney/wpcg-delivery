@@ -108,5 +108,13 @@ $readme = (string) @file_get_contents( __DIR__ . '/../README.md' );
 t( 'AC-N6 the undo steps are written down', false !== strpos( $readme, '## Undo' ) && false !== strpos( $readme, 'undo-pnc-donation.php' ) && file_exists( __DIR__ . '/../data/undo-pnc-donation.php' ) );
 t( 'AC-N6 undo removes exactly the section', wpcg_pnc_remove_section( $page ) === $fixture );
 
+// --- AC-D4 (issue #35): the donation is the P&C's, so the setup takes it off WPCG's Membership page.
+$with  = wpcg_pnc_place_section( $fixture, wpcg_pnc_section( $cfg, 1832, $urls ) ); // the page as #26 left it on staging
+$after = function_exists( 'wpcg_pnc_join_page_after_setup' ) ? wpcg_pnc_join_page_after_setup( $with ) : $with;
+t( 'AC-D4 after the setup the Membership page links only the membership plans (no donation plan)', array( 1, 2 ) === wpcg_pnc_linked_plan_ids( $after ), implode( ',', wpcg_pnc_linked_plan_ids( $after ) ) );
+t( 'AC-D4 after the setup the Membership page has no donation card', false === strpos( $after, WPCG_PNC_MARK_START ) && false === stripos( $after, 'DONATION' ) );
+t( 'AC-D4 the rest of the Membership page is unchanged', $after === $fixture );
+t( 'AC-D4 a page that never had the row is left as it is', function_exists( 'wpcg_pnc_join_page_after_setup' ) && wpcg_pnc_join_page_after_setup( $fixture ) === $fixture );
+
 printf( "%s %d of %d checks passed\n", $fails ? 'FAILED' : 'ALL PASS', $total - $fails, $total );
 exit( $fails ? 1 : 0 );

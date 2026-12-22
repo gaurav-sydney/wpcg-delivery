@@ -44,3 +44,30 @@ for (const question of ["how do I donate to the P&C", "can I give monthly", "I'd
     assert.doesNotMatch(said(a), /WPCG|Join page|membership/i, said(a));
   });
 }
+
+/** WPCG's index after #35: the Membership page without the donation row, the plans General Member and Local Business. */
+function wpcgSnapshot() {
+  const s = structuredClone(FIXTURE);
+  const join = s.pages.find((p) => p.url.endsWith("/join-wpcg/"));
+  join.text = join.text.slice(0, join.text.indexOf("P&C DONATION")).trim();
+  s.records.plans = s.records.plans.filter((p) => !DONATION.test(p.name));
+  return s;
+}
+
+for (const question of ["how do I donate to the P&C", "can I give monthly", "I'd like to make a donation", "how do I join wpcg"]) {
+  test(`AC-D4 the WPCG assistant does not offer the P&C Donation: "${question}"`, async () => {
+    const a = await ask(wpcgSnapshot(), question);
+    assert.doesNotMatch(said(a), /P&C Donation|\$10\/month|one-time/i, said(a));
+    assert.ok(!urls(a).some((u) => /[?&]plan=(10|11)\b/.test(u)), urls(a).join(","));
+  });
+}
+
+test("AC-D4 the WPCG assistant still answers joining with the two memberships", async () => {
+  const a = await ask(wpcgSnapshot(), "how do I join wpcg");
+  assert.match(a.lead, /\b2 yearly memberships\b/, a.lead);
+});
+
+test("AC-D4 the WPCG fixture of the Join page is the page after #35 (no donation row)", async () => {
+  const page = wpcgSnapshot().pages.find((p) => p.url.endsWith("/join-wpcg/"));
+  assert.doesNotMatch(page.text, /donat/i);
+});

@@ -109,5 +109,9 @@ $r = $tool ? $e->run( $tool, array(), $c( 'pnc_assistant' ), 'pnc' ) : array( 't
 check( 'AC-D3 the P&C assistant\'s call lists the donations', $r['total'] > 0 );
 check( 'AC-D3 the tool is not served on the WPCG route', $tool && 'wrong_tenant' === refused( fn() => $e->run( $tool, array(), $c( 'administrator' ), 'wpcg' ) ) );
 
+// WPCG's surfaces don't offer the P&C donation (issue #35, AC-D4)
+check( 'AC-D4 the WPCG MCP server has no donation tool', ! array_filter( $contract->tools(), fn( $x ) => 'wpcg' === $x['server'] && ( 'donation' === $x['item'] || false !== stripos( $x['name'], 'donat' ) ) ) );
+check( 'AC-D4 no WPCG role reaches the P&C donations', $tool && ! array_filter( array( 'wpcg_admin', 'wpcg_assistant', 'wpcg_member', 'wpcg_user' ), fn( $r ) => Access::allows( $tool, array( $r ), 'pnc' ) ) );
+
 echo "\n$pass passed, $fail failed\n";
 exit( $fail ? 1 : 0 );

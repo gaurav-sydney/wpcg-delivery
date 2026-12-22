@@ -114,5 +114,25 @@ $check( 'AC-D3 calling it returns the P&C donations with amount, date and donor'
 // Here: the index it answers from holds the donation links.
 $check( 'AC-D3 the P&C assistant answers from an index that has each donation\'s checkout link', count( $rows ) === 2 && ! array_filter( $rows, fn( $r ) => false === strpos( (string) ( $r['checkout_url'] ?? '' ), '?plan=' ) ) );
 
+echo "-- AC-D4 WPCG's surfaces don't offer the P&C donation\n";
+$page = get_page_by_path( $cfg['join_page_slug'] );
+do_action( 'litespeed_purge_post', $page->ID );
+list( $mst, $mhtml ) = $get( get_permalink( $page ) );
+$check( 'AC-D4 the WPCG Membership page loads with its membership cards and no P&C Donation', 200 === $mst && false !== strpos( $mhtml, 'GENERAL MEMBER' ) && false === stripos( $mhtml, 'P&amp;C DONATION' ) && false === stripos( $mhtml, 'P&C DONATION' ) && ! preg_match( '/[?&](?:amp;|#038;)?plan=(' . implode( '|', $donation_ids ) . ')\b/', $mhtml ), "HTTP {$mst}" );
+$check( 'AC-D4 the page content has no donation row', false === strpos( $page->post_content, WPCG_PNC_MARK_START ) && array( 1, 2 ) === wpcg_pnc_linked_plan_ids( $page->post_content ), implode( ',', wpcg_pnc_linked_plan_ids( $page->post_content ) ) );
+$wplans = class_exists( 'FX_Agentic_WPCG_Index' ) ? array_column( FX_Agentic_WPCG_Index::plans(), 'id' ) : array( 'no index class' );
+$check( 'AC-D4 the WPCG index plans (the WPCG app\'s Join list and the WPCG assistant) have no donation plan', $wplans && ! array_intersect( $donation_ids, $wplans ), implode( ',', $wplans ) );
+list( $ist, $ibody ) = $get( FX_Agentic_WPCG_Index::file_url() );
+$ip = array_column( (array) ( json_decode( (string) $ibody, true )['records']['plans'] ?? array() ), 'id' );
+$check( 'AC-D4 the index file the WPCG assistant downloads has no donation plan', 200 === $ist && $ip && ! array_intersect( $donation_ids, $ip ), "HTTP {$ist}, plans " . implode( ',', $ip ) );
+list( $ast2, $abody ) = $get( home_url( '/app/api/index' ) );
+$ap = array_column( (array) ( json_decode( (string) $abody, true )['records']['plans'] ?? array() ), 'id' );
+$check( 'AC-D4 the WPCG app (/app/) Join list has the memberships and no donation plan', 200 === $ast2 && $ap && ! array_intersect( $donation_ids, $ap ), "HTTP {$ast2}, plans " . implode( ',', $ap ) );
+list( $wlist ) = $mcp( 'fx-test-wpcg-assistant', '/wpcg/mcp', array( array( 'tools/list' ) ) );
+$wnames = array_column( (array) ( $wlist['result']['tools'] ?? array() ), 'name' );
+$check( 'AC-D4 the WPCG MCP server offers no donation tool', $wnames && ! preg_grep( '/donat/i', $wnames ), count( $wnames ) . ' tools' );
+$wmanage = (string) @file_get_contents( WP_CONTENT_DIR . '/plugins/wpcg-community-ops/assets/manage.html' );
+$check( 'AC-D4 the WPCG Manage screen has no Donations tab', (bool) preg_match( '/:\s*\[\["posts", "News"[^;]*;/s', $wmanage, $wm ) && false === stripos( $wm[0], 'donation' ) );
+
 printf( "%s %d of %d checks passed\n", $fails ? 'FAILED' : 'ALL PASS', $total - $fails, $total );
 exit( $fails ? 1 : 0 );
