@@ -329,6 +329,56 @@ final class DealStore implements ItemStore {
 	}
 }
 
+/**
+ * The P&C Donation orders (#35): ProfilePress orders of the plans capabilities/engagement/pnc-donation made (their ids
+ * are in the option wpcg_pnc_donation_plan_ids). Read only: the donation is bought on the checkout, never here.
+ * The donor is the WordPress display name only (no email or address).
+ */
+final class DonationStore implements ItemStore {
+	private function plans(): array {
+		$out = array();
+		foreach ( (array) get_option( 'wpcg_pnc_donation_plan_ids', array() ) as $id ) {
+			$plan = function_exists( 'ppress_get_plan' ) ? ppress_get_plan( (int) $id ) : null;
+			if ( $plan && $plan->exists() ) {
+				$out[ (int) $id ] = html_entity_decode( (string) $plan->get_name(), ENT_QUOTES, 'UTF-8' );
+			}
+		}
+		return $out;
+	}
+	private function rows( array $plans, ?int $id = null ): array {
+		global $wpdb;
+		if ( ! $plans ) {
+			return array();
+		}
+		$in  = implode( ',', array_map( 'intval', array_keys( $plans ) ) );
+		$one = $id ? $wpdb->prepare( ' AND o.id = %d', $id ) : '';
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- integer ids only
+		$rows = $wpdb->get_results( "SELECT o.id, o.plan_id, o.total, o.status, o.date_created, c.user_id FROM {$wpdb->prefix}ppress_orders o LEFT JOIN {$wpdb->prefix}ppress_customers c ON c.id = o.customer_id WHERE o.plan_id IN ({$in}){$one} ORDER BY o.date_created DESC, o.id DESC LIMIT 200", ARRAY_A );
+		return array_map( static function ( $r ) use ( $plans ) {
+			$u = $r['user_id'] ? get_userdata( (int) $r['user_id'] ) : null;
+			return array( 'id' => (int) $r['id'], 'title' => $plans[ (int) $r['plan_id'] ] ?? '', 'plan_id' => (string) (int) $r['plan_id'],
+				'amount' => '$' . number_format( (float) $r['total'], 2 ), 'date' => substr( (string) $r['date_created'], 0, 16 ),
+				'donor' => $u ? html_entity_decode( (string) $u->display_name, ENT_QUOTES, 'UTF-8' ) : 'Guest', 'status' => (string) $r['status'], 'tenant' => 'pnc' );
+		}, (array) $rows );
+	}
+	public function find( array $f ): array {
+		$all = $this->rows( $this->plans() );
+		return isset( $f['tenant'] ) ? array_values( array_filter( $all, static function ( $d ) use ( $f ) { return $d['tenant'] === $f['tenant']; } ) ) : $all;
+	}
+	public function get( int $id ): ?array {
+		return $this->rows( $this->plans(), $id )[0] ?? null;
+	}
+	public function project( ?array $before, array $fields, array $sets ): array {
+		throw new Refused( 'invalid_input', 'donations are read only' );
+	}
+	public function save( ?int $id, array $fields, array $sets ): array {
+		throw new Refused( 'invalid_input', 'donations are read only' );
+	}
+	public function remove( int $id, string $how ): array {
+		throw new Refused( 'invalid_input', 'donations are read only' );
+	}
+}
+
 /** The committee approvals engine of PR 6, wrapped as it is (D-K2). The seam: replace this class when PR 14's refactor lands. */
 final class ApprovalsSubmissions implements Submissions {
 	private function ready(): void {

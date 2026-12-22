@@ -9,7 +9,7 @@ SCREEN = (ROOT / "design/community-ops/wireframes/manage.html").read_text()
 
 
 def tabs(tenant):
-    m = re.search(r'const TABS = tenant === "pnc"\s*\?\s*(\[.*?\])\s*:\s*(\[.*?\]);', SCREEN, re.S)
+    m = re.search(r'const TABS = tenant === "pnc"\s*\?(.*?)\n\s*:(.*?);\n', SCREEN, re.S)
     assert m, "TABS not found in manage.html"
     return m.group(1) if tenant == "pnc" else m.group(2)
 

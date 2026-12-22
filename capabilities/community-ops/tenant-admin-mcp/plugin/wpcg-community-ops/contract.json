@@ -978,6 +978,81 @@
    "writes": false
   },
   {
+   "ability": "pnc-admin/list-donations",
+   "access": [
+    "pnc_admin",
+    "pnc_assistant",
+    "administrator"
+   ],
+   "context": "donations",
+   "delegates": null,
+   "emits": {},
+   "guards": [
+    "tenant_items_only"
+   ],
+   "id": "pnc/list-donations",
+   "input": {},
+   "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "page": {
+      "default": 1,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "per_page": {
+      "default": 20,
+      "maximum": 50,
+      "minimum": 1,
+      "type": "integer"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "item": "donation",
+   "kind": "list",
+   "name": "list-donations",
+   "output_schema": {
+    "properties": {
+     "items": {
+      "items": {
+       "properties": {
+        "amount": {},
+        "date": {},
+        "donor": {},
+        "id": {},
+        "plan_id": {},
+        "status": {},
+        "tenant": {},
+        "title": {}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "page": {
+      "type": "integer"
+     },
+     "pages": {
+      "type": "integer"
+     },
+     "total": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "items"
+    ],
+    "type": "object"
+   },
+   "required": [],
+   "required_new": [],
+   "server": "pnc",
+   "sets": {},
+   "writes": false
+  },
+  {
    "ability": "wpcg-admin/list-posts",
    "access": [
     "wpcg_admin",

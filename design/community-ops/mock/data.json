@@ -39,5 +39,9 @@
     {"id": 701, "type": "guest_post", "title": "My first year in Wentworth Point", "status": "review", "submitted_by": "twin-member", "submitted_at": "2026-12-21T10:00:00+11:00", "votes_for": 1, "votes_against": 0, "threshold": 3},
     {"id": 702, "type": "deal", "title": "Ten percent off haircuts", "status": "approved", "submitted_by": "twin-committee", "submitted_at": "2026-12-10T10:00:00+11:00", "votes_for": 3, "votes_against": 0, "threshold": 3}
   ],
-  "change": []
+  "change": [],
+  "donation": [
+    {"id": 9801, "title": "P&C Donation (monthly)", "plan_id": "10", "amount": "$10.00", "date": "2026-12-22 03:15", "donor": "Pat Example", "status": "completed", "tenant": "pnc"},
+    {"id": 9802, "title": "P&C Donation (one-time)", "plan_id": "11", "amount": "$25.00", "date": "2026-12-20 09:30", "donor": "Sam Sample", "status": "completed", "tenant": "pnc"}
+  ]
 }

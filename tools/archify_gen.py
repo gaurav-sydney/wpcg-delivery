@@ -112,8 +112,9 @@ def build() -> dict:
          explanation="Runs every tool by its kind (list, get, save, trash, end, submit, vote, log, passthrough); no tool has its own code path.",
          sources=src("capabilities/community-ops/tenant-admin-mcp/plugin/wpcg-community-ops/src/Application/Engine.php"))
     subs = {"content": "News posts and events, both tenants", "directory": "Listings, tiers, deals (WPCG)",
-            "submissions": "Guest author posts, committee vote", "treasury": "Later increment (issue 24)"}
-    for key in ("content", "directory", "submissions", "treasury"):
+            "submissions": "Guest author posts, committee vote", "treasury": "Later increment (issue 24)",
+            "donations": "P&C Donation orders, read only (#35)"}
+    for key in ("content", "directory", "submissions", "donations", "treasury"):
         c = ctx[key]
         extra = {"change": "added"} if c.get("status") == "later-increment" else {}
         rules = " ".join(f"{r['id']}: {r['text']}" for r in c.get("rules", []))
@@ -161,10 +162,12 @@ def build() -> dict:
     edge("e_content", "f_engine", "d_content", "Preview, confirm", "emphasis")
     edge("e_dir", "f_engine", "d_directory", "Listings, deals")
     edge("e_sub", "f_engine", "d_submissions", "Submit, vote")
+    edge("e_don", "f_engine", "d_donations", "List donations")
     edge("e_tr", "f_engine", "d_treasury", "Later", "dashed")
     edge("content_db", "d_content", "db_wp", "Save, tag owner", "emphasis")
     edge("dir_db", "d_directory", "db_wp", "Save listing, deal")
     edge("sub_db", "d_submissions", "db_wp", "Approvals items")
+    edge("don_db", "d_donations", "db_wp", "ProfilePress orders")
     edge("e_db", "f_engine", "db_wp", "Change log, outbox")
     edge("e_n", "f_engine", "d_notify", "Domain event", "dashed")
     edge("n_db", "d_notify", "db_wp", "Ledger row", "dashed")
@@ -215,7 +218,7 @@ def build() -> dict:
         {"kind": "security-group", "label": "Tenancy: route, role, key scope",
          "wraps": ["x_wpcg_mcp", "x_pnc_mcp", "x_abilities", "x_tenancy"]},
         {"kind": "region", "label": "Factory: contract, engine, DDD contexts",
-         "wraps": ["f_contract", "f_engine", "d_content", "d_directory", "d_submissions", "d_treasury", "d_notify"]},
+         "wraps": ["f_contract", "f_engine", "d_content", "d_directory", "d_submissions", "d_donations", "d_treasury", "d_notify"]},
     ]
 
     return {

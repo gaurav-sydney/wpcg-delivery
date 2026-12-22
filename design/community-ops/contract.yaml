@@ -28,6 +28,7 @@ items:
   deal: {wp_type: wpcg_partner_offer, fields: [id, title, business, discount, details, claim, start_date, end_date, status, current, link]}
   submission: {wp_type: wpcg_appr_item, fields: [id, type, title, status, submitted_by, submitted_at, votes_for, votes_against, threshold]}
   change: {wp_type: fx_admin_log, fields: [id, tool, record, title, tenant, user, at, before, after]}
+  donation: {wp_type: ppress_order, fields: [id, title, plan_id, amount, date, donor, status, tenant]}   # the P&C Donation orders (#35), read only
 
 tools:
   # ---------------- PNC server (tenant pnc) : posts and events only (#18) ----------------
@@ -54,6 +55,9 @@ tools:
      input: {id: {type: integer}}, required: [id], guards: [owned_by_tenant], emits: {always: community.item.binned}}
   - {server: pnc, name: recent-changes, context: tenancy, kind: log, item: change, access: [pnc_admin, pnc_assistant, administrator],
      input: {limit: {type: integer, minimum: 1, maximum: 50, default: 10}}, guards: [tenant_items_only]}
+  # The P&C Donation (#35): every P&C feature is on every P&C surface; read only, so the P&C reads its donations.
+  - {server: pnc, name: list-donations, context: donations, kind: list, item: donation, access: [pnc_admin, pnc_assistant, administrator],
+     input: {}, guards: [tenant_items_only]}
 
   # ---------------- WPCG server (tenant wpcg) : admin tools (#19) ----------------
   - {server: wpcg, name: list-posts, context: content, kind: list, item: post, access: [wpcg_admin, wpcg_assistant, administrator],

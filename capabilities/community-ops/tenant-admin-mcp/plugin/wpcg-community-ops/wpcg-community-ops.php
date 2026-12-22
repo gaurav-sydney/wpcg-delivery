@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       WPCG community operations (tenants, abilities, MCP servers, Manage screen)
  * Description:       One contract, two tenants: WPCG and the P&C. Every tool is a WordPress ability from design/community-ops/contract.yaml, served by one MCP server per tenant (/wp-json/wpcg/mcp, /wp-json/pnc/mcp) and by the app's Manage screen. Role and tenant are checked in every call; every write previews first. Staging first (wpcg-delivery #15).
- * Version:           0.1.2
+ * Version:           0.1.3
  * Requires at least: 6.9
  * Requires PHP:      8.1
  * Author:            FRACTEDGE
@@ -14,6 +14,7 @@ namespace FX\CommunityOps;
 use FX\CommunityOps\Adapters\Wp\ApprovalsSubmissions;
 use FX\CommunityOps\Adapters\Wp\ContentStore;
 use FX\CommunityOps\Adapters\Wp\DealStore;
+use FX\CommunityOps\Adapters\Wp\DonationStore;
 use FX\CommunityOps\Adapters\Wp\ListingStore;
 use FX\CommunityOps\Adapters\Wp\Tables;
 use FX\CommunityOps\Adapters\Wp\WpChangeLog;
@@ -28,7 +29,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const VERSION = '0.1.2';
+const VERSION = '0.1.3';
 const ROLES_VERSION = '1';
 define( __NAMESPACE__ . '\DIR', __DIR__ );
 
@@ -46,7 +47,7 @@ function engine(): Engine {
 	static $e = null;
 	if ( null === $e ) {
 		Tables::install();
-		$e = new Engine( contract(), array( 'post' => new ContentStore( 'post' ), 'event' => new ContentStore( 'event' ), 'listing' => new ListingStore(), 'deal' => new DealStore() ),
+		$e = new Engine( contract(), array( 'post' => new ContentStore( 'post' ), 'event' => new ContentStore( 'event' ), 'listing' => new ListingStore(), 'deal' => new DealStore(), 'donation' => new DonationStore() ),
 			new ApprovalsSubmissions(), new WpChangeLog(), new WpOutbox( contract()->c['alerts'] ), new Tables(),
 			static function () { return current_time( 'Y-m-d' ); } );
 	}

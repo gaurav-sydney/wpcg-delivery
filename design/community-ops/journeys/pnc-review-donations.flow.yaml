@@ -1,0 +1,10 @@
+# J-PNC-5: a P&C admin (or the P&C assistant) sees the P&C's donations: amount, date and donor (#35, AC-D2, AC-D3).
+schema: fractedge.design.flow/1
+id: pnc-review-donations
+tenant: pnc
+actor: [pnc_admin, pnc_assistant]
+surfaces: [app-manage, personal-assistant]
+outcome: the admin sees each donation to the P&C with its amount, date and donor
+start: list
+states:
+  list: {view: list, step: {tool: pnc/list-donations}, end: true}

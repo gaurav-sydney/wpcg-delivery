@@ -6,7 +6,7 @@ Feature: The P&C's assistant manages the P&C's posts and events, and nothing els
   Scenario: The P&C assistant sees exactly the P&C tools
     Given I am signed in to the "pnc" MCP server as "pnc_assistant"
     When I list the tools
-    Then the tools are exactly "list-posts, list-events, save-post, save-event, trash-post, trash-event, recent-changes"
+    Then the tools are exactly "list-posts, list-events, save-post, save-event, trash-post, trash-event, recent-changes, list-donations"
 
   @readonly @ac:AC-P2
   Scenario: The list tools return the P&C's items only

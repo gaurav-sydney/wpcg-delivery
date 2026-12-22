@@ -49,7 +49,8 @@
   const root = (cfg.root || "/wp-json/").replace(/\/?$/, "/");
   const cat = tenant === "pnc" ? "pnc-admin" : "wpcg-admin";
   const TABS = tenant === "pnc"
-    ? [["posts", "News", "list-posts", "save-post", "trash-post"], ["events", "Events", "list-events", "save-event", "trash-event"]]
+    ? [["posts", "News", "list-posts", "save-post", "trash-post"], ["events", "Events", "list-events", "save-event", "trash-event"],
+       ["donations", "Donations", "list-donations", null, null]]   // #35: the P&C Donation, read only
     : [["posts", "News", "list-posts", "save-post", null], ["events", "Events", "list-events", "save-event", null],
        ["deals", "Deals", "list-deals", "save-deal", "end-deal"], ["listings", "Listings", "list-listings", "save-listing", null]];
   const NAMES = { pnc: "P&C", wpcg: "WPCG" };
@@ -85,8 +86,8 @@
         ? `<button class="act" id="new" type="button">New ${tab[1].toLowerCase().replace(/s$/, "")}</button>` : "";
       show(`${message ? `<p class="ok">${esc(message)}</p>` : ""}${add}<div id="form"></div>` +
         (items.length ? items.map((i) => `<div class="row" data-id="${i.id}"><div><h3>${esc(i.title)}</h3>
-          <small>${esc(i.status)}${i.start ? " · " + esc(String(i.start).slice(0, 16).replace("T", " ")) : ""}${i.end_date ? " · until " + esc(i.end_date) : ""}</small></div>
-          <div class="acts"><button class="act ghost" type="button" data-do="preview">Preview</button>${tab[4] ? `<button class="act ghost" type="button" data-do="remove">${tab[4] === "end-deal" ? "End" : "Bin"}</button>` : ""}</div></div>`).join("")
+          <small>${i.amount ? esc(i.amount) + " · " + esc(i.date) + " · " + esc(i.donor) + " · " : ""}${esc(i.status)}${i.start ? " · " + esc(String(i.start).slice(0, 16).replace("T", " ")) : ""}${i.end_date ? " · until " + esc(i.end_date) : ""}</small></div>
+          <div class="acts">${tab[3] ? '<button class="act ghost" type="button" data-do="preview">Preview</button>' : ""}${tab[4] ? `<button class="act ghost" type="button" data-do="remove">${tab[4] === "end-deal" ? "End" : "Bin"}</button>` : ""}</div></div>`).join("")
           : `<p class="note">Nothing here yet.</p>`));
       $("#main").querySelectorAll(".row").forEach((row) => row.querySelectorAll("button").forEach((b) => b.onclick = () => {
         const it = items.find((x) => String(x.id) === row.dataset.id);

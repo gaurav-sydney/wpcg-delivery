@@ -44,6 +44,15 @@ contexts:
       - id: R-C4
         text: Every change is previewed first and saved only with confirm; the saved change is logged with before and after.
     events: [community.post.published, community.event.published, community.item.binned]
+  donations:
+    title: P&C donations
+    kind: supporting
+    owns: [Donation]
+    tenants: [pnc]
+    terminal: [ProfilePress orders of the P&C Donation plans (capabilities/engagement/pnc-donation)]
+    rules:
+      - id: R-DN1
+        text: A donation is an order of a P&C Donation plan; tools only read them (#35).
   directory:
     title: Directory
     kind: core

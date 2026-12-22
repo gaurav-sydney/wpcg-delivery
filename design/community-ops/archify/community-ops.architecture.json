@@ -169,7 +169,7 @@
       "id": "x_pnc_mcp",
       "type": "backend",
       "label": "P&C MCP server",
-      "sublabel": "/wp-json/pnc/mcp · 7 tools",
+      "sublabel": "/wp-json/pnc/mcp · 8 tools",
       "icon": "gateway",
       "tag": "pnc-admin",
       "explanation": "MCP Adapter server for tenant pnc; tools/list shows only the tools the caller's role may use. Source: design/community-ops/access.yaml."
@@ -194,7 +194,7 @@
     {
       "id": "f_contract",
       "type": "backend",
-      "label": "Contract (24 tools)",
+      "label": "Contract (25 tools)",
       "sublabel": "contract.yaml compiled to contract.json",
       "icon": "doc",
       "tag": "design",
@@ -232,6 +232,14 @@
       "sublabel": "Guest author posts, committee vote",
       "tag": "core",
       "explanation": "Owns Submission, Vote, Decision. Built on wpcg-approvals engine (PR 6), wrapped as is (D-K2). R-S1: Only a signed-in paid member (or committee) submits; a submission is reviewed, never published directly. R-S2: Only committee members vote; the decision rule is the approvals engine's (more than half of the whole committee). Source: design/community-ops/domain.yaml."
+    },
+    {
+      "id": "d_donations",
+      "type": "backend",
+      "label": "P&C donations",
+      "sublabel": "P&C Donation orders, read only (#35)",
+      "tag": "supporting",
+      "explanation": "Owns Donation. Built on ProfilePress orders of the P&C Donation plans (capabilities/engagement/pnc-donation). R-DN1: A donation is an order of a P&C Donation plan; tools only read them (#35). Source: design/community-ops/domain.yaml."
     },
     {
       "id": "d_treasury",
@@ -308,6 +316,7 @@
         "d_content",
         "d_directory",
         "d_submissions",
+        "d_donations",
         "d_treasury",
         "d_notify"
       ]
@@ -456,6 +465,12 @@
       "label": "Submit, vote"
     },
     {
+      "id": "e_don",
+      "from": "f_engine",
+      "to": "d_donations",
+      "label": "List donations"
+    },
+    {
       "id": "e_tr",
       "from": "f_engine",
       "to": "d_treasury",
@@ -480,6 +495,12 @@
       "from": "d_submissions",
       "to": "db_wp",
       "label": "Approvals items"
+    },
+    {
+      "id": "don_db",
+      "from": "d_donations",
+      "to": "db_wp",
+      "label": "ProfilePress orders"
     },
     {
       "id": "e_db",
@@ -537,6 +558,7 @@
         "pnc-publish-news: news_new",
         "pnc-remove-item: no alert",
         "pnc-review-changes: no alert",
+        "pnc-review-donations: no alert",
         "visitor-discover: no alert"
       ]
     },
