@@ -284,20 +284,24 @@ export class AssistantMount {
   }
 
   /**
-   * Membership plans from the index, with the Membership page's own wording (name, who it suits, benefits) matched
-   * by price.
+   * Membership and donation plans from the index, with the Join page's own wording (name, who it suits, benefits)
+   * matched by price and kind: a donation plan only takes a donation card's wording, a membership plan a
+   * membership card's. Donation plans get donation: true.
    */
   static plans(snapshot, SiteAnswer) {
     const rows = ((snapshot.records || {}).plans || []).map((p) => ({ ...p }));
+    const isDonation = (text) => (SiteAnswer.DONATION || /\bdonat(e|ion|ions)\b/i).test(String(text || ""));
     let options = [];
     try {
-      options = SiteAnswer.memberships(snapshot).options || [];
+      options = (SiteAnswer.cards ? SiteAnswer.cards(snapshot) : SiteAnswer.memberships(snapshot)).options || [];
     } catch {
       options = [];
     }
     for (const plan of rows) {
+      plan.donation = isDonation(plan.name);
       const amount = Number(plan.price);
-      const match = options.find((o) => Number(String(o.price).replace(/[^\d.]/g, "").replace(/\.$/, "")) === amount);
+      const match = options.find((o) => Boolean(o.donation) === plan.donation
+        && Number(String(o.price).replace(/[^\d.]/g, "").replace(/\.$/, "")) === amount);
       if (match) {
         plan.label = match.name;
         plan.who = match.who;
