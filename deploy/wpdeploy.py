@@ -131,6 +131,26 @@ def check_may_deploy(target: Env, tag: str, env=None) -> None:
                           "push a deploy/prod/<id> tag on a main commit with deploy/release.sh prod")
 
 
+def tag_on_origin(tag: str) -> bool:
+    try:
+        return bool(_git("ls-remote", "--tags", "origin", "refs/tags/" + short_tag(tag)))
+    except subprocess.CalledProcessError:
+        return False
+
+
+def check_pushed(target: Env, tag: str, on_origin: bool, rehearsal: bool) -> None:
+    """The deploy is the tag: it must be on GitHub before anything changes. Only a staging rehearsal (a delivery
+    session proving the scripts when it cannot push tags) may use a local tag, and its id must say rehearsal-."""
+    if on_origin:
+        return
+    if not rehearsal:
+        raise DeployError(f"{short_tag(tag)} is not on origin: push the tag first (deploy/release.sh); the deploy is the tag")
+    if target.name == "prod":
+        raise DeployError("no rehearsals on prod")
+    if not short_tag(tag).split("/", 2)[2].startswith("rehearsal-"):
+        raise DeployError("a rehearsal tag must be named deploy/staging/rehearsal-<id>")
+
+
 def verified_tag_name(staging_tag: str) -> str:
     return "verified/staging/" + short_tag(staging_tag).split("/", 2)[2]
 
@@ -239,12 +259,14 @@ def build(unit: Unit, source: pathlib.Path, run) -> pathlib.Path:
 
 
 def deploy(tag: str, *, source: pathlib.Path, zip_path: str | None, dry_run: bool, rollback: bool,
-           changed_marker: str | None, run=subprocess.run) -> int:
+           changed_marker: str | None, run=subprocess.run, rehearsal: bool = False) -> int:
     env = load_environments()[parse_tag(tag)]
     check_may_deploy(env, tag)
     commit = tag_commit(tag) or ""
     if not dry_run and not commit:
         raise DeployError(f"{tag} does not exist: push the tag first (deploy/release.sh); the deploy is the tag")
+    if not dry_run:
+        check_pushed(env, tag, tag_on_origin(tag), rehearsal)
     if not dry_run and zip_path is None and _git("rev-parse", "HEAD", cwd=source) != commit:
         raise DeployError(f"{source} is not at {tag} ({commit[:7]}): check the tag out there, or pass --source")
     same_env = [t for t in deploy_tags() if t.startswith(env.tag_prefix)]
@@ -331,7 +353,7 @@ def verify(tag: str, source: pathlib.Path, attempts: int = 4) -> int:
     return 1 if failures else 0
 
 
-def rollback(tag: str, only_if_changed: str | None, run=subprocess.run) -> int:
+def rollback(tag: str, only_if_changed: str | None, run=subprocess.run, rehearsal: bool = False) -> int:
     if only_if_changed and not pathlib.Path(only_if_changed).exists():
         print(f"nothing on the site changed for {tag}: nothing to roll back")
         return 0
@@ -344,7 +366,8 @@ def rollback(tag: str, only_if_changed: str | None, run=subprocess.run) -> int:
         wt = pathlib.Path(tmp) / "src"
         _git("worktree", "add", "--detach", str(wt), prev)
         try:
-            deploy(prev, source=wt, zip_path=None, dry_run=False, rollback=True, changed_marker=None, run=run)
+            deploy(prev, source=wt, zip_path=None, dry_run=False, rollback=True, changed_marker=None, run=run,
+                   rehearsal=rehearsal)
             return verify(prev, wt)
         finally:
             _git("worktree", "remove", "--force", str(wt))
@@ -372,6 +395,9 @@ def main(argv=None, runner=subprocess.run) -> int:
     d.add_argument("--rollback", action="store_true", help="allow an older version (redeploying an earlier tag)")
     d.add_argument("--changed-marker", help="file written once the site starts changing (CI uses it for rollback)")
     sub.choices["rollback"].add_argument("--only-if-changed", help="marker file from deploy --changed-marker")
+    for name in ("deploy", "rollback"):
+        sub.choices[name].add_argument("--rehearsal", action="store_true",
+                                       help="staging only: allow a local deploy/staging/rehearsal-<id> tag (not pushed)")
     s = sub.add_parser("status")
     s.add_argument("--env", required=True, choices=["staging", "prod"])
     a = ap.parse_args(argv)
@@ -386,11 +412,11 @@ def main(argv=None, runner=subprocess.run) -> int:
             return 0
         if a.cmd == "deploy":
             return deploy(a.tag, source=pathlib.Path(a.source).resolve(), zip_path=a.zip, dry_run=a.dry_run,
-                          rollback=a.rollback, changed_marker=a.changed_marker, run=run)
+                          rollback=a.rollback, changed_marker=a.changed_marker, run=run, rehearsal=a.rehearsal)
         if a.cmd == "verify":
             return verify(a.tag, pathlib.Path(a.source).resolve())
         if a.cmd == "rollback":
-            return rollback(a.tag, a.only_if_changed, run=run)
+            return rollback(a.tag, a.only_if_changed, run=run, rehearsal=a.rehearsal)
         return status(a.env)
     except DeployError as e:
         print(f"wpdeploy: {e}", file=sys.stderr)
