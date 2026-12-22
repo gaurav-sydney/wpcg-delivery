@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manage</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<style>
+  /* The app's Manage screen (#22, AC-U1, AC-U3). The wireframe and the shipped screen are this one file: on the
+     contract twin it runs on mock data; on WordPress the plugin serves it with a nonce and the same calls reach the
+     real abilities. States: signed-out, loading, empty, ready, preview, saved, error. */
+  :root { --navy:#1d2a57; --sky:#5bb4e5; --sage:#9bb89b; --ink:#1b1b1b; --muted:#5b6170; --line:#dfe3ea; --bg:#f7f8fb; }
+  * { box-sizing: border-box; }
+  body { margin:0; font: 16px/1.45 "Open Sans", system-ui, sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:var(--navy); color:#fff; padding:14px 16px; }
+  header h1 { margin:0; font: 600 1.2rem Montserrat, system-ui, sans-serif; }
+  header p { margin:2px 0 0; opacity:.85; font-size:.9rem; }
+  nav { display:flex; gap:6px; padding:10px 16px; overflow-x:auto; background:#fff; border-bottom:1px solid var(--line); }
+  nav button { border:1px solid var(--line); background:#fff; border-radius:18px; padding:6px 14px; font:inherit; cursor:pointer; white-space:nowrap; }
+  nav button[aria-pressed="true"] { background:var(--sky); border-color:var(--sky); color:#fff; }
+  main { max-width:900px; margin:0 auto; padding:12px 16px 80px; }
+  .row { display:flex; align-items:center; justify-content:space-between; gap:10px; background:#fff; border:1px solid var(--line);
+         border-radius:10px; padding:10px 12px; margin:8px 0; }
+  .row h3 { margin:0; font-size:1rem; overflow-wrap:anywhere; }
+  .row small { color:var(--muted); }
+  .row .acts { display:flex; gap:6px; flex-shrink:0; }
+  button.act { border:0; border-radius:8px; padding:8px 12px; font:inherit; cursor:pointer; background:var(--navy); color:#fff; }
+  button.ghost { background:#fff; color:var(--navy); border:1px solid var(--navy); }
+  .panel { background:#fff; border:2px solid var(--sky); border-radius:12px; padding:14px; margin:12px 0; }
+  .panel table { width:100%; border-collapse:collapse; font-size:.9rem; }
+  .panel td, .panel th { border-bottom:1px solid var(--line); padding:6px; text-align:left; vertical-align:top; overflow-wrap:anywhere; }
+  .note { color:var(--muted); font-size:.9rem; }
+  .err { background:#fdecec; border:1px solid #e8a3a3; padding:10px; border-radius:8px; }
+  .ok { background:#eaf5ea; border:1px solid var(--sage); padding:10px; border-radius:8px; }
+  form.new { display:grid; gap:8px; margin:12px 0; }
+  form.new input, form.new textarea, form.new select { font:inherit; padding:8px; border:1px solid var(--line); border-radius:8px; width:100%; }
+</style>
+</head>
+<body>
+<header><h1 id="title">Manage</h1><p id="who">Loading...</p></header>
+<nav id="tabs" aria-label="What to manage"></nav>
+<main id="main" aria-live="polite"><p class="note">Loading...</p></main>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  const cfg = window.fxManage || {};
+  const tenant = cfg.tenant || q.get("tenant") || (location.pathname.includes("pnc") ? "pnc" : "wpcg");
+  const as = q.get("as");                      // twin only: WordPress ignores it and uses the signed-in user
+  const root = (cfg.root || "/wp-json/").replace(/\/?$/, "/");
+  const cat = tenant === "pnc" ? "pnc-admin" : "wpcg-admin";
+  const TABS = tenant === "pnc"
+    ? [["posts", "News", "list-posts", "save-post", "trash-post"], ["events", "Events", "list-events", "save-event", "trash-event"],
+       ["donations", "Donations", "list-donations", null, null]]   // #35: the P&C Donation, read only
+    : [["posts", "News", "list-posts", "save-post", null], ["events", "Events", "list-events", "save-event", null],
+       ["deals", "Deals", "list-deals", "save-deal", "end-deal"], ["listings", "Listings", "list-listings", "save-listing", null]];
+  const NAMES = { pnc: "P&C", wpcg: "WPCG" };
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  let tab = TABS[0], items = [];
+
+  async function call(tool, input) {
+    const headers = { "content-type": "application/json" };
+    if (cfg.nonce) headers["x-wp-nonce"] = cfg.nonce;
+    if (as) headers["x-twin-as"] = as;
+    // WordPress runs a read-only ability by GET only (405 otherwise), with the input in the query (#35, found on staging).
+    const read = /^list-|^recent-changes$|^my-submissions$/.test(tool);
+    const query = read ? Object.entries({ page: 1, ...input }).map(([k, v]) => `input[${encodeURIComponent(k)}]=${encodeURIComponent(v)}`).join("&") : "";
+    const r = await fetch(`${root}wp-abilities/v1/abilities/${cat}/${tool}/run${read ? "?" + query : ""}`,
+      { method: read ? "GET" : "POST", headers, credentials: "same-origin", ...(read ? {} : { body: JSON.stringify({ input }) }) });
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 401) throw Object.assign(new Error("signed-out"), { state: "signed-out" });
+    if (!r.ok) throw new Error(j.message || `The server answered ${r.status}`);
+    return j;
+  }
+
+  function tabs() {
+    $("#tabs").innerHTML = TABS.map((t) => `<button type="button" data-tab="${t[0]}" aria-pressed="${t === tab}">${t[1]}</button>`).join("");
+    $("#tabs").querySelectorAll("button").forEach((b) => b.onclick = () => { tab = TABS.find((t) => t[0] === b.dataset.tab); tabs(); load(); });
+  }
+
+  function show(html) { $("#main").innerHTML = html; }
+
+  async function load(message) {
+    show('<p class="note">Loading...</p>');
+    try {
+      const input = tab[0] === "events" || tab[0] === "deals" ? { scope: "all" } : {};
+      const out = await call(tab[2], input);
+      items = out.items || [];
+      const add = tab[0] === "posts" || tab[0] === "events" || tab[0] === "deals"
+        ? `<button class="act" id="new" type="button">New ${tab[1].toLowerCase().replace(/s$/, "")}</button>` : "";
+      show(`${message ? `<p class="ok">${esc(message)}</p>` : ""}${add}<div id="form"></div>` +
+        (items.length ? items.map((i) => `<div class="row" data-id="${i.id}"><div><h3>${esc(i.title)}</h3>
+          <small>${i.amount ? esc(i.amount) + " · " + esc(i.date) + " · " + esc(i.donor) + " · " : ""}${esc(i.status)}${i.start ? " · " + esc(String(i.start).slice(0, 16).replace("T", " ")) : ""}${i.end_date ? " · until " + esc(i.end_date) : ""}</small></div>
+          <div class="acts">${tab[3] ? '<button class="act ghost" type="button" data-do="preview">Preview</button>' : ""}${tab[4] ? `<button class="act ghost" type="button" data-do="remove">${tab[4] === "end-deal" ? "End" : "Bin"}</button>` : ""}</div></div>`).join("")
+          : `<p class="note">Nothing here yet.</p>`));
+      $("#main").querySelectorAll(".row").forEach((row) => row.querySelectorAll("button").forEach((b) => b.onclick = () => {
+        const it = items.find((x) => String(x.id) === row.dataset.id);
+        if (b.dataset.do === "preview") preview(tab[3], { id: it.id, title: it.title }, it.title);
+        else preview(tab[4], { id: it.id }, it.title);
+      }));
+      const n = $("#new"); if (n) n.onclick = newForm;
+    } catch (e) {
+      show(e.state === "signed-out" ? `<p class="err">Sign in to manage ${NAMES[tenant]} items.</p>` : `<p class="err">${esc(e.message)}</p>`);
+    }
+  }
+
+  function newForm() {
+    const ev = tab[0] === "events", deal = tab[0] === "deals";
+    $("#form").innerHTML = `<form class="new"><input name="title" placeholder="Title" required>
+      ${deal ? '<input name="business" placeholder="Business" required><input name="discount" placeholder="Discount" required>' : ""}
+      ${ev ? '<input name="start" type="datetime-local" required>' : `<textarea name="${deal ? "details" : "content"}" placeholder="Text"></textarea>`}
+      <select name="status"><option value="draft">Save as draft</option><option value="publish">Publish</option></select>
+      <button class="act" type="submit">Preview</button></form>`;
+    $("#form form").onsubmit = (e) => {
+      e.preventDefault();
+      const input = Object.fromEntries(new FormData(e.target).entries());
+      if (input.start) input.start = new Date(input.start).toISOString();
+      preview(tab[3], input, input.title);
+    };
+  }
+
+  async function preview(tool, input, title) {
+    try {
+      const out = await call(tool, input);
+      const rows = (out.changes || []).map((c) => `<tr><td>${esc(c.field)}</td><td>${esc(JSON.stringify(c.from))}</td><td>${esc(JSON.stringify(c.to))}</td></tr>`).join("");
+      const panel = document.createElement("div");
+      panel.className = "panel"; panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", "Preview");
+      panel.innerHTML = `<h2 style="margin-top:0;font-size:1.05rem">Preview: ${esc(title)}</h2><p class="note">Nothing is saved until you confirm.</p>
+        <table><tr><th>Field</th><th>Now</th><th>After</th></tr>${rows}</table>
+        <p><button class="act" type="button" data-c="1">Confirm</button> <button class="act ghost" type="button" data-c="0">Cancel</button></p>`;
+      $("#main").prepend(panel);
+      panel.querySelector('[data-c="0"]').onclick = () => panel.remove();
+      panel.querySelector('[data-c="1"]').onclick = async () => {
+        try { await call(tool, { ...input, confirm: true }); load(`Saved: ${title}`); }
+        catch (e) { panel.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+      };
+    } catch (e) { $("#main").insertAdjacentHTML("afterbegin", `<p class="err">${esc(e.message)}</p>`); }
+  }
+
+  $("#title").textContent = `Manage ${NAMES[tenant]}`;
+  $("#who").textContent = `${NAMES[tenant]} items you may change. Every change is previewed first.`;
+  tabs(); load();
+})();
+</script>
+</body>
+</html>

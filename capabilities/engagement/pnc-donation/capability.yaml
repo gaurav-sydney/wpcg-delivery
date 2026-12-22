@@ -4,7 +4,7 @@ business: wpcg
 domain: engagement
 capability_id: pnc-donation
 title: P&C Donation (monthly and one-time ProfilePress plans)
-outcome: WPCG's ProfilePress on staging sells "P&C Donation" monthly and once, shown with the membership plans on the Membership page and in the WPCG app's Join list.
+outcome: WPCG's ProfilePress on staging sells "P&C Donation" monthly and once, on every P&C surface (P&C app, P&C admin, P&C MCP server and assistant) and on none of WPCG's (issue #35).
 status: IMPLEMENTED
 runtime_evidence_state: ATTACHED
 environment: staging

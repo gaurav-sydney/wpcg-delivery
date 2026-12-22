@@ -87,28 +87,8 @@ for (const [name, make] of VARIANTS) {
   });
 }
 
-for (const question of ["how do I donate to the P&C", "can I give monthly", "I'd like to make a donation"]) {
-  test(`AC-M3 a donation question gets the two P&C Donation options, monthly and one-time, with prices: "${question}"`, async () => {
-    const answer = await ask(copy(), question);
-    const said = text(answer);
-    assert.equal(answer.found, true, `${question}: ${said}`);
-    assert.equal(answer.items.length, 2, `${question}: two donation options expected\n${said}`);
-    const [monthly, once] = [
-      answer.items.find((i) => /monthly/i.test(i.text)),
-      answer.items.find((i) => /one-time/i.test(i.text)),
-    ];
-    assert.ok(monthly, `${question}: no monthly option\n${said}`);
-    assert.ok(once, `${question}: no one-time option\n${said}`);
-    assert.match(monthly.text, /\$10\/month/, said);
-    assert.match(once.text, /\$25/, said);
-    for (const item of answer.items) {
-      assert.match(item.text, /donation/i, said);
-    }
-    assert.doesNotMatch(said, /\$20\/year|\$99\/year|yearly membership/i, `${question} offers a membership:\n${said}`);
-    // A-2: links to the Join page section that holds the cards, as the membership answer does.
-    assert.ok(urls(answer).some((u) => u.startsWith(JOIN_URL)), `${question}: ${urls(answer).join(",")}`);
-  });
-}
+// AC-M3 (the WPCG assistant offers the P&C Donation from the Join page) is gone with issue #35: the donation is the
+// P&C's, so the P&C assistant offers it (AC-D3) and WPCG's surfaces don't (AC-D4), in pnc-donation-surfaces.test.mjs.
 
 for (const [name, make] of VARIANTS) {
   test(`AC-M4 business() still answers "join as a Local Business member ($99/year)": ${name}`, async () => {

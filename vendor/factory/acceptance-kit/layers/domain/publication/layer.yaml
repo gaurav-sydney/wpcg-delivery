@@ -1,0 +1,12 @@
+# L2 domain: publication, a blog or journal (DP-035 archetype publication).
+name: publication
+level: domain
+status: candidate       # AutomationWorker only
+deliveries: [automationworker]
+pages:
+  about: /about/
+values:
+  post_path: /posts/
+criteria:
+  BLOG-1: The home page links to at least one post, and the About page opens.
+  BLOG-2: The RSS feed lists at least one post.

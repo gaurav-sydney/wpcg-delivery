@@ -1,0 +1,15 @@
+# J-WPCG-4: a member's assistant submits a guest post; the committee votes; it is published or rejected. AC-S1, AC-G4, AC-N4.
+schema: fractedge.design.flow/1
+id: guest-author-submission
+tenant: wpcg
+actor: [wpcg_member, wpcg_admin]
+surfaces: [personal-assistant, app]
+outcome: the member's post is reviewed by the committee; on approval it is published and the member is told
+start: draft
+states:
+  draft:     {view: form, actor: wpcg_member, step: {tool: wpcg/submit, confirm: false}, next: submitted, exits: {not_member: end}}
+  submitted: {view: saved, actor: wpcg_member, step: {tool: wpcg/submit, confirm: true}, next: review, leaf: {event: community.submission.received, alert: none}}
+  review:    {view: list, actor: wpcg_admin, step: {tool: wpcg/list-pending}, next: voting}
+  voting:    {view: changes, actor: wpcg_admin, step: {tool: wpcg/vote, confirm: true}, next: decided, exits: {already_voted: review}}
+  decided:   {view: detail, actor: wpcg_member, step: {tool: wpcg/my-submissions}, end: true, leaf: {event: community.submission.decided, alert: submitter_mail}}
+  end:       {view: list, end: true}

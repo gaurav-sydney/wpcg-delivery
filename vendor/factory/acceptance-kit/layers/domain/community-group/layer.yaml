@@ -1,0 +1,12 @@
+# L2 domain: community group (DP-035 archetype community-group).
+name: community-group
+level: domain
+status: candidate       # WPCG only
+deliveries: [wpcg]
+pages:
+  events: /events/
+  news: /news/
+  join: /join/
+  contact: /contact/
+criteria:
+  COM-1: A visitor can open the events, news, join and contact pages, and each shows a heading.

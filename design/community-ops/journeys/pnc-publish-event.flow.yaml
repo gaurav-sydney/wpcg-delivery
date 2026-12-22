@@ -1,0 +1,13 @@
+# J-PNC-2: a P&C admin adds an event. AC-P4, AC-N2.
+schema: fractedge.design.flow/1
+id: pnc-publish-event
+tenant: pnc
+actor: [pnc_admin, pnc_assistant]
+surfaces: [personal-assistant, app-manage]
+outcome: a P&C event is in the calendar, tagged pnc and organised by the P&C, and P&C phones get an event alert
+start: compose
+states:
+  compose:   {view: form, step: {tool: pnc/save-event, confirm: false}, next: preview, exits: {invalid_input: compose}}
+  preview:   {view: changes, step: {tool: pnc/save-event, confirm: true}, next: published, exits: {cancel: end}}
+  published: {view: saved, end: true, leaf: {event: community.event.published, alert: event_new}}
+  end:       {view: list, end: true}

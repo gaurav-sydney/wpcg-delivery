@@ -1,0 +1,1854 @@
+{
+  "schema": "fractedge.acceptance.results/1",
+  "kit_version": "0.1.1",
+  "delivery": "wpcg-community-ops",
+  "composition": {
+    "packs": [
+      "admin-mcp"
+    ]
+  },
+  "layers": [
+    {
+      "layer": "base:base",
+      "status": "firm"
+    },
+    {
+      "layer": "pack:admin-mcp",
+      "status": "candidate"
+    },
+    {
+      "layer": "delivery:wpcg-community-ops",
+      "status": "delivery"
+    }
+  ],
+  "target": "twin",
+  "base_url": "http://127.0.0.1:8787/",
+  "tier": "lean",
+  "mode": "run",
+  "browser": "none (no FRACTEDGE_PW_WS_ENDPOINT or CHROME)",
+  "started_at": "2026-12-22T01:06:08.854Z",
+  "finished_at": "2026-12-22T01:06:54.248Z",
+  "verdict": "red",
+  "summary": {
+    "passed": 36,
+    "failed": 2,
+    "not_run": 4,
+    "skipped": 4,
+    "undefined": 0,
+    "planned": 0
+  },
+  "ac_coverage": {
+    "in_spec": 38,
+    "tested": [
+      "AC-Y1",
+      "AC-Y2",
+      "AC-Y3",
+      "AC-Y4",
+      "AC-Y5",
+      "AC-Y6",
+      "AC-T1",
+      "AC-T2",
+      "AC-T3",
+      "AC-T4",
+      "AC-T5",
+      "AC-P1",
+      "AC-P2",
+      "AC-P3",
+      "AC-P4",
+      "AC-P5",
+      "AC-P6",
+      "AC-G1",
+      "AC-G2",
+      "AC-G3",
+      "AC-G4",
+      "AC-G5",
+      "AC-G6",
+      "AC-S1",
+      "AC-S2",
+      "AC-S3",
+      "AC-S4",
+      "AC-N1",
+      "AC-N2",
+      "AC-N3",
+      "AC-N4",
+      "AC-U1",
+      "AC-U2",
+      "AC-U3",
+      "AC-X1",
+      "AC-X2",
+      "AC-E1",
+      "AC-E2"
+    ],
+    "untested": []
+  },
+  "scenarios": [
+    {
+      "id": "layers/base/features/site-basics.feature:6",
+      "name": "The home page opens with a heading",
+      "feature": "The site is up and readable on a phone",
+      "layer": "base:base",
+      "kind": "smoke",
+      "capabilities": [
+        "site"
+      ],
+      "acs": [
+        "BASE-1"
+      ],
+      "tier": "smoke",
+      "access": "readonly",
+      "twins": [],
+      "status": "not_run",
+      "reason": "needs a browser: none here (set FRACTEDGE_PW_WS_ENDPOINT or CHROME)",
+      "duration_ms": 0,
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "I open the home page",
+          "status": "not_run"
+        },
+        {
+          "keyword": "Then",
+          "text": "the page has a main heading",
+          "status": "skipped"
+        }
+      ]
+    },
+    {
+      "id": "layers/base/features/site-basics.feature:11",
+      "name": "The home page fits a phone",
+      "feature": "The site is up and readable on a phone",
+      "layer": "base:base",
+      "kind": "visual",
+      "capabilities": [
+        "site"
+      ],
+      "acs": [
+        "BASE-2"
+      ],
+      "tier": "smoke",
+      "access": "readonly",
+      "twins": [],
+      "status": "not_run",
+      "reason": "needs a browser: none here (set FRACTEDGE_PW_WS_ENDPOINT or CHROME)",
+      "duration_ms": 0,
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "I open the home page",
+          "status": "not_run"
+        },
+        {
+          "keyword": "Then",
+          "text": "the page fits a 390 px wide screen",
+          "status": "skipped"
+        }
+      ]
+    },
+    {
+      "id": "layers/pack/admin-mcp/features/per-tenant-servers.feature:6",
+      "name": "Every MCP server refuses a caller with no key",
+      "feature": "An admin MCP server refuses strangers and previews before it saves",
+      "layer": "pack:admin-mcp",
+      "kind": "api",
+      "capabilities": [
+        "admin-mcp"
+      ],
+      "acs": [
+        "AM-5"
+      ],
+      "tier": "smoke",
+      "access": "readonly",
+      "twins": [],
+      "status": "passed",
+      "reason": null,
+      "duration_ms": 404,
+      "steps": [
+        {
+          "keyword": "Then",
+          "text": "every MCP server refuses a caller with no key",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "layers/pack/admin-mcp/features/per-tenant-servers.feature:10",
+      "name": "Every write tool the first server lists has a confirm switch",
+      "feature": "An admin MCP server refuses strangers and previews before it saves",
+      "layer": "pack:admin-mcp",
+      "kind": "api",
+      "capabilities": [
+        "admin-mcp"
+      ],
+      "acs": [
+        "AM-3"
+      ],
+      "tier": "lean",
+      "access": "readonly",
+      "twins": [],
+      "status": "passed",
+      "reason": null,
+      "duration_ms": 1202,
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "I am signed in to the first MCP server as its first admin role",
+          "status": "passed"
+        },
+        {
+          "keyword": "When",
+          "text": "I list the tools",
+          "status": "passed"
+        },
+        {
+          "keyword": "Then",
+          "text": "every write tool has a confirm input",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "features/design-gates.feature:6",
+      "name": "The design check finds nothing and the compiled contract is current",
+      "feature": "The design is complete and consistent before it is built",
+      "layer": "delivery:wpcg-community-ops",
+      "kind": "unit",
+      "capabilities": [
+        "design-pack"
+      ],
+      "acs": [
+        "AC-Y1",
+        "AC-Y2",
+        "AC-Y3",
+        "AC-Y4",
+        "AC-Y6"
+      ],
+      "tier": "smoke",
+      "access": "readonly",
+      "twins": [],
+      "status": "passed",
+      "reason": null,
+      "duration_ms": 294,
+      "steps": [
+        {
+          "keyword": "Then",
+          "text": "the command \"python3 tools/design_check.py --check-built\" passes",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "features/design-gates.feature:10",
+      "name": "The design check's must-fail examples still fail",
+      "feature": "The design is complete and consistent before it is built",
+      "layer": "delivery:wpcg-community-ops",
+      "kind": "unit",
+      "capabilities": [
+        "design-pack"
+      ],
+      "acs": [
+        "AC-Y5"
+      ],
+      "tier": "smoke",
+      "access": "readonly",
+      "twins": [],
+      "status": "passed",
+      "reason": null,
+      "duration_ms": 1051,
+      "steps": [
+        {
+          "keyword": "Then",
+          "text": "the command \"python3 -m pytest -q tools/tests/test_design_check.py\" passes",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "features/evidence.feature:6",
+      "name": "The Archify file passes its checks and draws every layer",
+      "feature": "The end-to-end design is drawn and evidenced",
+      "layer": "delivery:wpcg-community-ops",
+      "kind": "unit",
+      "capabilities": [
+        "evidence"
+      ],
+      "acs": [
+        "AC-E1"
+      ],
+      "tier": "lean",
+      "access": "readonly",
+      "twins": [],
+      "status": "failed",
+      "reason": "Then the command \"python3 tools/archify_check.py design/community-ops/archify/community-ops.architecture.json\" passes: python3 tools/archify_check.py design/community-ops/archify/community-ops.architecture.json failed:  python3: can't open file '/home/claude/wpcg-delivery/tools/archify_check.py': [Errno 2] No such file or directory\n",
+      "duration_ms": 17,
+      "steps": [
+        {
+          "keyword": "Then",
+          "text": "the command \"python3 tools/archify_check.py design/community-ops/archify/community-ops.architecture.json\" passes",
+          "status": "failed",
+          "error": "python3 tools/archify_check.py design/community-ops/archify/community-ops.architecture.json failed:  python3: can't open file '/home/claude/wpcg-delivery/tools/archify_check.py': [Errno 2] No such file or directory\n"
+        }
+      ]
+    },
+    {
+      "id": "features/evidence.feature:10",
+      "name": "The evidence report has a verdict and a link for every principle and rule",
+      "feature": "The end-to-end design is drawn and evidenced",
+      "layer": "delivery:wpcg-community-ops",
+      "kind": "unit",
+      "capabilities": [
+        "evidence"
+      ],
+      "acs": [
+        "AC-E2"
+      ],
+      "tier": "lean",
+      "access": "readonly",
+      "twins": [],
+      "status": "failed",
+      "reason": "Then the command \"python3 tools/evidence_check.py design/community-ops/EVIDENCE.md\" passes: python3 tools/evidence_check.py design/community-ops/EVIDENCE.md failed:  python3: can't open file '/home/claude/wpcg-delivery/tools/evidence_check.py': [Errno 2] No such file or directory\n",
+      "duration_ms": 16,
+      "steps": [
+        {
+          "keyword": "Then",
+          "text": "the command \"python3 tools/evidence_check.py design/community-ops/EVIDENCE.md\" passes",
+          "status": "failed",
+          "error": "python3 tools/evidence_check.py design/community-ops/EVIDENCE.md failed:  python3: can't open file '/home/claude/wpcg-delivery/tools/evidence_check.py': [Errno 2] No such file or directory\n"
+        }
+      ]
+    },
+    {
+      "id": "features/member-assistant.feature:6",
+      "name": "A member sees only the member tools",
+      "feature": "A member's assistant sends items to the committee, never straight to the site",
+      "layer": "delivery:wpcg-community-ops",
+      "kind": "api",
+      "capabilities": [
+        "member-assistant"
+      ],
+      "acs": [
+        "AC-S4"
+      ],
+      "tier": "smoke",
+      "access": "readonly",
+      "twins": [],
+      "status": "passed",
+      "reason": null,
+      "duration_ms": 805,
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "I am signed in to the \"wpcg\" MCP server as \"wpcg_member\"",
+          "status": "passed"
+        },
+        {
+          "keyword": "When",
+          "text": "I list the tools",
+          "status": "passed"
+        },
+        {
+          "keyword": "Then",
+          "text": "the tools are exactly \"submit, my-submissions\"",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "features/member-assistant.feature:12",
+      "name": "A member calling an admin tool is refused",
+      "feature": "A member's assistant sends items to the committee, never straight to the site",
+      "layer": "delivery:wpcg-community-ops",
+      "kind": "api",
+      "capabilities": [
+        "member-assistant"
+      ],
+      "acs": [
+        "AC-S4"
+      ],
+      "tier": "lean",
+      "access": "readonly",
+      "twins": [],
+      "status": "passed",
+      "reason": null,
+      "duration_ms": 1198,
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "I am signed in to the \"wpcg\" MCP server as \"wpcg_member\"",
+          "status": "passed"
+        },
+        {
+          "keyword": "When",
+          "text": "I call \"save-post\" with {\"title\": \"x\", \"content\": \"y\", \"confirm\": true}",
+          "status": "passed"
+        },
+        {
+          "keyword": "Then",
+          "text": "the call is refused with \"forbidden\"",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "features/member-assistant.feature:18",
+      "name": "A guest post is previewed before it is sent",
+      "feature": "A member's assistant sends items to the committee, never straight to the site",
+      "layer": "delivery:wpcg-community-ops",
+      "kind": "api",
+      "capabilities": [
+        "member-assistant"
+      ],
+      "acs": [
+        "AC-S1"
+      ],
+      "tier": "lean",
+      "access": "readonly",
+      "twins": [],
+      "status": "passed",
+      "reason": null,
+      "duration_ms": 1199,
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "I am signed in to the \"wpcg\" MCP server as \"wpcg_member\"",
+          "status": "passed"
+        },
+        {
+          "keyword": "When",
+          "text": "I call \"submit\" with {\"type\": \"guest_post\", \"title\": \"[TEST] Guest post preview\", \"fields\": {\"body\": \"Preview only.\"}}",
+          "status": "passed"
+        },
+        {
+          "keyword": "Then",
+          "text": "the answer is a preview with changes",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "features/member-assistant.feature:24",
+      "name": "A guest post goes to the committee and shows in my submissions",
+      "feature": "A member's assistant sends items to the committee, never straight to the site",
+      "layer": "delivery:wpcg-community-ops",
+      "kind": "api",
+      "capabilities": [
+        "member-assistant"
+      ],
+      "acs": [
+        "AC-S1",
+        "AC-S2"
+      ],
+      "tier": "lean",
+      "access": "writes",
+      "twins": [
+        "none"
+      ],
+      "status": "passed",
+      "reason": null,
+      "duration_ms": 1600,
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "I am signed in to the \"wpcg\" MCP server as \"wpcg_member\"",
+          "status": "passed"
+        },
+        {
+          "keyword": "When",
+          "text": "I call \"submit\" with {\"type\": \"guest_post\", \"title\": \"[TEST] Living by the bay\", \"fields\": {\"body\": \"A staging test guest post, three short paragraphs long at most.\", \"author_bio\": \"Test member.\"}, \"confirm\": true}",
+          "status": "passed"
+        },
+        {
+          "keyword": "Then",
+          "text": "the answer is saved",
+          "status": "passed"
+        },
+        {
+          "keyword": "Then",
+          "text": "the saved item has \"status\" equal to \"review\"",
+          "status": "passed"
+        },
+        {
+          "keyword": "When",
+          "text": "I call \"my-submissions\"",
+          "status": "passed"
+        },
+        {
+          "keyword": "Then",
+          "text": "the answer lists \"[TEST] Living by the bay\"",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "features/member-assistant.feature:33",
+      "name": "A signed-in user with no paid plan is refused",
+      "feature": "A member's assistant sends items to the committee, never straight to the site",
+      "layer": "delivery:wpcg-community-ops",
+      "kind": "api",
+      "capabilities": [
+        "member-assistant"
+      ],
+      "acs": [
+        "AC-S3"
+      ],
+      "tier": "lean",
+      "access": "readonly",
+      "twins": [],
+      "status": "passed",
+      "reason": null,
+      "duration_ms": 1201,
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "I am signed in to the \"wpcg\" MCP server as \"wpcg_user\"",
+          "status": "passed"
+        },
+        {
+          "keyword": "When",
+          "text": "I call \"submit\" with {\"type\": \"guest_post\", \"title\": \"x\", \"fields\": {\"body\": \"y\"}, \"confirm\": true}",
+          "status": "passed"
+        },
+        {
+          "keyword": "Then",
+          "text": "the call is refused with \"not_member\"",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "features/notifications.feature:7",
+      "name": "Publishing a P&C post records its domain event",
+      "feature": "A journey end that publishes raises its tenant's alert, and nothing else",
+      "layer": "delivery:wpcg-community-ops",
+      "kind": "api",
+      "capabilities": [
+        "notifications"
+      ],
+      "acs": [
+        "AC-N1"
+      ],
+      "tier": "lean",
+      "access": "writes",
+      "twins": [
+        "none"
+      ],
+      "status": "passed",
+      "reason": null,
+      "duration_ms": 1201,
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "I am signed in to the \"pnc\" MCP server as \"pnc_admin\"",
+          "status": "passed"
+        },
+        {
+          "keyword": "When",
+          "text": "I call \"save-post\" with {\"title\": \"[TEST] P&C notice check\", \"content\": \"Staging test of the news alert.\", \"status\": \"publish\", \"confirm\": true}",
+          "status": "passed"
+        },
+        {
+          "keyword": "Then",
+          "text": "the answer is saved",
+          "status": "passed"
+        },
+        {
+          "keyword": "Then",
+          "text": "the answer's event is \"community.post.published\"",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "features/notifications.feature:14",
+      "name": "P&C phones are set to get only news and event alerts",
+      "feature": "A journey end that publishes raises its tenant's alert, and nothing else",
+      "layer": "delivery:wpcg-community-ops",
+      "kind": "unit",
+      "capabilities": [
+        "notifications"
+      ],
+      "acs": [
+        "AC-N2"
+      ],
+      "tier": "lean",
+      "access": "readonly",
+      "twins": [],
+      "status": "passed",
+      "reason": null,
+      "duration_ms": 272,
+      "steps": [
+        {
+          "keyword": "Then",
+          "text": "the command \"python3 tools/design_check.py --assert-alerts pnc=news_new,event_new,event_reminder,event_today,event_changed,event_cancelled\" passes",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "features/notifications.feature:18",
+      "name": "On staging, a P&C deal raises no P&C alert and WPCG items reach the ledger",
+      "feature": "A journey end that publishes raises its tenant's alert, and nothing else",
+      "layer": "delivery:wpcg-community-ops",
+      "kind": "integration",
+      "capabilities": [
+        "notifications"
+      ],
+      "acs": [
+        "AC-N2",
+        "AC-N3"
+      ],
+      "tier": "lean",
+      "access": "readonly",
+      "twins": [],
+      "status": "skipped",
+      "reason": "runs only on staging",
+      "duration_ms": 0,
+      "steps": [
+        {
+          "keyword": "Then",
+          "text": "the command \"sh tests/acceptance/community-ops/staging/run-check.sh notifications\" passes",
+          "status": "skipped"
+        }
+      ]
+    },
+    {
+      "id": "features/notifications.feature:22",
+      "name": "On staging, a decided submission mails only the allow-listed addresses",
+      "feature": "A journey end that publishes raises its tenant's alert, and nothing else",
+      "layer": "delivery:wpcg-community-ops",
+      "kind": "integration",
+      "capabilities": [
+        "notifications"
+      ],
+      "acs": [
+        "AC-N4"
+      ],
+      "tier": "lean",
+      "access": "readonly",
+      "twins": [],
+      "status": "skipped",
+      "reason": "runs only on staging",
+      "duration_ms": 0,
+      "steps": [
+        {
+          "keyword": "Then",
+          "text": "the command \"sh tests/acceptance/community-ops/staging/run-check.sh submission-mail\" passes",
+          "status": "skipped"
+        }
+      ]
+    },
+    {
+      "id": "features/pnc-admin-mcp.feature:6",
+      "name": "The P&C assistant sees exactly the P&C tools",
+      "feature": "The P&C's assistant manages the P&C's posts and events, and nothing else",
+      "layer": "delivery:wpcg-community-ops",
+      "kind": "api",
+      "capabilities": [
+        "pnc-admin-mcp"
+      ],
+      "acs": [
+        "AC-P1"
+      ],
+      "tier": "smoke",
+      "access": "readonly",
+      "twins": [],
+      "status": "passed",
+      "reason": null,
+      "duration_ms": 926,
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "I am signed in to the \"pnc\" MCP server as \"pnc_assistant\"",
+          "status": "passed"
+        },
+        {
+          "keyword": "When",
+          "text": "I list the tools",
+          "status": "passed"
+        },
+        {
+          "keyword": "Then",
+          "text": "the tools are exactly \"list-posts, list-events, save-post, save-event, trash-post, trash-event, recent-changes\"",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "features/pnc-admin-mcp.feature:12",
+      "name": "The list tools return the P&C's items only",
+      "feature": "The P&C's assistant manages the P&C's posts and events, and nothing else",
+      "layer": "delivery:wpcg-community-ops",
+      "kind": "api",
+      "capabilities": [
+        "pnc-admin-mcp"
+      ],
+      "acs": [
+        "AC-P2"
+      ],
+      "tier": "lean",
+      "access": "readonly",
+      "twins": [],
+      "status": "passed",
+      "reason": null,
+      "duration_ms": 1602,
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "I am signed in to the \"pnc\" MCP server as \"pnc_admin\"",
+          "status": "passed"
+        },
+        {
+          "keyword": "When",
+          "text": "I call \"list-posts\" with {\"status\": \"any\"}",
+          "status": "passed"
+        },
+        {
+          "keyword": "Then",
+          "text": "the answer lists items",
+          "status": "passed"
+        },
+        {
+          "keyword": "Then",
+          "text": "every item in the answer belongs to \"pnc\"",
+          "status": "passed"
+        },
+        {
+          "keyword": "When",
+          "text": "I call \"list-events\" with {\"scope\": \"all\"}",
+          "status": "passed"
+        },
+        {
+          "keyword": "Then",
+          "text": "every item in the answer belongs to \"pnc\"",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "features/pnc-admin-mcp.feature:21",
+      "name": "A new post is previewed and nothing is saved",
+      "feature": "The P&C's assistant manages the P&C's posts and events, and nothing else",
+      "layer": "delivery:wpcg-community-ops",
+      "kind": "api",
+      "capabilities": [
+        "pnc-admin-mcp"
+      ],
+      "acs": [
+        "AC-P3"
+      ],
+      "tier": "lean",
+      "access": "readonly",
+      "twins": [],
+      "status": "passed",
+      "reason": null,
+      "duration_ms": 1200,
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "I am signed in to the \"pnc\" MCP server as \"pnc_assistant\"",
+          "status": "passed"
+        },
+        {
+          "keyword": "When",
+          "text": "I call \"save-post\" with {\"title\": \"[TEST] P&C preview only\", \"content\": \"Preview.\"}",
+          "status": "passed"
+        },
+        {
+          "keyword": "Then",
+          "text": "the answer is a preview with changes",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "features/pnc-admin-mcp.feature:27",
+      "name": "A category off the P&C allow list is refused",
+      "feature": "The P&C's assistant manages the P&C's posts and events, and nothing else",
+      "layer": "delivery:wpcg-community-ops",
+      "kind": "api",
+      "capabilities": [
+        "pnc-admin-mcp"
+      ],
+      "acs": [
+        "AC-P3"
+      ],
+      "tier": "lean",
+      "access": "readonly",
+      "twins": [],
+      "status": "passed",
+      "reason": null,
+      "duration_ms": 1199,
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "I am signed in to the \"pnc\" MCP server as \"pnc_admin\"",
+          "status": "passed"
+        },
+        {
+          "keyword": "When",
+          "text": "I call \"save-post\" with {\"title\": \"[TEST] Wrong category\", \"content\": \"x\", \"category\": \"deals\", \"confirm\": true}",
+          "status": "passed"
+        },
+        {
+          "keyword": "Then",
+          "text": "the call is refused with \"category_not_allowed\"",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "features/pnc-admin-mcp.feature:33",
+      "name": "A confirmed post is saved tagged P&C in the P&C category, and logged",
+      "feature": "The P&C's assistant manages the P&C's posts and events, and nothing else",
+      "layer": "delivery:wpcg-community-ops",
+      "kind": "api",
+      "capabilities": [
+        "pnc-admin-mcp"
+      ],
+      "acs": [
+        "AC-P3",
+        "AC-P6"
+      ],
+      "tier": "lean",
+      "access": "writes",
+      "twins": [
+        "none"
+      ],
+      "status": "passed",
+      "reason": null,
+      "duration_ms": 1600,
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "I am signed in to the \"pnc\" MCP server as \"pnc_assistant\"",
+          "status": "passed"
+        },
+        {
+          "keyword": "When",
+          "text": "I call \"save-post\" with {\"title\": \"[TEST] P&C working bee\", \"content\": \"Saturday at the school garden.\", \"status\": \"draft\", \"confirm\": true}",
+          "status": "passed"
+        },
+        {
+          "keyword": "Then",
+          "text": "the answer is saved",
+          "status": "passed"
+        },
+        {
+          "keyword": "Then",
+          "text": "the saved item has \"tenant\" equal to \"pnc\"",
+          "status": "passed"
+        },
+        {
+          "keyword": "Then",
+          "text": "the saved item's \"categories\" includes \"pnc-news\"",
+          "status": "passed"
+        },
+        {
+          "keyword": "When",
+          "text": "I call \"recent-changes\" with {\"limit\": 5}",
+          "status": "passed"
+        },
+        {
+          "keyword": "Then",
+          "text": "the answer lists a change by \"save-post\"",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "features/pnc-admin-mcp.feature:43",
+      "name": "A confirmed event is saved tagged P&C with the P&C organiser",
+      "feature": "The P&C's assistant manages the P&C's posts and events, and nothing else",
+      "layer": "delivery:wpcg-community-ops",
+      "kind": "api",
+      "capabilities": [
+        "pnc-admin-mcp"
+      ],
+      "acs": [
+        "AC-P4"
+      ],
+      "tier": "lean",
+      "access": "writes",
+      "twins": [
+        "none"
+      ],
+      "status": "passed",
+      "reason": null,
+      "duration_ms": 1200,
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "I am signed in to the \"pnc\" MCP server as \"pnc_admin\"",
+          "status": "passed"
+        },
+        {
+          "keyword": "When",
+          "text": "I call \"save-event\" with {\"title\": \"[TEST] P&C movie night\", \"start\": \"2027-03-12T18:30:00+11:00\", \"end\": \"2027-03-12T20:30:00+11:00\", \"venue\": \"Wentworth Point Public School\", \"status\": \"draft\", \"confirm\": true}",
+          "status": "passed"
+        },
+        {
+          "keyword": "Then",
+          "text": "the answer is saved",
+          "status": "passed"
+        },
+        {
+          "keyword": "Then",
+          "text": "the saved item has \"tenant\" equal to \"pnc\"",
+          "status": "passed"
+        },
+        {
+          "keyword": "Then",
+          "text": "the saved item's \"organiser\" includes \"P&C\"",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "features/pnc-admin-mcp.feature:51",
+      "name": "A WPCG post cannot be binned by the P&C",
+      "feature": "The P&C's assistant manages the P&C's posts and events, and nothing else",
+      "layer": "delivery:wpcg-community-ops",
+      "kind": "api",
+      "capabilities": [
+        "pnc-admin-mcp"
+      ],
+      "acs": [
+        "AC-P5"
+      ],
+      "tier": "lean",
+      "access": "readonly",
+      "twins": [],
+      "status": "passed",
+      "reason": null,
+      "duration_ms": 2401,
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "I am signed in to the \"wpcg\" MCP server as \"wpcg_admin\"",
+          "status": "passed"
+        },
+        {
+          "keyword": "When",
+          "text": "I call \"list-posts\" with {\"search\": \"fun run\"}",
+          "status": "passed"
+        },
+        {
+          "keyword": "When",
+          "text": "I note the item \"fun run thanks\" as \"wpcg-post\"",
+          "status": "passed"
+        },
+        {
+          "keyword": "Given",
+          "text": "I am signed in to the \"pnc\" MCP server as \"pnc_admin\"",
+          "status": "passed"
+        },
+        {
+          "keyword": "When",
+          "text": "I call \"trash-post\" with {\"id\": {found:wpcg-post}, \"confirm\": true}",
+          "status": "passed"
+        },
+        {
+          "keyword": "Then",
+          "text": "the call is refused with \"not_owned\"",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "features/pnc-admin-mcp.feature:60",
+      "name": "A P&C post goes to the bin, not away for good",
+      "feature": "The P&C's assistant manages the P&C's posts and events, and nothing else",
+      "layer": "delivery:wpcg-community-ops",
+      "kind": "api",
+      "capabilities": [
+        "pnc-admin-mcp"
+      ],
+      "acs": [
+        "AC-P5"
+      ],
+      "tier": "lean",
+      "access": "writes",
+      "twins": [
+        "none"
+      ],
+      "status": "passed",
+      "reason": null,
+      "duration_ms": 1998,
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "I am signed in to the \"pnc\" MCP server as \"pnc_assistant\"",
+          "status": "passed"
+        },
+        {
+          "keyword": "When",
+          "text": "I call \"save-post\" with {\"title\": \"[TEST] P&C post to bin\", \"content\": \"Bin me.\", \"status\": \"draft\", \"confirm\": true}",
+          "status": "passed"
+        },
+        {
+          "keyword": "Then",
+          "text": "the answer is saved",
+          "status": "passed"
+        },
+        {
+          "keyword": "When",
+          "text": "I call \"trash-post\" with {\"id\": {saved}}",
+          "status": "passed"
+        },
+        {
+          "keyword": "Then",
+          "text": "the answer is a preview with changes",
+          "status": "passed"
+        },
+        {
+          "keyword": "When",
+          "text": "I call \"trash-post\" with {\"id\": {saved}, \"confirm\": true}",
+          "status": "passed"
+        },
+        {
+          "keyword": "Then",
+          "text": "the answer is saved",
+          "status": "passed"
+        },
+        {
+          "keyword": "Then",
+          "text": "the saved item has \"status\" equal to \"trash\"",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "features/surfaces.feature:6",
+      "name": "A P&C admin's Manage screen lists P&C items and previews a change",
+      "feature": "Every surface uses the same tools, per tenant and role",
+      "layer": "delivery:wpcg-community-ops",
+      "kind": "ui-journey",
+      "capabilities": [
+        "surfaces"
+      ],
+      "acs": [
+        "AC-U1"
+      ],
+      "tier": "lean",
+      "access": "readonly",
+      "twins": [],
+      "status": "not_run",
+      "reason": "needs a browser: none here (set FRACTEDGE_PW_WS_ENDPOINT or CHROME)",
+      "duration_ms": 1,
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "I open \"app/manage/?tenant=pnc&as=pnc_admin\"",
+          "status": "not_run"
+        },
+        {
+          "keyword": "Then",
+          "text": "the page does not show \"Bay Run clean-up day thanks\"",
+          "status": "skipped"
+        },
+        {
+          "keyword": "Then",
+          "text": "the page shows \"P&C Christmas raffle winners\"",
+          "status": "skipped"
+        },
+        {
+          "keyword": "When",
+          "text": "I press \"Preview\" on \"P&C Christmas raffle winners\"",
+          "status": "skipped"
+        },
+        {
+          "keyword": "Then",
+          "text": "the page shows \"Nothing is saved until you confirm\"",
+          "status": "skipped"
+        }
+      ]
+    },
+    {
+      "id": "features/surfaces.feature:14",
+      "name": "The Manage screen holds at phone and desktop widths",
+      "feature": "Every surface uses the same tools, per tenant and role",
+      "layer": "delivery:wpcg-community-ops",
+      "kind": "visual",
+      "capabilities": [
+        "surfaces"
+      ],
+      "acs": [
+        "AC-U3"
+      ],
+      "tier": "lean",
+      "access": "readonly",
+      "twins": [],
+      "status": "not_run",
+      "reason": "needs a browser: none here (set FRACTEDGE_PW_WS_ENDPOINT or CHROME)",
+      "duration_ms": 0,
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "I open \"app/manage/?tenant=wpcg&as=wpcg_admin\"",
+          "status": "not_run"
+        },
+        {
+          "keyword": "Then",
+          "text": "the page fits a 390 px wide screen",
+          "status": "skipped"
+        },
+        {
+          "keyword": "Then",
+          "text": "the page fits a 1280 px wide screen",
+          "status": "skipped"
+        }
+      ]
+    },
+    {
+      "id": "features/surfaces.feature:20",
+      "name": "On staging, the Manage screen and both apps answer for their tenant",
+      "feature": "Every surface uses the same tools, per tenant and role",
+      "layer": "delivery:wpcg-community-ops",
+      "kind": "integration",
+      "capabilities": [
+        "surfaces"
+      ],
+      "acs": [
+        "AC-U1",
+        "AC-U2"
+      ],
+      "tier": "lean",
+      "access": "readonly",
+      "twins": [],
+      "status": "skipped",
+      "reason": "runs only on staging",
+      "duration_ms": 0,
+      "steps": [
+        {
+          "keyword": "Then",
+          "text": "the command \"sh tests/acceptance/community-ops/staging/run-check.sh surfaces\" passes",
+          "status": "skipped"
+        }
+      ]
+    },
+    {
+      "id": "features/surfaces.feature:24",
+      "name": "On staging, each site assistant answers from its own tenant's items and has no write tools",
+      "feature": "Every surface uses the same tools, per tenant and role",
+      "layer": "delivery:wpcg-community-ops",
+      "kind": "integration",
+      "capabilities": [
+        "surfaces"
+      ],
+      "acs": [
+        "AC-X1",
+        "AC-X2"
+      ],
+      "tier": "lean",
+      "access": "readonly",
+      "twins": [],
+      "status": "skipped",
+      "reason": "runs only on staging",
+      "duration_ms": 0,
+      "steps": [
+        {
+          "keyword": "Then",
+          "text": "the command \"sh tests/acceptance/community-ops/staging/run-check.sh chatbot\" passes",
+          "status": "skipped"
+        }
+      ]
+    },
+    {
+      "id": "features/tenancy.feature:6",
+      "name": "A visitor is refused by the PNC server",
+      "feature": "Each tenant's tools are reachable only by that tenant's roles",
+      "layer": "delivery:wpcg-community-ops",
+      "kind": "api",
+      "capabilities": [
+        "tenancy"
+      ],
+      "acs": [
+        "AC-T4"
+      ],
+      "tier": "smoke",
+      "access": "readonly",
+      "twins": [],
+      "status": "passed",
+      "reason": null,
+      "duration_ms": 399,
+      "steps": [
+        {
+          "keyword": "When",
+          "text": "I connect to the \"pnc\" MCP server as \"visitor\"",
+          "status": "passed"
+        },
+        {
+          "keyword": "Then",
+          "text": "the connection is refused with status 401",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "features/tenancy.feature:11",
+      "name": "A visitor is refused by the WPCG server",
+      "feature": "Each tenant's tools are reachable only by that tenant's roles",
+      "layer": "delivery:wpcg-community-ops",
+      "kind": "api",
+      "capabilities": [
+        "tenancy"
+      ],
+      "acs": [
+        "AC-T4"
+      ],
+      "tier": "smoke",
+      "access": "readonly",
+      "twins": [],
+      "status": "passed",
+      "reason": null,
+      "duration_ms": 401,
+      "steps": [
+        {
+          "keyword": "When",
+          "text": "I connect to the \"wpcg\" MCP server as \"visitor\"",
+          "status": "passed"
+        },
+        {
+          "keyword": "Then",
+          "text": "the connection is refused with status 401",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "features/tenancy.feature:16",
+      "name": "A WPCG committee member gets no PNC tools",
+      "feature": "Each tenant's tools are reachable only by that tenant's roles",
+      "layer": "delivery:wpcg-community-ops",
+      "kind": "api",
+      "capabilities": [
+        "tenancy"
+      ],
+      "acs": [
+        "AC-T2",
+        "AC-T1"
+      ],
+      "tier": "lean",
+      "access": "readonly",
+      "twins": [],
+      "status": "passed",
+      "reason": null,
+      "duration_ms": 1201,
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "I am signed in to the \"pnc\" MCP server as \"wpcg_admin\"",
+          "status": "passed"
+        },
+        {
+          "keyword": "When",
+          "text": "I list the tools",
+          "status": "passed"
+        },
+        {
+          "keyword": "Then",
+          "text": "the tools do not include \"save-post, trash-post, list-posts\"",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "features/tenancy.feature:22",
+      "name": "A PNC admin gets no WPCG tools",
+      "feature": "Each tenant's tools are reachable only by that tenant's roles",
+      "layer": "delivery:wpcg-community-ops",
+      "kind": "api",
+      "capabilities": [
+        "tenancy"
+      ],
+      "acs": [
+        "AC-T2"
+      ],
+      "tier": "lean",
+      "access": "readonly",
+      "twins": [],
+      "status": "passed",
+      "reason": null,
+      "duration_ms": 1198,
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "I am signed in to the \"wpcg\" MCP server as \"pnc_admin\"",
+          "status": "passed"
+        },
+        {
+          "keyword": "When",
+          "text": "I list the tools",
+          "status": "passed"
+        },
+        {
+          "keyword": "Then",
+          "text": "the tools do not include \"save-post, list-listings, save-deal, vote\"",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "features/tenancy.feature:28",
+      "name": "An administrator holds both tenants' tools",
+      "feature": "Each tenant's tools are reachable only by that tenant's roles",
+      "layer": "delivery:wpcg-community-ops",
+      "kind": "api",
+      "capabilities": [
+        "tenancy"
+      ],
+      "acs": [
+        "AC-T2"
+      ],
+      "tier": "lean",
+      "access": "readonly",
+      "twins": [],
+      "status": "passed",
+      "reason": null,
+      "duration_ms": 1200,
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "I am signed in to the \"pnc\" MCP server as \"administrator\"",
+          "status": "passed"
+        },
+        {
+          "keyword": "When",
+          "text": "I list the tools",
+          "status": "passed"
+        },
+        {
+          "keyword": "Then",
+          "text": "the tools include \"save-post, trash-event\"",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "features/tenancy.feature:34",
+      "name": "A WPCG tool called on the PNC server is refused",
+      "feature": "Each tenant's tools are reachable only by that tenant's roles",
+      "layer": "delivery:wpcg-community-ops",
+      "kind": "api",
+      "capabilities": [
+        "tenancy"
+      ],
+      "acs": [
+        "AC-T1"
+      ],
+      "tier": "lean",
+      "access": "readonly",
+      "twins": [],
+      "status": "passed",
+      "reason": null,
+      "duration_ms": 1201,
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "I am signed in to the \"pnc\" MCP server as \"administrator\"",
+          "status": "passed"
+        },
+        {
+          "keyword": "When",
+          "text": "I call the tool \"wpcg-admin-save-deal\" by its full name with {\"business\": \"X\", \"title\": \"Y\", \"discount\": \"Z\"}",
+          "status": "passed"
+        },
+        {
+          "keyword": "Then",
+          "text": "the call is refused with \"wrong_tenant\"",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "features/tenancy.feature:40",
+      "name": "The PNC assistant's key opens only the PNC server",
+      "feature": "Each tenant's tools are reachable only by that tenant's roles",
+      "layer": "delivery:wpcg-community-ops",
+      "kind": "api",
+      "capabilities": [
+        "tenancy"
+      ],
+      "acs": [
+        "AC-T3"
+      ],
+      "tier": "lean",
+      "access": "readonly",
+      "twins": [],
+      "status": "passed",
+      "reason": null,
+      "duration_ms": 1599,
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "I am signed in to the \"pnc\" MCP server as \"pnc_assistant\"",
+          "status": "passed"
+        },
+        {
+          "keyword": "Then",
+          "text": "my key is refused by the \"wpcg\" MCP server",
+          "status": "passed"
+        },
+        {
+          "keyword": "Then",
+          "text": "my key is refused by the REST route \"/wp-json/wp/v2/users/me\"",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "features/tenancy.feature:46",
+      "name": "The WPCG assistant's key opens only the WPCG server",
+      "feature": "Each tenant's tools are reachable only by that tenant's roles",
+      "layer": "delivery:wpcg-community-ops",
+      "kind": "api",
+      "capabilities": [
+        "tenancy"
+      ],
+      "acs": [
+        "AC-T3"
+      ],
+      "tier": "lean",
+      "access": "readonly",
+      "twins": [],
+      "status": "passed",
+      "reason": null,
+      "duration_ms": 1600,
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "I am signed in to the \"wpcg\" MCP server as \"wpcg_assistant\"",
+          "status": "passed"
+        },
+        {
+          "keyword": "Then",
+          "text": "my key is refused by the \"pnc\" MCP server",
+          "status": "passed"
+        },
+        {
+          "keyword": "Then",
+          "text": "my key is refused by the REST route \"/wp-json/wp/v2/users/me\"",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "features/tenancy.feature:52",
+      "name": "A WPCG post that names the P&C is not the P&C's",
+      "feature": "Each tenant's tools are reachable only by that tenant's roles",
+      "layer": "delivery:wpcg-community-ops",
+      "kind": "api",
+      "capabilities": [
+        "tenancy"
+      ],
+      "acs": [
+        "AC-T5"
+      ],
+      "tier": "lean",
+      "access": "readonly",
+      "twins": [],
+      "status": "passed",
+      "reason": null,
+      "duration_ms": 1200,
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "I am signed in to the \"pnc\" MCP server as \"pnc_admin\"",
+          "status": "passed"
+        },
+        {
+          "keyword": "When",
+          "text": "I call \"list-posts\" with {\"search\": \"fun run\"}",
+          "status": "passed"
+        },
+        {
+          "keyword": "Then",
+          "text": "the answer does not list \"P&C fun run thanks\"",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "features/wpcg-admin-mcp.feature:6",
+      "name": "The WPCG assistant sees the WPCG tools and no PNC-only tool",
+      "feature": "The WPCG committee's assistant manages content, listings and deals",
+      "layer": "delivery:wpcg-community-ops",
+      "kind": "api",
+      "capabilities": [
+        "wpcg-admin-mcp"
+      ],
+      "acs": [
+        "AC-G1"
+      ],
+      "tier": "smoke",
+      "access": "readonly",
+      "twins": [],
+      "status": "passed",
+      "reason": null,
+      "duration_ms": 1200,
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "I am signed in to the \"wpcg\" MCP server as \"wpcg_assistant\"",
+          "status": "passed"
+        },
+        {
+          "keyword": "When",
+          "text": "I list the tools",
+          "status": "passed"
+        },
+        {
+          "keyword": "Then",
+          "text": "the tools include \"list-posts, save-post, list-events, save-event, list-listings, get-listing, save-listing, set-listing-featured, tier-get, list-deals, save-deal, end-deal, recent-changes\"",
+          "status": "passed"
+        },
+        {
+          "keyword": "Then",
+          "text": "the tools do not include \"trash-post, trash-event, vote, submit\"",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "features/wpcg-admin-mcp.feature:13",
+      "name": "Correcting a listing's phone changes only the phone",
+      "feature": "The WPCG committee's assistant manages content, listings and deals",
+      "layer": "delivery:wpcg-community-ops",
+      "kind": "api",
+      "capabilities": [
+        "wpcg-admin-mcp"
+      ],
+      "acs": [
+        "AC-G2"
+      ],
+      "tier": "lean",
+      "access": "readonly",
+      "twins": [],
+      "status": "passed",
+      "reason": null,
+      "duration_ms": 1606,
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "I am signed in to the \"wpcg\" MCP server as \"wpcg_admin\"",
+          "status": "passed"
+        },
+        {
+          "keyword": "When",
+          "text": "I call \"list-listings\" with {\"search\": \"Bayside Clay\"}",
+          "status": "passed"
+        },
+        {
+          "keyword": "When",
+          "text": "I note the item \"Bayside Clay Studio\" as \"listing\"",
+          "status": "passed"
+        },
+        {
+          "keyword": "When",
+          "text": "I call \"save-listing\" with {\"id\": {found:listing}, \"phone\": \"+61 400 000 009\"}",
+          "status": "passed"
+        },
+        {
+          "keyword": "Then",
+          "text": "the answer is a preview with changes",
+          "status": "passed"
+        },
+        {
+          "keyword": "Then",
+          "text": "the answer's changes name only \"phone\"",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "features/wpcg-admin-mcp.feature:22",
+      "name": "Current deals leave out the ended ones",
+      "feature": "The WPCG committee's assistant manages content, listings and deals",
+      "layer": "delivery:wpcg-community-ops",
+      "kind": "api",
+      "capabilities": [
+        "wpcg-admin-mcp"
+      ],
+      "acs": [
+        "AC-G3"
+      ],
+      "tier": "lean",
+      "access": "readonly",
+      "twins": [],
+      "status": "passed",
+      "reason": null,
+      "duration_ms": 1195,
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "I am signed in to the \"wpcg\" MCP server as \"wpcg_assistant\"",
+          "status": "passed"
+        },
+        {
+          "keyword": "When",
+          "text": "I call \"list-deals\" with {\"scope\": \"current\"}",
+          "status": "passed"
+        },
+        {
+          "keyword": "Then",
+          "text": "the answer lists \"Member service discount\"",
+          "status": "passed"
+        },
+        {
+          "keyword": "Then",
+          "text": "the answer does not list \"First lesson free\"",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "features/wpcg-admin-mcp.feature:29",
+      "name": "A new deal is published, then ended, and both changes are logged",
+      "feature": "The WPCG committee's assistant manages content, listings and deals",
+      "layer": "delivery:wpcg-community-ops",
+      "kind": "api",
+      "capabilities": [
+        "wpcg-admin-mcp"
+      ],
+      "acs": [
+        "AC-G3",
+        "AC-G6"
+      ],
+      "tier": "lean",
+      "access": "writes",
+      "twins": [
+        "none"
+      ],
+      "status": "passed",
+      "reason": null,
+      "duration_ms": 2399,
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "I am signed in to the \"wpcg\" MCP server as \"wpcg_assistant\"",
+          "status": "passed"
+        },
+        {
+          "keyword": "When",
+          "text": "I call \"save-deal\" with {\"business\": \"[TEST] Harbourside Tutoring\", \"title\": \"[TEST] First session half price\", \"discount\": \"50% off\", \"details\": \"Staging test deal.\", \"claim\": \"Mention WPCG.\", \"start_date\": \"2026-12-22\", \"end_date\": \"2027-03-31\", \"status\": \"publish\", \"confirm\": true}",
+          "status": "passed"
+        },
+        {
+          "keyword": "Then",
+          "text": "the answer is saved",
+          "status": "passed"
+        },
+        {
+          "keyword": "Then",
+          "text": "the answer's event is \"community.deal.published\"",
+          "status": "passed"
+        },
+        {
+          "keyword": "When",
+          "text": "I call \"end-deal\" with {\"id\": {saved}, \"confirm\": true}",
+          "status": "passed"
+        },
+        {
+          "keyword": "Then",
+          "text": "the answer is saved",
+          "status": "passed"
+        },
+        {
+          "keyword": "When",
+          "text": "I call \"list-deals\" with {\"scope\": \"current\"}",
+          "status": "passed"
+        },
+        {
+          "keyword": "Then",
+          "text": "the answer does not list \"[TEST] First session half price\"",
+          "status": "passed"
+        },
+        {
+          "keyword": "When",
+          "text": "I call \"recent-changes\" with {\"limit\": 5}",
+          "status": "passed"
+        },
+        {
+          "keyword": "Then",
+          "text": "the answer lists a change by \"end-deal\"",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "features/wpcg-admin-mcp.feature:42",
+      "name": "The committee sees submissions waiting for a vote",
+      "feature": "The WPCG committee's assistant manages content, listings and deals",
+      "layer": "delivery:wpcg-community-ops",
+      "kind": "api",
+      "capabilities": [
+        "wpcg-admin-mcp"
+      ],
+      "acs": [
+        "AC-G4"
+      ],
+      "tier": "lean",
+      "access": "readonly",
+      "twins": [],
+      "status": "passed",
+      "reason": null,
+      "duration_ms": 1601,
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "I am signed in to the \"wpcg\" MCP server as \"wpcg_admin\"",
+          "status": "passed"
+        },
+        {
+          "keyword": "When",
+          "text": "I list the tools",
+          "status": "passed"
+        },
+        {
+          "keyword": "Then",
+          "text": "the tools include \"list-pending, vote\"",
+          "status": "passed"
+        },
+        {
+          "keyword": "When",
+          "text": "I call \"list-pending\"",
+          "status": "passed"
+        },
+        {
+          "keyword": "Then",
+          "text": "the answer lists items",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "features/wpcg-admin-mcp.feature:50",
+      "name": "The tenant assistant cannot vote for the committee",
+      "feature": "The WPCG committee's assistant manages content, listings and deals",
+      "layer": "delivery:wpcg-community-ops",
+      "kind": "api",
+      "capabilities": [
+        "wpcg-admin-mcp"
+      ],
+      "acs": [
+        "AC-G4"
+      ],
+      "tier": "lean",
+      "access": "readonly",
+      "twins": [],
+      "status": "passed",
+      "reason": null,
+      "duration_ms": 1199,
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "I am signed in to the \"wpcg\" MCP server as \"wpcg_assistant\"",
+          "status": "passed"
+        },
+        {
+          "keyword": "When",
+          "text": "I call \"vote\" with {\"id\": 1, \"vote\": \"approve\", \"confirm\": true}",
+          "status": "passed"
+        },
+        {
+          "keyword": "Then",
+          "text": "the call is refused with \"forbidden\"",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "features/wpcg-admin-mcp.feature:56",
+      "name": "A P&C event cannot be changed from the WPCG server",
+      "feature": "The WPCG committee's assistant manages content, listings and deals",
+      "layer": "delivery:wpcg-community-ops",
+      "kind": "api",
+      "capabilities": [
+        "wpcg-admin-mcp"
+      ],
+      "acs": [
+        "AC-G5"
+      ],
+      "tier": "lean",
+      "access": "readonly",
+      "twins": [],
+      "status": "passed",
+      "reason": null,
+      "duration_ms": 2402,
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "I am signed in to the \"pnc\" MCP server as \"pnc_admin\"",
+          "status": "passed"
+        },
+        {
+          "keyword": "When",
+          "text": "I call \"list-events\" with {\"scope\": \"all\"}",
+          "status": "passed"
+        },
+        {
+          "keyword": "When",
+          "text": "I note the item \"P&C summer disco\" as \"pnc-event\"",
+          "status": "passed"
+        },
+        {
+          "keyword": "Given",
+          "text": "I am signed in to the \"wpcg\" MCP server as \"wpcg_admin\"",
+          "status": "passed"
+        },
+        {
+          "keyword": "When",
+          "text": "I call \"save-event\" with {\"id\": {found:pnc-event}, \"title\": \"Taken over\", \"confirm\": true}",
+          "status": "passed"
+        },
+        {
+          "keyword": "Then",
+          "text": "the call is refused with \"not_owned\"",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "features/wpcg-admin-mcp.feature:65",
+      "name": "A WPCG post is never tagged for the P&C",
+      "feature": "The WPCG committee's assistant manages content, listings and deals",
+      "layer": "delivery:wpcg-community-ops",
+      "kind": "api",
+      "capabilities": [
+        "wpcg-admin-mcp"
+      ],
+      "acs": [
+        "AC-G5"
+      ],
+      "tier": "lean",
+      "access": "writes",
+      "twins": [
+        "none"
+      ],
+      "status": "passed",
+      "reason": null,
+      "duration_ms": 1198,
+      "steps": [
+        {
+          "keyword": "Given",
+          "text": "I am signed in to the \"wpcg\" MCP server as \"wpcg_assistant\"",
+          "status": "passed"
+        },
+        {
+          "keyword": "When",
+          "text": "I call \"save-post\" with {\"title\": \"[TEST] WPCG working bee\", \"content\": \"Foreshore clean-up.\", \"status\": \"draft\", \"confirm\": true}",
+          "status": "passed"
+        },
+        {
+          "keyword": "Then",
+          "text": "the answer is saved",
+          "status": "passed"
+        },
+        {
+          "keyword": "Then",
+          "text": "the saved item has \"tenant\" equal to \"wpcg\"",
+          "status": "passed"
+        }
+      ]
+    }
+  ]
+}

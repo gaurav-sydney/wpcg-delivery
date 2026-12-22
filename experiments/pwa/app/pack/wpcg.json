@@ -1,0 +1,81 @@
+{
+  "$comment": "WPCG pack for the PWA experiment (X0). Everything business-specific lives here; the Worker and the app read it. Colours and font follow the website assistant's styles.",
+  "id": "wpcg",
+  "name": "Wentworth Point Community Group",
+  "shortName": "WPCG",
+  "description": "What's on, local businesses, deals and news on the Wentworth Point peninsula.",
+  "$brand": "Brand apps (21 Dec 2026): the same app is built once per pack (PACK=<id>, scripts/build-brands.sh). These keys hold what differs between WPCG and a white-label brand such as pack/pnc.json: wording, logo, whether Ask has the agent, and a powered-by line.",
+  "agent": true,
+  "logo": "",
+  "poweredBy": { "label": "", "url": "" },
+  "copy": {
+    "eventsEmpty": "New events show here as soon as WPCG adds them to its website. Past events are below.",
+    "askQuick": "Instant answers from the WPCG website about events, local businesses and member deals. No AI key needed.",
+    "installLead": "Add the WPCG app to your phone",
+    "installLine": "Get reminders for events and deals before they end.",
+    "alertsIphone": "On iPhone, alerts work once the app is on your Home Screen. Tap Share, then Add to Home Screen, and open WPCG from there.",
+    "aboutTitle": "About WPCG",
+    "sourceNote": "An experimental app. Everything here comes from the WPCG website.",
+    "dealCode": "Members get the offer code on the WPCG website.",
+    "joinEyebrow": "Membership",
+    "joinTitle": "Be part of Wentworth Point",
+    "joinLead": "Support WPCG and stay connected with your local community, its events, member deals and news.",
+    "joinNote": "Each plan opens its payment page on the WPCG website. Payments stay on the website.",
+    "joinCta": "Join WPCG"
+  },
+  "$sites": "Every website address the app uses lives in \"sites\". \"target\" picks the set the agent talks to: live since 18 Dec (Gaurav: put it on live); set it to \"staging\" and rebuild (npm run build:wordpress) to point the agent at the staging sites. scripts/sites.mjs writes the agent's peers, link labels and card hosts from it; on WordPress the app's own address also follows the site it is installed on (home_url).",
+  "target": "live",
+  "sites": {
+    "staging": { "wpcg": "https://darkorchid-swallow-433462.hostingersite.com", "wpsc": "https://staging.wentworthpointsportsclub.com.au" },
+    "live": { "wpcg": "https://wentworthpointcommunitygroup.com.au", "wpsc": "https://wentworthpointsportsclub.com.au" }
+  },
+  "indexPath": "/wp-content/uploads/fx-agentic-wpcg/site-content.json",
+  "partnerIndexPath": "/wp-json/agentify/v1/index",
+  "brand": {
+    "navy": "#2E3975",
+    "yellow": "#EDE1A0",
+    "yellowSoft": "#FAF6E2",
+    "blue": "#3D93DB",
+    "ink": "#11223d",
+    "soft": "#f5f8fc",
+    "line": "#e5eaf1",
+    "font": "\"Open Sans\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif"
+  },
+  "tabs": [
+    { "id": "now", "label": "Now", "path": "/" },
+    { "id": "events", "label": "Events", "path": "/events" },
+    { "id": "directory", "label": "Find local", "path": "/find" },
+    { "id": "deals", "label": "Deals", "path": "/deals" },
+    { "id": "ask", "label": "Ask", "path": "/ask" },
+    { "id": "more", "label": "More", "path": "/more" }
+  ],
+  "$routes": "Screens that are not tabs. news: the all-posts page (\"\" for none, so its address opens Now as before); unknownToNow: any other address in the app goes to Now (the brand apps, 22 Dec 2026).",
+  "routes": { "news": "", "unknownToNow": false },
+  "starters": ["What events are on?", "Find a local painter", "What partner offers are there?"],
+  "pages": {
+    "join": ["join-wpcg", "join"],
+    "news": ["community-news", "blog"],
+    "events": ["events"],
+    "directory": ["all-listings", "local-guide", "directory"],
+    "deals": ["partner-offers", "exclusive-partners", "local-deals"],
+    "about": ["about-us", "about"],
+    "contact": ["contact"]
+  },
+  "getInvolved": [
+    { "label": "Join WPCG", "blurb": "Become a member and pay on the website.", "pages": ["join-wpcg", "join"] },
+    { "label": "List your business", "blurb": "Add your business to the local directory.", "pages": ["join-wpcg", "join"] },
+    { "label": "Offer a member deal", "blurb": "Partner with WPCG and reach local residents.", "pages": ["partner-offers", "exclusive-partners", "community-partners"] },
+    { "label": "Get the newsletter", "blurb": "Monthly news from the peninsula.", "pages": ["newsletters", "newsletter"] },
+    { "label": "Contact the team", "blurb": "Questions, ideas or volunteering.", "pages": ["contact"] }
+  ],
+  "limits": {
+    "nowEvents": 6,
+    "events": 6,
+    "nowFeatured": 6,
+    "findFeatured": 6,
+    "nowNews": 3,
+    "nowDeals": 4,
+    "pastEvents": 20,
+    "news": 20
+  }
+}

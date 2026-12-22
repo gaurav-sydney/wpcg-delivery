@@ -1,0 +1,26 @@
+# The FRACTEDGE acceptance kit (test factory). A delivery pins the kit by its major.minor version in
+# tests/acceptance/suite.yaml and composes layers the way its business.yaml composes the site (DP-035).
+name: acceptance-kit
+version: 0.1.1
+requested_by: owner (Gaurav), 18 Dec 2026
+kind: canonical structure
+linear: P-FE-16 (LINEAR-PENDING.md), part of P-FE-4
+layers:                 # L0..L5 of DP-035 (stack = platform, domain = archetype, pack = extension or tool pack)
+  - {level: base, names: [base]}
+  - {level: stack, names: [wordpress, astro]}       # PWA: a candidate once a PWA delivery ships
+  - {level: domain, names: [sports-club, community-group, publication]}
+  - {level: pack, names: [agentic-web, newsletter, admin-mcp]}
+  - {level: delivery}
+kinds: [unit, api, integration, ui-journey, visual, data-pack, content, agentic, smoke]
+tiers:
+  smoke: the site is up; minutes; any time, live included
+  lean: smoke plus one broad test per feature that proves it works; each delivery's default
+  full: everything, including slow and agentic checks; only on a major production upgrade
+tags:
+  required: ["@kind:<kind>", "@tier:<tier>", "@readonly or @writes", "@cap:<capability>", "@ac:<id>"]
+  optional: ["@targets:live+staging", "@twin:<name> (required on @writes)"]
+  layer: "set from where the feature file lives; an @layer: tag must agree"
+rules:
+  - Writing scenarios never run on live; elsewhere only with --allow-writes, and they name the twin for each third party.
+  - Plugin-level checks are unit tests in the plugin's own folder; the kit tests the site.
+  - Third parties are tested on the factory's digital twins (factory/twins), never the real service.

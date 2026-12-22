@@ -54,5 +54,5 @@ def test_ac_n1_to_ac_n6_php_unit():
     r = subprocess.run(["php", str(HERE / "unit.php")], capture_output=True, text=True)
     print(r.stdout)
     assert r.returncode == 0, r.stdout + r.stderr
-    for ac in ("AC-N1", "AC-N2", "AC-N3", "AC-N4", "AC-N5", "AC-N6"):
+    for ac in ("AC-N1", "AC-N2", "AC-N3", "AC-N4", "AC-N5", "AC-N6", "AC-D4"):
         assert f"PASS {ac}" in r.stdout

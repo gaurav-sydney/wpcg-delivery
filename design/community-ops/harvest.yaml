@@ -1,0 +1,54 @@
+# What community-ops fed into the eight factory patterns (coordinator steer 22 Dec 2026, Gaurav's decision: "use that
+# delivery work because that is a lot more refinement in the patterns and standardization"). Kind: refactor / harvest.
+# Moves into the platform harvest ledger (factory/checks/architecture-rules.yaml, PR 174) when that merges.
+# Harvest rule: block only what two implementations back; one backer = candidate; two backers = warn.
+schema: fractedge.harvest/1
+delivery: wpcg-community-ops
+patterns:
+  - pattern: 2 capability contract
+    artifacts: [design/community-ops/contract.yaml, tools/design_check.py, plugin src/Application/Engine.php, twin/twin.mjs]
+    learned: >-
+      One tool list (server, context, kind, item, roles, guards, emits, delegates) compiles to JSON that the WordPress
+      plugin, the contract twin and the tests all read; tools run by kind through one engine, so a new tool is a contract
+      line, not code. Delegation to existing abilities (PR 12 tiers) keeps old work behind the same contract.
+    backed_by: ['wpsc fx-wpsc-admin-mcp (hand-written tools)', 'wpcg community-ops (contract-generated, this PR)']
+    status: warn
+    next: block after WPSC's admin MCP is regenerated from a contract and passes the same contract tests.
+  - pattern: 3 tenancy and roles guard
+    artifacts: [design/community-ops/access.yaml, plugin Domain.php Access, rest_pre_dispatch key-scope guard]
+    learned: >-
+      Tenant = the MCP route the call came in on; every tool names its roles; assistant keys carry a tenant scope and get
+      403 on any other route; ownership by one taxonomy tag. design_check fails a tool with no roles.
+    backed_by: ['wpcg community-ops (wpcg + pnc tenants)']
+    status: candidate
+    next: warn when WPSC (single tenant) runs the same guard in pass-through mode.
+  - pattern: 4 journey-first design kit
+    artifacts: [design/community-ops/journeys/*.flow.yaml, wireframes/manage.html, mock/data.json, twin/twin.mjs,
+                tests/acceptance/community-ops/features, tools/archify_gen.py, tools/evidence_gen.py]
+    learned: >-
+      Flow statecharts with leaves, a wireframe served unchanged by the plugin, mock data on a contract twin, and
+      acceptance tests red then green before server code. The Archify diagram and the evidence report are generated from
+      the same design files and checked for drift in CI. Gap found: kit steps that run only with a browser had never
+      run until CI had one, and one raced; a kit self-test with a browser should be part of the kit's own CI.
+    backed_by: ['homebase journeys', 'wpcg community-ops']
+    status: warn
+    next: block AC-to-test coverage (already 38 of 38 here) once HomeBase evals use the kit format.
+  - pattern: 5 notification leaves
+    artifacts: [domain.yaml alerts, journeys leaf blocks, plugin fx_community_event leaf, staging/check.php]
+    learned: >-
+      A journey end names its event and alert kind; the leaf maps event to the app's ledger per tenant and cancels
+      pending alerts when an item leaves. Found on staging: an outbox status alone hid two missing ledger effects, and a
+      function_exists guard hid a missing upstream function; checks now read the ledger back and assert every upstream
+      function exists.
+    backed_by: ['wpcg community-ops']
+    status: candidate
+    next: warn when HomeBase push alerts are declared as journey leaves in the same shape.
+  - pattern: 7 release and guardrails
+    artifacts: [capabilities/community-ops/tenant-admin-mcp/staging/deploy.sh, staging-release/* branches]
+    learned: >-
+      Deploy by script with a host guard, a database backup, a kept original for rollback and a removal path; version in
+      the plugin header. Tags cannot be pushed from the build workspace, so a release-marker branch stands in.
+    backed_by: ['wpcg community-ops']
+    status: candidate
+    next: warn when the WPSC deploy uses the same script shape.
+not_fed: [1 context pack and Brain state, 6 technology adapter template, 8 skills]
