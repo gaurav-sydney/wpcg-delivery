@@ -9,6 +9,7 @@ first, then the skill [`skills/wpcg-lane/SKILL.md`](skills/wpcg-lane/SKILL.md).
 | [runbooks/DEPLOY.md](runbooks/DEPLOY.md) | Exact steps: deploy to staging, verify, roll back, restore a backup, deploy to prod |
 | [environments.yaml](environments.yaml) | Sites, hosts, WordPress paths, backup and state paths, deploy units, bindings. `deploy/wpdeploy.py` reads it |
 | [secrets.md](secrets.md) | Every secret: name, used by, where it lives. Never a value |
+| [evidence/](evidence/20261222-ci-and-staging-rehearsal.md) | Proof runs: CI red/green, the staging rehearsal of deploy, verify, rollback and restore |
 | [skills/wpcg-lane/SKILL.md](skills/wpcg-lane/SKILL.md) | Rules and lessons, each with its source |
 | [../ci/run_tests.py](../ci/run_tests.py) | Finds and runs every unit/CLI test root (what CI runs) |
 | [../ci/secret_scan.py](../ci/secret_scan.py) | Fails on committed secret values |
@@ -35,6 +36,8 @@ python3 deploy/wpdeploy.py rollback --tag <t>  # roll back: redeploy the tag bef
 
 | Gap | Why | Who |
 |---|---|---|
+| **`main` does not build**: `capabilities/agentic-web/community-assistant/build.sh` fails (AC-M7) | It copies `shared/agent-widget` over the plugin's `components/`; PR 34's change is only in the plugin copy, and shared has later WPSC changes the plugin lacks. Deploys refuse until fixed | A story (agent-widget owner) |
+| Delivery sessions cannot push deploy tags | The token lacks the `workflow` scope; GitHub refuses new tags, the refs API returns 403 | Gaurav / orchestrator run `deploy/release.sh` |
 | **The new workflows are not installed yet**: they are `deploy/ci/ci.yml` and `deploy/ci/deploy.yml` | The delivery token has no `workflow` scope, so GitHub refuses pushes to `.github/workflows/` | Gaurav: [`../deploy/ci/README.md`](../deploy/ci/README.md) |
 | Windmill/n8n flow deploys | `vendor/factory/workflow_factory/build_flow.py` imports `kinds` and `model.process` (not vendored); `VENDOR.lock` pins n8n `process.py` and `apis/directorist/routes.json` to the unmerged branch `claude/dp032-n8n-listings` | Factory (Linear request) |
 | `vendor/factory/wordpress-site-factory/tests` | Import factory module `model`, not vendored; the factory's CI runs them | Factory |

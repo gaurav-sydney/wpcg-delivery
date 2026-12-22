@@ -32,7 +32,7 @@ file on the VPS, or a hidden prompt.
 
 | Name | Used by | Where it lives | Notes |
 |---|---|---|---|
-| `GH_TOKEN` (fine-grained PAT) | `gh` and `git push` in delivery sessions | VPS session environment | Has contents, pull requests and actions read; **no** Administration (cannot set environments, rulesets or secrets) and no secrets read |
+| `GH_TOKEN` (fine-grained PAT) | `gh` and `git push` in delivery sessions | VPS session environment | Can push branches and open PRs. Cannot: change `.github/workflows/` or push any tag (no `workflow` scope), set environments, rulesets or secrets (no Administration), read secrets, or open issues on FRACTEDGE-platform (checked 22 Dec 2026) |
 | `LINEAR_API_KEY` | `linear` CLI (factory requests) | VPS (`linear` CLI config) | |
 | Hostinger SSH key file | delivery sessions' read-only staging checks and staging deploys | `~/.ssh/agentic_web_hostinger_ed25519` on the VPS, named by `HSSH_KEY` | Load with `set -a; . ~/.config/agentic-web-lab/hostinger.env; set +a` |
 

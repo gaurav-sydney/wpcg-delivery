@@ -6,9 +6,14 @@ What is deployed: the units in [`../environments.yaml`](../environments.yaml) (`
 host, prod = live WPCG). How: `.github/workflows/deploy.yml`, driven by `deploy/wpdeploy.py`, which pipes
 `deploy/remote/deploy-plugin.sh` to the host over SSH.
 
-> **22 Dec 2026:** the workflows wait in `deploy/ci/` to be installed into `.github/workflows/`
-> ([`deploy/ci/README.md`](../../deploy/ci/README.md)), and the environment secrets are not set. Until then, deploy
-> to staging from the VPS ("From the VPS without CI" below); a pushed deploy tag does nothing on GitHub yet.
+> **22 Dec 2026, state of play:**
+> - The workflows wait in `deploy/ci/` to be installed into `.github/workflows/` ([`deploy/ci/README.md`](../../deploy/ci/README.md));
+>   the environments and their secrets are not set. A pushed deploy tag does nothing on GitHub yet.
+> - The delivery sessions' token **cannot push tags** (GitHub refuses any new tag without the `workflow` scope, and the
+>   refs API returns 403). Deploy tags are made by Gaurav or the orchestrator (`deploy/release.sh`).
+> - **`main` does not build today**: `build.sh` copies `shared/agent-widget` over the plugin's `components/`, the two
+>   have drifted, and the assistant's AC-M7 tests then fail. The deploy refuses (nothing changes) until a story
+>   reconciles them. Evidence: [`../evidence/20261222-ci-and-staging-rehearsal.md`](../evidence/20261222-ci-and-staging-rehearsal.md).
 
 Rules: staging first. **Never deploy to prod (live WPCG) without Gaurav's go-ahead**; the `wpcg-prod` environment
 makes him approve each prod run, and `wpdeploy.py` refuses prod anywhere but that job. Deploys never install a licensed
@@ -48,7 +53,18 @@ V="verified/staging/${TAG#deploy/staging/}"; git tag "$V" "$TAG^{commit}" && git
 ```
 
 Note the tag-push run in CI fails at "SSH key" until the environment secrets are set; nothing changes on the site
-before that step, so a VPS deploy of the same tag is safe.
+before that step, so a VPS deploy of the same tag is safe. A deploy refuses a tag that is not on origin.
+
+**Rehearsal** (a delivery session proving the scripts on staging when it cannot push tags): a local tag named
+`deploy/staging/rehearsal-<id>` and `--rehearsal` on `deploy` and `rollback`. Never prod. Put staging back afterwards
+if the rehearsal changed what was there (compare plugin files before and after; restore from the first backup).
+
+```bash
+git tag -a deploy/staging/rehearsal-<id> <commit> -m "rehearsal"
+git worktree add --detach /tmp/r deploy/staging/rehearsal-<id>
+python3 deploy/wpdeploy.py deploy --tag deploy/staging/rehearsal-<id> --source /tmp/r --rehearsal
+python3 deploy/wpdeploy.py verify --tag deploy/staging/rehearsal-<id> --source /tmp/r
+```
 
 What the host step does (`deploy/remote/deploy-plugin.sh`), in order:
 1. Guard: `wp option get siteurl` must be exactly the environment's host, or it stops (one Hostinger account holds live
