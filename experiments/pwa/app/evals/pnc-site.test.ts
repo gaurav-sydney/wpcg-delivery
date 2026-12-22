@@ -92,4 +92,14 @@ describe("P&C site", () => {
     expect(hero(true).pick).toBe("https://site.example/wp-content/uploads/wpcg-app/brand/pnc/hero-pexels-8457621.jpg");
     expect(hero(false).pick).toBe("https://site.example/post-photo.jpg");
   });
+  test("PS-E7 (bug, 22 Dec 2026): on staging the P&C site's app links and ?wpcg_brand=pnc open the P&C app at /pnc-app/, not the WPCG app", () => {
+    const r = run({
+      sections: [], words: [["hero", HERO, "", "/pnc-app/"]],
+      app_path: ["preview", "host", ""],
+      redirect: [["preview", "pnc", "/app/"], ["preview", "pnc", "/app/events"], ["preview", "", "/app/"], ["host", "pnc", "/app/"], ["", "pnc", "/app/"], ["preview", "pnc", "/events/"]],
+    });
+    expect(r.words[0]).toContain('href="/pnc-app/">Get the P&amp;C app');
+    expect(r.app_path).toEqual(["/pnc-app/", "/app/", "/app/"]);
+    expect(r.redirect).toEqual(["/pnc-app/", "/pnc-app/events", "", "", "", ""]);
+  });
 });
