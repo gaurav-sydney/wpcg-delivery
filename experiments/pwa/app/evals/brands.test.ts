@@ -28,9 +28,10 @@ const wpcgHome = {
   pictures: [{ url: "https://example.org/fair-recap/", image: "https://example.org/a.jpg" }, { url: "https://example.org/council/", image: "https://example.org/b.jpg" }],
 };
 
-function cut(owned: { ids: string[]; urls: string[] }, brandHome: unknown = null, plans: unknown = null) {
+function cut(owned: { ids: string[]; urls: string[] }, brandHome: unknown = null, plans: unknown = null, edit?: (site: ReturnType<typeof siteIndex>) => void) {
   const dir = mkdtempSync(join(tmpdir(), "wpcg-brand-"));
   const site = siteIndex();
+  edit?.(site);
   // WPCG's own membership plan, which no brand app shows.
   site.records.plans = [{ id: "1", name: "General Member", price: "20.00", price_label: "$20", period: "year", checkout_url: "https://example.org/checkout-3/?plan=1", url: "https://example.org/join-wpcg/" }];
   const firstEvent = site.records.events[0];
@@ -130,5 +131,60 @@ describe("Brand apps (P&C)", () => {
     expect(card).not.toMatch(/WPCG|membership|join/i);
     const w = packFile("wpcg");
     expect(w.copy.joinEyebrow).toBe("Membership"); // the WPCG app's card reads as before
+  });
+
+  // The P&C app's phone walk on staging (journeys/pnc-app-walk.mjs, 22 Dec 2026).
+  const src = (rel: string) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), "utf8");
+  const phpEval = (code: string) => JSON.parse(execFileSync("php", ["-r", `require ${JSON.stringify(fileURLToPath(new URL("../wordpress/mu-plugins/wpcg-app/brand-cut.php", import.meta.url)))}; echo json_encode(${code});`], { encoding: "utf8" }));
+  const page = (title: string, url: string, published: string) => ({ url, title, kind: "News", updated: published, published, text: `## ${title}\nWords.` });
+
+  test("PNC-W1 (walk N2): a [TEST] post, event or deal never reaches the P&C app, in any list", () => {
+    const t = { title: "[TEST] P&C notice check", url: "https://example.org/test-pc-notice-check-4/", date: "2026-12-22", image: "", body: "Staging test." };
+    const real = { title: "P&C BBQ at the school", url: "https://example.org/pc-bbq/", date: "2026-03-01", image: "", body: "" };
+    const tev = { ...ev("t1", "https://example.org/event/test-ev/"), name: "[TEST] P&C movie night" };
+    const r = cut({ ids: ["t1"], urls: [t.url, real.url, tev.url] }, { events: [tev, ev("p9", "https://example.org/event/p9/")], classes: [], news: [t, real] }, null, (site) => {
+      site.pages.push(page(t.title, t.url, "2026-12-22 01:37:30"), page(real.title, real.url, "2026-03-01 10:00:00"));
+      site.records.events.push({ id: "t1", name: tev.name, url: tev.url, start: "2027-03-12 18:30:00", end: "2027-03-12 20:30:00" });
+    });
+    expect(r.raw).not.toMatch(/\[TEST\]/);
+    expect(r.cut.home.news.map((n: { url: string }) => n.url)).toEqual([real.url]);
+    expect(r.cut.home.events.map((e: { id: string }) => e.id)).toEqual(["p9"]);
+    expect(r.cut.pages.map((p: { url: string }) => p.url)).toEqual([real.url]);
+    expect(r.counts.events).toBe(0);
+    expect(phpEval(`array_map("wpcg_brand_is_test", array("[TEST] P&C notice check", "[test] x", "P&C BBQ", "Testing day at the school"))`)).toEqual([true, true, false, false]);
+  });
+
+  test("PNC-W2 (walk N3): the P&C's home news is its latest real posts, test posts skipped before the newest are taken", () => {
+    const pnc = src("../wordpress/mu-plugins/wpcg-app/pnc.php");
+    expect(pnc).toMatch(/wpcg_brand_is_test\(/);
+  });
+
+  test("PNC-W3 (walk N8, E3): a build before the events plugin is up keeps the last P&C index instead of one with no events", () => {
+    // The app's api/index is answered at init priority 0, before The Events Calendar registers its post type; a build
+    // there found no P&C events, so Now said "No events yet" and Events had no past events until the next cron build.
+    expect(phpEval(`array(wpcg_brand_should_build(false, true), wpcg_brand_should_build(false, false), wpcg_brand_should_build(true, true))`)).toEqual([false, true, true]);
+    expect(src("../wordpress/mu-plugins/wpcg-app/brands.php")).toMatch(/wpcg_brand_should_build\(\s*post_type_exists\( 'tribe_events' \)/);
+  });
+
+  test("PNC-W4 (walk M4): the P&C's contact goes to the school's live P&C page, not the old 404 address", () => {
+    const live = "https://wentworthpointpublic.schools.nsw.gov.au/school-life/community-involvement";
+    const brands = src("../wordpress/mu-plugins/wpcg-app/brands.php");
+    expect(brands).toContain(`'url'   => '${live}'`);
+    expect(packFile("pnc").getInvolved.find((g: { label: string }) => /contact/i.test(g.label)).url).toBe(live);
+    expect(brands + JSON.stringify(packFile("pnc"))).not.toMatch(/parents--carers/);
+  });
+
+  test("PNC-W5 (walk N4, R-news): /news is the P&C app's all-posts page, newest first; Latest news links to it", () => {
+    const a = page("Older P&C post", "https://example.org/older/", "2025-05-05 11:29:28");
+    const b = page("Newer P&C post", "https://example.org/newer/", "2026-04-23 13:32:21");
+    const r = cut({ ids: [], urls: [a.url, b.url, "https://example.org/test-pc/"] }, null, null, (site) => site.pages.push(a, b, page("[TEST] P&C notice check", "https://example.org/test-pc/", "2026-12-22 00:00:00")));
+    const screen = SCREEN_FUNCTIONS.news({ index: r.cut, partner: r.cut.partner ?? null, today: "2026-12-22", home: r.cut.home }) as { items: { url: string }[] };
+    expect(screen.items.map((n) => n.url)).toEqual([b.url, a.url]);
+    expect(packFile("pnc").routes).toEqual({ news: "/news", unknownToNow: true });
+    expect(packFile("wpcg").routes).toEqual({ news: "", unknownToNow: false }); // the WPCG app's routes are as before
+    const app = src("../web/src/App.tsx");
+    expect(app).toMatch(/<News \/>/);
+    expect(app).toMatch(/pack\.routes\.unknownToNow/);
+    expect(src("../web/src/screens/Now.tsx")).toMatch(/title="Latest news" more=\{[^}]*go\("news"\)/);
   });
 });
