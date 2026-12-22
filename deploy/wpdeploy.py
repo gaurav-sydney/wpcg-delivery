@@ -165,7 +165,10 @@ def _git(*args, cwd=REPO) -> str:
 
 def deploy_tags() -> list[str]:
     """Every deploy tag, oldest first (by the tag's creation time)."""
-    out = _git("tag", "--list", "deploy/*", "--sort=creatordate")
+    try:
+        out = _git("tag", "--list", "deploy/*", "--sort=creatordate")
+    except (subprocess.CalledProcessError, FileNotFoundError):   # not a git checkout (an exported tree): no tags
+        return []
     return [t for t in out.splitlines() if TAG_RX.match(t)]
 
 
