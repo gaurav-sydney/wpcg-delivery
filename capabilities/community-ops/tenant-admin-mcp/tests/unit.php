@@ -103,5 +103,11 @@ check( 'AC-D2 a P&C admin lists the P&C donations with amount, date and donor', 
 check( 'AC-D2 only the P&C tenant\'s donations are listed', $r['total'] > 0 && ! array_filter( $r['items'], fn( $i ) => 'pnc' !== ( $i['tenant'] ?? '' ) ) );
 check( 'AC-D2 a WPCG committee member cannot list P&C donations', $tool && 'forbidden' === refused( fn() => $e->run( $tool, array(), $c( 'wpcg_admin' ), 'pnc' ) ) );
 
+// The P&C MCP server reads the donations (issue #35, AC-D3)
+check( 'AC-D3 the P&C assistant may read donations on the P&C MCP server', $tool && Access::allows( $tool, array( 'pnc_assistant' ), 'pnc' ) );
+$r = $tool ? $e->run( $tool, array(), $c( 'pnc_assistant' ), 'pnc' ) : array( 'total' => 0 );
+check( 'AC-D3 the P&C assistant\'s call lists the donations', $r['total'] > 0 );
+check( 'AC-D3 the tool is not served on the WPCG route', $tool && 'wrong_tenant' === refused( fn() => $e->run( $tool, array(), $c( 'administrator' ), 'wpcg' ) ) );
+
 echo "\n$pass passed, $fail failed\n";
 exit( $fail ? 1 : 0 );

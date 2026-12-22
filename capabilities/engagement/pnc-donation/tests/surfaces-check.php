@@ -76,5 +76,43 @@ $check( 'AC-D2 a WPCG admin is refused the P&C donations', 403 === $wst, "HTTP {
 $manage = (string) @file_get_contents( WP_CONTENT_DIR . '/plugins/wpcg-community-ops/assets/manage.html' );
 $check( 'AC-D2 the P&C Manage screen (/pnc-app/manage) has the Donations tab', false !== strpos( $manage, '["donations", "Donations", "list-donations", null, null]' ) );
 
+echo "-- AC-D3 the P&C MCP server reads the donations; the P&C assistant gives the donation link\n";
+/** One MCP session on a tenant's server as a staging test user: initialize, then the given calls. */
+$mcp = function ( $login, $route, array $calls ) {
+	$u = get_user_by( 'login', $login );
+	wp_set_current_user( $u ? $u->ID : 0 );
+	$send = function ( array $msg, $session ) use ( $route ) {
+		$req = new WP_REST_Request( 'POST', $route );
+		$req->set_header( 'content-type', 'application/json' );
+		$req->set_header( 'accept', 'application/json, text/event-stream' );
+		if ( $session ) {
+			$req->set_header( 'mcp-session-id', $session );
+		}
+		$req->set_body( wp_json_encode( $msg ) );
+		return rest_do_request( $req );
+	};
+	$init    = $send( array( 'jsonrpc' => '2.0', 'id' => 1, 'method' => 'initialize', 'params' => array( 'protocolVersion' => '2025-06-18', 'capabilities' => new stdClass(), 'clientInfo' => array( 'name' => 'surfaces-check', 'version' => '1' ) ) ), null );
+	$headers = array_change_key_case( (array) $init->get_headers() );
+	$session = $headers['mcp-session-id'] ?? null;
+	$send( array( 'jsonrpc' => '2.0', 'method' => 'notifications/initialized' ), $session );
+	$out = array();
+	foreach ( $calls as $i => $c ) {
+		$res   = $send( array( 'jsonrpc' => '2.0', 'id' => 2 + $i, 'method' => $c[0], 'params' => (object) ( $c[1] ?? array() ) ), $session );
+		$out[] = json_decode( wp_json_encode( $res->get_data() ), true );
+	}
+	wp_set_current_user( 0 );
+	return $out;
+};
+list( $list, $call ) = $mcp( 'fx-test-pnc-assistant', '/pnc/mcp', array( array( 'tools/list' ), array( 'tools/call', array( 'name' => 'pnc-admin-list-donations', 'arguments' => new stdClass() ) ) ) );
+$names = array_column( (array) ( $list['result']['tools'] ?? array() ), 'name' );
+$check( 'AC-D3 the P&C MCP server lists the list-donations tool to the P&C assistant', in_array( 'pnc-admin-list-donations', $names, true ), implode( ',', $names ) );
+$res  = $call['result'] ?? array();
+$data = $res['structuredContent'] ?? json_decode( (string) ( $res['content'][0]['text'] ?? '' ), true );
+$check( 'AC-D3 calling it returns the P&C donations with amount, date and donor', empty( $res['isError'] ) && ! empty( $data['items'] ) && isset( $data['items'][0]['amount'], $data['items'][0]['date'], $data['items'][0]['donor'] ), substr( wp_json_encode( $call ), 0, 300 ) );
+// The P&C assistant (the P&C app's Ask) answers from the P&C index with the same code as the website assistant;
+// its answer to "how do I donate to the P&C" is tested in node (assistant/tests/pnc-donation-surfaces.test.mjs).
+// Here: the index it answers from holds the donation links.
+$check( 'AC-D3 the P&C assistant answers from an index that has each donation\'s checkout link', count( $rows ) === 2 && ! array_filter( $rows, fn( $r ) => false === strpos( (string) ( $r['checkout_url'] ?? '' ), '?plan=' ) ) );
+
 printf( "%s %d of %d checks passed\n", $fails ? 'FAILED' : 'ALL PASS', $total - $fails, $total );
 exit( $fails ? 1 : 0 );
