@@ -108,7 +108,37 @@ function wpcg_pnc_site_section( $class, $anchor, $text ) {
  * The P&C words for a kept section's saved markup (block comments included, so the hero picture changes too).
  * A phrase that WPCG has since reworded is simply left as it is.
  */
-function wpcg_pnc_site_words( $section, $markup, $main_url, $photo ) {
+/**
+ * Where the P&C app is for this request: /pnc-app/ in preview (staging, ?wpcg_brand=pnc, where no pnc. host exists),
+ * /app/ on the P&C host. /app/ on staging is the WPCG app (wpcg-app.php instances), so a link there opens the wrong app.
+ */
+function wpcg_pnc_app_path( $mode ) {
+	return 'preview' === $mode ? '/pnc-app/' : '/app/';
+}
+
+/**
+ * Staging only: /app/...?wpcg_brand=pnc asks for the P&C app, which lives at /pnc-app/ there. Returns the path to
+ * redirect to, or '' to leave the request alone (another mode, no explicit ask, or not an /app/ path).
+ */
+function wpcg_pnc_preview_app_redirect( $mode, $ask, $path ) {
+	if ( 'preview' !== $mode || 'pnc' !== $ask || ! preg_match( '#^/app(/(.*))?$#', $path, $m ) ) {
+		return '';
+	}
+	return '/pnc-app/' . ( $m[2] ?? '' );
+}
+
+/** init, priority 0 (before wpcg-app.php serves /app/): the staging redirect above. */
+function wpcg_pnc_preview_app_route() {
+	$ask = isset( $_GET['wpcg_brand'] ) ? sanitize_key( wp_unslash( $_GET['wpcg_brand'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+	$to  = wpcg_pnc_preview_app_redirect( wpcg_pnc_site_mode(), $ask, wpcg_app_request_path() );
+	if ( '' !== $to ) {
+		nocache_headers();
+		wp_redirect( home_url( $to ), 302 ); // phpcs:ignore WordPress.Security.SafeRedirect -- same site.
+		exit;
+	}
+}
+
+function wpcg_pnc_site_words( $section, $markup, $main_url, $photo, $app_path = '/app/' ) {
 	$swap = array();
 	if ( 'hero' === $section ) {
 		$swap = array(
@@ -120,7 +150,7 @@ function wpcg_pnc_site_words( $section, $markup, $main_url, $photo ) {
 		);
 		// The WPCG link and the button: "about us" goes to WPCG's home, "join" to the P&C app.
 		$markup = preg_replace( '#href="[^"]*/about-us/"#', 'href="' . $main_url . '"', $markup );
-		$markup = preg_replace( '#href="[^"]*/join-wpcg/"#', 'href="/app/"', $markup );
+		$markup = preg_replace( '#href="[^"]*/join-wpcg/"#', 'href="' . $app_path . '"', $markup );
 		// WPCG's own social links.
 		$markup = preg_replace( '#<!-- wp:social-links.*?<!-- /wp:social-links -->#s', '', $markup );
 		if ( $photo ) {
@@ -202,6 +232,9 @@ function wpcg_pnc_site_boot() {
 			99
 		);
 		add_action( 'init', 'wpcg_pnc_site_early_routes', 1 );
+	}
+	if ( 'preview' === $mode ) {
+		add_action( 'init', 'wpcg_pnc_preview_app_route', 0 );
 	}
 	add_filter( 'option_blogname', static function () { return 'Wentworth Point Public School P&C'; } );
 	add_filter( 'option_blogdescription', '__return_empty_string' );
@@ -344,7 +377,7 @@ function wpcg_pnc_site_home( $content ) {
 		$text    = trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( preg_replace( '#<!--.*?-->#s', ' ', serialize_block( $block ) ) ) ) );
 		$section = wpcg_pnc_site_section( $block['attrs']['className'] ?? '', $block['attrs']['anchor'] ?? '', $text );
 		if ( '' !== $section ) {
-			$keep[] = wpcg_pnc_site_words( $section, serialize_block( $block ), 'https://' . wpcg_pnc_main_host() . '/', $photo );
+			$keep[] = wpcg_pnc_site_words( $section, serialize_block( $block ), 'https://' . wpcg_pnc_main_host() . '/', $photo, wpcg_pnc_app_path( wpcg_pnc_site_mode() ) );
 		}
 	}
 	return $keep ? implode( "\n\n", $keep ) : $content;
@@ -435,7 +468,7 @@ function wpcg_pnc_site_menu( $items, $args ) {
 		return $items;
 	}
 	$order = count( $keep );
-	foreach ( array( array( 'P&C app', home_url( '/app/' ) ), array( 'WPCG website', 'https://' . wpcg_pnc_main_host() . '/' ) ) as $i => list( $title, $url ) ) {
+	foreach ( array( array( 'P&C app', home_url( wpcg_pnc_app_path( wpcg_pnc_site_mode() ) ) ), array( 'WPCG website', 'https://' . wpcg_pnc_main_host() . '/' ) ) as $i => list( $title, $url ) ) {
 		$add                   = clone $tmpl;
 		$add->ID               = -1001 - $i;
 		$add->db_id            = -1001 - $i;
