@@ -6,6 +6,8 @@
 #   sh ~/community-ops/src/capabilities/community-ops/tenant-admin-mcp/staging/deploy.sh            # dry run
 #   sh .../deploy.sh --apply      backup DB, keep the running plugin for rollback, install, patch, provision
 #   sh .../deploy.sh --rollback   put back the plugin and notify.php kept by the last --apply
+#   sh .../deploy.sh --remove     back to before community ops: plugin off and out, notify.php filter taken out
+#                                 (test accounts, keys and [TEST] drafts stay; remove them with remove-test-data.php)
 #
 # Guard: refuses unless the site is WPCG staging. Live WPCG is never touched. Writes only: the plugin folder,
 # one line in wpcg-app notify.php (kept for rollback), the test accounts and [TEST] records of provision.php,
@@ -40,6 +42,10 @@ case "$MODE" in
 	printf "[client]\nuser=%s\npassword=%s\nhost=%s\n" "$(wpc config get DB_USER)" "$(wpc config get DB_PASSWORD)" "$(wpc config get DB_HOST)" > "$C"
 	mysqldump --defaults-extra-file="$C" --single-transaction --no-tablespaces "$(wpc config get DB_NAME)" | gzip > "$HOME/backups/wpcg-staging-$TS-before-community-ops-$VERSION.sql.gz"
 	rm -f "$C"; echo "backup $HOME/backups/wpcg-staging-$TS-before-community-ops-$VERSION.sql.gz"
+	if [ ! -d "$STATE/rollback/original" ]; then   # the state before community ops, kept once
+		mkdir -p "$STATE/rollback/original"; [ -f "$NOTIFY" ] && cp -a "$NOTIFY" "$STATE/rollback/original/notify.php"
+		[ -f "$STATE/rollback/original/notify.php" ] && php "$HERE/patch-notify.php" "$STATE/rollback/original/notify.php" --revert
+	fi
 	rm -rf "$STATE/rollback/last"; mkdir -p "$STATE/rollback/last"
 	[ -d "$DEST" ] && cp -a "$DEST" "$STATE/rollback/last/plugin"
 	[ -f "$NOTIFY" ] && cp -a "$NOTIFY" "$STATE/rollback/last/notify.php"
@@ -64,5 +70,11 @@ case "$MODE" in
 	wpc cache flush >/dev/null 2>&1 || true
 	echo "rolled back to $(cat "$STATE/rollback/last/version")"
 	;;
-*) echo "usage: $0 [--dry-run|--apply|--rollback]"; exit 2 ;;
+--remove)
+	wpc plugin deactivate wpcg-community-ops >/dev/null 2>&1 || true; rm -rf "$DEST"
+	[ -f "$NOTIFY" ] && php "$HERE/patch-notify.php" "$NOTIFY" --revert && php -l "$NOTIFY" >/dev/null
+	wpc cache flush >/dev/null 2>&1 || true
+	echo "community ops removed; notify.php as before"
+	;;
+*) echo "usage: $0 [--dry-run|--apply|--rollback|--remove]"; exit 2 ;;
 esac
