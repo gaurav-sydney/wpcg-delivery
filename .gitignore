@@ -1,3 +1,5 @@
-tests/acceptance/community-ops/reports/twin/
 __pycache__/
+*.pyc
 .pytest_cache/
+capabilities/agentic-web/community-assistant/dist/
+tests/acceptance/community-ops/reports/twin/
