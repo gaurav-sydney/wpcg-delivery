@@ -6,8 +6,6 @@ import pathlib
 import shutil
 import subprocess
 
-import pytest
-
 HERE = pathlib.Path(__file__).resolve().parent
 CAP = HERE.parent
 
@@ -51,8 +49,8 @@ def test_ac_n6_config_is_staging_only():
     assert "wentworthpointcommunitygroup" not in (CAP / "config" / "pnc-donation.yaml").read_text()
 
 
-@pytest.mark.skipif(shutil.which("php") is None, reason="php not installed")
 def test_ac_n1_to_ac_n6_php_unit():
+    assert shutil.which("php"), "php is not installed: the AC-N1..AC-N6 PHP unit tests (tests/unit.php) need php on PATH"
     r = subprocess.run(["php", str(HERE / "unit.php")], capture_output=True, text=True)
     print(r.stdout)
     assert r.returncode == 0, r.stdout + r.stderr
