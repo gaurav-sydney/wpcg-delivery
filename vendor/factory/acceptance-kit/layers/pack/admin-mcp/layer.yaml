@@ -1,15 +1,19 @@
-# L4 tool pack: admin MCP (the Abilities + MCP Adapter pattern of WPSC's fx-wpsc-admin-mcp, one server per tenant).
-# Requested by: Gaurav (owner), 22 Dec 2026, wpcg-delivery #15 ("using all the ticketing with GitHub issues, playwright
-# server, writing those tests"). Kind: canonical structure. Candidate: WPSC (fx-admin/mcp) and WPCG/PNC use it.
+# L4 tool pack: admin MCP. A client's own AI assistant manages site content through the site's admin MCP server with
+# its own key (an application password on an assistant account), and nothing else: tools it may not use are hidden
+# and refused, the key opens no other REST route, every write previews first, lists come in pages.
+# Requested by the owner (Gaurav), 20 Dec 2026, for Mark's assistant on WPSC. Kind: client feature request (WPSC).
 name: admin-mcp
 level: pack
-status: candidate
+status: candidate       # WPSC (one server) and WPCG with its tenant PNC (one server per tenant, 22 Dec 2026)
 deliveries: [wpsc, wpcg]
 values:
-  # mcp_servers: {<tenant>: <route>}            the delivery names its servers, e.g. {pnc: /wp-json/pnc/mcp}
-  # mcp_categories: {<tenant>: <ability category>}  MCP tool names are "<category>-<tool>"
-  # Keys: per role, from the environment KIT_KEY_<ROLE> ("user:application-password"), never from a file.
-  # On a contract twin target (name starts with "twin") the key is the twin token "twin:<role>".
+  admin_mcp_path: /wp-json/fx-admin/mcp
+  admin_mcp_tool_prefix: ""
+  # Per-tenant servers (wpcg-delivery #15): mcp_servers {<tenant>: <route>}, mcp_categories {<tenant>: <ability category>},
+  # mcp_admin_roles {<tenant>: <role>}. Keys per role from KIT_KEY_<ROLE>; on a twin target the token twin:<role>.
 criteria:
-  AMCP-1: A visitor who is not signed in is refused by every MCP server (401).
-  AMCP-2: Every write tool answers a preview and saves nothing unless called with confirm true.
+  AM-1: The assistant's key opens the admin MCP server, which lists only the tools the assistant may use.
+  AM-2: The key is refused by every tool and REST route it was not given.
+  AM-3: Every write returns a preview and saves nothing until called again with confirm true.
+  AM-4: Lists come a page at a time with page, per_page, total, pages and next_page.
+  AM-5: With one server per tenant, every server refuses a caller with no key (401), and each role sees only its tenant's tools.

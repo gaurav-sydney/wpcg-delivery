@@ -26,8 +26,8 @@
   "tier": "lean",
   "mode": "run",
   "browser": "none (no FRACTEDGE_PW_WS_ENDPOINT or CHROME)",
-  "started_at": "2026-12-22T01:03:15.330Z",
-  "finished_at": "2026-12-22T01:04:01.055Z",
+  "started_at": "2026-12-22T01:06:08.854Z",
+  "finished_at": "2026-12-22T01:06:54.248Z",
   "verdict": "red",
   "summary": {
     "passed": 36,
@@ -145,7 +145,7 @@
       ]
     },
     {
-      "id": "layers/pack/admin-mcp/features/admin-mcp-basics.feature:6",
+      "id": "layers/pack/admin-mcp/features/per-tenant-servers.feature:6",
       "name": "Every MCP server refuses a caller with no key",
       "feature": "An admin MCP server refuses strangers and previews before it saves",
       "layer": "pack:admin-mcp",
@@ -154,14 +154,14 @@
         "admin-mcp"
       ],
       "acs": [
-        "AMCP-1"
+        "AM-5"
       ],
       "tier": "smoke",
       "access": "readonly",
       "twins": [],
       "status": "passed",
       "reason": null,
-      "duration_ms": 406,
+      "duration_ms": 404,
       "steps": [
         {
           "keyword": "Then",
@@ -171,7 +171,7 @@
       ]
     },
     {
-      "id": "layers/pack/admin-mcp/features/admin-mcp-basics.feature:10",
+      "id": "layers/pack/admin-mcp/features/per-tenant-servers.feature:10",
       "name": "Every write tool the first server lists has a confirm switch",
       "feature": "An admin MCP server refuses strangers and previews before it saves",
       "layer": "pack:admin-mcp",
@@ -180,7 +180,7 @@
         "admin-mcp"
       ],
       "acs": [
-        "AMCP-2"
+        "AM-3"
       ],
       "tier": "lean",
       "access": "readonly",
@@ -227,7 +227,7 @@
       "twins": [],
       "status": "passed",
       "reason": null,
-      "duration_ms": 431,
+      "duration_ms": 294,
       "steps": [
         {
           "keyword": "Then",
@@ -253,7 +253,7 @@
       "twins": [],
       "status": "passed",
       "reason": null,
-      "duration_ms": 1234,
+      "duration_ms": 1051,
       "steps": [
         {
           "keyword": "Then",
@@ -279,7 +279,7 @@
       "twins": [],
       "status": "failed",
       "reason": "Then the command \"python3 tools/archify_check.py design/community-ops/archify/community-ops.architecture.json\" passes: python3 tools/archify_check.py design/community-ops/archify/community-ops.architecture.json failed:  python3: can't open file '/home/claude/wpcg-delivery/tools/archify_check.py': [Errno 2] No such file or directory\n",
-      "duration_ms": 21,
+      "duration_ms": 17,
       "steps": [
         {
           "keyword": "Then",
@@ -306,7 +306,7 @@
       "twins": [],
       "status": "failed",
       "reason": "Then the command \"python3 tools/evidence_check.py design/community-ops/EVIDENCE.md\" passes: python3 tools/evidence_check.py design/community-ops/EVIDENCE.md failed:  python3: can't open file '/home/claude/wpcg-delivery/tools/evidence_check.py': [Errno 2] No such file or directory\n",
-      "duration_ms": 21,
+      "duration_ms": 16,
       "steps": [
         {
           "keyword": "Then",
@@ -369,7 +369,7 @@
       "twins": [],
       "status": "passed",
       "reason": null,
-      "duration_ms": 1202,
+      "duration_ms": 1198,
       "steps": [
         {
           "keyword": "Given",
@@ -444,7 +444,7 @@
       ],
       "status": "passed",
       "reason": null,
-      "duration_ms": 1599,
+      "duration_ms": 1600,
       "steps": [
         {
           "keyword": "Given",
@@ -495,7 +495,7 @@
       "twins": [],
       "status": "passed",
       "reason": null,
-      "duration_ms": 1200,
+      "duration_ms": 1201,
       "steps": [
         {
           "keyword": "Given",
@@ -533,7 +533,7 @@
       ],
       "status": "passed",
       "reason": null,
-      "duration_ms": 1200,
+      "duration_ms": 1201,
       "steps": [
         {
           "keyword": "Given",
@@ -574,7 +574,7 @@
       "twins": [],
       "status": "passed",
       "reason": null,
-      "duration_ms": 288,
+      "duration_ms": 272,
       "steps": [
         {
           "keyword": "Then",
@@ -653,7 +653,7 @@
       "twins": [],
       "status": "passed",
       "reason": null,
-      "duration_ms": 913,
+      "duration_ms": 926,
       "steps": [
         {
           "keyword": "Given",
@@ -689,7 +689,7 @@
       "twins": [],
       "status": "passed",
       "reason": null,
-      "duration_ms": 1600,
+      "duration_ms": 1602,
       "steps": [
         {
           "keyword": "Given",
@@ -740,7 +740,7 @@
       "twins": [],
       "status": "passed",
       "reason": null,
-      "duration_ms": 1199,
+      "duration_ms": 1200,
       "steps": [
         {
           "keyword": "Given",
@@ -776,7 +776,7 @@
       "twins": [],
       "status": "passed",
       "reason": null,
-      "duration_ms": 1200,
+      "duration_ms": 1199,
       "steps": [
         {
           "keyword": "Given",
@@ -815,7 +815,7 @@
       ],
       "status": "passed",
       "reason": null,
-      "duration_ms": 1601,
+      "duration_ms": 1600,
       "steps": [
         {
           "keyword": "Given",
@@ -919,7 +919,7 @@
       "twins": [],
       "status": "passed",
       "reason": null,
-      "duration_ms": 2399,
+      "duration_ms": 2401,
       "steps": [
         {
           "keyword": "Given",
@@ -972,7 +972,7 @@
       ],
       "status": "passed",
       "reason": null,
-      "duration_ms": 2001,
+      "duration_ms": 1998,
       "steps": [
         {
           "keyword": "Given",
@@ -1033,7 +1033,7 @@
       "twins": [],
       "status": "not_run",
       "reason": "needs a browser: none here (set FRACTEDGE_PW_WS_ENDPOINT or CHROME)",
-      "duration_ms": 0,
+      "duration_ms": 1,
       "steps": [
         {
           "keyword": "Given",
@@ -1268,7 +1268,7 @@
       "twins": [],
       "status": "passed",
       "reason": null,
-      "duration_ms": 1197,
+      "duration_ms": 1198,
       "steps": [
         {
           "keyword": "Given",
@@ -1340,7 +1340,7 @@
       "twins": [],
       "status": "passed",
       "reason": null,
-      "duration_ms": 1200,
+      "duration_ms": 1201,
       "steps": [
         {
           "keyword": "Given",
@@ -1376,7 +1376,7 @@
       "twins": [],
       "status": "passed",
       "reason": null,
-      "duration_ms": 1600,
+      "duration_ms": 1599,
       "steps": [
         {
           "keyword": "Given",
@@ -1484,7 +1484,7 @@
       "twins": [],
       "status": "passed",
       "reason": null,
-      "duration_ms": 1201,
+      "duration_ms": 1200,
       "steps": [
         {
           "keyword": "Given",
@@ -1525,7 +1525,7 @@
       "twins": [],
       "status": "passed",
       "reason": null,
-      "duration_ms": 1600,
+      "duration_ms": 1606,
       "steps": [
         {
           "keyword": "Given",
@@ -1576,7 +1576,7 @@
       "twins": [],
       "status": "passed",
       "reason": null,
-      "duration_ms": 1199,
+      "duration_ms": 1195,
       "steps": [
         {
           "keyword": "Given",
@@ -1620,7 +1620,7 @@
       ],
       "status": "passed",
       "reason": null,
-      "duration_ms": 2401,
+      "duration_ms": 2399,
       "steps": [
         {
           "keyword": "Given",
@@ -1691,7 +1691,7 @@
       "twins": [],
       "status": "passed",
       "reason": null,
-      "duration_ms": 1598,
+      "duration_ms": 1601,
       "steps": [
         {
           "keyword": "Given",
@@ -1737,7 +1737,7 @@
       "twins": [],
       "status": "passed",
       "reason": null,
-      "duration_ms": 1201,
+      "duration_ms": 1199,
       "steps": [
         {
           "keyword": "Given",
@@ -1773,7 +1773,7 @@
       "twins": [],
       "status": "passed",
       "reason": null,
-      "duration_ms": 2401,
+      "duration_ms": 2402,
       "steps": [
         {
           "keyword": "Given",
@@ -1826,7 +1826,7 @@
       ],
       "status": "passed",
       "reason": null,
-      "duration_ms": 1199,
+      "duration_ms": 1198,
       "steps": [
         {
           "keyword": "Given",

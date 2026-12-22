@@ -21,7 +21,7 @@ composition, its own values and the features only it has.
 | L2 domain | `layers/domain/publication` | candidate | The home page leads to a post; the feed lists posts |
 | L4 tool pack | `layers/pack/agentic-web` | candidate | The agent manifest is published and readable by other sites |
 | L4 tool pack | `layers/pack/newsletter` | candidate | The sign-up form is on the page |
-| L4 tool pack | `layers/pack/admin-mcp` | candidate | Per-tenant MCP servers refuse strangers, list tools per role, preview before they save (wpcg-delivery #15); steps speak MCP over HTTP, so they run anywhere the site answers |
+| L4 tool pack | `layers/pack/admin-mcp` | candidate | An assistant key opens only its admin MCP server and tools, previews before saving, pages lists (WPSC, 20 Dec); with one server per tenant, each role sees only its tenant's tools (WPCG/PNC, 22 Dec). Steps speak MCP over HTTP |
 | L5 delivery | `tests/acceptance/` in the delivery repo | delivery | One broad test for each feature it proves |
 
 **Harvest rule:** a layer is firm once two or more deliveries use it. Base, the WordPress stack and the sports-club
