@@ -89,6 +89,7 @@ h2 { font-size: var(--t-title); font-weight: 600; margin: 0; color: var(--navy);
 
 /* Ask: a segmented switch, an intro with tappable suggestions, and the question box near the thumb. */
 .segmented { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s1); padding: var(--s1); margin-bottom: var(--s4); background: #e9eef6; border-radius: var(--radius-sm); }
+.segmented.three { grid-template-columns: 1fr 1fr 1fr; }
 .segmented button { min-height: 40px; border: 0; border-radius: 9px; background: none; font-size: var(--t-meta); font-weight: 600; color: var(--muted); cursor: pointer; }
 .segmented button.on { background: #fff; color: var(--navy); box-shadow: 0 1px 3px rgba(46, 57, 117, .15); }
 .intro { display: flex; flex-direction: column; gap: var(--s1); margin-bottom: var(--s4); }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { AgentCards } from "../agent/AgentCards";
 import { AgentPanel } from "../agent/AgentPanel";
+import { AgentTrial } from "../agent/AgentTrial";
 import { agentWasStarted, savedItems } from "../agent/items";
 import pack from "../../../pack/wpcg.json";
 import { itemLink, useOpen } from "../nav";
@@ -23,8 +24,13 @@ interface Answer {
 
 // Ask has two modes. Quick answers need no AI key: the website assistant's own rule-based answers. The agent runs on
 // the visitor's own key and asks WPCG and WPSC (see agent/AgentPanel). Saved items show in both.
+// Staging experiment (P-WPCG-7): a third mode, "Agent trial", is the AG-UI agent shared with the website's chat.
+// It shows only where the trial plugin answers (WPCG staging); on live the switch stays as it was.
+const trialHere = () => typeof location !== "undefined" && location.host === new URL(pack.sites.staging.wpcg).host;
+
 export function Ask() {
-  const [mode, setMode] = useState<"quick" | "agent">(() => (agentWasStarted() ? "agent" : "quick"));
+  const [mode, setMode] = useState<"quick" | "agent" | "trial">(() => (trialHere() && /[?&]agui\b/.test(location.search) ? "trial" : agentWasStarted() ? "agent" : "quick"));
+  const trial = trialHere();
   const [saved, setSaved] = useState(() => savedItems());
   useEffect(() => {
     const sync = () => setSaved(savedItems());
@@ -33,13 +39,18 @@ export function Ask() {
   }, []);
   return (
     <div className="ask">
-      <div className="segmented" role="tablist" aria-label="How to ask">
+      <div className={trial ? "segmented three" : "segmented"} role="tablist" aria-label="How to ask">
         <button role="tab" aria-selected={mode === "quick"} className={mode === "quick" ? "on" : ""} onClick={() => setMode("quick")}>
           Quick answers
         </button>
         <button role="tab" aria-selected={mode === "agent"} className={mode === "agent" ? "on" : ""} onClick={() => setMode("agent")}>
           Agent
         </button>
+        {trial ? (
+          <button role="tab" aria-selected={mode === "trial"} className={mode === "trial" ? "on" : ""} onClick={() => setMode("trial")}>
+            Agent trial
+          </button>
+        ) : null}
       </div>
       <div hidden={mode !== "quick"}>
         <QuickAnswers />
@@ -47,6 +58,11 @@ export function Ask() {
       <div hidden={mode !== "agent"}>
         <AgentPanel />
       </div>
+      {trial ? (
+        <div hidden={mode !== "trial"}>
+          <AgentTrial visible={mode === "trial"} />
+        </div>
+      ) : null}
       {saved.length ? <AgentCards title="Saved" items={saved} /> : null}
     </div>
   );

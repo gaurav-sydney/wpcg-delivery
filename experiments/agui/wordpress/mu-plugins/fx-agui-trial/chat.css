@@ -1,0 +1,37 @@
+/* AG-UI trial chat: one look for the website chat and the app's Ask screen. Colours follow WPCG's navy (#2E3975). */
+.fx-agui{--fx-navy:#2E3975;--fx-line:#e3e5ef;--fx-soft:#f4f5fa;display:flex;flex-direction:column;gap:8px;font:inherit;color:inherit;min-height:0}
+.fx-agui [hidden]{display:none!important}
+.fx-agui button{font:inherit;cursor:pointer;border:1px solid var(--fx-line);background:#fff;color:var(--fx-navy);border-radius:999px;padding:8px 14px;min-height:40px}
+.fx-agui button:disabled{opacity:.5;cursor:default}
+.fx-agui .fx-agui-primary{background:var(--fx-navy);color:#fff;border-color:var(--fx-navy)}
+.fx-agui .fx-agui-link{border:0;background:none;padding:4px 6px;text-decoration:underline;min-height:0}
+.fx-agui-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.fx-agui-badge{font-size:12px;font-weight:600;color:var(--fx-navy);background:var(--fx-soft);border-radius:999px;padding:4px 10px}
+.fx-agui-setup{display:flex;flex-direction:column;gap:8px;background:var(--fx-soft);border-radius:12px;padding:12px}
+.fx-agui-setup p{margin:0}
+.fx-agui-setup input[type=password],.fx-agui-setup input[type=text]{font:inherit;padding:10px;border:1px solid var(--fx-line);border-radius:8px;width:100%;box-sizing:border-box}
+.fx-agui-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fx-agui-small{font-size:13px;color:#5a5f73;margin:0}
+.fx-agui-focus{margin:0;font-size:13px;color:var(--fx-navy);background:#eef0fb;border-radius:8px;padding:6px 10px}
+.fx-agui-log{display:flex;flex-direction:column;gap:8px;overflow-y:auto;min-height:120px;max-height:var(--fx-agui-log-max,52vh)}
+.fx-agui-msg{border-radius:14px;padding:10px 12px;max-width:92%;white-space:pre-wrap;line-height:1.4}
+.fx-agui-user{align-self:flex-end;background:var(--fx-navy);color:#fff}
+.fx-agui-bot{align-self:flex-start;background:var(--fx-soft)}
+.fx-agui-tool{font-size:13px;color:#5a5f73;padding-left:4px}
+.fx-agui-tool.done{color:#2f6b3a}
+.fx-agui-thinking{font-size:13px;color:#5a5f73;margin:0}
+.fx-agui-cards{align-self:stretch}
+.fx-agui-confirm{border:2px solid var(--fx-navy);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;background:#fff}
+.fx-agui-confirm.answered{border-color:var(--fx-line)}
+.fx-agui-error{color:#a12a2a;font-size:14px;margin:0}
+.fx-agui-starters{display:flex;flex-wrap:wrap;gap:8px}
+.fx-agui-input{display:flex;gap:8px}
+.fx-agui-input input{flex:1;font:inherit;padding:10px 12px;border:1px solid var(--fx-line);border-radius:999px;min-width:0}
+.fx-agui-trace{font-size:12px;color:#5a5f73}
+.fx-agui-trace ol{max-height:160px;overflow:auto;margin:4px 0 0;padding-left:20px;font-family:ui-monospace,Menlo,monospace}
+/* In the website widget the panel is narrow: keep the chat inside it. */
+.fx-agui-site{padding:10px 12px}
+.fx-agui-site .fx-agui-log{--fx-agui-log-max:42vh}
+.fx-agui-switch{display:flex;gap:6px;padding:8px 12px 0}
+.fx-agui-switch button{flex:1;font:inherit;border:1px solid #e3e5ef;background:#fff;color:#2E3975;border-radius:999px;padding:6px 10px;cursor:pointer}
+.fx-agui-switch button[aria-selected=true]{background:#2E3975;color:#fff;border-color:#2E3975}
