@@ -821,8 +821,11 @@ export const steps = [
       const page = await ctx.page();
       const row = page.locator(".row", { hasText: rowText }).first();
       await row.waitFor();
+      // Wait for the call the press starts: a load state already reached resolves at once (found in CI, 22 Dec).
+      const answered = page.waitForResponse((r) => r.request().method() !== "GET", { timeout: 10000 }).catch(() => {});
       await row.getByRole("button", { name: label }).click();
-      await page.waitForLoadState("networkidle").catch(() => {});
+      await answered;
+      await page.waitForTimeout(100);   // let the page render the answer
     },
   },
   {

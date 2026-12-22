@@ -65,6 +65,10 @@ jobs:
       - name: Summary
         if: always()
         run: cat tests/acceptance/community-ops/reports/twin/lean.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Keep the report for the evidence script (tools/evidence_gen.py)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: acceptance-twin, path: tests/acceptance/community-ops/reports/twin/lean.json}
   staging:
     runs-on: ubuntu-latest
     needs: twin
@@ -82,3 +86,7 @@ jobs:
       - name: Summary
         if: always()
         run: cat tests/acceptance/community-ops/reports/staging/smoke.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Keep the report for the evidence script
+        if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: acceptance-staging, path: tests/acceptance/community-ops/reports/staging/smoke.json}

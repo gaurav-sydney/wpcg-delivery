@@ -1,0 +1,510 @@
+{
+ "schema": "fractedge.acceptance.results/1",
+ "kit_version": "0.1.1",
+ "delivery": "wpcg-community-ops",
+ "target": "staging-host",
+ "tier": "lean",
+ "mode": "run",
+ "note": "Compact copy of the staging-host run on 0.1.2 (cc8852b), made on the hosting account; steps left out.",
+ "started_at": "2026-12-22T01:36:59.283Z",
+ "finished_at": "2026-12-22T01:39:26.310Z",
+ "verdict": "partial",
+ "summary": {
+  "passed": 37,
+  "failed": 0,
+  "not_run": 3,
+  "skipped": 7,
+  "undefined": 0,
+  "planned": 0
+ },
+ "ac_coverage": {
+  "in_spec": 38,
+  "tested": [
+   "AC-Y1",
+   "AC-Y2",
+   "AC-Y3",
+   "AC-Y4",
+   "AC-Y5",
+   "AC-Y6",
+   "AC-T1",
+   "AC-T2",
+   "AC-T3",
+   "AC-T4",
+   "AC-T5",
+   "AC-P1",
+   "AC-P2",
+   "AC-P3",
+   "AC-P4",
+   "AC-P5",
+   "AC-P6",
+   "AC-G1",
+   "AC-G2",
+   "AC-G3",
+   "AC-G4",
+   "AC-G5",
+   "AC-G6",
+   "AC-S1",
+   "AC-S2",
+   "AC-S3",
+   "AC-S4",
+   "AC-N1",
+   "AC-N2",
+   "AC-N3",
+   "AC-N4",
+   "AC-U1",
+   "AC-U2",
+   "AC-U3",
+   "AC-X1",
+   "AC-X2",
+   "AC-E1",
+   "AC-E2"
+  ],
+  "untested": []
+ },
+ "scenarios": [
+  {
+   "name": "The home page opens with a heading",
+   "layer": "base:base",
+   "kind": "smoke",
+   "acs": [
+    "BASE-1"
+   ],
+   "status": "not_run",
+   "reason": "needs a browser: none here (set FRACTEDGE_PW_WS_ENDPOINT or CHROME)"
+  },
+  {
+   "name": "The home page fits a phone",
+   "layer": "base:base",
+   "kind": "visual",
+   "acs": [
+    "BASE-2"
+   ],
+   "status": "not_run",
+   "reason": "needs a browser: none here (set FRACTEDGE_PW_WS_ENDPOINT or CHROME)"
+  },
+  {
+   "name": "Every MCP server refuses a caller with no key",
+   "layer": "pack:admin-mcp",
+   "kind": "api",
+   "acs": [
+    "AM-5"
+   ],
+   "status": "passed"
+  },
+  {
+   "name": "Every write tool the first server lists has a confirm switch",
+   "layer": "pack:admin-mcp",
+   "kind": "api",
+   "acs": [
+    "AM-3"
+   ],
+   "status": "passed"
+  },
+  {
+   "name": "The design check finds nothing and the compiled contract is current",
+   "layer": "delivery:wpcg-community-ops",
+   "kind": "unit",
+   "acs": [
+    "AC-Y1",
+    "AC-Y2",
+    "AC-Y3",
+    "AC-Y4",
+    "AC-Y6"
+   ],
+   "status": "skipped",
+   "reason": "runs only on twin"
+  },
+  {
+   "name": "The design check's must-fail examples still fail",
+   "layer": "delivery:wpcg-community-ops",
+   "kind": "unit",
+   "acs": [
+    "AC-Y5"
+   ],
+   "status": "skipped",
+   "reason": "runs only on twin"
+  },
+  {
+   "name": "The Archify file passes its checks and draws every layer",
+   "layer": "delivery:wpcg-community-ops",
+   "kind": "unit",
+   "acs": [
+    "AC-E1"
+   ],
+   "status": "skipped",
+   "reason": "runs only on twin"
+  },
+  {
+   "name": "The evidence report has a verdict and a link for every principle and rule",
+   "layer": "delivery:wpcg-community-ops",
+   "kind": "unit",
+   "acs": [
+    "AC-E2"
+   ],
+   "status": "skipped",
+   "reason": "runs only on twin"
+  },
+  {
+   "name": "A member sees only the member tools",
+   "layer": "delivery:wpcg-community-ops",
+   "kind": "api",
+   "acs": [
+    "AC-S4"
+   ],
+   "status": "passed"
+  },
+  {
+   "name": "A member calling an admin tool is refused",
+   "layer": "delivery:wpcg-community-ops",
+   "kind": "api",
+   "acs": [
+    "AC-S4"
+   ],
+   "status": "passed"
+  },
+  {
+   "name": "A guest post is previewed before it is sent",
+   "layer": "delivery:wpcg-community-ops",
+   "kind": "api",
+   "acs": [
+    "AC-S1"
+   ],
+   "status": "passed"
+  },
+  {
+   "name": "A guest post goes to the committee and shows in my submissions",
+   "layer": "delivery:wpcg-community-ops",
+   "kind": "api",
+   "acs": [
+    "AC-S1",
+    "AC-S2"
+   ],
+   "status": "passed"
+  },
+  {
+   "name": "A signed-in user with no paid plan is refused",
+   "layer": "delivery:wpcg-community-ops",
+   "kind": "api",
+   "acs": [
+    "AC-S3"
+   ],
+   "status": "passed"
+  },
+  {
+   "name": "Publishing a P&C post records its domain event",
+   "layer": "delivery:wpcg-community-ops",
+   "kind": "api",
+   "acs": [
+    "AC-N1"
+   ],
+   "status": "passed"
+  },
+  {
+   "name": "P&C phones are set to get only news and event alerts",
+   "layer": "delivery:wpcg-community-ops",
+   "kind": "unit",
+   "acs": [
+    "AC-N2"
+   ],
+   "status": "skipped",
+   "reason": "runs only on twin"
+  },
+  {
+   "name": "On staging, a P&C deal raises no P&C alert and WPCG items reach the ledger",
+   "layer": "delivery:wpcg-community-ops",
+   "kind": "integration",
+   "acs": [
+    "AC-N2",
+    "AC-N3"
+   ],
+   "status": "passed"
+  },
+  {
+   "name": "On staging, every upstream function the leaf relies on exists",
+   "layer": "delivery:wpcg-community-ops",
+   "kind": "integration",
+   "acs": [
+    "AC-N3"
+   ],
+   "status": "passed"
+  },
+  {
+   "name": "On staging, a decided submission mails only the allow-listed addresses",
+   "layer": "delivery:wpcg-community-ops",
+   "kind": "integration",
+   "acs": [
+    "AC-N4"
+   ],
+   "status": "passed"
+  },
+  {
+   "name": "The P&C assistant sees exactly the P&C tools",
+   "layer": "delivery:wpcg-community-ops",
+   "kind": "api",
+   "acs": [
+    "AC-P1"
+   ],
+   "status": "passed"
+  },
+  {
+   "name": "The list tools return the P&C's items only",
+   "layer": "delivery:wpcg-community-ops",
+   "kind": "api",
+   "acs": [
+    "AC-P2"
+   ],
+   "status": "passed"
+  },
+  {
+   "name": "A new post is previewed and nothing is saved",
+   "layer": "delivery:wpcg-community-ops",
+   "kind": "api",
+   "acs": [
+    "AC-P3"
+   ],
+   "status": "passed"
+  },
+  {
+   "name": "A category off the P&C allow list is refused",
+   "layer": "delivery:wpcg-community-ops",
+   "kind": "api",
+   "acs": [
+    "AC-P3"
+   ],
+   "status": "passed"
+  },
+  {
+   "name": "A confirmed post is saved tagged P&C in the P&C category, and logged",
+   "layer": "delivery:wpcg-community-ops",
+   "kind": "api",
+   "acs": [
+    "AC-P3",
+    "AC-P6"
+   ],
+   "status": "passed"
+  },
+  {
+   "name": "A confirmed event is saved tagged P&C with the P&C organiser",
+   "layer": "delivery:wpcg-community-ops",
+   "kind": "api",
+   "acs": [
+    "AC-P4"
+   ],
+   "status": "passed"
+  },
+  {
+   "name": "A WPCG post cannot be binned by the P&C",
+   "layer": "delivery:wpcg-community-ops",
+   "kind": "api",
+   "acs": [
+    "AC-P5"
+   ],
+   "status": "passed"
+  },
+  {
+   "name": "A P&C post goes to the bin, not away for good",
+   "layer": "delivery:wpcg-community-ops",
+   "kind": "api",
+   "acs": [
+    "AC-P5"
+   ],
+   "status": "passed"
+  },
+  {
+   "name": "A P&C admin's Manage screen lists P&C items and previews a change",
+   "layer": "delivery:wpcg-community-ops",
+   "kind": "ui-journey",
+   "acs": [
+    "AC-U1"
+   ],
+   "status": "skipped",
+   "reason": "runs only on twin"
+  },
+  {
+   "name": "The Manage screen holds at phone and desktop widths",
+   "layer": "delivery:wpcg-community-ops",
+   "kind": "visual",
+   "acs": [
+    "AC-U3"
+   ],
+   "status": "skipped",
+   "reason": "runs only on twin"
+  },
+  {
+   "name": "On staging, the Manage screen and both apps answer for their tenant",
+   "layer": "delivery:wpcg-community-ops",
+   "kind": "integration",
+   "acs": [
+    "AC-U1",
+    "AC-U2"
+   ],
+   "status": "passed"
+  },
+  {
+   "name": "On staging, each site assistant answers from its own tenant's items and has no write tools",
+   "layer": "delivery:wpcg-community-ops",
+   "kind": "integration",
+   "acs": [
+    "AC-X1",
+    "AC-X2"
+   ],
+   "status": "passed"
+  },
+  {
+   "name": "A visitor is refused by the PNC server",
+   "layer": "delivery:wpcg-community-ops",
+   "kind": "api",
+   "acs": [
+    "AC-T4"
+   ],
+   "status": "passed"
+  },
+  {
+   "name": "A visitor is refused by the WPCG server",
+   "layer": "delivery:wpcg-community-ops",
+   "kind": "api",
+   "acs": [
+    "AC-T4"
+   ],
+   "status": "passed"
+  },
+  {
+   "name": "A WPCG committee member gets no PNC tools",
+   "layer": "delivery:wpcg-community-ops",
+   "kind": "api",
+   "acs": [
+    "AC-T2",
+    "AC-T1"
+   ],
+   "status": "passed"
+  },
+  {
+   "name": "A PNC admin gets no WPCG tools",
+   "layer": "delivery:wpcg-community-ops",
+   "kind": "api",
+   "acs": [
+    "AC-T2"
+   ],
+   "status": "passed"
+  },
+  {
+   "name": "An administrator holds both tenants' tools",
+   "layer": "delivery:wpcg-community-ops",
+   "kind": "api",
+   "acs": [
+    "AC-T2"
+   ],
+   "status": "not_run",
+   "reason": "no key for role administrator on target staging-host (set KIT_KEY_ADMINISTRATOR)"
+  },
+  {
+   "name": "A WPCG tool called on the PNC server is refused",
+   "layer": "delivery:wpcg-community-ops",
+   "kind": "api",
+   "acs": [
+    "AC-T1"
+   ],
+   "status": "passed"
+  },
+  {
+   "name": "The PNC assistant's key opens only the PNC server",
+   "layer": "delivery:wpcg-community-ops",
+   "kind": "api",
+   "acs": [
+    "AC-T3"
+   ],
+   "status": "passed"
+  },
+  {
+   "name": "The WPCG assistant's key opens only the WPCG server",
+   "layer": "delivery:wpcg-community-ops",
+   "kind": "api",
+   "acs": [
+    "AC-T3"
+   ],
+   "status": "passed"
+  },
+  {
+   "name": "A WPCG post that names the P&C is not the P&C's",
+   "layer": "delivery:wpcg-community-ops",
+   "kind": "api",
+   "acs": [
+    "AC-T5"
+   ],
+   "status": "passed"
+  },
+  {
+   "name": "The WPCG assistant sees the WPCG tools and no PNC-only tool",
+   "layer": "delivery:wpcg-community-ops",
+   "kind": "api",
+   "acs": [
+    "AC-G1"
+   ],
+   "status": "passed"
+  },
+  {
+   "name": "Correcting a listing's phone changes only the phone",
+   "layer": "delivery:wpcg-community-ops",
+   "kind": "api",
+   "acs": [
+    "AC-G2"
+   ],
+   "status": "passed"
+  },
+  {
+   "name": "Current deals leave out the ended ones",
+   "layer": "delivery:wpcg-community-ops",
+   "kind": "api",
+   "acs": [
+    "AC-G3"
+   ],
+   "status": "passed"
+  },
+  {
+   "name": "A new deal is published, then ended, and both changes are logged",
+   "layer": "delivery:wpcg-community-ops",
+   "kind": "api",
+   "acs": [
+    "AC-G3",
+    "AC-G6"
+   ],
+   "status": "passed"
+  },
+  {
+   "name": "The committee sees submissions waiting for a vote",
+   "layer": "delivery:wpcg-community-ops",
+   "kind": "api",
+   "acs": [
+    "AC-G4"
+   ],
+   "status": "passed"
+  },
+  {
+   "name": "The tenant assistant cannot vote for the committee",
+   "layer": "delivery:wpcg-community-ops",
+   "kind": "api",
+   "acs": [
+    "AC-G4"
+   ],
+   "status": "passed"
+  },
+  {
+   "name": "A P&C event cannot be changed from the WPCG server",
+   "layer": "delivery:wpcg-community-ops",
+   "kind": "api",
+   "acs": [
+    "AC-G5"
+   ],
+   "status": "passed"
+  },
+  {
+   "name": "A WPCG post is never tagged for the P&C",
+   "layer": "delivery:wpcg-community-ops",
+   "kind": "api",
+   "acs": [
+    "AC-G5"
+   ],
+   "status": "passed"
+  }
+ ]
+}

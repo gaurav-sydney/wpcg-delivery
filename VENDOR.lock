@@ -51,7 +51,7 @@
       "pending_merge": "claude/acceptance-kit-admin-mcp-tenants",
       "vendored_from": {
         "branch": "claude/acceptance-kit-admin-mcp-tenants",
-        "commit": "5dfcb6f224f824d833f4b61498fa1e93e3ffd168"
+        "commit": "8505b7b1393d047b4fe6f9555598089e5483abb8"
       }
     }
   ],
