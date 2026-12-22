@@ -9,6 +9,9 @@ Feature: A journey end that publishes raises its tenant's alert, and nothing els
     When I call "save-post" with {"title": "[TEST] P&C notice check", "content": "Staging test of the news alert.", "status": "publish", "confirm": true}
     Then the answer is saved
     And the answer's event is "community.post.published"
+    # The test post goes to the bin once its event is read, so it never sits in the P&C app's news (walk N2, 22 Dec 2026).
+    When I call "trash-post" with {"id": {saved}, "confirm": true}
+    Then the answer is saved
 
   @kind:unit @readonly @targets:twin @ac:AC-N2
   Scenario: P&C phones are set to get only news and event alerts
