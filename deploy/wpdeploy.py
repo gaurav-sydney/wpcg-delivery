@@ -251,7 +251,10 @@ def resolve(tag: str) -> dict:
 
 def build(unit: Unit, source: pathlib.Path, run) -> pathlib.Path:
     version = unit_version(unit, source)
-    run(["bash", str(source / unit.build)], check=True)
+    try:
+        run(["bash", str(source / unit.build)], check=True)
+    except subprocess.CalledProcessError as e:
+        raise DeployError(f"build failed ({unit.build}, exit {e.returncode}): nothing on the site changed") from None
     z = source / unit.dist / f"{unit.slug}-{version}.zip"
     if not z.is_file():
         raise DeployError(f"build did not write {z}")
