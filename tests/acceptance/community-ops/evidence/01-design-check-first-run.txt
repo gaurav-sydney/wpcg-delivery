@@ -1,0 +1,44 @@
+FINDING AC-Y6 tool pnc/save-post publishes, but no journey end names its alert leaf
+FINDING AC-Y6 tool pnc/save-event publishes, but no journey end names its alert leaf
+FINDING AC-Y6 tool wpcg/save-post publishes, but no journey end names its alert leaf
+FINDING AC-Y6 tool wpcg/save-event publishes, but no journey end names its alert leaf
+FINDING AC-Y2 tool wpcg/recent-changes is used by no journey step
+FINDING AC-Y4 AC-E1 has no scenario
+FINDING AC-Y4 AC-E2 has no scenario
+FINDING AC-Y4 AC-G1 has no scenario
+FINDING AC-Y4 AC-G2 has no scenario
+FINDING AC-Y4 AC-G3 has no scenario
+FINDING AC-Y4 AC-G4 has no scenario
+FINDING AC-Y4 AC-G5 has no scenario
+FINDING AC-Y4 AC-G6 has no scenario
+FINDING AC-Y4 AC-N1 has no scenario
+FINDING AC-Y4 AC-N2 has no scenario
+FINDING AC-Y4 AC-N3 has no scenario
+FINDING AC-Y4 AC-N4 has no scenario
+FINDING AC-Y4 AC-P1 has no scenario
+FINDING AC-Y4 AC-P2 has no scenario
+FINDING AC-Y4 AC-P3 has no scenario
+FINDING AC-Y4 AC-P4 has no scenario
+FINDING AC-Y4 AC-P5 has no scenario
+FINDING AC-Y4 AC-P6 has no scenario
+FINDING AC-Y4 AC-S1 has no scenario
+FINDING AC-Y4 AC-S2 has no scenario
+FINDING AC-Y4 AC-S3 has no scenario
+FINDING AC-Y4 AC-S4 has no scenario
+FINDING AC-Y4 AC-T1 has no scenario
+FINDING AC-Y4 AC-T2 has no scenario
+FINDING AC-Y4 AC-T3 has no scenario
+FINDING AC-Y4 AC-T4 has no scenario
+FINDING AC-Y4 AC-T5 has no scenario
+FINDING AC-Y4 AC-U1 has no scenario
+FINDING AC-Y4 AC-U2 has no scenario
+FINDING AC-Y4 AC-U3 has no scenario
+FINDING AC-Y4 AC-X1 has no scenario
+FINDING AC-Y4 AC-X2 has no scenario
+FINDING AC-Y4 AC-Y1 has no scenario
+FINDING AC-Y4 AC-Y2 has no scenario
+FINDING AC-Y4 AC-Y3 has no scenario
+FINDING AC-Y4 AC-Y4 has no scenario
+FINDING AC-Y4 AC-Y5 has no scenario
+FINDING AC-Y4 AC-Y6 has no scenario
+design check: 43 finding(s); 24 tools; 38 ACs

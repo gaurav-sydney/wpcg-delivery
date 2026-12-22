@@ -1,0 +1,11 @@
+# J-ALL-1: a visitor finds a new item on their tenant's app or asks the chatbot. AC-U2, AC-X1, AC-X2.
+schema: fractedge.design.flow/1
+id: visitor-discover
+tenant: [wpcg, pnc]
+actor: [visitor]
+surfaces: [app, chatbot, website]
+outcome: the visitor sees and can ask about their tenant's newest items, never another tenant's
+start: browse
+states:
+  browse: {view: list, step: {job: app-index-refresh}, next: ask}
+  ask:    {view: chat, step: {job: notice-sync}, end: true}

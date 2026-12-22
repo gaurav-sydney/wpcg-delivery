@@ -1,0 +1,94 @@
+# Community operations for WPCG and its tenant PNC: the domain model (issue #16, parent #15).
+# Requested by: Gaurav (owner), 22 Dec 2026. Kind: canonical structure (design candidate).
+# Checked by tools/design_check.py. Every name here is the ubiquitous language: code, tools and tests use these words.
+schema: fractedge.design.domain/1
+delivery: wpcg
+archetype: nfp
+tenants:
+  wpcg:
+    title: Wentworth Point Community Group
+    hosts: [darkorchid-swallow-433462.hostingersite.com]
+    owner_tag: null            # WPCG owns everything not tagged for another tenant
+  pnc:
+    title: Wentworth Point Public School P&C
+    hosts: [darkorchid-swallow-433462.hostingersite.com/pnc-app/]
+    owner_tag: pnc             # taxonomy wpcg_owner, term pnc (D-K3: ownership by tag only)
+    category: pnc-news         # the P&C category every PNC post is put in
+    category_allow_list: [pnc-news, family-education, community-news]
+
+contexts:
+  tenancy:
+    title: Tenancy and access
+    kind: shared-kernel
+    owns: [Tenant, Role, Capability, Ownership]
+    rules:
+      - id: R-T1
+        text: The tenant of a call is the MCP route it came in on; a tool never acts for another tenant.
+      - id: R-T2
+        text: A role holds capabilities of one tenant only, except administrator.
+      - id: R-T3
+        text: An item belongs to PNC only when it carries the wpcg_owner tag pnc; WPCG owns every other item.
+  content:
+    title: Community content
+    kind: core
+    owns: [NewsPost, Event]
+    tenants: [wpcg, pnc]
+    terminal: [WordPress posts, The Events Calendar (tribe_events)]
+    rules:
+      - id: R-C1
+        text: A PNC post is always tagged pnc and put in the P&C category; a named category must be on the allow list; no category is ever created.
+      - id: R-C2
+        text: A PNC event is always tagged pnc and organised by the P&C organiser.
+      - id: R-C3
+        text: Removing an item moves it to the bin (restorable 30 days), never deletes it (D-K1).
+      - id: R-C4
+        text: Every change is previewed first and saved only with confirm; the saved change is logged with before and after.
+    events: [community.post.published, community.event.published, community.item.binned]
+  directory:
+    title: Directory
+    kind: core
+    owns: [Listing, ListingTier, Deal]
+    tenants: [wpcg]
+    terminal: [Directorist (at_biz_dir), wpcg-listing-tiers abilities (PR 12), wpcg_partner_offer]
+    rules:
+      - id: R-D1
+        text: save-listing changes only the fields given.
+      - id: R-D2
+        text: Ending a deal makes yesterday its last day, so it leaves the current deals today.
+      - id: R-D3
+        text: Listing tiers follow the PR 12 state machine; this context passes through to it.
+    events: [community.listing.published, community.deal.published, community.deal.ended]
+  submissions:
+    title: Member submissions and committee vote
+    kind: core
+    owns: [Submission, Vote, Decision]
+    tenants: [wpcg]
+    terminal: [wpcg-approvals engine (PR 6), wrapped as is (D-K2)]
+    rules:
+      - id: R-S1
+        text: Only a signed-in paid member (or committee) submits; a submission is reviewed, never published directly.
+      - id: R-S2
+        text: Only committee members vote; the decision rule is the approvals engine's (more than half of the whole committee).
+    events: [community.submission.received, community.submission.decided]
+  notifications:
+    title: Notifications
+    kind: supporting
+    owns: [AlertKind, Audience]
+    tenants: [wpcg, pnc]
+    terminal: [wpcg-app notice ledger (PR 2/8), approvals mail (PR 6)]
+    rules:
+      - id: R-N1
+        text: A notification is a leaf of a journey end, raised from its domain event, never called from a surface.
+      - id: R-N2
+        text: PNC phones get only event and news alerts.
+  treasury:
+    title: Treasury
+    kind: core
+    owns: [Journal, Period, TreasuryReport, AuditPack]
+    tenants: [wpcg, pnc]
+    terminal: [finance/treasury-engine (FRACTEDGE-platform PR 299)]
+    status: later-increment   # issue #24
+
+alerts:            # alert kinds per tenant: the leaves (AC-N2, AC-Y6)
+  wpcg: [news_new, event_new, event_reminder, event_today, event_changed, event_cancelled, deal_new, deal_ending, business_new, newsletter_new]
+  pnc: [news_new, event_new, event_reminder, event_today, event_changed, event_cancelled]

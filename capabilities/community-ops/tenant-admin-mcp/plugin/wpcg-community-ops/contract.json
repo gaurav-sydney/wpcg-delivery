@@ -1,0 +1,2712 @@
+{
+ "acceptance_criteria": [
+  "AC-E1",
+  "AC-E2",
+  "AC-G1",
+  "AC-G2",
+  "AC-G3",
+  "AC-G4",
+  "AC-G5",
+  "AC-G6",
+  "AC-N1",
+  "AC-N2",
+  "AC-N3",
+  "AC-N4",
+  "AC-P1",
+  "AC-P2",
+  "AC-P3",
+  "AC-P4",
+  "AC-P5",
+  "AC-P6",
+  "AC-S1",
+  "AC-S2",
+  "AC-S3",
+  "AC-S4",
+  "AC-T1",
+  "AC-T2",
+  "AC-T3",
+  "AC-T4",
+  "AC-T5",
+  "AC-U1",
+  "AC-U2",
+  "AC-U3",
+  "AC-X1",
+  "AC-X2",
+  "AC-Y1",
+  "AC-Y2",
+  "AC-Y3",
+  "AC-Y4",
+  "AC-Y5",
+  "AC-Y6"
+ ],
+ "alerts": {
+  "pnc": [
+   "news_new",
+   "event_new",
+   "event_reminder",
+   "event_today",
+   "event_changed",
+   "event_cancelled"
+  ],
+  "wpcg": [
+   "news_new",
+   "event_new",
+   "event_reminder",
+   "event_today",
+   "event_changed",
+   "event_cancelled",
+   "deal_new",
+   "deal_ending",
+   "business_new",
+   "newsletter_new"
+  ]
+ },
+ "errors": {
+  "already_voted": "This member has already voted on the item.",
+  "category_not_allowed": "The category is not on this tenant's allow list.",
+  "forbidden": "The caller's role may not use this tool.",
+  "invalid_input": "An input is missing or has the wrong form.",
+  "not_committee": "Only committee members vote.",
+  "not_found": "No such item.",
+  "not_member": "Only a signed-in member with a paid plan may submit.",
+  "not_owned": "The item does not belong to this tenant.",
+  "wrong_tenant": "The tool belongs to another tenant's server."
+ },
+ "roles": {
+  "administrator": {
+   "capability": [
+    "fx_wpcg_admin",
+    "fx_pnc_admin"
+   ],
+   "key_scope": null,
+   "mcp": "both",
+   "surfaces": [
+    "wp-admin",
+    "personal-assistant"
+   ],
+   "tenants": [
+    "wpcg",
+    "pnc"
+   ],
+   "title": "WordPress administrator",
+   "wp_roles": [
+    "administrator"
+   ]
+  },
+  "pnc_admin": {
+   "capability": "fx_pnc_admin",
+   "key_scope": null,
+   "mcp": "pnc",
+   "surfaces": [
+    "app-manage",
+    "personal-assistant"
+   ],
+   "tenants": [
+    "pnc"
+   ],
+   "title": "PNC admin",
+   "wp_roles": [
+    "pnc_admin"
+   ]
+  },
+  "pnc_assistant": {
+   "capability": "fx_pnc_admin",
+   "key_scope": "pnc",
+   "mcp": "pnc",
+   "surfaces": [
+    "tenant-assistant"
+   ],
+   "tenants": [
+    "pnc"
+   ],
+   "title": "PNC assistant (AI, acts for the P&C)",
+   "wp_roles": [
+    "pnc_assistant"
+   ]
+  },
+  "visitor": {
+   "capability": null,
+   "key_scope": null,
+   "mcp": "none",
+   "surfaces": [
+    "website",
+    "app",
+    "chatbot"
+   ],
+   "tenants": [
+    "wpcg",
+    "pnc"
+   ],
+   "title": "Visitor (not signed in)",
+   "wp_roles": []
+  },
+  "wpcg_admin": {
+   "capability": "fx_wpcg_admin",
+   "key_scope": null,
+   "mcp": "wpcg",
+   "surfaces": [
+    "app-manage",
+    "personal-assistant",
+    "wp-admin"
+   ],
+   "tenants": [
+    "wpcg"
+   ],
+   "title": "WPCG admin (committee)",
+   "wp_roles": [
+    "wpcg_committee"
+   ]
+  },
+  "wpcg_assistant": {
+   "capability": "fx_wpcg_admin",
+   "key_scope": "wpcg",
+   "mcp": "wpcg",
+   "surfaces": [
+    "tenant-assistant"
+   ],
+   "tenants": [
+    "wpcg"
+   ],
+   "title": "WPCG assistant (AI, acts for the committee)",
+   "wp_roles": [
+    "wpcg_assistant"
+   ]
+  },
+  "wpcg_member": {
+   "capability": "fx_wpcg_member",
+   "key_scope": null,
+   "mcp": "wpcg",
+   "surfaces": [
+    "website",
+    "app",
+    "chatbot",
+    "personal-assistant"
+   ],
+   "tenants": [
+    "wpcg"
+   ],
+   "title": "WPCG member (signed in, paid plan)",
+   "wp_roles": [
+    "ppress_plan_*"
+   ]
+  },
+  "wpcg_user": {
+   "capability": null,
+   "key_scope": null,
+   "mcp": "wpcg",
+   "surfaces": [
+    "website",
+    "app",
+    "personal-assistant"
+   ],
+   "tenants": [
+    "wpcg"
+   ],
+   "title": "WPCG signed-in user without a paid plan",
+   "wp_roles": [
+    "subscriber"
+   ]
+  }
+ },
+ "schema": "fractedge.contract.compiled/1",
+ "servers": {
+  "pnc": {
+   "category": "pnc-admin",
+   "route": "/wp-json/pnc/mcp"
+  },
+  "wpcg": {
+   "category": "wpcg-admin",
+   "route": "/wp-json/wpcg/mcp"
+  }
+ },
+ "source": "design/community-ops/contract.yaml",
+ "tenants": {
+  "pnc": {
+   "category": "pnc-news",
+   "category_allow_list": [
+    "pnc-news",
+    "family-education",
+    "community-news"
+   ],
+   "hosts": [
+    "darkorchid-swallow-433462.hostingersite.com/pnc-app/"
+   ],
+   "owner_tag": "pnc",
+   "title": "Wentworth Point Public School P&C"
+  },
+  "wpcg": {
+   "category": null,
+   "category_allow_list": [],
+   "hosts": [
+    "darkorchid-swallow-433462.hostingersite.com"
+   ],
+   "owner_tag": null,
+   "title": "Wentworth Point Community Group"
+  }
+ },
+ "tools": [
+  {
+   "ability": "pnc-admin/list-posts",
+   "access": [
+    "pnc_admin",
+    "pnc_assistant",
+    "administrator"
+   ],
+   "context": "content",
+   "delegates": null,
+   "emits": {},
+   "guards": [
+    "tenant_items_only"
+   ],
+   "id": "pnc/list-posts",
+   "input": {
+    "search": {
+     "type": "string"
+    },
+    "status": {
+     "default": "any",
+     "enum": [
+      "publish",
+      "draft",
+      "any"
+     ],
+     "type": "string"
+    }
+   },
+   "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "page": {
+      "default": 1,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "per_page": {
+      "default": 20,
+      "maximum": 50,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "search": {
+      "type": "string"
+     },
+     "status": {
+      "default": "any",
+      "enum": [
+       "publish",
+       "draft",
+       "any"
+      ],
+      "type": "string"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "item": "post",
+   "kind": "list",
+   "name": "list-posts",
+   "output_schema": {
+    "properties": {
+     "items": {
+      "items": {
+       "properties": {
+        "categories": {},
+        "content": {},
+        "date": {},
+        "excerpt": {},
+        "id": {},
+        "link": {},
+        "status": {},
+        "tenant": {},
+        "title": {}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "page": {
+      "type": "integer"
+     },
+     "pages": {
+      "type": "integer"
+     },
+     "total": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "items"
+    ],
+    "type": "object"
+   },
+   "required": [],
+   "required_new": [],
+   "server": "pnc",
+   "sets": {},
+   "writes": false
+  },
+  {
+   "ability": "pnc-admin/list-events",
+   "access": [
+    "pnc_admin",
+    "pnc_assistant",
+    "administrator"
+   ],
+   "context": "content",
+   "delegates": null,
+   "emits": {},
+   "guards": [
+    "tenant_items_only"
+   ],
+   "id": "pnc/list-events",
+   "input": {
+    "scope": {
+     "default": "upcoming",
+     "enum": [
+      "upcoming",
+      "past",
+      "all"
+     ],
+     "type": "string"
+    }
+   },
+   "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "page": {
+      "default": 1,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "per_page": {
+      "default": 20,
+      "maximum": 50,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "scope": {
+      "default": "upcoming",
+      "enum": [
+       "upcoming",
+       "past",
+       "all"
+      ],
+      "type": "string"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "item": "event",
+   "kind": "list",
+   "name": "list-events",
+   "output_schema": {
+    "properties": {
+     "items": {
+      "items": {
+       "properties": {
+        "description": {},
+        "end": {},
+        "id": {},
+        "link": {},
+        "organiser": {},
+        "start": {},
+        "status": {},
+        "tenant": {},
+        "title": {},
+        "venue": {}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "page": {
+      "type": "integer"
+     },
+     "pages": {
+      "type": "integer"
+     },
+     "total": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "items"
+    ],
+    "type": "object"
+   },
+   "required": [],
+   "required_new": [],
+   "server": "pnc",
+   "sets": {},
+   "writes": false
+  },
+  {
+   "ability": "pnc-admin/save-post",
+   "access": [
+    "pnc_admin",
+    "pnc_assistant",
+    "administrator"
+   ],
+   "context": "content",
+   "delegates": null,
+   "emits": {
+    "publish": "community.post.published"
+   },
+   "guards": [
+    "owned_by_tenant",
+    "category_allowed"
+   ],
+   "id": "pnc/save-post",
+   "input": {
+    "category": {
+     "type": "string"
+    },
+    "content": {
+     "type": "string"
+    },
+    "excerpt": {
+     "type": "string"
+    },
+    "id": {
+     "type": "integer"
+    },
+    "status": {
+     "default": "draft",
+     "enum": [
+      "draft",
+      "publish"
+     ],
+     "type": "string"
+    },
+    "title": {
+     "maxLength": 200,
+     "type": "string"
+    }
+   },
+   "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "category": {
+      "type": "string"
+     },
+     "confirm": {
+      "default": false,
+      "description": "false (default): preview only. true: save the previewed change.",
+      "type": "boolean"
+     },
+     "content": {
+      "type": "string"
+     },
+     "excerpt": {
+      "type": "string"
+     },
+     "id": {
+      "type": "integer"
+     },
+     "status": {
+      "default": "draft",
+      "enum": [
+       "draft",
+       "publish"
+      ],
+      "type": "string"
+     },
+     "title": {
+      "maxLength": 200,
+      "type": "string"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "item": "post",
+   "kind": "save",
+   "name": "save-post",
+   "output_schema": {
+    "properties": {
+     "changes": {
+      "type": "array"
+     },
+     "event": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "item": {
+      "properties": {
+       "categories": {},
+       "content": {},
+       "date": {},
+       "excerpt": {},
+       "id": {},
+       "link": {},
+       "status": {},
+       "tenant": {},
+       "title": {}
+      },
+      "type": "object"
+     },
+     "preview": {
+      "type": "boolean"
+     },
+     "record_id": {
+      "type": "integer"
+     },
+     "saved": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "saved"
+    ],
+    "type": "object"
+   },
+   "required": [],
+   "required_new": [
+    "title",
+    "content"
+   ],
+   "server": "pnc",
+   "sets": {
+    "category": "pnc-news",
+    "tenant_tag": "pnc"
+   },
+   "writes": true
+  },
+  {
+   "ability": "pnc-admin/save-event",
+   "access": [
+    "pnc_admin",
+    "pnc_assistant",
+    "administrator"
+   ],
+   "context": "content",
+   "delegates": null,
+   "emits": {
+    "publish": "community.event.published"
+   },
+   "guards": [
+    "owned_by_tenant"
+   ],
+   "id": "pnc/save-event",
+   "input": {
+    "description": {
+     "type": "string"
+    },
+    "end": {
+     "format": "date-time",
+     "type": "string"
+    },
+    "id": {
+     "type": "integer"
+    },
+    "start": {
+     "format": "date-time",
+     "type": "string"
+    },
+    "status": {
+     "default": "draft",
+     "enum": [
+      "draft",
+      "publish"
+     ],
+     "type": "string"
+    },
+    "title": {
+     "maxLength": 200,
+     "type": "string"
+    },
+    "venue": {
+     "type": "string"
+    }
+   },
+   "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "confirm": {
+      "default": false,
+      "description": "false (default): preview only. true: save the previewed change.",
+      "type": "boolean"
+     },
+     "description": {
+      "type": "string"
+     },
+     "end": {
+      "format": "date-time",
+      "type": "string"
+     },
+     "id": {
+      "type": "integer"
+     },
+     "start": {
+      "format": "date-time",
+      "type": "string"
+     },
+     "status": {
+      "default": "draft",
+      "enum": [
+       "draft",
+       "publish"
+      ],
+      "type": "string"
+     },
+     "title": {
+      "maxLength": 200,
+      "type": "string"
+     },
+     "venue": {
+      "type": "string"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "item": "event",
+   "kind": "save",
+   "name": "save-event",
+   "output_schema": {
+    "properties": {
+     "changes": {
+      "type": "array"
+     },
+     "event": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "item": {
+      "properties": {
+       "description": {},
+       "end": {},
+       "id": {},
+       "link": {},
+       "organiser": {},
+       "start": {},
+       "status": {},
+       "tenant": {},
+       "title": {},
+       "venue": {}
+      },
+      "type": "object"
+     },
+     "preview": {
+      "type": "boolean"
+     },
+     "record_id": {
+      "type": "integer"
+     },
+     "saved": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "saved"
+    ],
+    "type": "object"
+   },
+   "required": [],
+   "required_new": [
+    "title",
+    "start"
+   ],
+   "server": "pnc",
+   "sets": {
+    "organiser": "pnc",
+    "tenant_tag": "pnc"
+   },
+   "writes": true
+  },
+  {
+   "ability": "pnc-admin/trash-post",
+   "access": [
+    "pnc_admin",
+    "pnc_assistant",
+    "administrator"
+   ],
+   "context": "content",
+   "delegates": null,
+   "emits": {
+    "always": "community.item.binned"
+   },
+   "guards": [
+    "owned_by_tenant"
+   ],
+   "id": "pnc/trash-post",
+   "input": {
+    "id": {
+     "type": "integer"
+    }
+   },
+   "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "confirm": {
+      "default": false,
+      "description": "false (default): preview only. true: save the previewed change.",
+      "type": "boolean"
+     },
+     "id": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "id"
+    ],
+    "type": "object"
+   },
+   "item": "post",
+   "kind": "trash",
+   "name": "trash-post",
+   "output_schema": {
+    "properties": {
+     "changes": {
+      "type": "array"
+     },
+     "event": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "item": {
+      "properties": {
+       "categories": {},
+       "content": {},
+       "date": {},
+       "excerpt": {},
+       "id": {},
+       "link": {},
+       "status": {},
+       "tenant": {},
+       "title": {}
+      },
+      "type": "object"
+     },
+     "preview": {
+      "type": "boolean"
+     },
+     "record_id": {
+      "type": "integer"
+     },
+     "saved": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "saved"
+    ],
+    "type": "object"
+   },
+   "required": [
+    "id"
+   ],
+   "required_new": [],
+   "server": "pnc",
+   "sets": {},
+   "writes": true
+  },
+  {
+   "ability": "pnc-admin/trash-event",
+   "access": [
+    "pnc_admin",
+    "pnc_assistant",
+    "administrator"
+   ],
+   "context": "content",
+   "delegates": null,
+   "emits": {
+    "always": "community.item.binned"
+   },
+   "guards": [
+    "owned_by_tenant"
+   ],
+   "id": "pnc/trash-event",
+   "input": {
+    "id": {
+     "type": "integer"
+    }
+   },
+   "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "confirm": {
+      "default": false,
+      "description": "false (default): preview only. true: save the previewed change.",
+      "type": "boolean"
+     },
+     "id": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "id"
+    ],
+    "type": "object"
+   },
+   "item": "event",
+   "kind": "trash",
+   "name": "trash-event",
+   "output_schema": {
+    "properties": {
+     "changes": {
+      "type": "array"
+     },
+     "event": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "item": {
+      "properties": {
+       "description": {},
+       "end": {},
+       "id": {},
+       "link": {},
+       "organiser": {},
+       "start": {},
+       "status": {},
+       "tenant": {},
+       "title": {},
+       "venue": {}
+      },
+      "type": "object"
+     },
+     "preview": {
+      "type": "boolean"
+     },
+     "record_id": {
+      "type": "integer"
+     },
+     "saved": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "saved"
+    ],
+    "type": "object"
+   },
+   "required": [
+    "id"
+   ],
+   "required_new": [],
+   "server": "pnc",
+   "sets": {},
+   "writes": true
+  },
+  {
+   "ability": "pnc-admin/recent-changes",
+   "access": [
+    "pnc_admin",
+    "pnc_assistant",
+    "administrator"
+   ],
+   "context": "tenancy",
+   "delegates": null,
+   "emits": {},
+   "guards": [
+    "tenant_items_only"
+   ],
+   "id": "pnc/recent-changes",
+   "input": {
+    "limit": {
+     "default": 10,
+     "maximum": 50,
+     "minimum": 1,
+     "type": "integer"
+    }
+   },
+   "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "limit": {
+      "default": 10,
+      "maximum": 50,
+      "minimum": 1,
+      "type": "integer"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "item": "change",
+   "kind": "log",
+   "name": "recent-changes",
+   "output_schema": {
+    "properties": {
+     "items": {
+      "items": {
+       "properties": {
+        "after": {},
+        "at": {},
+        "before": {},
+        "id": {},
+        "record": {},
+        "tenant": {},
+        "title": {},
+        "tool": {},
+        "user": {}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "page": {
+      "type": "integer"
+     },
+     "pages": {
+      "type": "integer"
+     },
+     "total": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "items"
+    ],
+    "type": "object"
+   },
+   "required": [],
+   "required_new": [],
+   "server": "pnc",
+   "sets": {},
+   "writes": false
+  },
+  {
+   "ability": "wpcg-admin/list-posts",
+   "access": [
+    "wpcg_admin",
+    "wpcg_assistant",
+    "administrator"
+   ],
+   "context": "content",
+   "delegates": null,
+   "emits": {},
+   "guards": [
+    "tenant_items_only"
+   ],
+   "id": "wpcg/list-posts",
+   "input": {
+    "search": {
+     "type": "string"
+    },
+    "status": {
+     "default": "any",
+     "enum": [
+      "publish",
+      "draft",
+      "any"
+     ],
+     "type": "string"
+    }
+   },
+   "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "page": {
+      "default": 1,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "per_page": {
+      "default": 20,
+      "maximum": 50,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "search": {
+      "type": "string"
+     },
+     "status": {
+      "default": "any",
+      "enum": [
+       "publish",
+       "draft",
+       "any"
+      ],
+      "type": "string"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "item": "post",
+   "kind": "list",
+   "name": "list-posts",
+   "output_schema": {
+    "properties": {
+     "items": {
+      "items": {
+       "properties": {
+        "categories": {},
+        "content": {},
+        "date": {},
+        "excerpt": {},
+        "id": {},
+        "link": {},
+        "status": {},
+        "tenant": {},
+        "title": {}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "page": {
+      "type": "integer"
+     },
+     "pages": {
+      "type": "integer"
+     },
+     "total": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "items"
+    ],
+    "type": "object"
+   },
+   "required": [],
+   "required_new": [],
+   "server": "wpcg",
+   "sets": {},
+   "writes": false
+  },
+  {
+   "ability": "wpcg-admin/save-post",
+   "access": [
+    "wpcg_admin",
+    "wpcg_assistant",
+    "administrator"
+   ],
+   "context": "content",
+   "delegates": null,
+   "emits": {
+    "publish": "community.post.published"
+   },
+   "guards": [
+    "owned_by_tenant"
+   ],
+   "id": "wpcg/save-post",
+   "input": {
+    "category": {
+     "type": "string"
+    },
+    "content": {
+     "type": "string"
+    },
+    "excerpt": {
+     "type": "string"
+    },
+    "id": {
+     "type": "integer"
+    },
+    "status": {
+     "default": "draft",
+     "enum": [
+      "draft",
+      "publish"
+     ],
+     "type": "string"
+    },
+    "title": {
+     "maxLength": 200,
+     "type": "string"
+    }
+   },
+   "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "category": {
+      "type": "string"
+     },
+     "confirm": {
+      "default": false,
+      "description": "false (default): preview only. true: save the previewed change.",
+      "type": "boolean"
+     },
+     "content": {
+      "type": "string"
+     },
+     "excerpt": {
+      "type": "string"
+     },
+     "id": {
+      "type": "integer"
+     },
+     "status": {
+      "default": "draft",
+      "enum": [
+       "draft",
+       "publish"
+      ],
+      "type": "string"
+     },
+     "title": {
+      "maxLength": 200,
+      "type": "string"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "item": "post",
+   "kind": "save",
+   "name": "save-post",
+   "output_schema": {
+    "properties": {
+     "changes": {
+      "type": "array"
+     },
+     "event": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "item": {
+      "properties": {
+       "categories": {},
+       "content": {},
+       "date": {},
+       "excerpt": {},
+       "id": {},
+       "link": {},
+       "status": {},
+       "tenant": {},
+       "title": {}
+      },
+      "type": "object"
+     },
+     "preview": {
+      "type": "boolean"
+     },
+     "record_id": {
+      "type": "integer"
+     },
+     "saved": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "saved"
+    ],
+    "type": "object"
+   },
+   "required": [],
+   "required_new": [
+    "title",
+    "content"
+   ],
+   "server": "wpcg",
+   "sets": {},
+   "writes": true
+  },
+  {
+   "ability": "wpcg-admin/list-events",
+   "access": [
+    "wpcg_admin",
+    "wpcg_assistant",
+    "administrator"
+   ],
+   "context": "content",
+   "delegates": null,
+   "emits": {},
+   "guards": [
+    "tenant_items_only"
+   ],
+   "id": "wpcg/list-events",
+   "input": {
+    "scope": {
+     "default": "upcoming",
+     "enum": [
+      "upcoming",
+      "past",
+      "all"
+     ],
+     "type": "string"
+    }
+   },
+   "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "page": {
+      "default": 1,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "per_page": {
+      "default": 20,
+      "maximum": 50,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "scope": {
+      "default": "upcoming",
+      "enum": [
+       "upcoming",
+       "past",
+       "all"
+      ],
+      "type": "string"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "item": "event",
+   "kind": "list",
+   "name": "list-events",
+   "output_schema": {
+    "properties": {
+     "items": {
+      "items": {
+       "properties": {
+        "description": {},
+        "end": {},
+        "id": {},
+        "link": {},
+        "organiser": {},
+        "start": {},
+        "status": {},
+        "tenant": {},
+        "title": {},
+        "venue": {}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "page": {
+      "type": "integer"
+     },
+     "pages": {
+      "type": "integer"
+     },
+     "total": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "items"
+    ],
+    "type": "object"
+   },
+   "required": [],
+   "required_new": [],
+   "server": "wpcg",
+   "sets": {},
+   "writes": false
+  },
+  {
+   "ability": "wpcg-admin/save-event",
+   "access": [
+    "wpcg_admin",
+    "wpcg_assistant",
+    "administrator"
+   ],
+   "context": "content",
+   "delegates": null,
+   "emits": {
+    "publish": "community.event.published"
+   },
+   "guards": [
+    "owned_by_tenant"
+   ],
+   "id": "wpcg/save-event",
+   "input": {
+    "description": {
+     "type": "string"
+    },
+    "end": {
+     "format": "date-time",
+     "type": "string"
+    },
+    "id": {
+     "type": "integer"
+    },
+    "start": {
+     "format": "date-time",
+     "type": "string"
+    },
+    "status": {
+     "default": "draft",
+     "enum": [
+      "draft",
+      "publish"
+     ],
+     "type": "string"
+    },
+    "title": {
+     "maxLength": 200,
+     "type": "string"
+    },
+    "venue": {
+     "type": "string"
+    }
+   },
+   "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "confirm": {
+      "default": false,
+      "description": "false (default): preview only. true: save the previewed change.",
+      "type": "boolean"
+     },
+     "description": {
+      "type": "string"
+     },
+     "end": {
+      "format": "date-time",
+      "type": "string"
+     },
+     "id": {
+      "type": "integer"
+     },
+     "start": {
+      "format": "date-time",
+      "type": "string"
+     },
+     "status": {
+      "default": "draft",
+      "enum": [
+       "draft",
+       "publish"
+      ],
+      "type": "string"
+     },
+     "title": {
+      "maxLength": 200,
+      "type": "string"
+     },
+     "venue": {
+      "type": "string"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "item": "event",
+   "kind": "save",
+   "name": "save-event",
+   "output_schema": {
+    "properties": {
+     "changes": {
+      "type": "array"
+     },
+     "event": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "item": {
+      "properties": {
+       "description": {},
+       "end": {},
+       "id": {},
+       "link": {},
+       "organiser": {},
+       "start": {},
+       "status": {},
+       "tenant": {},
+       "title": {},
+       "venue": {}
+      },
+      "type": "object"
+     },
+     "preview": {
+      "type": "boolean"
+     },
+     "record_id": {
+      "type": "integer"
+     },
+     "saved": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "saved"
+    ],
+    "type": "object"
+   },
+   "required": [],
+   "required_new": [
+    "title",
+    "start"
+   ],
+   "server": "wpcg",
+   "sets": {},
+   "writes": true
+  },
+  {
+   "ability": "wpcg-admin/list-listings",
+   "access": [
+    "wpcg_admin",
+    "wpcg_assistant",
+    "administrator"
+   ],
+   "context": "directory",
+   "delegates": null,
+   "emits": {},
+   "guards": [],
+   "id": "wpcg/list-listings",
+   "input": {
+    "search": {
+     "type": "string"
+    },
+    "status": {
+     "default": "any",
+     "enum": [
+      "publish",
+      "pending",
+      "draft",
+      "any"
+     ],
+     "type": "string"
+    }
+   },
+   "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "page": {
+      "default": 1,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "per_page": {
+      "default": 20,
+      "maximum": 50,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "search": {
+      "type": "string"
+     },
+     "status": {
+      "default": "any",
+      "enum": [
+       "publish",
+       "pending",
+       "draft",
+       "any"
+      ],
+      "type": "string"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "item": "listing",
+   "kind": "list",
+   "name": "list-listings",
+   "output_schema": {
+    "properties": {
+     "items": {
+      "items": {
+       "properties": {
+        "address": {},
+        "category": {},
+        "description": {},
+        "id": {},
+        "link": {},
+        "phone": {},
+        "status": {},
+        "tier": {},
+        "title": {},
+        "website": {}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "page": {
+      "type": "integer"
+     },
+     "pages": {
+      "type": "integer"
+     },
+     "total": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "items"
+    ],
+    "type": "object"
+   },
+   "required": [],
+   "required_new": [],
+   "server": "wpcg",
+   "sets": {},
+   "writes": false
+  },
+  {
+   "ability": "wpcg-admin/get-listing",
+   "access": [
+    "wpcg_admin",
+    "wpcg_assistant",
+    "administrator"
+   ],
+   "context": "directory",
+   "delegates": null,
+   "emits": {},
+   "guards": [],
+   "id": "wpcg/get-listing",
+   "input": {
+    "id": {
+     "type": "integer"
+    }
+   },
+   "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "id"
+    ],
+    "type": "object"
+   },
+   "item": "listing",
+   "kind": "get",
+   "name": "get-listing",
+   "output_schema": {
+    "properties": {
+     "item": {
+      "properties": {
+       "address": {},
+       "category": {},
+       "description": {},
+       "id": {},
+       "link": {},
+       "phone": {},
+       "status": {},
+       "tier": {},
+       "title": {},
+       "website": {}
+      },
+      "type": "object"
+     }
+    },
+    "required": [
+     "item"
+    ],
+    "type": "object"
+   },
+   "required": [
+    "id"
+   ],
+   "required_new": [],
+   "server": "wpcg",
+   "sets": {},
+   "writes": false
+  },
+  {
+   "ability": "wpcg-admin/save-listing",
+   "access": [
+    "wpcg_admin",
+    "wpcg_assistant",
+    "administrator"
+   ],
+   "context": "directory",
+   "delegates": null,
+   "emits": {
+    "publish": "community.listing.published"
+   },
+   "guards": [
+    "only_given_fields"
+   ],
+   "id": "wpcg/save-listing",
+   "input": {
+    "address": {
+     "type": "string"
+    },
+    "description": {
+     "type": "string"
+    },
+    "id": {
+     "type": "integer"
+    },
+    "phone": {
+     "type": "string"
+    },
+    "status": {
+     "enum": [
+      "draft",
+      "pending",
+      "publish"
+     ],
+     "type": "string"
+    },
+    "title": {
+     "maxLength": 200,
+     "type": "string"
+    },
+    "website": {
+     "format": "uri",
+     "type": "string"
+    }
+   },
+   "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "address": {
+      "type": "string"
+     },
+     "confirm": {
+      "default": false,
+      "description": "false (default): preview only. true: save the previewed change.",
+      "type": "boolean"
+     },
+     "description": {
+      "type": "string"
+     },
+     "id": {
+      "type": "integer"
+     },
+     "phone": {
+      "type": "string"
+     },
+     "status": {
+      "enum": [
+       "draft",
+       "pending",
+       "publish"
+      ],
+      "type": "string"
+     },
+     "title": {
+      "maxLength": 200,
+      "type": "string"
+     },
+     "website": {
+      "format": "uri",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id"
+    ],
+    "type": "object"
+   },
+   "item": "listing",
+   "kind": "save",
+   "name": "save-listing",
+   "output_schema": {
+    "properties": {
+     "changes": {
+      "type": "array"
+     },
+     "event": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "item": {
+      "properties": {
+       "address": {},
+       "category": {},
+       "description": {},
+       "id": {},
+       "link": {},
+       "phone": {},
+       "status": {},
+       "tier": {},
+       "title": {},
+       "website": {}
+      },
+      "type": "object"
+     },
+     "preview": {
+      "type": "boolean"
+     },
+     "record_id": {
+      "type": "integer"
+     },
+     "saved": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "saved"
+    ],
+    "type": "object"
+   },
+   "required": [
+    "id"
+   ],
+   "required_new": [],
+   "server": "wpcg",
+   "sets": {},
+   "writes": true
+  },
+  {
+   "ability": "wpcg-admin/set-listing-featured",
+   "access": [
+    "wpcg_admin",
+    "wpcg_assistant",
+    "administrator"
+   ],
+   "context": "directory",
+   "delegates": "wpcg-listings/featured-set",
+   "emits": {},
+   "guards": [],
+   "id": "wpcg/set-listing-featured",
+   "input": {
+    "featured": {
+     "type": "boolean"
+    },
+    "id": {
+     "type": "integer"
+    }
+   },
+   "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "confirm": {
+      "default": false,
+      "description": "false (default): preview only. true: save the previewed change.",
+      "type": "boolean"
+     },
+     "featured": {
+      "type": "boolean"
+     },
+     "id": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "id",
+     "featured"
+    ],
+    "type": "object"
+   },
+   "item": "listing",
+   "kind": "save",
+   "name": "set-listing-featured",
+   "output_schema": {
+    "properties": {
+     "changes": {
+      "type": "array"
+     },
+     "event": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "item": {
+      "properties": {
+       "address": {},
+       "category": {},
+       "description": {},
+       "id": {},
+       "link": {},
+       "phone": {},
+       "status": {},
+       "tier": {},
+       "title": {},
+       "website": {}
+      },
+      "type": "object"
+     },
+     "preview": {
+      "type": "boolean"
+     },
+     "record_id": {
+      "type": "integer"
+     },
+     "saved": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "saved"
+    ],
+    "type": "object"
+   },
+   "required": [
+    "id",
+    "featured"
+   ],
+   "required_new": [],
+   "server": "wpcg",
+   "sets": {},
+   "writes": true
+  },
+  {
+   "ability": "wpcg-admin/tier-get",
+   "access": [
+    "wpcg_admin",
+    "wpcg_assistant",
+    "administrator"
+   ],
+   "context": "directory",
+   "delegates": "wpcg-listings/tier-get",
+   "emits": {},
+   "guards": [],
+   "id": "wpcg/tier-get",
+   "input": {
+    "id": {
+     "type": "integer"
+    }
+   },
+   "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "id"
+    ],
+    "type": "object"
+   },
+   "item": "listing",
+   "kind": "passthrough",
+   "name": "tier-get",
+   "output_schema": {
+    "properties": {
+     "item": {
+      "properties": {
+       "address": {},
+       "category": {},
+       "description": {},
+       "id": {},
+       "link": {},
+       "phone": {},
+       "status": {},
+       "tier": {},
+       "title": {},
+       "website": {}
+      },
+      "type": "object"
+     }
+    },
+    "required": [
+     "item"
+    ],
+    "type": "object"
+   },
+   "required": [
+    "id"
+   ],
+   "required_new": [],
+   "server": "wpcg",
+   "sets": {},
+   "writes": false
+  },
+  {
+   "ability": "wpcg-admin/list-deals",
+   "access": [
+    "wpcg_admin",
+    "wpcg_assistant",
+    "administrator"
+   ],
+   "context": "directory",
+   "delegates": null,
+   "emits": {},
+   "guards": [],
+   "id": "wpcg/list-deals",
+   "input": {
+    "scope": {
+     "default": "current",
+     "enum": [
+      "current",
+      "ended",
+      "all"
+     ],
+     "type": "string"
+    }
+   },
+   "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "page": {
+      "default": 1,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "per_page": {
+      "default": 20,
+      "maximum": 50,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "scope": {
+      "default": "current",
+      "enum": [
+       "current",
+       "ended",
+       "all"
+      ],
+      "type": "string"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "item": "deal",
+   "kind": "list",
+   "name": "list-deals",
+   "output_schema": {
+    "properties": {
+     "items": {
+      "items": {
+       "properties": {
+        "business": {},
+        "claim": {},
+        "current": {},
+        "details": {},
+        "discount": {},
+        "end_date": {},
+        "id": {},
+        "link": {},
+        "start_date": {},
+        "status": {},
+        "title": {}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "page": {
+      "type": "integer"
+     },
+     "pages": {
+      "type": "integer"
+     },
+     "total": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "items"
+    ],
+    "type": "object"
+   },
+   "required": [],
+   "required_new": [],
+   "server": "wpcg",
+   "sets": {},
+   "writes": false
+  },
+  {
+   "ability": "wpcg-admin/save-deal",
+   "access": [
+    "wpcg_admin",
+    "wpcg_assistant",
+    "administrator"
+   ],
+   "context": "directory",
+   "delegates": null,
+   "emits": {
+    "publish": "community.deal.published"
+   },
+   "guards": [
+    "owned_by_tenant"
+   ],
+   "id": "wpcg/save-deal",
+   "input": {
+    "business": {
+     "type": "string"
+    },
+    "claim": {
+     "type": "string"
+    },
+    "details": {
+     "type": "string"
+    },
+    "discount": {
+     "type": "string"
+    },
+    "end_date": {
+     "format": "date",
+     "type": "string"
+    },
+    "id": {
+     "type": "integer"
+    },
+    "start_date": {
+     "format": "date",
+     "type": "string"
+    },
+    "status": {
+     "default": "draft",
+     "enum": [
+      "draft",
+      "publish"
+     ],
+     "type": "string"
+    },
+    "title": {
+     "maxLength": 200,
+     "type": "string"
+    }
+   },
+   "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "business": {
+      "type": "string"
+     },
+     "claim": {
+      "type": "string"
+     },
+     "confirm": {
+      "default": false,
+      "description": "false (default): preview only. true: save the previewed change.",
+      "type": "boolean"
+     },
+     "details": {
+      "type": "string"
+     },
+     "discount": {
+      "type": "string"
+     },
+     "end_date": {
+      "format": "date",
+      "type": "string"
+     },
+     "id": {
+      "type": "integer"
+     },
+     "start_date": {
+      "format": "date",
+      "type": "string"
+     },
+     "status": {
+      "default": "draft",
+      "enum": [
+       "draft",
+       "publish"
+      ],
+      "type": "string"
+     },
+     "title": {
+      "maxLength": 200,
+      "type": "string"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "item": "deal",
+   "kind": "save",
+   "name": "save-deal",
+   "output_schema": {
+    "properties": {
+     "changes": {
+      "type": "array"
+     },
+     "event": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "item": {
+      "properties": {
+       "business": {},
+       "claim": {},
+       "current": {},
+       "details": {},
+       "discount": {},
+       "end_date": {},
+       "id": {},
+       "link": {},
+       "start_date": {},
+       "status": {},
+       "title": {}
+      },
+      "type": "object"
+     },
+     "preview": {
+      "type": "boolean"
+     },
+     "record_id": {
+      "type": "integer"
+     },
+     "saved": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "saved"
+    ],
+    "type": "object"
+   },
+   "required": [],
+   "required_new": [
+    "business",
+    "title",
+    "discount"
+   ],
+   "server": "wpcg",
+   "sets": {},
+   "writes": true
+  },
+  {
+   "ability": "wpcg-admin/end-deal",
+   "access": [
+    "wpcg_admin",
+    "wpcg_assistant",
+    "administrator"
+   ],
+   "context": "directory",
+   "delegates": null,
+   "emits": {
+    "always": "community.deal.ended"
+   },
+   "guards": [
+    "owned_by_tenant"
+   ],
+   "id": "wpcg/end-deal",
+   "input": {
+    "id": {
+     "type": "integer"
+    }
+   },
+   "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "confirm": {
+      "default": false,
+      "description": "false (default): preview only. true: save the previewed change.",
+      "type": "boolean"
+     },
+     "id": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "id"
+    ],
+    "type": "object"
+   },
+   "item": "deal",
+   "kind": "end",
+   "name": "end-deal",
+   "output_schema": {
+    "properties": {
+     "changes": {
+      "type": "array"
+     },
+     "event": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "item": {
+      "properties": {
+       "business": {},
+       "claim": {},
+       "current": {},
+       "details": {},
+       "discount": {},
+       "end_date": {},
+       "id": {},
+       "link": {},
+       "start_date": {},
+       "status": {},
+       "title": {}
+      },
+      "type": "object"
+     },
+     "preview": {
+      "type": "boolean"
+     },
+     "record_id": {
+      "type": "integer"
+     },
+     "saved": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "saved"
+    ],
+    "type": "object"
+   },
+   "required": [
+    "id"
+   ],
+   "required_new": [],
+   "server": "wpcg",
+   "sets": {},
+   "writes": true
+  },
+  {
+   "ability": "wpcg-admin/list-pending",
+   "access": [
+    "wpcg_admin",
+    "administrator"
+   ],
+   "context": "submissions",
+   "delegates": null,
+   "emits": {},
+   "guards": [
+    "committee_only"
+   ],
+   "id": "wpcg/list-pending",
+   "input": {},
+   "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "page": {
+      "default": 1,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "per_page": {
+      "default": 20,
+      "maximum": 50,
+      "minimum": 1,
+      "type": "integer"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "item": "submission",
+   "kind": "list",
+   "name": "list-pending",
+   "output_schema": {
+    "properties": {
+     "items": {
+      "items": {
+       "properties": {
+        "id": {},
+        "status": {},
+        "submitted_at": {},
+        "submitted_by": {},
+        "threshold": {},
+        "title": {},
+        "type": {},
+        "votes_against": {},
+        "votes_for": {}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "page": {
+      "type": "integer"
+     },
+     "pages": {
+      "type": "integer"
+     },
+     "total": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "items"
+    ],
+    "type": "object"
+   },
+   "required": [],
+   "required_new": [],
+   "server": "wpcg",
+   "sets": {},
+   "writes": false
+  },
+  {
+   "ability": "wpcg-admin/vote",
+   "access": [
+    "wpcg_admin",
+    "administrator"
+   ],
+   "context": "submissions",
+   "delegates": "wpcg_appr_vote",
+   "emits": {
+    "decided": "community.submission.decided"
+   },
+   "guards": [
+    "committee_only"
+   ],
+   "id": "wpcg/vote",
+   "input": {
+    "id": {
+     "type": "integer"
+    },
+    "note": {
+     "type": "string"
+    },
+    "vote": {
+     "enum": [
+      "approve",
+      "reject"
+     ],
+     "type": "string"
+    }
+   },
+   "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "confirm": {
+      "default": false,
+      "description": "false (default): preview only. true: save the previewed change.",
+      "type": "boolean"
+     },
+     "id": {
+      "type": "integer"
+     },
+     "note": {
+      "type": "string"
+     },
+     "vote": {
+      "enum": [
+       "approve",
+       "reject"
+      ],
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "vote"
+    ],
+    "type": "object"
+   },
+   "item": "submission",
+   "kind": "vote",
+   "name": "vote",
+   "output_schema": {
+    "properties": {
+     "changes": {
+      "type": "array"
+     },
+     "event": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "item": {
+      "properties": {
+       "id": {},
+       "status": {},
+       "submitted_at": {},
+       "submitted_by": {},
+       "threshold": {},
+       "title": {},
+       "type": {},
+       "votes_against": {},
+       "votes_for": {}
+      },
+      "type": "object"
+     },
+     "preview": {
+      "type": "boolean"
+     },
+     "record_id": {
+      "type": "integer"
+     },
+     "saved": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "saved"
+    ],
+    "type": "object"
+   },
+   "required": [
+    "id",
+    "vote"
+   ],
+   "required_new": [],
+   "server": "wpcg",
+   "sets": {},
+   "writes": true
+  },
+  {
+   "ability": "wpcg-admin/recent-changes",
+   "access": [
+    "wpcg_admin",
+    "wpcg_assistant",
+    "administrator"
+   ],
+   "context": "tenancy",
+   "delegates": null,
+   "emits": {},
+   "guards": [
+    "tenant_items_only"
+   ],
+   "id": "wpcg/recent-changes",
+   "input": {
+    "limit": {
+     "default": 10,
+     "maximum": 50,
+     "minimum": 1,
+     "type": "integer"
+    }
+   },
+   "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "limit": {
+      "default": 10,
+      "maximum": 50,
+      "minimum": 1,
+      "type": "integer"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "item": "change",
+   "kind": "log",
+   "name": "recent-changes",
+   "output_schema": {
+    "properties": {
+     "items": {
+      "items": {
+       "properties": {
+        "after": {},
+        "at": {},
+        "before": {},
+        "id": {},
+        "record": {},
+        "tenant": {},
+        "title": {},
+        "tool": {},
+        "user": {}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "page": {
+      "type": "integer"
+     },
+     "pages": {
+      "type": "integer"
+     },
+     "total": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "items"
+    ],
+    "type": "object"
+   },
+   "required": [],
+   "required_new": [],
+   "server": "wpcg",
+   "sets": {},
+   "writes": false
+  },
+  {
+   "ability": "wpcg-admin/submit",
+   "access": [
+    "wpcg_user",
+    "wpcg_member",
+    "wpcg_admin",
+    "administrator"
+   ],
+   "context": "submissions",
+   "delegates": "wpcg_appr_submit",
+   "emits": {
+    "always": "community.submission.received"
+   },
+   "guards": [
+    "member_only"
+   ],
+   "id": "wpcg/submit",
+   "input": {
+    "fields": {
+     "description": "The type's own fields, as the approvals engine names them",
+     "type": "object"
+    },
+    "title": {
+     "maxLength": 200,
+     "type": "string"
+    },
+    "type": {
+     "enum": [
+      "guest_post",
+      "listing",
+      "deal",
+      "whats_on"
+     ],
+     "type": "string"
+    }
+   },
+   "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "confirm": {
+      "default": false,
+      "description": "false (default): preview only. true: save the previewed change.",
+      "type": "boolean"
+     },
+     "fields": {
+      "description": "The type's own fields, as the approvals engine names them",
+      "type": "object"
+     },
+     "title": {
+      "maxLength": 200,
+      "type": "string"
+     },
+     "type": {
+      "enum": [
+       "guest_post",
+       "listing",
+       "deal",
+       "whats_on"
+      ],
+      "type": "string"
+     }
+    },
+    "required": [
+     "type",
+     "title"
+    ],
+    "type": "object"
+   },
+   "item": "submission",
+   "kind": "submit",
+   "name": "submit",
+   "output_schema": {
+    "properties": {
+     "changes": {
+      "type": "array"
+     },
+     "event": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "item": {
+      "properties": {
+       "id": {},
+       "status": {},
+       "submitted_at": {},
+       "submitted_by": {},
+       "threshold": {},
+       "title": {},
+       "type": {},
+       "votes_against": {},
+       "votes_for": {}
+      },
+      "type": "object"
+     },
+     "preview": {
+      "type": "boolean"
+     },
+     "record_id": {
+      "type": "integer"
+     },
+     "saved": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "saved"
+    ],
+    "type": "object"
+   },
+   "required": [
+    "type",
+    "title"
+   ],
+   "required_new": [],
+   "server": "wpcg",
+   "sets": {},
+   "writes": true
+  },
+  {
+   "ability": "wpcg-admin/my-submissions",
+   "access": [
+    "wpcg_user",
+    "wpcg_member",
+    "wpcg_admin",
+    "administrator"
+   ],
+   "context": "submissions",
+   "delegates": null,
+   "emits": {},
+   "guards": [
+    "own_items_only"
+   ],
+   "id": "wpcg/my-submissions",
+   "input": {},
+   "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "page": {
+      "default": 1,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "per_page": {
+      "default": 20,
+      "maximum": 50,
+      "minimum": 1,
+      "type": "integer"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "item": "submission",
+   "kind": "list",
+   "name": "my-submissions",
+   "output_schema": {
+    "properties": {
+     "items": {
+      "items": {
+       "properties": {
+        "id": {},
+        "status": {},
+        "submitted_at": {},
+        "submitted_by": {},
+        "threshold": {},
+        "title": {},
+        "type": {},
+        "votes_against": {},
+        "votes_for": {}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "page": {
+      "type": "integer"
+     },
+     "pages": {
+      "type": "integer"
+     },
+     "total": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "items"
+    ],
+    "type": "object"
+   },
+   "required": [],
+   "required_new": [],
+   "server": "wpcg",
+   "sets": {},
+   "writes": false
+  }
+ ]
+}

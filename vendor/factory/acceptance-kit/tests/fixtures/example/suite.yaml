@@ -1,0 +1,11 @@
+kit: "0.1"
+delivery: example
+composition: {stack: wordpress, domain: sports-club, packs: [agentic-web]}
+targets:
+  live: http://127.0.0.1:1
+  staging: http://127.0.0.1:1
+pages:
+  timetable: /schedules/
+values:
+  agent_manifest: /agent/agent-manifest.json
+acceptance_criteria: {file: L1.md, pattern: '^\| (AC-[0-9a-z]+) \|'}

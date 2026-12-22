@@ -44,6 +44,15 @@
         "branch": "claude/dp032-n8n-listings",
         "commit": "2fc42391d90988f88cee77ea33c63acd32247514"
       }
+    },
+    {
+      "src": "capabilities/engineering/acceptance-kit",
+      "dest": "vendor/factory/acceptance-kit/",
+      "pending_merge": "claude/acceptance-kit-admin-mcp-tenants",
+      "vendored_from": {
+        "branch": "claude/acceptance-kit-admin-mcp-tenants",
+        "commit": "8505b7b1393d047b4fe6f9555598089e5483abb8"
+      }
     }
   ],
   "skipped": []

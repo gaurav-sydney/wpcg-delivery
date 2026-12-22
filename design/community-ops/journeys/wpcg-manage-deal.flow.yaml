@@ -1,0 +1,14 @@
+# J-WPCG-3: a WPCG admin adds a member deal, then ends it. AC-G3.
+schema: fractedge.design.flow/1
+id: wpcg-manage-deal
+tenant: wpcg
+actor: [wpcg_admin, wpcg_assistant]
+surfaces: [personal-assistant, app-manage]
+outcome: the deal shows in current deals until it is ended
+start: find
+states:
+  find:      {view: list, step: {tool: wpcg/list-deals}, next: compose}
+  compose:   {view: form, step: {tool: wpcg/save-deal, confirm: false}, next: published, exits: {invalid_input: compose}}
+  published: {view: saved, step: {tool: wpcg/save-deal, confirm: true}, next: ending, leaf: {event: community.deal.published, alert: deal_new}}
+  ending:    {view: changes, step: {tool: wpcg/end-deal, confirm: false}, next: ended}
+  ended:     {view: saved, step: {tool: wpcg/end-deal, confirm: true}, end: true, leaf: {event: community.deal.ended, alert: none}}

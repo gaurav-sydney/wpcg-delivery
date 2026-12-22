@@ -1,0 +1,65 @@
+# Who may do what, per tenant (issue #17, F-96). The contract (contract.yaml) names each tool's access by these roles.
+schema: fractedge.design.access/1
+roles:
+  visitor:
+    title: Visitor (not signed in)
+    tenants: [wpcg, pnc]
+    surfaces: [website, app, chatbot]
+    mcp: none                      # AC-T4: 401 on both MCP routes
+  wpcg_user:
+    title: WPCG signed-in user without a paid plan
+    tenants: [wpcg]
+    wp_roles: [subscriber]
+    surfaces: [website, app, personal-assistant]
+    mcp: wpcg                      # may connect; the only tools offered are submit and my-submissions, which refuse (AC-S3)
+  wpcg_member:
+    title: WPCG member (signed in, paid plan)
+    tenants: [wpcg]
+    wp_roles: [ppress_plan_*]      # paid ProfilePress plan, checked by the approvals engine (wpcg_appr_can_submit)
+    capability: fx_wpcg_member
+    surfaces: [website, app, chatbot, personal-assistant]
+    mcp: wpcg
+  wpcg_admin:
+    title: WPCG admin (committee)
+    tenants: [wpcg]
+    wp_roles: [wpcg_committee]
+    capability: fx_wpcg_admin
+    surfaces: [app-manage, personal-assistant, wp-admin]
+    mcp: wpcg
+  wpcg_assistant:
+    title: WPCG assistant (AI, acts for the committee)
+    tenants: [wpcg]
+    wp_roles: [wpcg_assistant]
+    capability: fx_wpcg_admin
+    key_scope: wpcg                # AC-T3: its key opens only /wp-json/wpcg/mcp
+    surfaces: [tenant-assistant]
+    mcp: wpcg
+  pnc_admin:
+    title: PNC admin
+    tenants: [pnc]
+    wp_roles: [pnc_admin]
+    capability: fx_pnc_admin
+    surfaces: [app-manage, personal-assistant]
+    mcp: pnc
+  pnc_assistant:
+    title: PNC assistant (AI, acts for the P&C)
+    tenants: [pnc]
+    wp_roles: [pnc_assistant]
+    capability: fx_pnc_admin
+    key_scope: pnc
+    surfaces: [tenant-assistant]
+    mcp: pnc
+  administrator:
+    title: WordPress administrator
+    tenants: [wpcg, pnc]           # AC-T2: the one role that holds both
+    wp_roles: [administrator]
+    capability: [fx_wpcg_admin, fx_pnc_admin]
+    surfaces: [wp-admin, personal-assistant]
+    mcp: both
+mcp_servers:
+  wpcg:
+    route: /wp-json/wpcg/mcp
+    category: wpcg-admin
+  pnc:
+    route: /wp-json/pnc/mcp
+    category: pnc-admin

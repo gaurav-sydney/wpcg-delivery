@@ -1,0 +1,572 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "WPCG and P&C community operations: DDD and factory, end to end",
+    "subtitle": "Journeys to contract to engine to data, exposed by PWA, chatbot and MCP per tenant and role",
+    "locale": "en",
+    "output": "community-ops.html",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "pnc_news",
+        "label": "P&C admin posts news",
+        "note": "Journey pnc-publish-news ends in the news_new leaf.",
+        "focus": [
+          "a_pnc_admin",
+          "s_pa",
+          "x_pnc_mcp",
+          "x_tenancy",
+          "f_engine",
+          "d_content",
+          "db_wp",
+          "d_notify",
+          "e_push"
+        ]
+      },
+      {
+        "id": "wpcg_deal",
+        "label": "WPCG admin runs a deal",
+        "note": "Journey wpcg-manage-deal: deal_new on publish; ending cancels it.",
+        "focus": [
+          "a_wpcg_admin",
+          "s_pwa",
+          "x_abilities",
+          "x_tenancy",
+          "f_engine",
+          "d_directory",
+          "db_wp",
+          "d_notify"
+        ]
+      },
+      {
+        "id": "guest_author",
+        "label": "Member submits a guest post",
+        "note": "Journey guest-author-submission, reviewed by the committee.",
+        "focus": [
+          "a_member",
+          "s_pa",
+          "x_wpcg_mcp",
+          "x_tenancy",
+          "f_engine",
+          "d_submissions",
+          "db_wp"
+        ]
+      },
+      {
+        "id": "visitor",
+        "label": "Visitor discovers",
+        "note": "Journey visitor-discover: no MCP; alerts by tenant.",
+        "focus": [
+          "a_visitor",
+          "s_site",
+          "s_pwa",
+          "s_chat",
+          "e_push"
+        ]
+      },
+      {
+        "id": "key_scope",
+        "label": "Assistant keys stay in their tenant",
+        "note": "R-T1 and R-T2: a key opens only its own route.",
+        "focus": [
+          "a_ai",
+          "x_wpcg_mcp",
+          "x_pnc_mcp",
+          "x_tenancy"
+        ]
+      }
+    ]
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "a_visitor",
+      "type": "external",
+      "label": "Visitor",
+      "sublabel": "Both tenants, not signed in",
+      "icon": "person",
+      "tag": "visitor",
+      "explanation": "visitor: Visitor (not signed in). No MCP access (401 on both routes). Source: design/community-ops/access.yaml."
+    },
+    {
+      "id": "a_member",
+      "type": "external",
+      "label": "WPCG member",
+      "sublabel": "Signed in; guest author",
+      "icon": "person",
+      "tag": "wpcg_member",
+      "explanation": "wpcg_user: WPCG signed-in user without a paid plan; wpcg_member: WPCG member (signed in, paid plan). Submits posts for the committee to review. Source: design/community-ops/access.yaml."
+    },
+    {
+      "id": "a_wpcg_admin",
+      "type": "external",
+      "label": "WPCG admin",
+      "sublabel": "Committee: listings, deals, votes",
+      "icon": "person",
+      "tag": "wpcg_admin",
+      "explanation": "wpcg_admin: WPCG admin (committee) Source: design/community-ops/access.yaml."
+    },
+    {
+      "id": "a_pnc_admin",
+      "type": "external",
+      "label": "P&C admin",
+      "sublabel": "News posts and events only",
+      "icon": "person",
+      "tag": "pnc_admin",
+      "explanation": "pnc_admin: PNC admin Source: design/community-ops/access.yaml."
+    },
+    {
+      "id": "a_ai",
+      "type": "external",
+      "label": "Tenant assistants",
+      "sublabel": "AI keys scoped to one tenant",
+      "icon": "ai",
+      "tag": "assistants",
+      "explanation": "wpcg_assistant: WPCG assistant (AI, acts for the committee); pnc_assistant: PNC assistant (AI, acts for the P&C). Each key opens only its own MCP route (403 elsewhere). Source: design/community-ops/access.yaml."
+    },
+    {
+      "id": "s_site",
+      "type": "frontend",
+      "label": "Website",
+      "sublabel": "WordPress pages, both tenants",
+      "icon": "globe"
+    },
+    {
+      "id": "s_pwa",
+      "type": "frontend",
+      "label": "Community app (PWA)",
+      "sublabel": "/app and /pnc-app, Manage screen",
+      "icon": "mobile",
+      "explanation": "One app, two tenant shells. The Manage screen (wireframe first, then served by the plugin) runs the same contract tools as MCP. Source: design/community-ops/wireframes/manage.html."
+    },
+    {
+      "id": "s_chat",
+      "type": "frontend",
+      "label": "Chatbot",
+      "sublabel": "Public answers, published items only",
+      "icon": "bot"
+    },
+    {
+      "id": "s_pa",
+      "type": "frontend",
+      "label": "Personal assistant",
+      "sublabel": "MCP client with the user's own key",
+      "icon": "ai"
+    },
+    {
+      "id": "x_wpcg_mcp",
+      "type": "backend",
+      "label": "WPCG MCP server",
+      "sublabel": "/wp-json/wpcg/mcp · 17 tools",
+      "icon": "gateway",
+      "tag": "wpcg-admin",
+      "explanation": "MCP Adapter server for tenant wpcg; tools/list shows only the tools the caller's role may use. Source: design/community-ops/access.yaml."
+    },
+    {
+      "id": "x_pnc_mcp",
+      "type": "backend",
+      "label": "P&C MCP server",
+      "sublabel": "/wp-json/pnc/mcp · 7 tools",
+      "icon": "gateway",
+      "tag": "pnc-admin",
+      "explanation": "MCP Adapter server for tenant pnc; tools/list shows only the tools the caller's role may use. Source: design/community-ops/access.yaml."
+    },
+    {
+      "id": "x_abilities",
+      "type": "backend",
+      "label": "Abilities REST API",
+      "sublabel": "wp-abilities/v1, same tools",
+      "icon": "server",
+      "explanation": "The PWA Manage screen calls the same abilities by REST with the signed-in nonce."
+    },
+    {
+      "id": "x_tenancy",
+      "type": "security",
+      "label": "Tenancy and access",
+      "sublabel": "Route = tenant · RBAC · key scope",
+      "icon": "lock",
+      "tag": "shared kernel",
+      "explanation": "R-T1: The tenant of a call is the MCP route it came in on; a tool never acts for another tenant. R-T2: A role holds capabilities of one tenant only, except administrator. R-T3: An item belongs to PNC only when it carries the wpcg_owner tag pnc; WPCG owns every other item. Source: design/community-ops/domain.yaml."
+    },
+    {
+      "id": "f_contract",
+      "type": "backend",
+      "label": "Contract (24 tools)",
+      "sublabel": "contract.yaml compiled to contract.json",
+      "icon": "doc",
+      "tag": "design",
+      "explanation": "One contract feeds the plugin, the contract twin and the acceptance tests. Source: design/community-ops/contract.yaml."
+    },
+    {
+      "id": "f_engine",
+      "type": "backend",
+      "label": "Generic engine",
+      "sublabel": "Guards, preview then confirm, log",
+      "icon": "tool",
+      "tag": "factory",
+      "explanation": "Runs every tool by its kind (list, get, save, trash, end, submit, vote, log, passthrough); no tool has its own code path. Source: capabilities/community-ops/tenant-admin-mcp/plugin/wpcg-community-ops/src/Application/Engine.php."
+    },
+    {
+      "id": "d_content",
+      "type": "backend",
+      "label": "Community content",
+      "sublabel": "News posts and events, both tenants",
+      "tag": "core",
+      "explanation": "Owns NewsPost, Event. Built on WordPress posts, The Events Calendar (tribe_events). R-C1: A PNC post is always tagged pnc and put in the P&C category; a named category must be on the allow list; no category is ever created. R-C2: A PNC event is always tagged pnc and organised by the P&C organiser. R-C3: Removing an item moves it to the bin (restorable 30 days), never deletes it (D-K1). R-C4: Every change is previewed first and saved only with confirm; the saved change is logged with before and after. Source: design/community-ops/domain.yaml."
+    },
+    {
+      "id": "d_directory",
+      "type": "backend",
+      "label": "Directory",
+      "sublabel": "Listings, tiers, deals (WPCG)",
+      "tag": "core",
+      "explanation": "Owns Listing, ListingTier, Deal. Built on Directorist (at_biz_dir), wpcg-listing-tiers abilities (PR 12), wpcg_partner_offer. R-D1: save-listing changes only the fields given. R-D2: Ending a deal makes yesterday its last day, so it leaves the current deals today. R-D3: Listing tiers follow the PR 12 state machine; this context passes through to it. Source: design/community-ops/domain.yaml."
+    },
+    {
+      "id": "d_submissions",
+      "type": "backend",
+      "label": "Member submissions and committee vote",
+      "sublabel": "Guest author posts, committee vote",
+      "tag": "core",
+      "explanation": "Owns Submission, Vote, Decision. Built on wpcg-approvals engine (PR 6), wrapped as is (D-K2). R-S1: Only a signed-in paid member (or committee) submits; a submission is reviewed, never published directly. R-S2: Only committee members vote; the decision rule is the approvals engine's (more than half of the whole committee). Source: design/community-ops/domain.yaml."
+    },
+    {
+      "id": "d_treasury",
+      "type": "backend",
+      "label": "Treasury",
+      "sublabel": "Later increment (issue 24)",
+      "tag": "core",
+      "explanation": "Owns Journal, Period, TreasuryReport, AuditPack. Built on finance/treasury-engine (FRACTEDGE-platform PR 299).  Source: design/community-ops/domain.yaml.",
+      "change": "added"
+    },
+    {
+      "id": "d_notify",
+      "type": "backend",
+      "label": "Notifications (leaves)",
+      "sublabel": "Domain event to alert kind",
+      "icon": "bell",
+      "tag": "supporting",
+      "explanation": "R-N1: A notification is a leaf of a journey end, raised from its domain event, never called from a surface. R-N2: PNC phones get only event and news alerts. Alert kinds: wpcg: news_new, event_new, event_reminder, event_today, event_changed, event_cancelled, deal_new, deal_ending, business_new, newsletter_new; pnc: news_new, event_new, event_reminder, event_today, event_changed, event_cancelled Source: design/community-ops/domain.yaml."
+    },
+    {
+      "id": "db_wp",
+      "type": "database",
+      "label": "WordPress database",
+      "sublabel": "Content, directory, log, outbox, ledger",
+      "icon": "database",
+      "explanation": "One MySQL database: posts, tribe_events, at_biz_dir, wpcg_partner_offer, approvals items, fx_co_changes (change log), fx_co_outbox (domain events) and the app's notice ledger."
+    },
+    {
+      "id": "e_push",
+      "type": "external",
+      "label": "Web Push",
+      "sublabel": "Alerts to subscribed phones",
+      "icon": "bell"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "People and roles",
+      "wraps": [
+        "a_visitor",
+        "a_member",
+        "a_wpcg_admin",
+        "a_pnc_admin",
+        "a_ai"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Interaction surfaces",
+      "wraps": [
+        "s_site",
+        "s_pwa",
+        "s_chat",
+        "s_pa"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "Tenancy: route, role, key scope",
+      "wraps": [
+        "x_wpcg_mcp",
+        "x_pnc_mcp",
+        "x_abilities",
+        "x_tenancy"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Factory: contract, engine, DDD contexts",
+      "wraps": [
+        "f_contract",
+        "f_engine",
+        "d_content",
+        "d_directory",
+        "d_submissions",
+        "d_treasury",
+        "d_notify"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "v_site",
+      "from": "a_visitor",
+      "to": "s_site",
+      "label": "Read news and deals"
+    },
+    {
+      "id": "v_app",
+      "from": "a_visitor",
+      "to": "s_pwa",
+      "label": "Browse, allow alerts"
+    },
+    {
+      "id": "v_chat",
+      "from": "a_visitor",
+      "to": "s_chat",
+      "label": "Ask a question"
+    },
+    {
+      "id": "m_pa",
+      "from": "a_member",
+      "to": "s_pa",
+      "label": "Submit a post"
+    },
+    {
+      "id": "w_app",
+      "from": "a_wpcg_admin",
+      "to": "s_pwa",
+      "label": "Manage screen"
+    },
+    {
+      "id": "w_pa",
+      "from": "a_wpcg_admin",
+      "to": "s_pa",
+      "label": "Ask the assistant"
+    },
+    {
+      "id": "p_app",
+      "from": "a_pnc_admin",
+      "to": "s_pwa",
+      "label": "P&C Manage screen"
+    },
+    {
+      "id": "p_pa",
+      "from": "a_pnc_admin",
+      "to": "s_pa",
+      "label": "Post news or event",
+      "variant": "emphasis"
+    },
+    {
+      "id": "ai_w",
+      "from": "a_ai",
+      "to": "x_wpcg_mcp",
+      "label": "wpcg-scoped key",
+      "variant": "security"
+    },
+    {
+      "id": "ai_p",
+      "from": "a_ai",
+      "to": "x_pnc_mcp",
+      "label": "pnc-scoped key",
+      "variant": "security"
+    },
+    {
+      "id": "pa_w",
+      "from": "s_pa",
+      "to": "x_wpcg_mcp",
+      "label": "tools/call"
+    },
+    {
+      "id": "pa_p",
+      "from": "s_pa",
+      "to": "x_pnc_mcp",
+      "label": "tools/call",
+      "variant": "emphasis"
+    },
+    {
+      "id": "app_ab",
+      "from": "s_pwa",
+      "to": "x_abilities",
+      "label": "Run ability (nonce)"
+    },
+    {
+      "id": "chat_site",
+      "from": "s_chat",
+      "to": "s_site",
+      "label": "Published items only"
+    },
+    {
+      "id": "w_t",
+      "from": "x_wpcg_mcp",
+      "to": "x_tenancy",
+      "label": "Route, role, key",
+      "variant": "security"
+    },
+    {
+      "id": "p_t",
+      "from": "x_pnc_mcp",
+      "to": "x_tenancy",
+      "label": "Route, role, key",
+      "variant": "security"
+    },
+    {
+      "id": "ab_t",
+      "from": "x_abilities",
+      "to": "x_tenancy",
+      "label": "Role check",
+      "variant": "security"
+    },
+    {
+      "id": "t_e",
+      "from": "x_tenancy",
+      "to": "f_engine",
+      "label": "Allowed call",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e_c",
+      "from": "f_engine",
+      "to": "f_contract",
+      "label": "Read tool spec"
+    },
+    {
+      "id": "e_content",
+      "from": "f_engine",
+      "to": "d_content",
+      "label": "Preview, confirm",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e_dir",
+      "from": "f_engine",
+      "to": "d_directory",
+      "label": "Listings, deals"
+    },
+    {
+      "id": "e_sub",
+      "from": "f_engine",
+      "to": "d_submissions",
+      "label": "Submit, vote"
+    },
+    {
+      "id": "e_tr",
+      "from": "f_engine",
+      "to": "d_treasury",
+      "label": "Later",
+      "variant": "dashed"
+    },
+    {
+      "id": "content_db",
+      "from": "d_content",
+      "to": "db_wp",
+      "label": "Save, tag owner",
+      "variant": "emphasis"
+    },
+    {
+      "id": "dir_db",
+      "from": "d_directory",
+      "to": "db_wp",
+      "label": "Save listing, deal"
+    },
+    {
+      "id": "sub_db",
+      "from": "d_submissions",
+      "to": "db_wp",
+      "label": "Approvals items"
+    },
+    {
+      "id": "e_db",
+      "from": "f_engine",
+      "to": "db_wp",
+      "label": "Change log, outbox"
+    },
+    {
+      "id": "e_n",
+      "from": "f_engine",
+      "to": "d_notify",
+      "label": "Domain event",
+      "variant": "dashed"
+    },
+    {
+      "id": "n_db",
+      "from": "d_notify",
+      "to": "db_wp",
+      "label": "Ledger row",
+      "variant": "dashed"
+    },
+    {
+      "id": "n_push",
+      "from": "d_notify",
+      "to": "e_push",
+      "label": "Alert per tenant",
+      "variant": "dashed"
+    },
+    {
+      "id": "push_app",
+      "from": "e_push",
+      "to": "s_pwa",
+      "label": "Notification",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "WPCG journeys and their leaves",
+      "items": [
+        "guest-author-submission: submitter_mail",
+        "visitor-discover: no alert",
+        "wpcg-manage-deal: deal_new",
+        "wpcg-manage-listing: business_new",
+        "wpcg-publish-content: news_new, event_new",
+        "wpcg-review-changes: no alert"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "P&C journeys and their leaves",
+      "items": [
+        "pnc-publish-event: event_new",
+        "pnc-publish-news: news_new",
+        "pnc-remove-item: no alert",
+        "pnc-review-changes: no alert",
+        "visitor-discover: no alert"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Tenancy and role-based access",
+      "items": [
+        "/wp-json/wpcg/mcp: wpcg_user, wpcg_member, wpcg_admin, wpcg_assistant, administrator",
+        "/wp-json/pnc/mcp: pnc_admin, pnc_assistant, administrator",
+        "visitor: website, app, chatbot; no MCP",
+        "An item is P&C's only when tagged pnc (R-T3)"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Alert kinds per tenant",
+      "items": [
+        "wpcg: news_new, event_new, event_reminder, event_today, event_changed, event_cancelled, deal_new, deal_ending, business_new, newsletter_new",
+        "pnc: news_new, event_new, event_reminder, event_today, event_changed, event_cancelled"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Checked in CI at each level",
+      "items": [
+        "Design: design_check.py on domain, access, contract, journeys",
+        "Implementation: PHP lint and engine unit tests",
+        "Testing: acceptance suite on the contract twin and staging",
+        "Deployment: deploy.sh with backup and rollback, staging only"
+      ]
+    }
+  ]
+}

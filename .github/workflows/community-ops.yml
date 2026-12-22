@@ -1,0 +1,99 @@
+# Community operations (#15): the CI levels Gaurav asked for, each a script.
+#   design  -> the design gate (Pydantic) and its must-fail examples; the compiled contract is current
+#   build   -> PHP lint and unit tests of the plugin's domain core on in-memory adapters (no WordPress)
+#   twin    -> the acceptance suite on the contract twin, with a browser for the Manage screen
+#   staging -> read-only visitor checks on WPCG staging (no keys here: keyed checks run from the hosting account)
+# Deploy is a script too (capabilities/community-ops/tenant-admin-mcp/staging/deploy.sh), run by the delivery session.
+name: Community operations
+on:
+  pull_request:
+    paths: ["design/community-ops/**", "specs/community-ops/**", "tests/acceptance/community-ops/**", "tools/**",
+            "capabilities/community-ops/**", "vendor/factory/acceptance-kit/**", ".github/workflows/community-ops.yml"]
+  push:
+    branches: [wpcg/community-ops-e2e]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  design:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version-file: env/python-version}
+      - run: pip install -r env/requirements.lock
+      - name: Design gate (AC-Y1..Y6)
+        run: python3 tools/design_check.py --check-built
+      - name: Must-fail examples (AC-Y5)
+        run: python3 -m pytest -q tools/tests
+  build:
+    runs-on: ubuntu-latest
+    needs: design
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: {php-version: "8.2", coverage: none}
+      - name: PHP lint
+        run: find capabilities/community-ops -name '*.php' -print0 | xargs -0 -r -n1 php -l
+      - name: Domain core unit tests (in-memory adapters)
+        run: |
+          if [ -f capabilities/community-ops/tenant-admin-mcp/tests/unit.php ]; then
+            php capabilities/community-ops/tenant-admin-mcp/tests/unit.php
+          else
+            echo "::warning::no plugin yet: design-first, the core is built after the twin run"
+          fi
+  twin:
+    runs-on: ubuntu-24.04  # Playwright 1.55 has no Chromium build for ubuntu 26.04 yet
+    needs: design
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version-file: env/python-version}
+      - run: pip install -r env/requirements.lock
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - name: Kit and browser
+        run: |
+          cd vendor/factory/acceptance-kit && npm ci
+          npx playwright@1.55.0 install --with-deps chromium
+          echo "CHROME=$(node -e "import('playwright-core').then(p=>console.log(p.chromium.executablePath()))")" >> "$GITHUB_ENV"
+      - name: Acceptance suite on the contract twin (AC-Y5)
+        run: |
+          node tests/acceptance/community-ops/twin/twin.mjs &
+          sleep 1
+          node vendor/factory/acceptance-kit/run.mjs --suite tests/acceptance/community-ops/suite.yaml --target twin --tier lean --allow-writes
+      - name: Summary
+        if: always()
+        run: cat tests/acceptance/community-ops/reports/twin/lean.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Print a compact report for tools/fetch_ci_report.py (evidence)
+        if: always()
+        run: python3 tools/compact_report.py tests/acceptance/community-ops/reports/twin/lean.json --marker
+  staging:
+    # Once per commit: the push and pull_request runs hit the shared, heavily loaded staging host at the same
+    # moment, and the second could not connect (22 Dec). Staging is evidence, not a merge gate.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    needs: twin
+    continue-on-error: true   # staging is shared and slow; its verdict is evidence, not a merge gate
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version-file: env/python-version}
+      - run: pip install -r env/requirements.lock
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - name: Kit and browser
+        run: |
+          cd vendor/factory/acceptance-kit && npm ci
+          npx playwright@1.55.0 install --with-deps chromium
+          echo "CHROME=$(node -e "import('playwright-core').then(p=>console.log(p.chromium.executablePath()))")" >> "$GITHUB_ENV"
+      - name: Visitor checks on WPCG staging (no keys)
+        # Exit 3 = partial: nothing failed, but keyed checks did not run (keys live only on the hosting account,
+        # where run-acceptance.sh runs them). Any failure (exit 1) still fails the job.
+        run: node vendor/factory/acceptance-kit/run.mjs --suite tests/acceptance/community-ops/suite.yaml --target staging --tier smoke || [ $? -eq 3 ]
+      - name: Summary
+        if: always()
+        run: cat tests/acceptance/community-ops/reports/staging/smoke.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Print a compact report for tools/fetch_ci_report.py (evidence)
+        if: always()
+        run: python3 tools/compact_report.py tests/acceptance/community-ops/reports/staging/smoke.json --marker

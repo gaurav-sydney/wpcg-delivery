@@ -1,0 +1,3 @@
+tests/acceptance/community-ops/reports/twin/
+__pycache__/
+.pytest_cache/

@@ -1,0 +1,8 @@
+# L1 stack: WordPress.
+name: wordpress
+level: stack
+status: firm            # WPSC and WPCG
+deliveries: [wpsc, wpcg]
+criteria:
+  WP-1: The WordPress REST API answers and lists wp/v2.
+  WP-2: The core sitemap index answers.
