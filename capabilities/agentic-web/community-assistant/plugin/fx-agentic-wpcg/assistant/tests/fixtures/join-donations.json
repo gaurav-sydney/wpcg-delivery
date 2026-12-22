@@ -1,0 +1,71 @@
+{
+  "source": "https://staging.example/",
+  "site": "Wentworth Point Community Group",
+  "fetchedAt": "2026-12-22T00:00:00+00:00",
+  "generator": "test fixture (issue #33): the staging Membership page text after PR 28, with the P&C Donation cards",
+  "contact": {
+    "title": "Contact",
+    "url": "https://staging.example/contact/"
+  },
+  "links": {
+    "directory": "https://staging.example/all-listings/"
+  },
+  "pages": [
+    {
+      "url": "https://staging.example/contact/",
+      "title": "Contact",
+      "kind": "Page",
+      "updated": "2026-11-01 00:00:00",
+      "published": "2025-01-01 00:00:00",
+      "text": "## Get in touch\nEmail hello@example.org or message us on Facebook."
+    },
+    {
+      "url": "https://staging.example/join-wpcg/",
+      "title": "Join WPCG",
+      "kind": "Page",
+      "updated": "2026-12-22 00:00:00",
+      "published": "2025-01-01 00:00:00",
+      "text": "MEMBERSHIP\n## Join as WPCG Member\nBecome part of the Wentworth Point Community Group and help support a stronger, more connected local community.\n2. Complete your registration\nProvide your details and complete the annual membership payment.\nMEMBERSHIP OPTIONS\n## Choose your membership\nJoin WPCG to support local community initiatives and access opportunities available to our members.\nGENERAL MEMBER\n## $20/year\nFor residents and community members who want to stay connected, participate and support WPCG.\n- Access to member offers and local deals\n- Member workshops and activities\n- Community updates and opportunities\n- Support WPCG community initiatives\nJoin now ->\nLOCAL BUSINESS\n## $99/year\nFor local businesses that want to support the community, build local visibility and connect with Wentworth Point residents.\n- Business listing in the WPCG directory\n- Submit member offers and local deals\n- Participate in WPCG business/community opportunities\nJoin now ->\nP&C DONATION - MONTHLY\n## $10/month\nSupport the P&C through WPCG. Give each month, or make a single gift.\n- Goes to the P&C's community work\n- Give monthly or once\n- Paid through the WPCG checkout\nDonate monthly ->\nP&C DONATION - ONE-TIME\n## $25 one-time\nSupport the P&C through WPCG. Give each month, or make a single gift.\n- Goes to the P&C's community work\n- Give monthly or once\n- Paid through the WPCG checkout\nDonate once ->"
+    }
+  ],
+  "records": {
+    "plans": [
+      {
+        "id": "1",
+        "name": "General Member",
+        "price": "20.00",
+        "price_label": "$20",
+        "period": "year",
+        "checkout_url": "https://staging.example/checkout-3/?plan=1",
+        "url": "https://staging.example/join-wpcg/"
+      },
+      {
+        "id": "2",
+        "name": "Local Business",
+        "price": "99.00",
+        "price_label": "$99",
+        "period": "year",
+        "checkout_url": "https://staging.example/checkout-3/?plan=2",
+        "url": "https://staging.example/join-wpcg/"
+      },
+      {
+        "id": "10",
+        "name": "P&C Donation (monthly)",
+        "price": "10.00",
+        "price_label": "$10",
+        "period": "month",
+        "checkout_url": "https://staging.example/checkout-3/?plan=10",
+        "url": "https://staging.example/join-wpcg/"
+      },
+      {
+        "id": "11",
+        "name": "P&C Donation (one-time)",
+        "price": "25.00",
+        "price_label": "$25",
+        "period": "",
+        "checkout_url": "https://staging.example/checkout-3/?plan=11",
+        "url": "https://staging.example/join-wpcg/"
+      }
+    ]
+  }
+}
