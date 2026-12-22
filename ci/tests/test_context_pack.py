@@ -12,7 +12,7 @@ sys.path.insert(0, str(REPO / "ci"))
 import secret_scan  # noqa: E402
 
 PACK = ["context/README.md", "context/runbooks/DEPLOY.md", "context/environments.yaml", "context/secrets.md",
-        ".claude/skills/wpcg-lane/SKILL.md"]
+        "context/skills/wpcg-lane/SKILL.md"]   # AC-C3 names .claude/skills/: see the note at the top of that file
 
 
 def test_ac_c3_pack_files_exist():
@@ -21,8 +21,8 @@ def test_ac_c3_pack_files_exist():
 
 
 def test_ac_c3_secret_scan_over_the_pack_finds_no_values():
-    assert secret_scan.scan([REPO / "context", REPO / ".claude/skills"]) == []
-    r = subprocess.run([sys.executable, str(REPO / "ci/secret_scan.py"), "context", ".claude/skills"], cwd=REPO)
+    assert secret_scan.scan([REPO / "context"]) == []
+    r = subprocess.run([sys.executable, str(REPO / "ci/secret_scan.py"), "context"], cwd=REPO)
     assert r.returncode == 0
 
 
@@ -53,7 +53,7 @@ def test_ac_c3_names_and_placeholders_are_not_values(tmp_path):
 def test_ac_c3_every_secret_the_repo_uses_is_documented():
     doc = (REPO / "context/secrets.md").read_text()
     used = set()
-    for wf in (REPO / ".github/workflows").glob("*.yml"):
+    for wf in [*(REPO / ".github/workflows").glob("*.yml"), *(REPO / "deploy/ci").glob("*.yml")]:
         used |= set(re.findall(r"secrets\.([A-Z0-9_]+)", wf.read_text()))
     envs = yaml.safe_load((REPO / "context/environments.yaml").read_text())
     for env in envs["environments"].values():

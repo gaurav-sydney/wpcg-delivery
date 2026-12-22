@@ -17,6 +17,13 @@ sys.path.insert(0, str(REPO / "ci"))
 import run_tests  # noqa: E402
 
 
+def workflow(name: str) -> pathlib.Path:
+    """The workflow file: deploy/ci/<name> while it waits to be moved into .github/workflows (the delivery token
+    cannot push workflow files), else .github/workflows/<name>."""
+    pending = REPO / "deploy/ci" / name
+    return pending if pending.exists() else REPO / ".github/workflows" / name
+
+
 def _write(root: pathlib.Path, rel: str, text: str = "") -> pathlib.Path:
     p = root / rel
     p.parent.mkdir(parents=True, exist_ok=True)
@@ -93,7 +100,7 @@ def test_ac_c1_no_test_root_means_failure_not_a_silent_pass(tmp_path):
 
 
 def _ci():
-    return yaml.safe_load((REPO / ".github/workflows/ci.yml").read_text())
+    return yaml.safe_load(workflow("ci.yml").read_text())
 
 
 def test_ac_c1_ci_runs_on_every_pr_and_every_kind():
@@ -101,14 +108,14 @@ def test_ac_c1_ci_runs_on_every_pr_and_every_kind():
     on = wf.get("on", wf.get(True))
     assert "pull_request" in on, "CI must run on every PR"
     assert "paths" not in (on["pull_request"] or {}), "CI must run on every PR, not only some paths"
-    text = (REPO / ".github/workflows/ci.yml").read_text()
+    text = workflow("ci.yml").read_text()
     for kind in run_tests.KINDS:
         assert f"--kind {kind}" in text, f"ci.yml never runs the {kind} roots"
     assert "run_tests.py check" in text
 
 
 def test_ac_c1_no_ci_step_can_swallow_a_failure():
-    text = (REPO / ".github/workflows/ci.yml").read_text()
+    text = workflow("ci.yml").read_text()
     for bad in ["|| true", "continue-on-error", "|| exit 0", "--passWithNoTests", "pytest.skip"]:
         assert bad not in text, f"ci.yml contains {bad!r}"
     for job in _ci()["jobs"].values():

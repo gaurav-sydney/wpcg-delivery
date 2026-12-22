@@ -12,6 +12,13 @@ sys.path.insert(0, str(REPO / "deploy"))
 import wpdeploy  # noqa: E402
 
 
+def workflow(name: str) -> pathlib.Path:
+    """The workflow file: deploy/ci/<name> while it waits to be moved into .github/workflows (the delivery token
+    cannot push workflow files), else .github/workflows/<name>."""
+    pending = REPO / "deploy/ci" / name
+    return pending if pending.exists() else REPO / ".github/workflows" / name
+
+
 def test_ac_c2_tag_names_the_environment():
     assert wpdeploy.parse_tag("deploy/staging/20261222-1") == "staging"
     assert wpdeploy.parse_tag("refs/tags/deploy/prod/20261222-1") == "prod"
@@ -86,7 +93,7 @@ def test_ac_c2_dry_run_touches_nothing(capsys):
 
 
 def _deploy_wf():
-    return yaml.safe_load((REPO / ".github/workflows/deploy.yml").read_text())
+    return yaml.safe_load(workflow("deploy.yml").read_text())
 
 
 def test_ac_c2_workflow_is_triggered_by_deploy_tags():
@@ -99,7 +106,7 @@ def test_ac_c2_workflow_is_triggered_by_deploy_tags():
 
 def test_ac_c2_workflow_tests_verifies_and_rolls_back():
     wf = _deploy_wf()
-    text = (REPO / ".github/workflows/deploy.yml").read_text()
+    text = workflow("deploy.yml").read_text()
     jobs = wf["jobs"]
     assert {"resolve", "test", "staging", "prod"} <= set(jobs)
     assert jobs["prod"]["environment"]["name"] == "wpcg-prod"
@@ -116,3 +123,12 @@ def test_ac_c2_each_step_gets_only_its_own_secrets():
         assert "env" not in job or not any("secrets." in str(v) for v in job["env"].values()), name
         if name not in ("staging", "prod"):
             assert "secrets." not in yaml.safe_dump(job), f"job {name} reads a secret"
+
+
+def test_ac_c2_prod_needs_the_same_commit_verified_on_staging():
+    assert wpdeploy.verified_tag_name("deploy/staging/20261222-1-abc") == "verified/staging/20261222-1-abc"
+    with pytest.raises(wpdeploy.DeployError, match="verified on staging"):
+        wpdeploy.check_verified_on_staging("0" * 40, tags_at_commit=[])
+    wpdeploy.check_verified_on_staging("0" * 40, tags_at_commit=["verified/staging/20261222-1-abc"])
+    text = workflow("deploy.yml").read_text()
+    assert "verified/staging/" in text
