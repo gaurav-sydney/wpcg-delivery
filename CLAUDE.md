@@ -20,4 +20,7 @@ Code sessions (claude-squad `cs`), each on its own branch and worktree.
   promotes to production by `factory deploy <delivery> prod` only after the production gate passes: the same commit
   passed staging deploy, verify and the existing acceptance tests (`verified/staging/*` tag); REST and MCP contracts
   unchanged or only added to; every data change has a rollback path; a `deploy/prod/*` tag is pushed first.
-  Licensed plugins (ProfilePress, wpDataTables, Directorist) are worked on staging only, payments in test mode.
+  Licensed plugins (ProfilePress, wpDataTables, Directorist) run their paid builds on live only (Gaurav, 22 Dec 2026).
+  Staging runs their free versions and is tested with them. Anything that needs the paid features is tested on live
+  non-invasively: read-only checks (the page renders, REST GET, WP-CLI `plugin status` and `option get`), no writes,
+  no payments, no test data left behind.
