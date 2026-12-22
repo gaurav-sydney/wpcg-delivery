@@ -1,0 +1,15 @@
+# L4 tool pack: admin MCP (the Abilities + MCP Adapter pattern of WPSC's fx-wpsc-admin-mcp, one server per tenant).
+# Requested by: Gaurav (owner), 22 Dec 2026, wpcg-delivery #15 ("using all the ticketing with GitHub issues, playwright
+# server, writing those tests"). Kind: canonical structure. Candidate: WPSC (fx-admin/mcp) and WPCG/PNC use it.
+name: admin-mcp
+level: pack
+status: candidate
+deliveries: [wpsc, wpcg]
+values:
+  # mcp_servers: {<tenant>: <route>}            the delivery names its servers, e.g. {pnc: /wp-json/pnc/mcp}
+  # mcp_categories: {<tenant>: <ability category>}  MCP tool names are "<category>-<tool>"
+  # Keys: per role, from the environment KIT_KEY_<ROLE> ("user:application-password"), never from a file.
+  # On a contract twin target (name starts with "twin") the key is the twin token "twin:<role>".
+criteria:
+  AMCP-1: A visitor who is not signed in is refused by every MCP server (401).
+  AMCP-2: Every write tool answers a preview and saves nothing unless called with confirm true.

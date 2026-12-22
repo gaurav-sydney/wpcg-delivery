@@ -1,0 +1,13 @@
+# J-PNC-1: a P&C admin publishes a news post through their assistant (or the app's Manage screen). AC-P3, AC-N2.
+schema: fractedge.design.flow/1
+id: pnc-publish-news
+tenant: pnc
+actor: [pnc_admin, pnc_assistant]
+surfaces: [personal-assistant, app-manage]
+outcome: a P&C news post is live, tagged pnc, in the P&C category, and P&C phones get a news alert
+start: compose
+states:
+  compose:   {view: form, step: {tool: pnc/save-post, confirm: false}, next: preview, exits: {invalid_input: compose, category_not_allowed: compose}}
+  preview:   {view: changes, step: {tool: pnc/save-post, confirm: true}, next: published, exits: {cancel: end}}
+  published: {view: saved, end: true, leaf: {event: community.post.published, alert: news_new}}
+  end:       {view: list, end: true}

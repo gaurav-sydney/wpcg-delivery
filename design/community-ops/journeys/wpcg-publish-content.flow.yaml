@@ -1,0 +1,13 @@
+# J-WPCG-1: a WPCG admin publishes a news post or an event. AC-G5, AC-N3.
+schema: fractedge.design.flow/1
+id: wpcg-publish-content
+tenant: wpcg
+actor: [wpcg_admin, wpcg_assistant]
+surfaces: [personal-assistant, app-manage]
+outcome: the item is live for WPCG and WPCG phones get its alert
+start: find
+states:
+  find:      {view: list, step: {tool: wpcg/list-posts}, also: [wpcg/list-events], next: compose}
+  compose:   {view: form, step: {tool: wpcg/save-post, confirm: false}, also: [wpcg/save-event], next: preview, exits: {not_owned: find, invalid_input: compose}}
+  preview:   {view: changes, step: {tool: wpcg/save-post, confirm: true}, also: [wpcg/save-event], next: published, exits: {cancel: find}}
+  published: {view: saved, end: true, leaf: {event: community.post.published, alert: news_new, also: {community.event.published: event_new}}}

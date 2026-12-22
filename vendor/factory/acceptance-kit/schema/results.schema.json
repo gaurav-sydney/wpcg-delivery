@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "fractedge.acceptance.results/1",
+  "title": "Acceptance run results",
+  "description": "One run of a delivery's acceptance suite against one target and tier. The dashboard reads only this.",
+  "type": "object",
+  "required": ["schema", "kit_version", "delivery", "composition", "layers", "target", "base_url", "tier", "mode",
+    "browser", "started_at", "finished_at", "verdict", "summary", "scenarios"],
+  "properties": {
+    "schema": {"const": "fractedge.acceptance.results/1"},
+    "kit_version": {"type": "string"},
+    "delivery": {"type": "string"},
+    "composition": {"type": "object"},
+    "layers": {"type": "array", "items": {"type": "object", "required": ["layer", "status"],
+      "properties": {"layer": {"type": "string"}, "status": {"enum": ["firm", "candidate", "delivery"]}}}},
+    "target": {"type": "string"},
+    "base_url": {"type": "string"},
+    "tier": {"enum": ["smoke", "lean", "full"]},
+    "mode": {"enum": ["run", "dry-run"]},
+    "browser": {"type": "string"},
+    "started_at": {"type": "string", "format": "date-time"},
+    "finished_at": {"type": "string", "format": "date-time"},
+    "verdict": {"enum": ["green", "red", "partial", "not-run"],
+      "description": "red: a failure or undefined step; green: all ran and passed; partial: some passed, some could not run here."},
+    "summary": {"type": "object", "additionalProperties": {"type": "integer"},
+      "required": ["passed", "failed", "not_run", "skipped", "undefined", "planned"]},
+    "ac_coverage": {"type": ["object", "null"], "properties": {
+      "in_spec": {"type": "integer"},
+      "tested": {"type": "array", "items": {"type": "string"}},
+      "untested": {"type": "array", "items": {"type": "string"}}}},
+    "scenarios": {"type": "array", "items": {"$ref": "#/$defs/scenario"}}
+  },
+  "$defs": {
+    "scenario": {
+      "type": "object",
+      "required": ["id", "name", "feature", "layer", "kind", "capabilities", "acs", "tier", "access", "status", "steps"],
+      "properties": {
+        "id": {"type": "string", "description": "file:line of the scenario"},
+        "name": {"type": "string"},
+        "feature": {"type": "string"},
+        "layer": {"type": "string", "pattern": "^(base|stack|domain|pack|delivery):"},
+        "kind": {"enum": ["unit", "api", "integration", "ui-journey", "visual", "data-pack", "content", "agentic", "smoke"]},
+        "capabilities": {"type": "array", "items": {"type": "string"}},
+        "acs": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+        "tier": {"enum": ["smoke", "lean", "full"]},
+        "access": {"enum": ["readonly", "writes"]},
+        "twins": {"type": "array", "items": {"type": "string"}},
+        "status": {"enum": ["passed", "failed", "not_run", "skipped", "undefined", "planned"]},
+        "reason": {"type": ["string", "null"]},
+        "duration_ms": {"type": "integer"},
+        "retries": {"type": "array", "items": {"type": "string"}, "description": "one line for each 503 or 429 retried once"},
+        "steps": {"type": "array", "items": {"type": "object", "required": ["keyword", "text", "status"],
+          "properties": {"keyword": {"type": "string"}, "text": {"type": "string"},
+            "status": {"enum": ["passed", "failed", "not_run", "skipped", "planned"]}, "error": {"type": "string"}}}}
+      }
+    }
+  }
+}

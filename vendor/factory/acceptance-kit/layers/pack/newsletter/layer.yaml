@@ -1,0 +1,10 @@
+# L4 tool pack: newsletter (Brevo or SendFox). Sign-up writes to the provider, so the site-level test only reads;
+# the write journey runs at capability level on the provider's twin (factory/twins).
+name: newsletter
+level: pack
+status: candidate       # WPCG (SendFox) and AutomationWorker (Brevo): meets the 2+ rule, proposed to firm up
+deliveries: [wpcg, automationworker]
+pages:
+  signup: /
+criteria:
+  NL-1: The sign-up page offers a newsletter form with an email field.

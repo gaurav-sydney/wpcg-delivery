@@ -1,0 +1,10 @@
+# J-PNC-4: a P&C admin checks what changed. AC-P6.
+schema: fractedge.design.flow/1
+id: pnc-review-changes
+tenant: pnc
+actor: [pnc_admin, pnc_assistant]
+surfaces: [personal-assistant]
+outcome: the admin sees who changed what, before and after
+start: log
+states:
+  log: {view: list, step: {tool: pnc/recent-changes}, end: true}
