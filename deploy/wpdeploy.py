@@ -245,8 +245,8 @@ def deploy(tag: str, *, source: pathlib.Path, zip_path: str | None, dry_run: boo
     commit = tag_commit(tag) or ""
     if not dry_run and not commit:
         raise DeployError(f"{tag} does not exist: push the tag first (deploy/release.sh); the deploy is the tag")
-    if not dry_run and source == REPO and _git("rev-parse", "HEAD") != commit:
-        raise DeployError(f"this checkout is not at {tag} ({commit[:7]}): check the tag out, or pass --source")
+    if not dry_run and zip_path is None and _git("rev-parse", "HEAD", cwd=source) != commit:
+        raise DeployError(f"{source} is not at {tag} ({commit[:7]}): check the tag out there, or pass --source")
     same_env = [t for t in deploy_tags() if t.startswith(env.tag_prefix)]
     if not rollback and same_env and short_tag(tag) in same_env and short_tag(tag) != same_env[-1]:
         rollback = True   # redeploying an earlier tag is a rollback: an older version is expected
