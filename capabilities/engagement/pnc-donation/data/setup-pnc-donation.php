@@ -1,8 +1,8 @@
 <?php
 /**
- * Make (or update) the two P&C Donation plans from config/pnc-donation.yaml and show them on the Membership page,
- * beside the existing membership cards (issue #26, AC-N1 to AC-N4, AC-N6). Running it again changes nothing new: the
- * plans are found by their remembered id or their name, and the page section between its markers is replaced.
+ * Make (or update) the two P&C Donation plans from config/pnc-donation.yaml (issue #26, AC-N1, AC-N2, AC-N6) and keep
+ * them off WPCG's Membership page (issue #35, AC-D4: the P&C app lists them instead). Running it again changes nothing
+ * new: the plans are found by their remembered id or their name; the page row, once removed, stays removed.
  *
  * Run on STAGING only:  wp eval-file setup-pnc-donation.php <path to pnc-donation.yaml>
  * Any other host (live WPCG included) is refused before anything is read or written.
@@ -56,22 +56,18 @@ foreach ( WPCG_PNC_KEYS as $key ) {
 }
 update_option( WPCG_PNC_OPTION, $ids, false );
 
+// Issue #35: the donation is the P&C's, so it is not on WPCG's Membership page (it is in the P&C app's Join list,
+// which reads the plans from WPCG_PNC_OPTION). Take off the row #26 placed, if it is there.
 $before  = (string) $page->post_content;
-$content = wpcg_pnc_place_section( $before, wpcg_pnc_section( $cfg, $page->ID, $urls ) );
-if ( null === $content ) {
-	WP_CLI::error( 'The Membership page has no membership cards (?plan= links) to place the donation cards beside.' );
-}
+$content = wpcg_pnc_join_page_after_setup( $before );
 if ( $content === $before ) {
-	WP_CLI::log( "Page {$page->ID} already shows the donation cards; unchanged." );
+	WP_CLI::log( "Page {$page->ID} has no donation row; unchanged." );
 } else {
-	if ( false === get_option( 'wpcg_pnc_donation_page_before' ) ) {
-		update_option( 'wpcg_pnc_donation_page_before', array( 'page_id' => $page->ID, 'content' => wpcg_pnc_remove_section( $before ), 'at' => gmdate( 'c' ) ), false );
-	}
 	$r = wp_update_post( wp_slash( array( 'ID' => $page->ID, 'post_content' => $content ) ), true );
 	if ( is_wp_error( $r ) ) {
 		WP_CLI::error( $r->get_error_message() );
 	}
 	do_action( 'litespeed_purge_post', $page->ID );
-	WP_CLI::log( "Page {$page->ID} now shows the donation cards (a revision keeps the earlier copy)." );
+	WP_CLI::log( "Page {$page->ID}: the donation row is off the WPCG Membership page (a revision keeps the earlier copy)." );
 }
 WP_CLI::success( sprintf( 'P&C Donation plans: monthly %d, one-time %d.', $ids['monthly'], $ids['one_time'] ) );

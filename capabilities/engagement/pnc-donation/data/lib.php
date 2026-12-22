@@ -212,6 +212,15 @@ function wpcg_pnc_place_section( $content, $section ) {
 	return substr( $content, 0, $at ) . "\n" . $section . substr( $content, $at );
 }
 
+/**
+ * The Membership page as the setup leaves it (issue #35): without the donation row. The donation is the P&C's, so
+ * it is on the P&C surfaces (the P&C app, admin, MCP server and assistant) and not on WPCG's Membership page or in
+ * WPCG's app (which lists the plans this page links to). Removes the row #26 placed; a page without it is unchanged.
+ */
+function wpcg_pnc_join_page_after_setup( $content ) {
+	return wpcg_pnc_remove_section( $content );
+}
+
 /** The plan ids the page links to, in order (what the app's index reads). */
 function wpcg_pnc_linked_plan_ids( $content ) {
 	preg_match_all( '/[?&](?:amp;)?plan=(\d+)/', (string) $content, $m );

@@ -1,8 +1,7 @@
 <?php
 /**
- * Staging check for the P&C Donation plans (issue #26, AC-N1 to AC-N6). Reads the plans from ProfilePress, the
- * Membership page over HTTP as a visitor sees it, the app's plan list (the index the app downloads), then places a
- * test-mode order of each plan for a test donor and records an offline test payment (no card, no real charge).
+ * Staging check for the P&C Donation plans (issue #26, AC-N1, AC-N2, AC-N5, AC-N6). Reads the plans from ProfilePress,
+ * then places a test-mode order of each plan for a test donor and records an offline test payment (no card, no real charge).
  *
  * Run on STAGING only, after the setup:  wp eval-file staging-check.php <pnc-donation.yaml>   (exit 1 on a fail)
  * Test data it leaves: user fx-test-pnc-donor with one active test subscription per plan (earlier runs' test
@@ -62,45 +61,11 @@ foreach ( $all as $p ) {
 }
 $check( 'AC-N6 one plan of each name after the setup ran twice (no duplicate)', 1 === ( $same['P&C Donation (monthly)'] ?? 0 ) && 1 === ( $same['P&C Donation (one-time)'] ?? 0 ), wp_json_encode( array_intersect_key( $same, array_flip( array( 'P&C Donation (monthly)', 'P&C Donation (one-time)' ) ) ) ) );
 $page = get_page_by_path( $cfg['join_page_slug'] );
-$check( 'AC-N6 one donation section on the Membership page', $page && 1 === substr_count( $page->post_content, WPCG_PNC_MARK_START ) && 1 === substr_count( $page->post_content, WPCG_PNC_MARK_END ) );
+$check( 'AC-N6 no donation section on the WPCG Membership page (issue #35)', $page && 0 === substr_count( $page->post_content, WPCG_PNC_MARK_START ) );
 $check( 'AC-N6 the guard allows this staging host and refuses live WPCG', wpcg_pnc_host_allowed( home_url(), $cfg ) && ! wpcg_pnc_host_allowed( 'https://wentworthpointcommunitygroup.com.au', $cfg ) );
 
-echo "-- on the site, beside the membership plans\n";
-do_action( 'litespeed_purge_post', $page->ID );
-list( $st, $html ) = $get( get_permalink( $page ) );
-$check( 'AC-N3 Membership page loads', 200 === $st, "HTTP {$st} " . get_permalink( $page ) );
-$check( 'AC-N3 the existing membership cards are still there', false !== strpos( $html, 'GENERAL MEMBER' ) && false !== strpos( $html, 'LOCAL BUSINESS' ) && false !== strpos( $html, '?plan=1' ) && false !== strpos( $html, '?plan=2' ) );
-foreach ( array( 'monthly' => $m, 'one_time' => $o ) as $key => $plan ) {
-	$price = wpcg_pnc_price_label( $plan->get_price() ) . $cfg[ "{$key}_heading_suffix" ];
-	$url   = $plan->get_checkout_url();
-	$check( "AC-N3 {$plan->get_name()}: card with its price ({$price})", false !== strpos( $html, '<strong>' . esc_html( $price ) . '</strong>' ) );
-	$check( "AC-N3 {$plan->get_name()}: button to its checkout", (bool) preg_match( '#<a [^>]*href="' . preg_quote( esc_url( $url ), '#' ) . '"[^>]*class="[^"]*kb-button#', $html ) || (bool) preg_match( '#<a [^>]*class="[^"]*kb-button[^"]*"[^>]*href="' . preg_quote( esc_url( $url ), '#' ) . '"#', $html ), $url );
-	list( $cst, $chtml ) = $get( $url );
-	$shown = preg_match( '#ppress-checkout_order_summary__plan_name">\s*(.*?)\s*<span class="ppress-checkout_order_summary__plan_price">\(([^)]*)\)#s', (string) $chtml, $cm ) ? array( html_entity_decode( $cm[1] ), $cm[2] ) : array( '', '' );
-	$check( "AC-N3 {$plan->get_name()}: the checkout link works and its order summary shows this plan and price", 200 === $cst && $plan->get_name() === $shown[0] && 0 === strpos( $shown[1], '$' . number_format( (float) $plan->get_price(), 2 ) ), "HTTP {$cst}, summary: {$shown[0]} ({$shown[1]})" );
-}
-// Same layout: each donation card is a Kadence column with the same wrapper and button classes as the existing cards.
-preg_match_all( '#class="wp-block-kadence-column kadence-column(\d+_[0-9a-f]{6}-[0-9a-f]{2})"#', $html, $cols );
-$mine = array( wpcg_pnc_uid( $page->ID, 'monthly-col' ), wpcg_pnc_uid( $page->ID, 'one_time-col' ) );
-$check( 'AC-N3 same layout: the donation cards render as Kadence columns like the membership cards', ! array_diff( $mine, $cols[1] ) && count( $cols[1] ) >= 4, count( $cols[1] ) . ' columns' );
-$css_ok = true;
-foreach ( $mine as $uid ) {
-	$css_ok = $css_ok && (bool) preg_match( '#\.kadence-column' . preg_quote( $uid, '#' ) . '[^{]*\{[^}]*border#', $html );
-}
-$check( 'AC-N3 same card style: Kadence wrote the border styles for the donation cards', $css_ok );
-
-echo "-- in the app's Join list\n";
-$rows = class_exists( 'FX_Agentic_WPCG_Index' ) ? FX_Agentic_WPCG_Index::plans() : array();
-$by   = array_column( $rows, null, 'id' );
-foreach ( array( 'monthly' => array( $m, 'month' ), 'one_time' => array( $o, '' ) ) as $key => list( $plan, $period ) ) {
-	$r = $by[ (string) $plan->get_id() ] ?? null;
-	$check( "AC-N4 {$plan->get_name()} in the app's plans with name, price label, period and checkout URL", $r && $plan->get_name() === html_entity_decode( $r['name'] ) && wpcg_pnc_price_label( $plan->get_price() ) === $r['price_label'] && $period === $r['period'] && $plan->get_checkout_url() === $r['checkout_url'], wp_json_encode( $r ) );
-}
-$check( 'AC-N4 the existing plans are still listed first', array( '1', '2' ) === array_slice( array_column( $rows, 'id' ), 0, 2 ), implode( ',', array_column( $rows, 'id' ) ) );
-list( $ist, $ibody ) = $get( FX_Agentic_WPCG_Index::file_url() );
-$index = json_decode( (string) $ibody, true );
-$app   = array_column( (array) ( $index['records']['plans'] ?? array() ), null, 'id' );
-$check( 'AC-N4 the index the app downloads lists both donation plans', 200 === $ist && isset( $app[ (string) $m->get_id() ], $app[ (string) $o->get_id() ] ) && 'month' === $app[ (string) $m->get_id() ]['period'], "HTTP {$ist}, plans " . implode( ',', array_keys( $app ) ) );
+// AC-N3 and AC-N4 (the cards on WPCG's Membership page and in the WPCG app's Join list) were reversed by issue #35:
+// the donation is on the P&C surfaces instead. tests/surfaces-check.php checks both sides (AC-D1 to AC-D4).
 
 echo "-- a test-mode order of each plan\n";
 $donor = get_user_by( 'login', 'fx-test-pnc-donor' );
