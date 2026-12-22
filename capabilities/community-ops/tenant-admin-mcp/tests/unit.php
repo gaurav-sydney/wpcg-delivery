@@ -28,8 +28,8 @@ function refused( callable $fn ) {
 function engine( &$log = null, &$out = null ) {
 	global $contract, $mock;
 	$stores = array();
-	foreach ( array( 'post', 'event', 'listing', 'deal' ) as $t ) {
-		$stores[ $t ] = new MemoryStore( $mock[ $t ] );
+	foreach ( array( 'post', 'event', 'listing', 'deal', 'donation' ) as $t ) {
+		$stores[ $t ] = new MemoryStore( $mock[ $t ] ?? array() );
 	}
 	$log  = new MemoryLog();
 	$out  = new MemoryOutbox();
@@ -93,6 +93,15 @@ check( 'AC-N2 a PNC deal raises no PNC alert', null === Rules::alert_for( 'commu
 check( 'AC-N2 a PNC post raises news_new', 'news_new' === Rules::alert_for( 'community.post.published', 'pnc', $contract->alerts( 'pnc' ) ) );
 check( 'AC-N3 a WPCG deal raises deal_new', 'deal_new' === Rules::alert_for( 'community.deal.published', 'wpcg', $contract->alerts( 'wpcg' ) ) );
 check( 'R-C4 an unknown input is invalid_input', 'invalid_input' === refused( fn() => $e->run( $t( 'pnc', 'save-post' ), array( 'colour' => 'red' ), $c( 'pnc_admin' ), 'pnc' ) ) );
+
+// P&C Donation on the P&C admin (issue #35, AC-D2)
+$e    = engine();
+$tool = $t( 'pnc', 'list-donations' );
+check( 'AC-D2 the P&C server has a list-donations tool', null !== $tool && 'list' === $tool['kind'] && 'donation' === $tool['item'] );
+$r = $tool ? $e->run( $tool, array(), $c( 'pnc_admin' ), 'pnc' ) : array( 'total' => 0, 'items' => array() );
+check( 'AC-D2 a P&C admin lists the P&C donations with amount, date and donor', $r['total'] > 0 && ! array_filter( $r['items'], fn( $i ) => '' === (string) ( $i['amount'] ?? '' ) || '' === (string) ( $i['date'] ?? '' ) || '' === (string) ( $i['donor'] ?? '' ) ) );
+check( 'AC-D2 only the P&C tenant\'s donations are listed', $r['total'] > 0 && ! array_filter( $r['items'], fn( $i ) => 'pnc' !== ( $i['tenant'] ?? '' ) ) );
+check( 'AC-D2 a WPCG committee member cannot list P&C donations', $tool && 'forbidden' === refused( fn() => $e->run( $tool, array(), $c( 'wpcg_admin' ), 'pnc' ) ) );
 
 echo "\n$pass passed, $fail failed\n";
 exit( $fail ? 1 : 0 );

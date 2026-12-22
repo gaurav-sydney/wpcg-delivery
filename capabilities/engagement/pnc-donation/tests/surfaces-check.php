@@ -55,5 +55,26 @@ foreach ( array_unique( $js ) as $u ) {
 }
 $check( 'AC-D1 the P&C app is served and its More screen has the P&C Donation card wording', 200 === $ast && false !== strpos( $bundle, 'P&C Donation' ) && false !== strpos( $bundle, 'joinEyebrow' ), "HTTP {$ast}, " . count( $js ) . ' scripts' );
 
+echo "-- AC-D2 the P&C admin shows the donations\n";
+/** Run a community-ops ability over REST as a staging test user, the way the Manage screen calls it. */
+$run_as = function ( $login, $ability, array $input = array() ) {
+	$u = get_user_by( 'login', $login );
+	wp_set_current_user( $u ? $u->ID : 0 );
+	$req = new WP_REST_Request( 'POST', '/wp-abilities/v1/abilities/' . $ability . '/run' );
+	$req->set_header( 'content-type', 'application/json' );
+	$req->set_body( wp_json_encode( array( 'input' => (object) $input ) ) );
+	$res = rest_do_request( $req );
+	wp_set_current_user( 0 );
+	return array( $res->get_status(), $res->get_data() );
+};
+list( $dst, $don ) = $run_as( 'fx-test-pnc-admin', 'pnc-admin/list-donations' );
+$items = (array) ( $don['items'] ?? array() );
+$check( 'AC-D2 a P&C admin lists the P&C donations (the test donor\'s orders are there)', 200 === $dst && $items && array_filter( $items, fn( $i ) => 'P&C donor (test)' === ( $i['donor'] ?? '' ) ), "HTTP {$dst}, " . count( $items ) . ' donations' );
+$check( 'AC-D2 every donation has amount, date and donor, and is the P&C\'s', $items && ! array_filter( $items, fn( $i ) => '' === (string) ( $i['amount'] ?? '' ) || '' === (string) ( $i['date'] ?? '' ) || '' === (string) ( $i['donor'] ?? '' ) || 'pnc' !== ( $i['tenant'] ?? '' ) || ! in_array( (string) ( $i['plan_id'] ?? '' ), $donation_ids, true ) ), wp_json_encode( array_slice( $items, 0, 2 ) ) );
+list( $wst ) = $run_as( 'fx-test-wpcg-admin', 'pnc-admin/list-donations' );
+$check( 'AC-D2 a WPCG admin is refused the P&C donations', 403 === $wst, "HTTP {$wst}" );
+$manage = (string) @file_get_contents( WP_CONTENT_DIR . '/plugins/wpcg-community-ops/assets/manage.html' );
+$check( 'AC-D2 the P&C Manage screen (/pnc-app/manage) has the Donations tab', false !== strpos( $manage, '["donations", "Donations", "list-donations", null, null]' ) );
+
 printf( "%s %d of %d checks passed\n", $fails ? 'FAILED' : 'ALL PASS', $total - $fails, $total );
 exit( $fails ? 1 : 0 );
