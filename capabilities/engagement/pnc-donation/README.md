@@ -69,7 +69,7 @@ wp eval-file $C/data/setup-pnc-donation.php $C/config/pnc-donation.yaml
 wp eval-file $C/data/setup-pnc-donation.php $C/config/pnc-donation.yaml   # second run: no change, no duplicate
 wp fx-agentic index build --incremental                                    # WPCG's index without the donation
 wp eval-file $C/tests/staging-check.php $C/config/pnc-donation.yaml
-wp eval-file $C/tests/surfaces-check.php $C/config/pnc-donation.yaml       # #35: P&C surfaces yes, WPCG's no
+(set -a; . ~/community-ops/keys.env; set +a; wp eval-file $C/tests/surfaces-check.php $C/config/pnc-donation.yaml)  # #35
 ```
 
 To change an amount or wording, edit `config/pnc-donation.yaml` and run the setup again.

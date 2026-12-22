@@ -4,8 +4,8 @@
  * "every P&C feature build goes to every P&C surface ... and stays out of WPCG's surfaces").
  * Reads what a visitor, an app or an assistant would get, over HTTP where there is one, else through the same code.
  *
- * Run on STAGING only, after the setup and an index build:
- *   wp eval-file surfaces-check.php <pnc-donation.yaml>        (exit 1 on a fail)
+ * Run on STAGING only, after the setup and an index build (the keys are the test assistants' MCP keys, not printed):
+ *   set -a; . ~/community-ops/keys.env; set +a; wp eval-file surfaces-check.php <pnc-donation.yaml>   (exit 1 on a fail)
  */
 
 require_once __DIR__ . '/../data/lib.php';
@@ -39,7 +39,7 @@ echo "-- AC-D1 the P&C app lists the P&C Donation and opens it\n";
 list( $st, $body ) = $get( home_url( '/pnc-app/api/index' ) );
 $pnc  = json_decode( (string) $body, true );
 $rows = array_column( (array) ( $pnc['records']['plans'] ?? array() ), null, 'id' );
-$check( 'AC-D1 the P&C app index lists both P&C Donation plans and no other plan', 200 === $st && $donation_ids === array_keys( $rows ), "HTTP {$st}, plans " . implode( ',', array_keys( $rows ) ) );
+$check( 'AC-D1 the P&C app index lists both P&C Donation plans and no other plan', 200 === $st && $donation_ids === array_map( 'strval', array_keys( $rows ) ), "HTTP {$st}, plans " . implode( ',', array_keys( $rows ) ) );
 foreach ( $plans as $key => $plan ) {
 	$r = $rows[ (string) $plan->get_id() ] ?? array();
 	$check( "AC-D1 {$plan->get_name()}: name, price label, period and its own checkout", $plan->get_name() === html_entity_decode( (string) ( $r['name'] ?? '' ) ) && wpcg_pnc_price_label( $plan->get_price() ) === ( $r['price_label'] ?? '' ) && wpcg_pnc_period( $plan->get_billing_frequency() ) === ( $r['period'] ?? null ) && $plan->get_checkout_url() === ( $r['checkout_url'] ?? '' ), wp_json_encode( $r ) );
@@ -56,13 +56,12 @@ foreach ( array_unique( $js ) as $u ) {
 $check( 'AC-D1 the P&C app is served and its More screen has the P&C Donation card wording', 200 === $ast && false !== strpos( $bundle, 'P&C Donation' ) && false !== strpos( $bundle, 'joinEyebrow' ), "HTTP {$ast}, " . count( $js ) . ' scripts' );
 
 echo "-- AC-D2 the P&C admin shows the donations\n";
-/** Run a community-ops ability over REST as a staging test user, the way the Manage screen calls it. */
+/** Run a read-only community-ops ability over REST as a staging test user, as the Manage screen does (GET). */
 $run_as = function ( $login, $ability, array $input = array() ) {
 	$u = get_user_by( 'login', $login );
 	wp_set_current_user( $u ? $u->ID : 0 );
-	$req = new WP_REST_Request( 'POST', '/wp-abilities/v1/abilities/' . $ability . '/run' );
-	$req->set_header( 'content-type', 'application/json' );
-	$req->set_body( wp_json_encode( array( 'input' => (object) $input ) ) );
+	$req = new WP_REST_Request( 'GET', '/wp-abilities/v1/abilities/' . $ability . '/run' );
+	$req->set_query_params( array( 'input' => array_merge( array( 'page' => 1 ), $input ) ) );
 	$res = rest_do_request( $req );
 	wp_set_current_user( 0 );
 	return array( $res->get_status(), $res->get_data() );
@@ -77,33 +76,36 @@ $manage = (string) @file_get_contents( WP_CONTENT_DIR . '/plugins/wpcg-community
 $check( 'AC-D2 the P&C Manage screen (/pnc-app/manage) has the Donations tab', false !== strpos( $manage, '["donations", "Donations", "list-donations", null, null]' ) );
 
 echo "-- AC-D3 the P&C MCP server reads the donations; the P&C assistant gives the donation link\n";
-/** One MCP session on a tenant's server as a staging test user: initialize, then the given calls. */
-$mcp = function ( $login, $route, array $calls ) {
-	$u = get_user_by( 'login', $login );
-	wp_set_current_user( $u ? $u->ID : 0 );
-	$send = function ( array $msg, $session ) use ( $route ) {
-		$req = new WP_REST_Request( 'POST', $route );
-		$req->set_header( 'content-type', 'application/json' );
-		$req->set_header( 'accept', 'application/json, text/event-stream' );
+/**
+ * One MCP session over HTTP on a tenant's server, as an assistant connects: the test user's application password from
+ * the environment (provision.php keeps them in ~/community-ops/keys.env; run with `set -a; . ~/community-ops/keys.env`).
+ */
+$mcp = function ( $key_env, $route, array $calls ) {
+	$key = (string) getenv( $key_env );
+	if ( '' === $key ) {
+		return array_fill( 0, count( $calls ), array( 'error' => "no {$key_env} in the environment" ) );
+	}
+	$send = function ( array $msg, $session ) use ( $route, $key ) {
+		$h = array( 'Content-Type' => 'application/json', 'Accept' => 'application/json, text/event-stream', 'Authorization' => 'Basic ' . base64_encode( $key ) );
 		if ( $session ) {
-			$req->set_header( 'mcp-session-id', $session );
+			$h['Mcp-Session-Id'] = $session;
 		}
-		$req->set_body( wp_json_encode( $msg ) );
-		return rest_do_request( $req );
+		$r    = wp_remote_post( home_url( $route ), array( 'headers' => $h, 'body' => wp_json_encode( $msg ), 'timeout' => 30, 'sslverify' => false ) );
+		$body = is_wp_error( $r ) ? '' : (string) wp_remote_retrieve_body( $r );
+		if ( preg_match( '/^data: (.*)$/m', $body, $m ) ) {
+			$body = $m[1];
+		}
+		return array( is_wp_error( $r ) ? '' : (string) wp_remote_retrieve_header( $r, 'mcp-session-id' ), json_decode( $body, true ) );
 	};
-	$init    = $send( array( 'jsonrpc' => '2.0', 'id' => 1, 'method' => 'initialize', 'params' => array( 'protocolVersion' => '2025-06-18', 'capabilities' => new stdClass(), 'clientInfo' => array( 'name' => 'surfaces-check', 'version' => '1' ) ) ), null );
-	$headers = array_change_key_case( (array) $init->get_headers() );
-	$session = $headers['mcp-session-id'] ?? null;
+	list( $session ) = $send( array( 'jsonrpc' => '2.0', 'id' => 1, 'method' => 'initialize', 'params' => array( 'protocolVersion' => '2025-06-18', 'capabilities' => new stdClass(), 'clientInfo' => array( 'name' => 'surfaces-check', 'version' => '1' ) ) ), null );
 	$send( array( 'jsonrpc' => '2.0', 'method' => 'notifications/initialized' ), $session );
 	$out = array();
 	foreach ( $calls as $i => $c ) {
-		$res   = $send( array( 'jsonrpc' => '2.0', 'id' => 2 + $i, 'method' => $c[0], 'params' => (object) ( $c[1] ?? array() ) ), $session );
-		$out[] = json_decode( wp_json_encode( $res->get_data() ), true );
+		$out[] = $send( array( 'jsonrpc' => '2.0', 'id' => 2 + $i, 'method' => $c[0], 'params' => (object) ( $c[1] ?? array() ) ), $session )[1];
 	}
-	wp_set_current_user( 0 );
 	return $out;
 };
-list( $list, $call ) = $mcp( 'fx-test-pnc-assistant', '/pnc/mcp', array( array( 'tools/list' ), array( 'tools/call', array( 'name' => 'pnc-admin-list-donations', 'arguments' => new stdClass() ) ) ) );
+list( $list, $call ) = $mcp( 'KIT_KEY_PNC_ASSISTANT', '/wp-json/pnc/mcp', array( array( 'tools/list' ), array( 'tools/call', array( 'name' => 'pnc-admin-list-donations', 'arguments' => new stdClass() ) ) ) );
 $names = array_column( (array) ( $list['result']['tools'] ?? array() ), 'name' );
 $check( 'AC-D3 the P&C MCP server lists the list-donations tool to the P&C assistant', in_array( 'pnc-admin-list-donations', $names, true ), implode( ',', $names ) );
 $res  = $call['result'] ?? array();
@@ -128,7 +130,7 @@ $check( 'AC-D4 the index file the WPCG assistant downloads has no donation plan'
 list( $ast2, $abody ) = $get( home_url( '/app/api/index' ) );
 $ap = array_column( (array) ( json_decode( (string) $abody, true )['records']['plans'] ?? array() ), 'id' );
 $check( 'AC-D4 the WPCG app (/app/) Join list has the memberships and no donation plan', 200 === $ast2 && $ap && ! array_intersect( $donation_ids, $ap ), "HTTP {$ast2}, plans " . implode( ',', $ap ) );
-list( $wlist ) = $mcp( 'fx-test-wpcg-assistant', '/wpcg/mcp', array( array( 'tools/list' ) ) );
+list( $wlist ) = $mcp( 'KIT_KEY_WPCG_ASSISTANT', '/wp-json/wpcg/mcp', array( array( 'tools/list' ) ) );
 $wnames = array_column( (array) ( $wlist['result']['tools'] ?? array() ), 'name' );
 $check( 'AC-D4 the WPCG MCP server offers no donation tool', $wnames && ! preg_grep( '/donat/i', $wnames ), count( $wnames ) . ' tools' );
 $wmanage = (string) @file_get_contents( WP_CONTENT_DIR . '/plugins/wpcg-community-ops/assets/manage.html' );
