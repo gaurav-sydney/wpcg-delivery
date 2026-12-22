@@ -1,0 +1,225 @@
+# Deploy (wpcg-delivery), AC-C2. The deploy is the tag:
+#   push deploy/staging/<id>  -> test, build, deploy to WPCG staging, verify; on failure redeploy the previous tag
+#   push deploy/prod/<id>     -> the same for live WPCG, only for a commit on main that has a verified/staging/* tag,
+#                                after Gaurav approves (environment wpcg-prod)
+#   Run workflow (tag, dry_run) -> redeploy an existing tag: this is how you roll back by hand (tag = previous tag)
+# Make tags with deploy/release.sh. Runbook: context/runbooks/DEPLOY.md. Units and hosts: context/environments.yaml.
+# Only the staging/prod jobs see secrets, each step only the ones it uses; secrets live in the GitHub environments.
+name: Deploy (wpcg-delivery)
+on:
+  push:
+    tags: ["deploy/staging/**", "deploy/prod/**"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing deploy tag to deploy (to roll back: the previous deploy/<env>/ tag)"
+        required: true
+        type: string
+      dry_run:
+        description: "Plan only: test, build and print the steps; change nothing"
+        required: true
+        type: boolean
+        default: true
+permissions:
+  contents: read
+jobs:
+  resolve:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      env: ${{ steps.r.outputs.env }}
+      tag: ${{ steps.r.outputs.tag }}
+      commit: ${{ steps.r.outputs.commit }}
+      previous: ${{ steps.r.outputs.previous }}
+      url: ${{ steps.r.outputs.url }}
+      dry_run: ${{ steps.mode.outputs.dry_run }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: env/python-version
+      - run: pip install pyyaml==6.0.3
+      - name: Mode
+        id: mode
+        env:
+          DRY: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || false }}
+        run: echo "dry_run=$DRY" >> "$GITHUB_OUTPUT"
+      - name: Resolve tag (environment, commit, previous tag; prod must be on main)
+        id: r
+        env:
+          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+        run: |
+          git fetch -q origin main
+          python3 deploy/wpdeploy.py resolve --tag "$TAG" --github-output
+  test:
+    needs: resolve
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.resolve.outputs.tag }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: env/python-version
+      - run: pip install -r env/requirements.lock
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Every test file is run
+        run: python3 ci/run_tests.py check
+      - name: Unit and CLI tests at the tagged commit
+        run: python3 ci/run_tests.py run --all
+      - name: Build the plugin package (build.sh checks the runtime pin and runs the bundle tests)
+        run: bash capabilities/agentic-web/community-assistant/build.sh
+      - name: Plan (dry run)
+        run: python3 deploy/wpdeploy.py deploy --tag "${{ needs.resolve.outputs.tag }}" --dry-run
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package
+          path: capabilities/agentic-web/community-assistant/dist/*.zip
+          if-no-files-found: error
+          retention-days: 30
+  staging:
+    needs: [resolve, test]
+    if: needs.resolve.outputs.env == 'staging' && needs.resolve.outputs.dry_run != 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    environment:
+      name: wpcg-staging
+      url: ${{ needs.resolve.outputs.url }}
+    concurrency:
+      group: deploy-wpcg-staging
+      cancel-in-progress: false
+    permissions:
+      contents: write      # the release record of this deploy
+    env:
+      TAG: ${{ needs.resolve.outputs.tag }}
+      WPCG_DEPLOY_ENVIRONMENT: wpcg-staging
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.resolve.outputs.tag }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: env/python-version
+      - run: pip install pyyaml==6.0.3
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/download-artifact@v4
+        with:
+          name: package
+          path: dist
+      - name: SSH key
+        env:
+          HOSTINGER_SSH_KEY: ${{ secrets.HOSTINGER_SSH_KEY }}
+        run: |
+          test -n "$HOSTINGER_SSH_KEY" || { echo "::error::secret HOSTINGER_SSH_KEY is not set in environment wpcg-staging (context/secrets.md)"; exit 1; }
+          install -m 600 /dev/null "$RUNNER_TEMP/hostinger_key" && printf '%s\n' "$HOSTINGER_SSH_KEY" > "$RUNNER_TEMP/hostinger_key"
+      - name: Deploy
+        env:
+          HSSH_USER: ${{ secrets.HOSTINGER_SSH_USER }}
+          HSSH_HOST: ${{ secrets.HOSTINGER_SSH_HOST }}
+          HSSH_PORT: ${{ secrets.HOSTINGER_SSH_PORT }}
+          HSSH_KEY: ${{ runner.temp }}/hostinger_key
+        run: python3 deploy/wpdeploy.py deploy --tag "$TAG" --zip dist/fx-agentic-wpcg-*.zip --changed-marker "$RUNNER_TEMP/changed"
+      - name: Verify
+        env:
+          HSSH_USER: ${{ secrets.HOSTINGER_SSH_USER }}
+          HSSH_HOST: ${{ secrets.HOSTINGER_SSH_HOST }}
+          HSSH_PORT: ${{ secrets.HOSTINGER_SSH_PORT }}
+          HSSH_KEY: ${{ runner.temp }}/hostinger_key
+        run: python3 deploy/wpdeploy.py verify --tag "$TAG"
+      - name: Rollback to the previous tag (only if deploy or verify failed after the site changed)
+        if: failure()
+        env:
+          HSSH_USER: ${{ secrets.HOSTINGER_SSH_USER }}
+          HSSH_HOST: ${{ secrets.HOSTINGER_SSH_HOST }}
+          HSSH_PORT: ${{ secrets.HOSTINGER_SSH_PORT }}
+          HSSH_KEY: ${{ runner.temp }}/hostinger_key
+        run: python3 deploy/wpdeploy.py rollback --tag "$TAG" --only-if-changed "$RUNNER_TEMP/changed"
+      - name: Mark the commit verified on staging (the production gate looks for this tag)
+        run: |
+          V="verified/staging/${TAG#deploy/staging/}"
+          git tag "$V" "${{ needs.resolve.outputs.commit }}" && git push origin "refs/tags/$V"
+      - name: Record the deploy (GitHub release on the tag)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$TAG" --verify-tag --prerelease --title "$TAG" \
+            --notes "Deployed to WPCG staging at $(date -u +%FT%TZ) by run ${{ github.run_id }}. Commit ${{ needs.resolve.outputs.commit }}. Previous: ${{ needs.resolve.outputs.previous || 'none' }}."
+  prod:
+    needs: [resolve, test]
+    if: needs.resolve.outputs.env == 'prod' && needs.resolve.outputs.dry_run != 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    environment:
+      name: wpcg-prod          # required reviewer: Gaurav; deployment tags: deploy/prod/*
+      url: ${{ needs.resolve.outputs.url }}
+    concurrency:
+      group: deploy-wpcg-prod
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ needs.resolve.outputs.tag }}
+      WPCG_DEPLOY_ENVIRONMENT: wpcg-prod
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.resolve.outputs.tag }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: env/python-version
+      - run: pip install pyyaml==6.0.3
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/download-artifact@v4
+        with:
+          name: package
+          path: dist
+      - name: SSH key
+        env:
+          HOSTINGER_SSH_KEY: ${{ secrets.HOSTINGER_SSH_KEY }}
+        run: |
+          test -n "$HOSTINGER_SSH_KEY" || { echo "::error::secret HOSTINGER_SSH_KEY is not set in environment wpcg-prod (context/secrets.md)"; exit 1; }
+          install -m 600 /dev/null "$RUNNER_TEMP/hostinger_key" && printf '%s\n' "$HOSTINGER_SSH_KEY" > "$RUNNER_TEMP/hostinger_key"
+      - name: Deploy
+        env:
+          HSSH_USER: ${{ secrets.HOSTINGER_SSH_USER }}
+          HSSH_HOST: ${{ secrets.HOSTINGER_SSH_HOST }}
+          HSSH_PORT: ${{ secrets.HOSTINGER_SSH_PORT }}
+          HSSH_KEY: ${{ runner.temp }}/hostinger_key
+        run: python3 deploy/wpdeploy.py deploy --tag "$TAG" --zip dist/fx-agentic-wpcg-*.zip --changed-marker "$RUNNER_TEMP/changed"
+      - name: Verify
+        env:
+          HSSH_USER: ${{ secrets.HOSTINGER_SSH_USER }}
+          HSSH_HOST: ${{ secrets.HOSTINGER_SSH_HOST }}
+          HSSH_PORT: ${{ secrets.HOSTINGER_SSH_PORT }}
+          HSSH_KEY: ${{ runner.temp }}/hostinger_key
+        run: python3 deploy/wpdeploy.py verify --tag "$TAG"
+      - name: Rollback to the previous tag (only if deploy or verify failed after the site changed)
+        if: failure()
+        env:
+          HSSH_USER: ${{ secrets.HOSTINGER_SSH_USER }}
+          HSSH_HOST: ${{ secrets.HOSTINGER_SSH_HOST }}
+          HSSH_PORT: ${{ secrets.HOSTINGER_SSH_PORT }}
+          HSSH_KEY: ${{ runner.temp }}/hostinger_key
+        run: python3 deploy/wpdeploy.py rollback --tag "$TAG" --only-if-changed "$RUNNER_TEMP/changed"
+      - name: Record the deploy (GitHub release on the tag)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$TAG" --verify-tag --latest --title "$TAG" \
+            --notes "Deployed to live WPCG at $(date -u +%FT%TZ) by run ${{ github.run_id }}. Commit ${{ needs.resolve.outputs.commit }}. Previous: ${{ needs.resolve.outputs.previous || 'none' }}."
