@@ -52,7 +52,8 @@ case "$MODE" in
 	fi
 	php -l "$NOTIFY" >/dev/null
 	wpc eval-file "$HERE/provision.php" "$STATE"
-	wpc cache flush >/dev/null; wpc litespeed-purge all >/dev/null 2>&1 || true
+	wpc cache flush >/dev/null 2>&1 || echo "object cache not flushed (the host's drop-in refuses); entries expire on their own"
+	wpc litespeed-purge all >/dev/null 2>&1 || true
 	printf '{"version":"%s","commit":"%s","at":"%s","previous":"%s"}\n' "$VERSION" "$COMMIT" "$TS" "$RUNNING" > "$STATE/deployed.json"
 	echo "deployed $VERSION ($COMMIT). Rollback: sh $0 --rollback"
 	;;
@@ -60,7 +61,7 @@ case "$MODE" in
 	[ -d "$STATE/rollback/last" ] || { echo "nothing kept to roll back to"; exit 1; }
 	if [ -d "$STATE/rollback/last/plugin" ]; then rm -rf "$DEST"; cp -a "$STATE/rollback/last/plugin" "$DEST"; else wpc plugin deactivate wpcg-community-ops || true; rm -rf "$DEST"; fi
 	[ -f "$STATE/rollback/last/notify.php" ] && cp -a "$STATE/rollback/last/notify.php" "$NOTIFY"
-	wpc cache flush >/dev/null
+	wpc cache flush >/dev/null 2>&1 || true
 	echo "rolled back to $(cat "$STATE/rollback/last/version")"
 	;;
 *) echo "usage: $0 [--dry-run|--apply|--rollback]"; exit 2 ;;
