@@ -11,7 +11,9 @@ const pw = require(process.env.PW || "playwright-core");
 const { devices } = pw;
 const engine = pw[process.env.ENGINE || "webkit"]; // ENGINE=chromium where WebKit lacks system libraries (iPhone 13 emulation either way)
 const args = process.argv.slice(2);
-const BASE = (args.find((a) => a.startsWith("http")) || "https://darkorchid-swallow-433462.hostingersite.com/pnc-app/").replace(/\/?$/, "/");
+// The staging site's address comes from the pack's "sites", as everywhere else in the app (SITE-E1).
+const STAGING = JSON.parse(fs.readFileSync(new URL("../pack/pnc.json", import.meta.url), "utf8")).sites.staging.wpcg;
+const BASE = (args.find((a) => a.startsWith("http")) || `${STAGING}/pnc-app/`).replace(/\/?$/, "/");
 const SITE = new URL(BASE).origin;
 const SHOTS = args.includes("--shots") ? args[args.indexOf("--shots") + 1] : null;
 if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
