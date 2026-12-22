@@ -9,7 +9,8 @@
 Roots are found by convention, so a new test file runs without a workflow edit:
   pytest   a directory holding test_*.py           -> python3 -m pytest -q <dir>
   node     a directory holding *.test.{mjs,cjs,js} or test_*.cjs (no vitest config above it) -> node --test <files>
-  vitest   a vitest.config.* file                  -> npm ci (in its package) and npx vitest run --config <file>
+  vitest   a vitest.config.* file                  -> npm ci (in its package), then the package script that runs
+                                                     vitest with that config, else npx vitest run --config <file>
   php      a tests/unit.php file                   -> php <file>
   script   a tests/verify_*.py file                -> python3 <file>
   php-lint every .php file outside vendor/         -> php -l
@@ -23,6 +24,7 @@ from __future__ import annotations
 import argparse
 import dataclasses
 import fnmatch
+import json
 import os
 import pathlib
 import re
@@ -128,7 +130,12 @@ def command(repo: pathlib.Path, root: Root) -> tuple[list[list[str]], pathlib.Pa
     if root.kind == "vitest":
         pkg = _package_dir(repo, root.path)
         install = ["npm", "ci"] if (pkg / "package-lock.json").exists() else ["npm", "install", "--no-audit", "--no-fund"]
-        return [install, ["npx", "--no-install", "vitest", "run", "--config", os.path.relpath(repo / root.path, pkg)]], pkg
+        config = os.path.relpath(repo / root.path, pkg)
+        scripts = json.loads((pkg / "package.json").read_text()).get("scripts", {}) if (pkg / "package.json").exists() else {}
+        own = [name for name, cmd in scripts.items() if "vitest" in cmd and config in cmd]
+        # The package's own script for this config may prepare first (PR 8's "evals" runs copy-ask); else vitest itself.
+        run = ["npm", "run", own[0]] if own else ["npx", "--no-install", "vitest", "run", "--config", config]
+        return [install, run], pkg
     raise ValueError(root.kind)
 
 
