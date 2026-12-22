@@ -473,22 +473,20 @@ export class SiteAnswer {
   }
 
   /**
-   * The donation options on the Join page (the P&C Donation cards).
+   * Issue #35: the P&C Donation is the P&C's, so it is answered from the index's donation plans, which only the
+   * P&C app's index has (its brand cut); WPCG's index and Join page no longer offer it. Each option links to its
+   * own checkout.
    */
-  static donations(snapshot) {
-    const { page, options } = SiteAnswer.cards(snapshot);
-    return { page, options: options.filter((o) => o.donation) };
-  }
-
   static donate(q, records, snapshot) {
-    const { page, options } = SiteAnswer.donations(snapshot);
-    if (!page || !options.length) {
+    const plans = (records.plans || []).filter((p) => SiteAnswer.DONATION.test(p.name || ""));
+    if (!plans.length) {
       return null;
     }
+    const who = snapshot.site || "the P&C";
     return {
-      lead: `You can give to the P&C through WPCG, monthly or once (${options.length} donation option${options.length > 1 ? "s" : ""}); you pay on the WPCG checkout from the Join page:`,
-      items: options.map((o) => ({ text: `${o.name}: ${o.price}. ${o.who}${o.perks.length ? " Includes: " + o.perks.join("; ") + "." : ""}`, url: page.url })),
-      links: [{ title: page.title, url: page.url }],
+      lead: `You can give to ${who}, monthly or once (${plans.length} donation option${plans.length > 1 ? "s" : ""}); each opens its secure payment page:`,
+      items: plans.map((p) => ({ text: `${p.name}: ${p.price_label}${p.period ? "/" + p.period : " one-time"}.`, url: p.checkout_url || p.url })),
+      links: [],
       alone: true,
     };
   }
