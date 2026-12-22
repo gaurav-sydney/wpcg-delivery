@@ -455,7 +455,15 @@ final class WpOutbox implements Outbox {
 		global $wpdb;
 		$alert = Rules::alert_for( $event, $tenant, $this->alerts[ $tenant ] ?? array() );
 		$wpdb->insert( Tables::outbox(), array( 'event' => $event, 'tenant' => $tenant, 'item_type' => $item_type, 'item_id' => $item_id,
-			'alert' => (string) $alert, 'at' => current_time( 'mysql' ), 'status' => $alert ? 'to_ledger' : 'no_alert' ) );
+			'alert' => (string) $alert, 'at' => current_time( 'mysql' ), 'status' => 'new' ) );
+		$row = (int) $wpdb->insert_id;
 		do_action( 'fx_community_event', $event, $tenant, $item_type, $item_id, $alert );
+		// The outbox row says what the leaf did, read back from the ledger, not assumed (AC-N1).
+		$status = 'no_alert';
+		if ( $alert && function_exists( 'wpcg_notice_table' ) ) {
+			$n      = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . wpcg_notice_table() . ' WHERE item_id = %d AND kind = %s', $item_id, $alert ) ); // phpcs:ignore
+			$status = $n ? 'in_ledger' : 'not_in_ledger';
+		}
+		$wpdb->update( Tables::outbox(), array( 'status' => $status ), array( 'id' => $row ) );
 	}
 }

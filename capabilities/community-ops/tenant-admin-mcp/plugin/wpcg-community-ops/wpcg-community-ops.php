@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       WPCG community operations (tenants, abilities, MCP servers, Manage screen)
  * Description:       One contract, two tenants: WPCG and the P&C. Every tool is a WordPress ability from design/community-ops/contract.yaml, served by one MCP server per tenant (/wp-json/wpcg/mcp, /wp-json/pnc/mcp) and by the app's Manage screen. Role and tenant are checked in every call; every write previews first. Staging first (wpcg-delivery #15).
- * Version:           0.1.0
+ * Version:           0.1.1
  * Requires at least: 6.9
  * Requires PHP:      8.1
  * Author:            FRACTEDGE
@@ -28,7 +28,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const VERSION = '0.1.0';
+const VERSION = '0.1.1';
 const ROLES_VERSION = '1';
 define( __NAMESPACE__ . '\DIR', __DIR__ );
 
@@ -282,8 +282,27 @@ add_action( 'init', static function () {
 /* ---------------- The notification leaf (R-N1, AC-N1, AC-N3) ---------------- */
 
 add_action( 'fx_community_event', static function ( $event, $tenant, $item_type, $item_id, $alert ) {
-	if ( $alert && function_exists( 'wpcg_notice_sync' ) ) {
-		wpcg_notice_sync();   // the notice ledger takes the newly published item; it sends by its own schedule and quiet hours
+	if ( ! function_exists( 'wpcg_notice_add' ) ) {
+		return;
+	}
+	// The notice ledger counts only Community News posts as news, so a P&C post's alert is raised here, from its
+	// event, with the ledger's own row shape and key (idempotent). Events, deals and listings: the ledger's sync.
+	if ( 'news_new' === $alert && 'post' === $item_type && ( $post = get_post( (int) $item_id ) ) ) {
+		$now = new \DateTimeImmutable( 'now', function_exists( 'wpcg_notice_zone' ) ? wpcg_notice_zone() : wp_timezone() );
+		$txt = function_exists( 'wpcg_app_home_text' ) ? 'wpcg_app_home_text' : 'wp_strip_all_tags';
+		wpcg_notice_add( array( 'notice_key' => 'news_new:' . (int) $item_id, 'kind' => 'news_new', 'item_id' => (int) $item_id,
+			'title' => 'News: ' . $txt( get_the_title( $post ) ), 'message' => mb_substr( $txt( wp_strip_all_tags( get_the_excerpt( $post ) ) ), 0, 140 ),
+			'link' => (string) get_permalink( $post ), 'send_at' => $now->format( 'Y-m-d H:i:s' ), 'expires_at' => $now->modify( '+3 days' )->format( 'Y-m-d H:i:s' ) ) );
+	} elseif ( $alert && function_exists( 'wpcg_notice_sync' ) ) {
+		wpcg_notice_sync();
+	}
+	// Journey ends that take an item away cancel its pending alerts (found on staging, 22 Dec: an ended deal kept them).
+	if ( function_exists( 'wpcg_notice_cancel' ) ) {
+		if ( 'community.deal.ended' === $event ) {
+			wpcg_notice_cancel( (int) $item_id, array( 'deal_new', 'deal_ending' ) );
+		} elseif ( 'community.item.binned' === $event ) {
+			wpcg_notice_cancel( (int) $item_id, array( 'news_new', 'event_new', 'event_reminder', 'event_today', 'event_changed' ) );
+		}
 	}
 }, 10, 5 );
 

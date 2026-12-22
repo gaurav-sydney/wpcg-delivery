@@ -34,8 +34,15 @@ switch ( $what ) {
 			}
 		}
 		$pub = $wpdb->get_row( "SELECT * FROM {$out} WHERE event = 'community.post.published' AND tenant = 'pnc' ORDER BY id DESC LIMIT 1", ARRAY_A ); // phpcs:ignore
-		if ( $pub ) {
-			$ok( 'AC-N1 a published P&C post went to the ledger as news_new', 'news_new' === $pub['alert'] && 'to_ledger' === $pub['status'] );
+		$ok( 'AC-N1 a P&C post has been published through the tools', (bool) $pub, 'run the writing scenarios first' );
+		if ( $pub && function_exists( 'wpcg_notice_table' ) ) {
+			$n = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . wpcg_notice_table() . " WHERE item_id = %d AND kind = 'news_new'", (int) $pub['item_id'] ) ); // phpcs:ignore
+			$ok( 'AC-N1 the published P&C post has a news_new row in the notice ledger', $n > 0, 'outbox says ' . $pub['status'] );
+		}
+		$ended = $wpdb->get_row( "SELECT * FROM {$out} WHERE event = 'community.deal.ended' ORDER BY id DESC LIMIT 1", ARRAY_A ); // phpcs:ignore
+		if ( $ended && function_exists( 'wpcg_notice_table' ) ) {
+			$n = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . wpcg_notice_table() . " WHERE item_id = %d AND status = 'pending'", (int) $ended['item_id'] ) ); // phpcs:ignore
+			$ok( 'AC-N3 an ended deal has no pending alerts left', 0 === $n );
 		}
 		break;
 	case 'submission-mail':
