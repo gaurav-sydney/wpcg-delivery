@@ -62,7 +62,11 @@
     const headers = { "content-type": "application/json" };
     if (cfg.nonce) headers["x-wp-nonce"] = cfg.nonce;
     if (as) headers["x-twin-as"] = as;
-    const r = await fetch(`${root}wp-abilities/v1/abilities/${cat}/${tool}/run`, { method: "POST", headers, credentials: "same-origin", body: JSON.stringify({ input }) });
+    // WordPress runs a read-only ability by GET only (405 otherwise), with the input in the query (#35, found on staging).
+    const read = /^list-|^recent-changes$|^my-submissions$/.test(tool);
+    const query = read ? Object.entries({ page: 1, ...input }).map(([k, v]) => `input[${encodeURIComponent(k)}]=${encodeURIComponent(v)}`).join("&") : "";
+    const r = await fetch(`${root}wp-abilities/v1/abilities/${cat}/${tool}/run${read ? "?" + query : ""}`,
+      { method: read ? "GET" : "POST", headers, credentials: "same-origin", ...(read ? {} : { body: JSON.stringify({ input }) }) });
     const j = await r.json().catch(() => ({}));
     if (r.status === 401) throw Object.assign(new Error("signed-out"), { state: "signed-out" });
     if (!r.ok) throw new Error(j.message || `The server answered ${r.status}`);

@@ -196,13 +196,26 @@ const server = http.createServer(async (req, res) => {
     const m = url.pathname.match(/^\/wp-json\/(wpcg|pnc)\/mcp\/?$/);
     if (m && req.method === "POST") return mcp(m[1], roleFrom(req, url), await body(req), res, req.headers["mcp-session-id"]);
     const ab = url.pathname.match(/^\/wp-json\/wp-abilities\/v1\/abilities\/([a-z-]+)\/([a-z-]+)\/run\/?$/);
-    if (ab && req.method === "POST") {   // the same route WordPress serves the Manage screen from
+    if (ab && (req.method === "POST" || req.method === "GET")) {   // the same route WordPress serves the Manage screen from
       const role = roleFrom(req, url);
       const server = Object.keys(contract.servers).find((s) => contract.servers[s].category === ab[1]);
       const tool = server && byServer(server).find((t) => t.name === ab[2]);
       if (!role) return send(res, 401, { code: "rest_not_logged_in", message: "You are not signed in." });
       if (!tool || !tool.access.includes(role)) return send(res, 403, { code: "forbidden", message: "forbidden" });
-      try { return send(res, 200, run(tool, (await body(req)).input ?? {}, role)); }
+      // As WordPress: a read-only ability runs by GET only, its input in the query (input[k]=v); a write by POST.
+      if ((req.method === "GET") === tool.writes) {
+        return send(res, 405, tool.writes ? { code: "rest_ability_invalid_method", message: "Abilities that perform updates require POST method." }
+          : { code: "rest_ability_invalid_method", message: "Read-only abilities require GET method." });
+      }
+      const fromQuery = () => {
+        const input = {};
+        for (const [k, v] of url.searchParams) {
+          const m2 = k.match(/^input\[([a-z_]+)\]$/);
+          if (m2) input[m2[1]] = tool.input_schema.properties[m2[1]]?.type === "integer" ? Number(v) : tool.input_schema.properties[m2[1]]?.type === "boolean" ? v === "true" : v;
+        }
+        return input;
+      };
+      try { return send(res, 200, run(tool, req.method === "GET" ? fromQuery() : (await body(req)).input ?? {}, role)); }
       catch (e) { return send(res, 400, { code: e.code ?? "error", message: e.message }); }
     }
     if (url.pathname === "/wp-json/wp/v2/users/me") {
