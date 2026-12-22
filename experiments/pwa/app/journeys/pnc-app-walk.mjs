@@ -64,7 +64,8 @@ for (const tab of ["Events", "Ask", "More", "Now"]) {
   check(`T-${tab}`, `Tab "${tab}" opens its screen in the P&C app`, want.test(r.url) && r.url.startsWith(BASE), r.url);
 }
 await open("");
-const newsCards = await page.locator("a", { hasText: /./ }).evaluateAll((as) => as.filter((a) => a.closest("section")?.innerText.includes("Latest news")).map((a) => ({ t: a.innerText.trim().split("\n").slice(-2, -1)[0] || a.innerText.trim(), h: a.href })));
+// News cards only (the section's "See all" is a link too).
+const newsCards = await page.locator("a.list-row").evaluateAll((as) => as.filter((a) => a.closest("section")?.innerText.includes("Latest news")).map((a) => ({ t: a.innerText.trim().split("\n").slice(-2, -1)[0] || a.innerText.trim(), h: a.href })));
 const shownNews = newsCards.map((c) => c.t);
 check("N2", "Latest news shows no test notices", !shownNews.some(isTest), shownNews.join(" | "));
 check("N3", `Latest news shows the P&C's real posts (${realPosts.map((p) => p.title).join("; ")})`, realPosts.length > 0 && realPosts.some((p) => text.includes(p.title)), `shown: ${shownNews.join(" | ")}`);
@@ -78,7 +79,7 @@ check("N8", `Now shows the P&C's events (${pncEvents.join("; ")})`, pncEvents.le
     check("N4b", "A post on the all-posts page opens it (loads, P&C-branded)", r.moved && s === 200 && /\/view\?u=/.test(post.url) && pncBranded(post.url, post.text), `${post.url} -> ${s}`);
   } else check("N4b", "A post on the all-posts page opens it (loads, P&C-branded)", false, "no all-posts page"); }
 await open("");
-{ const first = page.locator("section", { hasText: "Latest news" }).locator("a").first();
+{ const first = page.locator("section", { hasText: "Latest news" }).locator("a.list-row").first();
   const r = await tapAndFollow(first); const s = await status(r.url);
   check("N5", "A news card opens its post (loads, P&C-branded)", s === 200 && pncBranded(r.url, r.text), `${r.url} -> ${s}`); }
 await open("");
