@@ -24,6 +24,7 @@ const reset = () => { db = JSON.parse(fs.readFileSync(DATA, "utf8")); db.change 
 reset();
 
 const today = () => new Date().toISOString().slice(0, 10);
+const yesterday = () => new Date(Date.now() - 864e5).toISOString().slice(0, 10);
 const byServer = (s) => contract.tools.filter((t) => t.server === s);
 const toolByName = (s, mcpName) => byServer(s).find((t) => `${contract.servers[s].category}-${t.name}` === mcpName);
 const anyTool = (mcpName) => contract.tools.find((t) => `${contract.servers[t.server].category}-${t.name}` === mcpName);
@@ -115,7 +116,7 @@ function run(tool, input, role) {
     case "trash": case "end": {
       const item = find(input.id);
       if (g.has("owned_by_tenant")) owned(tool, item);
-      const to = tool.kind === "trash" ? { status: "trash" } : { end_date: today(), current: false };
+      const to = tool.kind === "trash" ? { status: "trash" } : { end_date: yesterday(), current: false };
       const ch = Object.entries(to).map(([field, v]) => ({ field, from: item[field], to: v }));
       if (!confirm) return { saved: false, preview: true, changes: ch, item: { ...item, ...to }, event: null };
       const before = { ...item };

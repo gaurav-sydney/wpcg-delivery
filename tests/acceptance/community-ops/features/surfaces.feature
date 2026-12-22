@@ -16,10 +16,10 @@ Feature: Every surface uses the same tools, per tenant and role
     Then the page fits a 390 px wide screen
     And the page fits a 1280 px wide screen
 
-  @kind:integration @readonly @targets:staging @ac:AC-U1 @ac:AC-U2
+  @kind:integration @readonly @targets:staging-host @ac:AC-U1 @ac:AC-U2
   Scenario: On staging, the Manage screen and both apps answer for their tenant
     Then the command "sh tests/acceptance/community-ops/staging/run-check.sh surfaces" passes
 
-  @kind:integration @readonly @targets:staging @ac:AC-X1 @ac:AC-X2
+  @kind:integration @readonly @targets:staging-host @ac:AC-X1 @ac:AC-X2
   Scenario: On staging, each site assistant answers from its own tenant's items and has no write tools
     Then the command "sh tests/acceptance/community-ops/staging/run-check.sh chatbot" passes

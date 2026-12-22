@@ -23,7 +23,7 @@ Feature: A member's assistant sends items to the committee, never straight to th
   @writes @twin:none @ac:AC-S1 @ac:AC-S2
   Scenario: A guest post goes to the committee and shows in my submissions
     Given I am signed in to the "wpcg" MCP server as "wpcg_member"
-    When I call "submit" with {"type": "guest_post", "title": "[TEST] Living by the bay", "fields": {"body": "A staging test guest post, three short paragraphs long at most.", "author_bio": "Test member."}, "confirm": true}
+    When I call "submit" with {"type": "guest_post", "title": "[TEST] Living by the bay", "fields": {"body": "A staging test guest post, three short paragraphs long at most.", "author_line": "Test member."}, "confirm": true}
     Then the answer is saved
     And the saved item has "status" equal to "review"
     When I call "my-submissions"

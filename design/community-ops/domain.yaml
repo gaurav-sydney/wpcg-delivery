@@ -54,7 +54,7 @@ contexts:
       - id: R-D1
         text: save-listing changes only the fields given.
       - id: R-D2
-        text: Ending a deal sets its end date to today, so it leaves the current deals.
+        text: Ending a deal makes yesterday its last day, so it leaves the current deals today.
       - id: R-D3
         text: Listing tiers follow the PR 12 state machine; this context passes through to it.
     events: [community.listing.published, community.deal.published, community.deal.ended]

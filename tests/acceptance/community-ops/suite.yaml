@@ -8,7 +8,8 @@ composition:
   packs: [admin-mcp]
 targets:
   twin: http://127.0.0.1:8787/
-  staging: https://darkorchid-swallow-433462.hostingersite.com/
+  staging: https://darkorchid-swallow-433462.hostingersite.com/        # from anywhere: http only, no keys
+  staging-host: https://darkorchid-swallow-433462.hostingersite.com/   # on the hosting account: keys and wp-cli
 values:
   mcp_servers: {wpcg: /wp-json/wpcg/mcp, pnc: /wp-json/pnc/mcp}
   mcp_categories: {wpcg: wpcg-admin, pnc: pnc-admin}

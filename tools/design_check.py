@@ -357,14 +357,20 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     findings, built = check(a.design, a.specs, a.features)
     text = json.dumps(built, indent=1, sort_keys=True) + "\n" if built else ""
+    screen_src = a.design / "wireframes/manage.html"
+    screen_dst = ROOT / "capabilities/community-ops/tenant-admin-mcp/plugin/wpcg-community-ops/assets/manage.html"
     if built and a.build:
         for p in BUILT:
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_text(text)
+        screen_dst.parent.mkdir(parents=True, exist_ok=True)
+        screen_dst.write_text(screen_src.read_text())   # the wireframe is the shipped screen
     if built and a.check_built:
         for p in BUILT:
             if not p.exists() or p.read_text() != text:
                 findings.append(f"{p.relative_to(ROOT)} is out of date: run python3 tools/design_check.py --build")
+        if not screen_dst.exists() or screen_dst.read_text() != screen_src.read_text():
+            findings.append("the plugin's Manage screen differs from the wireframe: run python3 tools/design_check.py --build")
     if built and a.assert_alerts:
         tenant, _, kinds = a.assert_alerts.partition("=")
         want, got = sorted(kinds.split(",")), sorted(built["alerts"].get(tenant, []))

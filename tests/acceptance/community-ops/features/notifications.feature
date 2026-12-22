@@ -14,10 +14,10 @@ Feature: A journey end that publishes raises its tenant's alert, and nothing els
   Scenario: P&C phones are set to get only news and event alerts
     Then the command "python3 tools/design_check.py --assert-alerts pnc=news_new,event_new,event_reminder,event_today,event_changed,event_cancelled" passes
 
-  @kind:integration @readonly @targets:staging @ac:AC-N2 @ac:AC-N3
+  @kind:integration @readonly @targets:staging-host @ac:AC-N2 @ac:AC-N3
   Scenario: On staging, a P&C deal raises no P&C alert and WPCG items reach the ledger
     Then the command "sh tests/acceptance/community-ops/staging/run-check.sh notifications" passes
 
-  @kind:integration @readonly @targets:staging @ac:AC-N4
+  @kind:integration @readonly @targets:staging-host @ac:AC-N4
   Scenario: On staging, a decided submission mails only the allow-listed addresses
     Then the command "sh tests/acceptance/community-ops/staging/run-check.sh submission-mail" passes
