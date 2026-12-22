@@ -132,3 +132,17 @@ def test_ac_c2_prod_needs_the_same_commit_verified_on_staging():
     wpdeploy.check_verified_on_staging("0" * 40, tags_at_commit=["verified/staging/20261222-1-abc"])
     text = workflow("deploy.yml").read_text()
     assert "verified/staging/" in text
+
+
+def test_ac_c2_the_tag_must_be_pushed_before_anything_changes():
+    st = wpdeploy.load_environments()["staging"]
+    prod = wpdeploy.load_environments()["prod"]
+    with pytest.raises(wpdeploy.DeployError, match="push"):
+        wpdeploy.check_pushed(st, "deploy/staging/1", on_origin=False, rehearsal=False)
+    wpdeploy.check_pushed(st, "deploy/staging/1", on_origin=True, rehearsal=False)
+    # A staging rehearsal (a delivery session proving the scripts) may use a local tag named rehearsal-*; never prod.
+    wpdeploy.check_pushed(st, "deploy/staging/rehearsal-1", on_origin=False, rehearsal=True)
+    with pytest.raises(wpdeploy.DeployError, match="rehearsal-"):
+        wpdeploy.check_pushed(st, "deploy/staging/1", on_origin=False, rehearsal=True)
+    with pytest.raises(wpdeploy.DeployError, match="prod"):
+        wpdeploy.check_pushed(prod, "deploy/prod/rehearsal-1", on_origin=False, rehearsal=True)
