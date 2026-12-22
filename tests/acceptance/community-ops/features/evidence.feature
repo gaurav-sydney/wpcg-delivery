@@ -1,5 +1,5 @@
 # The Archify diagram and the evidence report (#23).
-@cap:evidence @kind:unit @readonly @tier:lean
+@cap:evidence @kind:unit @readonly @tier:lean @targets:twin
 Feature: The end-to-end design is drawn and evidenced
 
   @ac:AC-E1

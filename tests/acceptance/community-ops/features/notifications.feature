@@ -10,7 +10,7 @@ Feature: A journey end that publishes raises its tenant's alert, and nothing els
     Then the answer is saved
     And the answer's event is "community.post.published"
 
-  @kind:unit @readonly @ac:AC-N2
+  @kind:unit @readonly @targets:twin @ac:AC-N2
   Scenario: P&C phones are set to get only news and event alerts
     Then the command "python3 tools/design_check.py --assert-alerts pnc=news_new,event_new,event_reminder,event_today,event_changed,event_cancelled" passes
 

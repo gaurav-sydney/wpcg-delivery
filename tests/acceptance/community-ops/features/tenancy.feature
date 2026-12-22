@@ -32,7 +32,7 @@ Feature: Each tenant's tools are reachable only by that tenant's roles
 
   @ac:AC-T1
   Scenario: A WPCG tool called on the PNC server is refused
-    Given I am signed in to the "pnc" MCP server as "administrator"
+    Given I am signed in to the "pnc" MCP server as "pnc_admin"
     When I call the tool "wpcg-admin-save-deal" by its full name with {"business": "X", "title": "Y", "discount": "Z"}
     Then the call is refused with "wrong_tenant"
 

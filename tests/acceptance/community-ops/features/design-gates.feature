@@ -1,5 +1,5 @@
 # The design gates (#16): the design is checked by script before a line of server code. Run anywhere the repo is.
-@cap:design-pack @kind:unit @readonly @tier:smoke
+@cap:design-pack @kind:unit @readonly @tier:smoke @targets:twin
 Feature: The design is complete and consistent before it is built
 
   @ac:AC-Y1 @ac:AC-Y2 @ac:AC-Y3 @ac:AC-Y4 @ac:AC-Y6
