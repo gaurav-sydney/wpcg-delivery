@@ -2,6 +2,8 @@ import type { NowScreen, NowStat, NowTile } from "../types";
 import { useScreen } from "../useScreen";
 import { day } from "../format";
 import { ListRow, Loading, PictureCard, Section, TabIcon } from "../ui";
+import { at } from "../base";
+import pack from "../../../pack/wpcg.json";
 
 // The Now screen mirrors the website's home page: its totals, events, classes, member deals, featured businesses,
 // latest news and newsletter. At most two sideways rows (events, and classes when there are any), each a short preview
@@ -83,7 +85,7 @@ export function Now({ go }: { go: (tab: string) => void }) {
       ) : null}
 
       {data.news.length ? (
-        <Section title="Latest news">
+        <Section title="Latest news" more={pack.routes.news ? { label: "See all", onClick: () => go("news"), href: at(pack.routes.news) } : undefined}>
           <div className="list-rows">{data.news.map((n) => <ListRow key={n.id} url={n.url} image={n.image} title={n.title} line={n.date ? day(n.date) : ""} />)}</div>
         </Section>
       ) : null}

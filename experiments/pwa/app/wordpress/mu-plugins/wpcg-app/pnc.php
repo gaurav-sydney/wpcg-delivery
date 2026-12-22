@@ -101,7 +101,8 @@ function wpcg_pnc_home( array $owned ) {
 	$news   = array();
 	foreach ( $owned['ids'] as $id ) {
 		$post = get_post( (int) $id );
-		if ( ! $post || 'publish' !== $post->post_status ) {
+		// A staging check's "[TEST]" post never takes a place among the latest (brand-cut.php).
+		if ( ! $post || 'publish' !== $post->post_status || wpcg_brand_is_test( $post->post_title ) ) {
 			continue;
 		}
 		if ( 'tribe_events' === $post->post_type ) {

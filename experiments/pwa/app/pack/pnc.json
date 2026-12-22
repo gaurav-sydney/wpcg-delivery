@@ -72,6 +72,10 @@
       "path": "/more"
     }
   ],
+  "routes": {
+    "news": "/news",
+    "unknownToNow": true
+  },
   "starters": [
     "What events are on?",
     "Tell me about the Summer Fair",
@@ -91,7 +95,7 @@
       "label": "Contact the P&C",
       "blurb": "Meetings, minutes and volunteering, on the school's P&C page.",
       "pages": [],
-      "url": "https://wentworthpointpublic.schools.nsw.gov.au/supporting-our-students/parents--carers-and-the-community/parents-and-citizens-association.html"
+      "url": "https://wentworthpointpublic.schools.nsw.gov.au/school-life/community-involvement"
     },
     {
       "label": "Wentworth Point Public School",

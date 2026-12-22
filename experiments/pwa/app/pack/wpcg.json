@@ -49,6 +49,8 @@
     { "id": "ask", "label": "Ask", "path": "/ask" },
     { "id": "more", "label": "More", "path": "/more" }
   ],
+  "$routes": "Screens that are not tabs. news: the all-posts page (\"\" for none, so its address opens Now as before); unknownToNow: any other address in the app goes to Now (the brand apps, 22 Dec 2026).",
+  "routes": { "news": "", "unknownToNow": false },
   "starters": ["What events are on?", "Find a local painter", "What partner offers are there?"],
   "pages": {
     "join": ["join-wpcg", "join"],

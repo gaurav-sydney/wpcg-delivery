@@ -32,8 +32,9 @@ function wpcg_brands() {
 			'site'    => 'Wentworth Point Public School P&C',
 			'contact' => array(
 				'title' => 'P&C Association',
-				// The school's own page about its P&C (public, NSW Department of Education).
-				'url'   => 'https://wentworthpointpublic.schools.nsw.gov.au/supporting-our-students/parents--carers-and-the-community/parents-and-citizens-association.html',
+				// The school's own page about its P&C (public, NSW Department of Education): the P&C section and the
+				// Secretary's contact details. The old supporting-our-students address is a 404 since the school's new site.
+				'url'   => 'https://wentworthpointpublic.schools.nsw.gov.au/school-life/community-involvement',
 			),
 			'owned'   => 'wpcg_pnc_owned',
 			'home'    => 'wpcg_pnc_home',
@@ -58,6 +59,10 @@ function wpcg_brand_build_all( $served ) {
 		return;
 	}
 	foreach ( array_keys( wpcg_brands() ) as $brand ) {
+		// Too early in the request to read events (see wpcg_brand_should_build): keep the brand's last index.
+		if ( ! wpcg_brand_should_build( post_type_exists( 'tribe_events' ), is_readable( wpcg_brand_index_file( $brand ) ) ) ) {
+			continue;
+		}
 		try {
 			wpcg_brand_build( $brand, $served );
 		} catch ( Throwable $e ) {

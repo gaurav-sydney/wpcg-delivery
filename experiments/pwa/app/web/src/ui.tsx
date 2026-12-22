@@ -11,11 +11,24 @@ export const Card = ({ children, href }: { children: ReactNode; href?: string })
     <div className="card">{children}</div>
   );
 
-export const Section = ({ title, children, more }: { title: string; children: ReactNode; more?: { label: string; onClick: () => void } }) => (
+// "See all" with an href is a real link (long-press, open in a new tab); a plain tap stays in the app.
+export const Section = ({ title, children, more }: { title: string; children: ReactNode; more?: { label: string; onClick: () => void; href?: string } }) => (
   <section>
     <div className="section-head">
       <h2>{title}</h2>
-      {more ? (
+      {more?.href ? (
+        <a
+          className="link"
+          href={more.href}
+          onClick={(e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+            e.preventDefault();
+            more.onClick();
+          }}
+        >
+          {more.label}
+        </a>
+      ) : more ? (
         <button className="link" onClick={more.onClick}>
           {more.label}
         </button>

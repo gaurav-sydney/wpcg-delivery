@@ -17,6 +17,23 @@ if ( ! defined( 'WPCG_BRAND_CUT' ) ) {
 	}
 
 	/**
+	 * Whether an item is a test item (its title starts "[TEST]", as the staging checks name what they publish).
+	 * A brand app never shows one (the P&C app's walk, 22 Dec 2026: three "[TEST] P&C notice check" posts led Latest news).
+	 */
+	function wpcg_brand_is_test( $title ) {
+		return 1 === preg_match( '/^\s*\[TEST\]/i', html_entity_decode( (string) $title, ENT_QUOTES, 'UTF-8' ) );
+	}
+
+	/**
+	 * Whether to build a brand's index now. The apps' api/index is answered at init priority 0, before The Events
+	 * Calendar registers its post types; a build there finds none of the brand's events (the P&C app then said "No
+	 * events yet"). So while events are not readable, the brand keeps the index it has; it builds anyway when it has none.
+	 */
+	function wpcg_brand_should_build( $events_ready, $have_index ) {
+		return (bool) $events_ready || ! $have_index;
+	}
+
+	/**
 	 * The served index cut down to one brand.
 	 *
 	 * @param array      $served The WPCG app's served index (decoded).
@@ -30,7 +47,7 @@ if ( ! defined( 'WPCG_BRAND_CUT' ) ) {
 		$ids  = array_flip( array_map( 'strval', (array) ( $owned['ids'] ?? array() ) ) );
 		$urls = array_flip( array_map( 'wpcg_brand_url_key', (array) ( $owned['urls'] ?? array() ) ) );
 		$own  = static function ( $row ) use ( $ids, $urls ) {
-			if ( ! is_array( $row ) ) {
+			if ( ! is_array( $row ) || wpcg_brand_is_test( $row['title'] ?? $row['name'] ?? '' ) ) {
 				return false;
 			}
 			if ( isset( $row['id'] ) && '' !== (string) $row['id'] && isset( $ids[ (string) $row['id'] ] ) ) {
@@ -40,6 +57,17 @@ if ( ! defined( 'WPCG_BRAND_CUT' ) ) {
 		};
 		$keep = static function ( $rows ) use ( $own ) {
 			return array_values( array_filter( is_array( $rows ) ? $rows : array(), $own ) );
+		};
+		// The brand's own home lists are its own picks, so only test items come out of them.
+		$real = static function ( $rows ) {
+			return array_values(
+				array_filter(
+					is_array( $rows ) ? $rows : array(),
+					static function ( $row ) {
+						return is_array( $row ) && ! wpcg_brand_is_test( $row['title'] ?? $row['name'] ?? '' );
+					}
+				)
+			);
 		};
 
 		$out            = $served;
@@ -89,11 +117,11 @@ if ( ! defined( 'WPCG_BRAND_CUT' ) ) {
 			$home = is_array( $home ) ? $home : array();
 			$h    = array(
 				'stats'      => array(), // the WPCG home page's totals count WPCG's items
-				'events'     => $home['events'] ?? $keep( $wpcg_home['events'] ?? array() ),
-				'classes'    => $home['classes'] ?? $keep( $wpcg_home['classes'] ?? array() ),
-				'deals'      => $home['deals'] ?? $keep( $wpcg_home['deals'] ?? array() ),
-				'featured'   => $home['featured'] ?? $keep( $wpcg_home['featured'] ?? array() ),
-				'news'       => $home['news'] ?? $keep( $wpcg_home['news'] ?? array() ),
+				'events'     => isset( $home['events'] ) ? $real( $home['events'] ) : $keep( $wpcg_home['events'] ?? array() ),
+				'classes'    => isset( $home['classes'] ) ? $real( $home['classes'] ) : $keep( $wpcg_home['classes'] ?? array() ),
+				'deals'      => isset( $home['deals'] ) ? $real( $home['deals'] ) : $keep( $wpcg_home['deals'] ?? array() ),
+				'featured'   => isset( $home['featured'] ) ? $real( $home['featured'] ) : $keep( $wpcg_home['featured'] ?? array() ),
+				'news'       => isset( $home['news'] ) ? $real( $home['news'] ) : $keep( $wpcg_home['news'] ?? array() ),
 				'newsletter' => null, // WPCG's newsletter
 				'guide'      => array(), // the WPCG home page's Local Guide tiles
 				'actions'    => array(), // the WPCG home page's quick actions

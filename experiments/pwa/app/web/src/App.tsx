@@ -13,6 +13,7 @@ import { Detail } from "./screens/Detail";
 import { Events } from "./screens/Events";
 import { Find } from "./screens/Find";
 import { More } from "./screens/More";
+import { News } from "./screens/News";
 import { Now } from "./screens/Now";
 import { TabIcon } from "./ui";
 
@@ -21,7 +22,11 @@ import { TabIcon } from "./ui";
 
 // Tab paths in the pack are relative to the app's folder ("/events" is /app/events on the WordPress site).
 const urlFor = (path: string) => at(path);
-const tabFor = (path: string) => pack.tabs.find((t) => urlFor(t.path) === path || urlFor(t.path) === path + "/")?.id ?? "now";
+// Screens that are not tabs (pack "routes"): the all-posts page at /news in the P&C app; none in the WPCG app.
+const NEWS = pack.routes.news ? at(pack.routes.news) : null;
+const tabFor = (path: string) =>
+  NEWS && path.replace(/\/$/, "") === NEWS ? "news" : pack.tabs.find((t) => urlFor(t.path) === path || urlFor(t.path) === path + "/")?.id ?? "now";
+const pathOf = (id: string) => (id === "news" ? NEWS : (() => { const t = pack.tabs.find((x) => x.id === id); return t ? urlFor(t.path) : null; })());
 
 // An item opens at /app/view?u=<page address>. The tab it was opened from and the card's own facts ride in the
 // history entry, so Back returns to that tab and a reload keeps the screen.
@@ -36,6 +41,18 @@ function viewNow(): { url: string; hint?: ItemHint } | null {
   const u = new URLSearchParams(location.search).get("u");
   return u && /^https?:\/\//i.test(u) ? { url: u, hint: entry().hint } : null;
 }
+
+/** Whether this address is a screen of this app: a tab, the news page, the alerts or an item. */
+function knownAddress() {
+  const p = location.pathname;
+  if (p.replace(/\/$/, "") === ALERTS || viewNow()) return true;
+  if (NEWS && p.replace(/\/$/, "") === NEWS) return true;
+  return pack.tabs.some((t) => urlFor(t.path) === p || urlFor(t.path) === p + "/");
+}
+
+// A brand app (pack.routes.unknownToNow): any other address in its folder (/find, /deals, /view with no item) goes
+// to Now, so the address shown is the screen shown. The WPCG app draws Now there as before.
+if (pack.routes.unknownToNow && typeof location !== "undefined" && !knownAddress()) history.replaceState(null, "", at(""));
 
 export default function App() {
   const [tab, setTab] = useState(() => (viewNow() ? entry().tab ?? "now" : tabFor(location.pathname)));
@@ -82,9 +99,9 @@ export default function App() {
   }, []);
 
   function go(id: string) {
-    const t = pack.tabs.find((x) => x.id === id);
-    if (!t) return;
-    if (view || alerts || location.pathname !== urlFor(t.path)) history.pushState({ tab: id }, "", urlFor(t.path));
+    const path = pathOf(id);
+    if (!path) return;
+    if (view || alerts || location.pathname !== path) history.pushState({ tab: id }, "", path);
     setView(null);
     setAlerts(false);
     setTab(id);
@@ -114,7 +131,7 @@ export default function App() {
     scrollTo(0, 0);
   }
 
-  const label = pack.tabs.find((t) => t.id === tab)?.label ?? "";
+  const label = tab === "news" ? "News" : pack.tabs.find((t) => t.id === tab)?.label ?? "";
   return (
     <OpenContext.Provider value={open}>
       <div className={view ? "app viewing" : "app"}>
@@ -133,6 +150,7 @@ export default function App() {
           {installAsk && !view && !alerts && tab === "now" ? <InstallCard lead onClose={() => setInstallAsk(false)} /> : null}
           {!view && !alerts && tab === "now" ? <Now go={go} /> : null}
           {!view && !alerts && tab === "events" ? <Events /> : null}
+          {!view && !alerts && tab === "news" && NEWS ? <News /> : null}
           {!view && !alerts && tab === "directory" ? <Find /> : null}
           {!view && !alerts && tab === "deals" ? <Deals /> : null}
           {/* Ask stays mounted, so the agent and its conversation survive a tab change or an opened item. */}
