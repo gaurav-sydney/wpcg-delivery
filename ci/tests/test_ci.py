@@ -62,6 +62,8 @@ def test_ac_c1_vitest_evals_are_a_root(tmp_path):
     roots = run_tests.discover(tmp_path)
     assert [r.id for r in roots] == ["vitest:app/evals/vitest.config.ts"]
     assert run_tests.uncovered(tmp_path) == []
+    cmds, cwd = run_tests.command(tmp_path, roots[0])
+    assert cwd == tmp_path / "app" and cmds[-1] == ["npm", "run", "evals"]   # the package's own script (it may prepare)
 
 
 def test_ac_c1_a_test_file_no_runner_picks_up_fails_the_check(tmp_path):
