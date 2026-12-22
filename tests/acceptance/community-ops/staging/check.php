@@ -14,6 +14,18 @@ $ok   = function ( $name, $cond, $detail = '' ) use ( &$fail ) {
 };
 global $wpdb;
 switch ( $what ) {
+	case 'upstream':
+		// Every upstream function the plugin guards with function_exists() must exist on staging; a guard that
+		// silently skips hid a missing function once (22 Dec, 0.1.1: wpcg_notice_cancel).
+		$src = (string) file_get_contents( WP_PLUGIN_DIR . '/wpcg-community-ops/wpcg-community-ops.php' );
+		foreach ( glob( WP_PLUGIN_DIR . '/wpcg-community-ops/src/*/*.php' ) as $f ) {
+			$src .= (string) file_get_contents( $f );
+		}
+		preg_match_all( "/function_exists\\(\\s*'(wpcg_[a-z_]+)'/", $src, $m );
+		foreach ( array_unique( $m[1] ) as $fn ) {
+			$ok( "AC-N3 upstream function {$fn} exists on staging", function_exists( $fn ) );
+		}
+		break;
 	case 'notifications':
 		$ok( 'the community-ops plugin is active', function_exists( 'FX\CommunityOps\contract' ) );
 		$ok( 'notify.php has the wpcg_notice_for_app filter', function_exists( 'wpcg_notice_for_app_brand' ) );

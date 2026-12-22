@@ -18,6 +18,10 @@ Feature: A journey end that publishes raises its tenant's alert, and nothing els
   Scenario: On staging, a P&C deal raises no P&C alert and WPCG items reach the ledger
     Then the command "sh tests/acceptance/community-ops/staging/run-check.sh notifications" passes
 
+  @kind:integration @readonly @targets:staging-host @ac:AC-N3
+  Scenario: On staging, every upstream function the leaf relies on exists
+    Then the command "sh tests/acceptance/community-ops/staging/run-check.sh upstream" passes
+
   @kind:integration @readonly @targets:staging-host @ac:AC-N4
   Scenario: On staging, a decided submission mails only the allow-listed addresses
     Then the command "sh tests/acceptance/community-ops/staging/run-check.sh submission-mail" passes

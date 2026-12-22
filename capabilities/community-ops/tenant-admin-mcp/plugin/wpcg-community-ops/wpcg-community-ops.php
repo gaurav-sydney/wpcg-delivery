@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       WPCG community operations (tenants, abilities, MCP servers, Manage screen)
  * Description:       One contract, two tenants: WPCG and the P&C. Every tool is a WordPress ability from design/community-ops/contract.yaml, served by one MCP server per tenant (/wp-json/wpcg/mcp, /wp-json/pnc/mcp) and by the app's Manage screen. Role and tenant are checked in every call; every write previews first. Staging first (wpcg-delivery #15).
- * Version:           0.1.1
+ * Version:           0.1.2
  * Requires at least: 6.9
  * Requires PHP:      8.1
  * Author:            FRACTEDGE
@@ -28,7 +28,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const VERSION = '0.1.1';
+const VERSION = '0.1.2';
 const ROLES_VERSION = '1';
 define( __NAMESPACE__ . '\DIR', __DIR__ );
 
@@ -281,6 +281,16 @@ add_action( 'init', static function () {
 
 /* ---------------- The notification leaf (R-N1, AC-N1, AC-N3) ---------------- */
 
+/** Cancel an item's pending ledger rows of the given kinds. Returns the number of rows stopped. */
+function fx_co_notice_cancel( int $item_id, array $kinds ): int {
+	global $wpdb;
+	if ( ! function_exists( 'wpcg_notice_table' ) || ! $item_id || ! $kinds ) {
+		return 0;
+	}
+	$in = implode( ',', array_fill( 0, count( $kinds ), '%s' ) );
+	return (int) $wpdb->query( $wpdb->prepare( 'UPDATE ' . wpcg_notice_table() . " SET status = 'cancelled' WHERE item_id = %d AND status = 'pending' AND kind IN ({$in})", array_merge( array( $item_id ), $kinds ) ) ); // phpcs:ignore
+}
+
 add_action( 'fx_community_event', static function ( $event, $tenant, $item_type, $item_id, $alert ) {
 	if ( ! function_exists( 'wpcg_notice_add' ) ) {
 		return;
@@ -297,12 +307,11 @@ add_action( 'fx_community_event', static function ( $event, $tenant, $item_type,
 		wpcg_notice_sync();
 	}
 	// Journey ends that take an item away cancel its pending alerts (found on staging, 22 Dec: an ended deal kept them).
-	if ( function_exists( 'wpcg_notice_cancel' ) ) {
-		if ( 'community.deal.ended' === $event ) {
-			wpcg_notice_cancel( (int) $item_id, array( 'deal_new', 'deal_ending' ) );
-		} elseif ( 'community.item.binned' === $event ) {
-			wpcg_notice_cancel( (int) $item_id, array( 'news_new', 'event_new', 'event_reminder', 'event_today', 'event_changed' ) );
-		}
+	// The ledger (PR 8 notify.php) has no cancel function; status "cancelled" is its documented stop, so set it here.
+	if ( 'community.deal.ended' === $event ) {
+		fx_co_notice_cancel( (int) $item_id, array( 'deal_new', 'deal_ending' ) );
+	} elseif ( 'community.item.binned' === $event ) {
+		fx_co_notice_cancel( (int) $item_id, array( 'news_new', 'event_new', 'event_reminder', 'event_today', 'event_changed' ) );
 	}
 }, 10, 5 );
 

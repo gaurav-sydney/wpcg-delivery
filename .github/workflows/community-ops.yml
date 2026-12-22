@@ -43,7 +43,7 @@ jobs:
             echo "::warning::no plugin yet: design-first, the core is built after the twin run"
           fi
   twin:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # Playwright 1.55 has no Chromium build for ubuntu 26.04 yet
     needs: design
     steps:
       - uses: actions/checkout@v4
