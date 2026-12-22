@@ -69,6 +69,9 @@ jobs:
         if: always()
         run: python3 tools/compact_report.py tests/acceptance/community-ops/reports/twin/lean.json --marker
   staging:
+    # Once per commit: the push and pull_request runs hit the shared, heavily loaded staging host at the same
+    # moment, and the second could not connect (22 Dec). Staging is evidence, not a merge gate.
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
     needs: twin
     continue-on-error: true   # staging is shared and slow; its verdict is evidence, not a merge gate
