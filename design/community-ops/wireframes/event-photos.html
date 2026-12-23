@@ -1,9 +1,10 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WPCG event photos: clickthrough on mock data (#40)</title>
+<meta name="claude:search" content="A phone-sized clickthrough of a community group app where event guests scan a QR code, sign in, pick photos and send them for committee approval, and approved photos appear in a public event gallery. Demo controls beside the phone switch between visitor, guest and committee member. Like an event photo-sharing app with moderation, on made-up mock data.">
 <!-- Event photos, the first new entry point on interest-to-publish (epic #39). Composed only from the FRACTEDGE app kit
      (pinned copy in ./kit) with the WPCG brand tokens; no CSS of its own inside the phone frame.
      Data: served by the contract twin, every read and write goes through the contract's abilities route
@@ -70,7 +71,11 @@ const LIMITS = { max: 10, bytes: 10 * 1024 * 1024, types: ["image/jpeg", "image/
 const PEOPLE = { "twin-nonmember": "Sam (free account)", "twin-member": "Alex (member)", "twin-committee": "Committee" };
 const WRITES = new Set(["submit-photos", "vote"]);
 
+const SERVED = /\/app\//.test(location.pathname);   // served by the contract twin (or the WordPress app later)
+// Standalone (a hosted page or a file), the route lives in memory: no pushState, no hash paths.
+const mem = { screen: "photos", event: EVENT_ID, role: "visitor" };
 function routeOf() {
+  if (!SERVED) return { screen: mem.screen, event: mem.event };
   const path = location.pathname.match(/\/app\/(e\/\d+\/(?:photos|gallery)|committee)\/?$/);
   const hash = location.hash.match(/^#\/(e\/\d+\/(?:photos|gallery)|committee)/);
   const r = (path && path[1]) || (hash && hash[1]) || `e/${EVENT_ID}/photos`;
@@ -78,11 +83,10 @@ function routeOf() {
   return m ? { screen: m[2], event: Number(m[1]) } : { screen: "committee", event: EVENT_ID };
 }
 function roleOf() {
+  if (!SERVED) return mem.role;
   const q = new URLSearchParams(location.search).get("as") || new URLSearchParams(location.hash.split("?")[1] || "").get("as");
   return q || "visitor";
 }
-const SERVED = /\/app\//.test(location.pathname);   // served by the contract twin (or the WordPress app later)
-
 const TwinAdapter = {
   async call(tool, input, role) {
     const base = `/wp-json/wp-abilities/v1/abilities/${CATEGORY}/${tool}/run`;
@@ -178,13 +182,12 @@ const closesOn = (ev) => day(new Date(new Date(ev.end || ev.start).getTime() + 7
 
 function go(screen, event, role) {
   const r = role ?? roleOf();
+  if (!SERVED) { Object.assign(mem, { screen, event, role: r }); return render(); }
   const path = screen === "committee" ? "committee" : `e/${event}/${screen}`;
-  const url = SERVED ? `/app/${path}${r !== "visitor" ? `?as=${r}` : ""}` : `#/${path}${r !== "visitor" ? `?as=${r}` : ""}`;
-  history.pushState(null, "", url);
+  history.pushState(null, "", `/app/${path}${r !== "visitor" ? `?as=${r}` : ""}`);
   return render();
 }
 window.addEventListener("popstate", render);
-window.addEventListener("hashchange", render);
 
 /* ---------- Frames (F) ---------- */
 function appbar(title, sub, back) {
