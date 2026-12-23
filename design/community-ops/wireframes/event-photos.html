@@ -233,12 +233,11 @@ async function photosScreen(id, role) {
     state.bar = `<div class="fx-actionbar" data-state="${ready ? "ready" : "locked"}">${ready ? "" : `<p class="fx-actionbar__note">${n ? "Tick the terms to send" : "Choose photos first"}</p>`}
       <div class="fx-actionbar__row"><button class="fx-button fx-button--primary" data-send ${ready ? "" : "disabled"}>${icon("i-send")}Send ${n || ""} to the committee</button></div></div>`;
   }
-  const bar = state.bar || ""; state.bar = null;
+  body += state.bar || ""; state.bar = null;   // the send bar sits right under the terms: the action of this moment
   if (signedIn) body += `<div id="uploads" data-slot="uploads"><div class="fx-skeleton"><div class="fx-skeleton__line"></div><div class="fx-skeleton__line fx-skeleton__line--mid"></div></div></div>`;   // filled after first paint
   if (data.photos.length && data.photos_open) {
     body += `<div class="fx-section"><h2 class="fx-section__title">Gallery</h2><span class="fx-section__count">${data.photos.length}</span><button class="fx-section__action" data-go="gallery">See all</button></div>${thumbs(data.photos.slice(0, 3))}`;
   }
-  body += bar;
   return `${appbar(signedIn ? "Add photos" : ev.title, signedIn ? ev.title : "Event photos", "events")}<main class="fx-content">${body}</main>${nav("events")}
     <div class="fx-sheet" id="terms" data-state="closed" aria-hidden="true"><div class="fx-sheet__scrim"></div><div class="fx-sheet__panel" role="dialog" aria-label="Photo terms"><div class="fx-sheet__handle"></div>
       <h3 class="fx-sheet__title">Photo terms</h3><p class="fx-card__body">Placeholder for WPCG's photo terms (a legal document Gaurav provides). You confirm the photos are yours to share and that people in them are happy to appear. WPCG may show approved photos on its website, app and social pages.</p>
