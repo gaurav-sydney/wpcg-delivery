@@ -159,6 +159,10 @@ function wpcg_reader_label( $text, $names, $stop = '' ) {
 /** One mail in, a reading out. $mail: mail.received/1. */
 function wpcg_offer_read( array $mail ) {
 	list( $text, $from ) = wpcg_reader_body( $mail['text'] ?? '' );
+	// Written straight to the group's mailbox: the mail's own From says who offers it.
+	if ( ! $from && preg_match( '/^\s*"?([^"<]*?)"?\s*<?([^\s<>]+@[^\s<>]+)>?\s*$/', (string) ( $mail['from'] ?? '' ), $f ) ) {
+		$from = array( 'name' => trim( $f[1] ), 'reply_to' => $f[2] );
+	}
 	$subject = trim( preg_replace( '/^(\s*(fwd?|re|fw)\s*:\s*)+/i', '', (string) ( $mail['subject'] ?? '' ) ) );
 	$low     = strtolower( $subject . "\n" . $text );
 	$none    = array( 'is_offer' => false, 'type' => null, 'title' => null, 'answers' => array() );

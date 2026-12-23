@@ -27,6 +27,11 @@
       "format": "email",
       "description": "The mailbox that forwarded it; must be on the site's sponsor list"
     },
+    "from": {
+      "type": "string",
+      "maxLength": 200,
+      "description": "Optional: the mail's own From header (\"Name <address>\") when the organiser wrote straight to the group's mailbox. Private: the committee sees it, the public page and the booking connector do not"
+    },
     "sender_checked": {
       "type": "boolean",
       "description": "SPF, DKIM or DMARC passed for forwarded_by, as the mail host reported it"

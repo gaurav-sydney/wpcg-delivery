@@ -8,7 +8,7 @@ name: Community operations
 on:
   pull_request:
     paths: ["design/community-ops/**", "specs/community-ops/**", "tests/acceptance/community-ops/**", "tools/**",
-            "capabilities/community-ops/**", "vendor/factory/acceptance-kit/**", ".github/workflows/community-ops.yml"]
+            "capabilities/community-ops/**", "experiments/approvals/**", "vendor/factory/acceptance-kit/**", ".github/workflows/community-ops.yml"]
   push:
     branches: [wpcg/community-ops-e2e]
   workflow_dispatch:
@@ -67,10 +67,13 @@ jobs:
         run: |
           curl -s -X POST http://127.0.0.1:8787/__reset > /dev/null || (node tests/acceptance/community-ops/twin/twin.mjs & sleep 1)
           node tests/acceptance/community-ops/twin/screens.mjs
+      - name: The offers screen and website form as staging serves them, at 390 px (#52, #57)
+        if: always()
+        run: node experiments/approvals/tests/screens.mjs
       - name: Print the screenshots to the log (base64), for sessions that can read logs but not artifacts
         if: always()
         run: |
-          cd tests/acceptance/community-ops/reports/screens/offers 2>/dev/null || exit 0
+          cd tests/acceptance/community-ops/reports/screens/staging-offers 2>/dev/null || exit 0
           for f in *.png; do printf 'SCREEN %s %s\n' "$f" "$(base64 -w 0 "$f")"; done
       - name: Upload the screenshots
         if: always()

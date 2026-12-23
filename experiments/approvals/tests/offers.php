@@ -49,6 +49,9 @@ $two         = wpcg_offer_read( $fwd );
 check( 'AC-O1 a forwarded mail: who offers it is the organiser, not the forwarder', $two['offered_by']['reply_to'], 'asha@yoga.example' );
 check( 'AC-O4 the quoted conversation is not read again', array( $two['answers']['date']['value'], count( $two['answers']['sessions']['value'] ) ), array( '2027-02-07', 1 ) );
 
+$direct = wpcg_offer_read( $mails['03']['mail'] + array( 'from' => '"Pat Sample" <pat@seniors.example>' ) );
+check( 'AC-O1 a mail straight to the group: the committee can see who to answer', $direct['offered_by'], array( 'name' => 'Pat', 'reply_to' => 'pat@seniors.example' ) );
+
 // Settling and the engine's own answers.
 $a          = $one['answers'];
 $a['date']  = array( 'value' => '2027-01-23' );
