@@ -53,8 +53,8 @@ add_filter(
 		$types['event_photo'] = array(
 			'label'   => 'Event photos',
 			'blurb'   => 'Photos from a WPCG event, for its gallery.',
-			'who'     => 'signed_in',      // entry-points.yaml; the engine treats it as members until #41
-			'publish' => 'none',           // the gallery action runs here (wpcg_photos_reconcile), not in the engine
+			'who'     => 'signed_in',      // entry-points.yaml; engine 0.2.0 knows it (any signed-in user)
+			'publish' => 'gallery',        // engine 0.2.0 calls wpcg_appr_publish_gallery / wpcg_appr_reject_gallery below
 			'fields'  => array(
 				array( 'key' => 'title', 'label' => 'Upload', 'kind' => 'text' ),
 				array( 'key' => 'event', 'label' => 'Event', 'kind' => 'text' ),
@@ -240,6 +240,30 @@ function wpcg_photos_rows( $where_sql, array $args, $private_ok = false ) {
  * originals move to the approved folder; rejected ones move to the rejected folder and never leave the private store.
  * Idempotent: only photos still marked private are touched. Returns a count of photos handled.
  */
+function wpcg_photos_settle_item( $item_id, $decision ) {
+	global $wpdb;
+	$done   = 0;
+	$photos = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . wpcg_photos_table() . " WHERE item_id = %d AND status = 'private'", (int) $item_id ), ARRAY_A ); // phpcs:ignore
+	foreach ( $photos as $p ) {
+		if ( 'rejected' === $decision ) {
+			wpcg_photos_store()->move( $p['store_key'], 'rejected' );
+			$wpdb->update( wpcg_photos_table(), array( 'status' => 'rejected' ), array( 'id' => (int) $p['id'] ) );
+			++$done;
+			continue;
+		}
+		$att = wpcg_photos_publish_copy( $p );
+		if ( is_wp_error( $att ) ) {
+			wpcg_appr_log( (int) $item_id, 'photos', 'publish failed for photo ' . $p['id'] . ': ' . $att->get_error_message(), 0 );
+			continue;
+		}
+		wpcg_photos_store()->move( $p['store_key'], 'approved' );
+		$wpdb->update( wpcg_photos_table(), array( 'status' => 'published', 'attachment_id' => $att ), array( 'id' => (int) $p['id'] ) );
+		wpcg_photos_drive_approve( (int) $p['id'] );
+		++$done;
+	}
+	return $done;
+}
+
 function wpcg_photos_reconcile() {
 	global $wpdb;
 	if ( ! function_exists( 'wpcg_appr_table' ) ) {
@@ -248,25 +272,8 @@ function wpcg_photos_reconcile() {
 	$items = $wpdb->get_results( 'SELECT DISTINCT i.id, i.status FROM ' . wpcg_appr_table( 'items' ) . ' i JOIN ' . wpcg_photos_table() . " p ON p.item_id = i.id WHERE i.type = 'event_photo' AND i.status IN ('approved','rejected') AND p.status = 'private'", ARRAY_A ); // phpcs:ignore
 	$done  = 0;
 	foreach ( $items as $it ) {
-		$photos = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . wpcg_photos_table() . " WHERE item_id = %d AND status = 'private'", (int) $it['id'] ), ARRAY_A ); // phpcs:ignore
-		foreach ( $photos as $p ) {
-			if ( 'rejected' === $it['status'] ) {
-				wpcg_photos_store()->move( $p['store_key'], 'rejected' );
-				$wpdb->update( wpcg_photos_table(), array( 'status' => 'rejected' ), array( 'id' => (int) $p['id'] ) );
-				++$done;
-				continue;
-			}
-			$att = wpcg_photos_publish_copy( $p );
-			if ( is_wp_error( $att ) ) {
-				wpcg_appr_log( (int) $it['id'], 'photos', 'publish failed for photo ' . $p['id'] . ': ' . $att->get_error_message(), 0 );
-				continue;
-			}
-			wpcg_photos_store()->move( $p['store_key'], 'approved' );
-			$wpdb->update( wpcg_photos_table(), array( 'status' => 'published', 'attachment_id' => $att ), array( 'id' => (int) $p['id'] ) );
-			wpcg_photos_drive_approve( (int) $p['id'] );
-			++$done;
-		}
-		wpcg_appr_log( (int) $it['id'], 'photos', 'approved' === $it['status'] ? 'gallery: published web copies' : 'kept private (rejected; Drive original left in pending)', 0 );
+		$done += wpcg_photos_settle_item( (int) $it['id'], $it['status'] );
+		wpcg_appr_log( (int) $it['id'], 'photos', 'backstop: ' . ( 'approved' === $it['status'] ? 'gallery: published web copies' : 'kept private (rejected; Drive original left in pending)' ), 0 );
 	}
 	// Drive copies that n8n could not take at upload time (not published yet, down): retry them.
 	foreach ( $wpdb->get_col( 'SELECT id FROM ' . wpcg_photos_table() . " WHERE drive_status IN ('queued','failed') ORDER BY id LIMIT 20" ) as $pid ) { // phpcs:ignore
@@ -277,6 +284,32 @@ function wpcg_photos_reconcile() {
 	}
 	return $done;
 }
+
+// Engine 0.2.0: the committee's decision runs the gallery step here, whatever screen cast the vote.
+add_filter(
+	'wpcg_appr_publish_gallery',
+	static function ( $line, $item ) {
+		if ( null !== $line || 'event_photo' !== ( $item['type'] ?? '' ) ) {
+			return $line;
+		}
+		$n = wpcg_photos_settle_item( (int) $item['id'], 'approved' );
+		return 'gallery: published ' . $n . ' web cop' . ( 1 === $n ? 'y' : 'ies' ) . '; originals to Drive approved';
+	},
+	10,
+	2
+);
+add_filter(
+	'wpcg_appr_reject_gallery',
+	static function ( $line, $item ) {
+		if ( null !== $line || 'event_photo' !== ( $item['type'] ?? '' ) ) {
+			return $line;
+		}
+		$n = wpcg_photos_settle_item( (int) $item['id'], 'rejected' );
+		return 'kept private: ' . $n . ' photo' . ( 1 === $n ? '' : 's' ) . ' (Drive original left in pending)';
+	},
+	10,
+	2
+);
 
 /** Makes the web-size copy (longest side 1600 px, metadata stripped by the editor) and adds it to WordPress media. */
 function wpcg_photos_publish_copy( array $p ) {
