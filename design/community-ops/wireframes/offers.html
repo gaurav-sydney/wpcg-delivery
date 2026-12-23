@@ -133,7 +133,7 @@ const app = document.getElementById("app");
 const state = { picks: {}, flash: null, sent: new Set(), last: null };
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const icon = (id) => `<svg class="fx-icon"><use href="#${id}"/></svg>`;
-const day = (d, long) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-AU", { weekday: long ? "long" : "short", day: "numeric", month: long ? "long" : "short", timeZone: "UTC" });
+const day = (d, long) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-AU", { weekday: long ? "long" : "short", day: "numeric", month: long ? "long" : "short", timeZone: "UTC" }).replace(",", "");
 const clock = (t) => { const [h, m] = t.split(":").map(Number); return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`; };
 const TYPE = { class: "Class", whats_on: "What's On", guest_post: "Guest post", listing: "Listing", deal: "Deal", event_photo: "Event photos", eoi: "Volunteer", proposal: "Proposal" };
 const HOW = { text: (r) => `Text ${r.to}`, email: (r) => `Email ${r.to}`, link: () => "Organiser's own link", tidycal: () => "WPCG takes bookings", none: () => "Just turn up" };
@@ -189,28 +189,32 @@ function askCard(n) {
   return `<section class="fx-card" data-slot="open" data-key="${n.key}"><div class="fx-card__head"><div class="fx-card__lead"><h3 class="fx-card__title">${esc(n.ask)}</h3></div>${from}</div>${control}</section>`;
 }
 
+/* The action of this moment sits right under the open details (the kit's sticky action bar would hide behind the nav). */
+function settleButton(open) {
+  const mine = open.filter((n) => n.owner === "wpcg"); const n = mine.filter((x) => state.picks[x.key]).length;
+  if (!mine.length) return "";
+  return `<button class="fx-button fx-button--primary fx-button--block" data-settle ${n ? "" : "disabled"}>${n && n < open.length ? "Save" : "Send to the vote"}</button>`;
+}
+
 async function offerScreen(id, role) {
   if (role !== "wpcg_admin") return offersScreen(role);
   const { item: d } = await api.call("get-submission", { id }, role);
-  const a = d.answers; const open = d.open.filter((n) => n.blocks); const soft = d.open.filter((n) => !n.blocks);
+  const a = d.answers; const open = d.open.filter((n) => n.blocks);
   const kicker = `${TYPE[d.type] || d.type}${d.source === "email" ? " · by email" : ""}`;
   const badge = { needs_details: `<span class="fx-badge fx-badge--warn">${open.length} open</span>`, review: `<span class="fx-badge fx-badge--primary">${d.votes_for}/${d.threshold}</span>`,
     approved: d.link ? `<span class="fx-badge fx-badge--ok">${icon("i-check")}Live</span>` : `<span class="fx-badge fx-badge--warn">${icon("i-clock")}Booking link</span>`, rejected: `<span class="fx-badge fx-badge--neutral">Not used</span>` }[d.status];
   let body = `${flash()}<article class="fx-card fx-card--emphasis" data-slot="offer"><div class="fx-card__head"><div class="fx-card__lead"><span class="fx-kicker">${esc(kicker)}</span><h3 class="fx-card__title">${esc(d.title)}</h3>
     ${a.organiser?.value || d.offered_by?.name ? `<span class="fx-card__foot">${esc(a.organiser?.value || d.offered_by.name)}</span>` : ""}</div>${badge}</div>${d.status === "review" ? pips(d) : ""}</article>`;
-  if (open.length) body += section("Settle before the vote", open.length) + open.map(askCard).join("");
+  if (open.length) body += section("Settle before the vote", open.length) + open.map(askCard).join("") + settleButton(open);
   const facts = [d.starts ? fact("When", `${day(d.starts.slice(0, 10))}, ${clock(d.starts.slice(11))} to ${clock(d.ends.slice(11))}`) : "",
     !open.some((n) => n.key === "venue") && a.venue ? fact("Where", a.venue.value) : "", a.cost ? fact("Cost", a.cost.value) : "",
     a.registration?.value ? fact("Join", HOW[a.registration.value.mode](a.registration.value)) : "", a.capacity ? fact("Places", a.capacity.value) : "",
-    ...soft.map((n) => fact("Flyer", "Draft, not shown", `<span class="fx-badge fx-badge--neutral">Final to come</span>`)), a.flyer && !soft.length ? fact("Flyer", "Final") : ""].join("");
+    !a.flyer ? "" : a.flyer.confirmed === false ? fact("Flyer", "Draft, not shown", `<span class="fx-badge fx-badge--neutral">Final to come</span>`) : fact("Flyer", "Final")].join("");
   if (a.sessions?.value?.length > 1) body += section("Sessions", a.sessions.value.length) + `<div class="fx-list">${sessionRows(a.sessions.value)}</div>`;
   if (facts) body += section(d.source === "email" ? "From the email" : "Details") + `<div class="fx-list">${facts}</div>`;
   if (d.questions.length && d.status === "needs_details") body += `<details class="fx-more"><summary class="fx-more__summary">${d.questions.length === 1 ? "They ask 1 thing" : `They ask ${d.questions.length} things`}${icon("i-chev")}</summary><div class="fx-more__body">${d.questions.map((q) => `<div class="fx-row fx-row--compact"><span class="fx-row__main"><span class="fx-row__sub">${esc(q)}</span></span></div>`).join("")}</div></details>`;
   if (a.description || a.body) body += `<details class="fx-more"><summary class="fx-more__summary">Wording to publish${icon("i-chev")}</summary><div class="fx-more__body">${esc((a.body || a.description).value)}</div></details>`;
-  if (d.status === "needs_details") {
-    const mine = open.filter((n) => n.owner === "wpcg"); const n = mine.filter((x) => state.picks[x.key]).length;
-    if (mine.length) body += `<div class="fx-actionbar" data-state="${n ? "ready" : "locked"}">${n === open.length ? "" : `<p class="fx-actionbar__note">${n} of ${open.length} settled</p>`}<div class="fx-actionbar__row"><button class="fx-button fx-button--primary" data-settle ${n ? "" : "disabled"}>${n === open.length ? "Send to the vote" : "Save"}</button></div></div>`;
-  } else if (d.status === "review") body += `<div class="fx-actions"><button class="fx-button fx-button--secondary" data-vote="reject">Reject</button><button class="fx-button fx-button--primary" data-vote="approve">Approve</button></div>`;
+  if (d.status === "review") body += `<div class="fx-actions"><button class="fx-button fx-button--secondary" data-vote="reject">Reject</button><button class="fx-button fx-button--primary" data-vote="approve">Approve</button></div>`;
   else if (d.link) body += `<button class="fx-button fx-button--primary fx-button--block" data-go="${d.link.replace("/app/", "")}" ${/\/e\//.test(d.link) ? "" : "hidden"}>See it live</button>`;
   else if (d.status === "approved") body += `<div class="fx-empty fx-empty--inline"><h3 class="fx-empty__title">Making the booking page</h3><p class="fx-empty__sub">It goes live when the link is back.</p></div>`;
   return `${appbar("Offer", "", ["offers", "Offers"])}<main class="fx-content">${body}</main>${nav("more")}
@@ -277,7 +281,7 @@ app.addEventListener("click", async (e) => {
   const g = el.closest("[data-go]");
   if (g) { e.preventDefault(); state.flash = null; return go(g.dataset.go); }
   const an = el.closest("[data-answer]");
-  if (an) { e.stopPropagation(); const k = an.dataset.answer; state.picks[k] = state.picks[k] === an.dataset.value ? undefined : an.dataset.value; const y = app.querySelector(".fx-content").scrollTop; await render(); app.querySelector(".fx-content").scrollTop = y; return; }
+  if (an) { e.stopPropagation(); const k = an.dataset.answer; state.picks[k] = state.picks[k] === an.dataset.value ? undefined : an.dataset.value; const y = app.scrollTop; await render(); app.scrollTop = y; return; }
   if (el.closest("[data-settle]")) {
     const answers = Object.fromEntries(Object.entries(state.picks).filter(([, v]) => v));
     try { const out = await api.call("settle", { id: r.id, answers, confirm: true }, role); state.flash = { tone: "ok", text: out.item.status === "review" ? "Settled: ready to vote" : "Saved" }; } catch (err) { state.flash = { tone: "warn", text: err.message }; }

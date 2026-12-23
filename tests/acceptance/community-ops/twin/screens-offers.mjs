@@ -30,7 +30,7 @@ const demo = async (text) => { await page.locator(".demo button", { hasText: tex
 const tap = async (sel) => { await phone.locator(sel).first().click(); await settle(); };
 const openOffer = async (title) => { await phone.locator(".fx-row--nav", { hasText: title }).click(); await settle(); };
 const approve = async (times) => { for (let i = 0; i < times; i++) { await tap("[data-vote=approve]"); await tap("[data-cast]"); } };
-const down = async () => { await page.evaluate(() => { const c = document.querySelector(".fx-content"); c.scrollTop = c.scrollHeight; }); };
+const down = async () => { await page.evaluate(() => { const c = document.querySelector(".fx-app"); c.scrollTop = c.scrollHeight; }); };
 
 await fetch(`${BASE}/__reset`, { method: "POST" });
 try {
@@ -39,9 +39,9 @@ try {
   await openOffer("robotics");                       await shot("02-what-is-open", "Settle before the vote", "Sat 16 Jan", "Sat 23 Jan", "is confirmed", "Yours to settle");
   await down();                                      await shot("03-what-the-email-gave", "From the email", "Kindergarten to Year 2", "They ask 3 things", "Text 0491 570 156");
   await tap("[data-value='2027-01-23']"); await tap("[data-answer=venue]");
-  await down();                                      await shot("04-settled", "Send to the vote");
+                                                     await shot("04-settled", "Send to the vote");
   await tap("[data-settle]");                        await shot("05-ready-to-vote", "Settled: ready to vote", "Sat 23 Jan, 9:30 am to 11:30 am");
-  await approve(3);                                  await shot("06-approved-and-live", "Approved: it's live", "See it live");
+  await approve(3);                                  await shot("06-approved-and-live", "Approved: it's live", "See it live", "Draft, not shown");
   await tap("[data-go^='e/']");                      await shot("07-class-page", "Saturday 23 January", "Years 3 to 6", "Text to register");
   await demo("Yoga: wants WPCG"); await openOffer("Sunrise yoga"); await shot("08-nothing-open", "WPCG takes bookings", "Approve");
   await approve(3);                                  await shot("09-waiting-for-the-link", "waiting for the booking link", "Making the booking page");
