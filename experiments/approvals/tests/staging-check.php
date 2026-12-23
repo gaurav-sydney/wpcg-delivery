@@ -170,6 +170,7 @@ ok( 'AC-O9 rejected: nothing is public', 'rejected' === wpcg_appr_get( (int) $r[
 $form = array( 'type' => 'class', 'title' => 'Clay for beginners ' . $run, 'description' => 'Make a small bowl by hand. Everything is provided.', 'date' => wp_date( 'Y-m-d', time() + 40 * DAY_IN_SECONDS ), 'start' => '10:00', 'end' => '12:00', 'venue_kind' => 'hub', 'reg_mode' => 'none', 'name' => 'Sam Example', 'organisation' => 'Bay Clay', 'email' => 'sam@clay.example' );
 $send = static function ( $more = array() ) use ( $form ) { return post_json( '/wp-json/wpcg-offers/v1/form', array_merge( $form, $more ) ); };
 $n    = $many();
+ok( 'AC-W8 the table of outside offers is there', 1 === (int) $GLOBALS['wpdb']->get_var( "SELECT COUNT(*) FROM {$GLOBALS['wpdb']->prefix}wpdatatables WHERE title = 'WPCG offers from outside' AND editable = 0" ) );
 ok( 'AC-W4 a filled trap field stores nothing', 201 === $send( array( 'company_fax' => 'x' ) )[0] && $n === $many() );
 list( $code, $r ) = $send( array( 'email' => 'nope', 'date' => '2020-01-01' ) );
 ok( 'AC-W1 wrong answers are named', 422 === $code && isset( $r['fields']['email'], $r['fields']['date'] ), $r );
