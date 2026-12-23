@@ -161,7 +161,9 @@ ok( 'AC-W3 their contact details are for the committee only', false === strpos( 
 $codes = array();
 for ( $k = 0; $k < 6; $k++ ) {
 	$codes[] = $send( array( 'title' => $form['title'] . ' ' . $k ) )[0];
-	$GLOBALS['fx_made'][] = (int) $GLOBALS['wpdb']->get_var( 'SELECT MAX(id) FROM ' . wpcg_appr_table( 'items' ) );
+}
+foreach ( $GLOBALS['wpdb']->get_col( $GLOBALS['wpdb']->prepare( 'SELECT id FROM ' . wpcg_appr_table( 'items' ) . ' WHERE title LIKE %s', '%' . $run . '%' ) ) as $k ) { // phpcs:ignore
+	$GLOBALS['fx_made'][] = (int) $k;
 }
 ok( 'AC-W4 too many from one address are refused', 429 === end( $codes ), $codes );
 

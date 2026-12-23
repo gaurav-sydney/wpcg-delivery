@@ -225,12 +225,12 @@ class WPCG_Appr_CLI {
 	 * <email>
 	 * : The mailbox. Kept in the site's options, never in the repo.
 	 *
-	 * --user=<id>
-	 * : The committee member it belongs to.
+	 * --of=<id>
+	 * : The committee member it belongs to (user id).
 	 */
 	public function sponsor( $args, $assoc ) {
 		$list = (array) get_option( 'wpcg_offer_sponsors', array() );
-		$list[ strtolower( trim( $args[0] ) ) ] = (int) $this->user( $assoc['user'] )->ID;
+		$list[ strtolower( trim( $args[0] ) ) ] = (int) $this->user( $assoc['of'] )->ID;
 		update_option( 'wpcg_offer_sponsors', $list, false );
 		WP_CLI::success( count( $list ) . ' mailboxes on the list.' );
 	}
