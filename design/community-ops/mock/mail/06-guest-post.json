@@ -1,0 +1,39 @@
+{
+  "about": "Another type through the same door: a guest post.",
+  "mail": {
+    "message_id": "<m06@writer.example>",
+    "thread_ref": "<m06@writer.example>",
+    "forwarded_by": "committee@wpcg.example",
+    "sender_checked": true,
+    "received_at": "2026-12-23T14:00:00+11:00",
+    "subject": "Fwd: An article for your news page",
+    "text": "Hello, would you publish this on the community news page?\n\nTitle: Five birds to spot on the foreshore\n\nThe mudflats below the ferry wharf are busiest an hour after low tide. Look for pied oystercatchers first, then the smaller red-capped plovers. White-faced herons fish the edges at dusk.\n\nBy Kim Placeholder, who walks the foreshore every morning.",
+    "attachments": []
+  },
+  "reading": {
+    "is_offer": true,
+    "type": "guest_post",
+    "title": "Five birds to spot on the foreshore",
+    "offered_by": {
+      "name": "Kim Placeholder"
+    },
+    "answers": {
+      "body": {
+        "value": "The mudflats below the ferry wharf are busiest an hour after low tide. Look for pied oystercatchers first, then the smaller red-capped plovers. White-faced herons fish the edges at dusk."
+      },
+      "author_line": {
+        "value": "Kim Placeholder walks the foreshore every morning."
+      }
+    },
+    "questions": []
+  },
+  "expect": {
+    "is_offer": true,
+    "type": "guest_post",
+    "unconfirmed": [],
+    "absent": [
+      "date",
+      "venue"
+    ]
+  }
+}

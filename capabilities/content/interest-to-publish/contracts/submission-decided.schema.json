@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "submission.decided/1",
+  "title": "The decision, told to the connector layer. Sent once per decision; retried with the same delivery_id until answered 2xx",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event",
+    "delivery_id",
+    "submission_id",
+    "type",
+    "status",
+    "decided_at",
+    "wants"
+  ],
+  "properties": {
+    "event": {
+      "const": "community.submission.decided"
+    },
+    "delivery_id": {
+      "type": "string"
+    },
+    "submission_id": {
+      "type": "integer"
+    },
+    "type": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "approved",
+        "rejected"
+      ]
+    },
+    "decided_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "wants": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "booking_link"
+        ]
+      },
+      "description": "What the engine is waiting for before it publishes. Empty = nothing to do."
+    },
+    "booking": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slug",
+        "title",
+        "starts",
+        "ends"
+      ],
+      "description": "Only when booking_link is wanted. No organiser contact details: the booking page doesn't need them.",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "pattern": "^wpcg-class-[0-9]+$",
+          "description": "The connector finds a booking type by this slug before it creates one"
+        },
+        "title": {
+          "type": "string"
+        },
+        "starts": {
+          "type": "string"
+        },
+        "ends": {
+          "type": "string"
+        },
+        "places": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -160,7 +160,7 @@
       "id": "x_wpcg_mcp",
       "type": "backend",
       "label": "WPCG MCP server",
-      "sublabel": "/wp-json/wpcg/mcp · 20 tools",
+      "sublabel": "/wp-json/wpcg/mcp · 24 tools",
       "icon": "gateway",
       "tag": "wpcg-admin",
       "explanation": "MCP Adapter server for tenant wpcg; tools/list shows only the tools the caller's role may use. Source: design/community-ops/access.yaml."
@@ -194,7 +194,7 @@
     {
       "id": "f_contract",
       "type": "backend",
-      "label": "Contract (28 tools)",
+      "label": "Contract (32 tools)",
       "sublabel": "contract.yaml compiled to contract.json",
       "icon": "doc",
       "tag": "design",
@@ -231,7 +231,7 @@
       "label": "Member submissions and committee vote",
       "sublabel": "Guest author posts, committee vote",
       "tag": "core",
-      "explanation": "Owns Submission, Vote, Decision. Built on wpcg-approvals engine (PR 6), wrapped as is (D-K2). R-S1: Only a signed-in paid member (or committee) submits; a submission is reviewed, never published directly. R-S2: Only committee members vote; the decision rule is the approvals engine's (more than half of the whole committee). R-S3: An entry point may name a wider eligibility in its own configuration (event photos, Source: design/community-ops/domain.yaml."
+      "explanation": "Owns Submission, Vote, Decision. Built on wpcg-approvals engine (PR 6), wrapped as is (D-K2). R-S1: Only a signed-in paid member (or committee) submits; a submission is reviewed, never published directly. R-S2: Only committee members vote; the decision rule is the approvals engine's (more than half of the whole committee). R-S3: An entry point may name a wider eligibility in its own configuration (event photos, #39 - any signed-in user); without one, R-S1 holds. R-S4: An outside organiser's email counts only when a committee mailbox forwarded it and the sender check passed; the committee member is the submitter (R-S1) and the organiser is kept as offered_by, private to the committee. R-S5: What an email leaves open is listed, never guessed; a submission with an open detail that blocks can't be voted on until the committee settles it. R-S6: One mail conversation is one submission. A later mail fills open details only; once the item is in review or decided it is noted, and changes nothing voted on. R-S7: Connectors (n8n) carry data in and out and decide nothing. An approved item that wants a booking link is published when the link comes back, not before. Source: design/community-ops/"
     },
     {
       "id": "d_media",
@@ -289,6 +289,14 @@
       "sublabel": "Event photo originals, pending then approved",
       "icon": "database",
       "explanation": "The media port's WPCG adapter (#39): originals stay in a private folder until the committee approves; the gallery shows only the web copy in WordPress media."
+    },
+    {
+      "id": "e_n8n",
+      "type": "external",
+      "label": "n8n connectors",
+      "sublabel": "Mail in, TidyCal bookings out",
+      "icon": "gateway",
+      "explanation": "The connector layer (#51): carries a mail to intake and makes a booking when a decision wants one. It holds the Gmail and TidyCal credentials and decides nothing (R-S7)."
     }
   ],
   "boundaries": [
@@ -507,6 +515,19 @@
       "label": "Web copies when approved"
     },
     {
+      "id": "n8n_in",
+      "from": "e_n8n",
+      "to": "x_wpcg_mcp",
+      "label": "Intake, booking link",
+      "variant": "security"
+    },
+    {
+      "id": "n8n_out",
+      "from": "d_submissions",
+      "to": "e_n8n",
+      "label": "Decision"
+    },
+    {
       "id": "e_tr",
       "from": "f_engine",
       "to": "d_treasury",
@@ -582,6 +603,7 @@
         "event-photo-review: submitter_mail",
         "event-photo-upload: no alert",
         "guest-author-submission: submitter_mail",
+        "offer-by-email: submitter_mail, event_new",
         "visitor-discover: no alert",
         "wpcg-manage-deal: deal_new",
         "wpcg-manage-listing: business_new",
@@ -605,7 +627,7 @@
       "dot": "rose",
       "title": "Tenancy and role-based access",
       "items": [
-        "/wp-json/wpcg/mcp: wpcg_user, wpcg_member, wpcg_admin, wpcg_assistant, administrator",
+        "/wp-json/wpcg/mcp: wpcg_user, wpcg_member, wpcg_admin, wpcg_assistant, wpcg_connector, administrator",
         "/wp-json/pnc/mcp: pnc_admin, pnc_assistant, administrator",
         "visitor: website, app, chatbot; no MCP",
         "An item is P&C's only when tagged pnc (R-T3)"

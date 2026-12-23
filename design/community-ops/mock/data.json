@@ -13,6 +13,7 @@
     {"login": "twin-nonmember", "role": "wpcg_user", "token": "twin:wpcg_user"},
     {"login": "twin-committee", "role": "wpcg_admin", "token": "twin:wpcg_admin"},
     {"login": "twin-wpcg-assistant", "role": "wpcg_assistant", "token": "twin:wpcg_assistant"},
+    {"login": "twin-connector", "role": "wpcg_connector", "token": "twin:wpcg_connector"},
     {"login": "twin-pnc-admin", "role": "pnc_admin", "token": "twin:pnc_admin"},
     {"login": "twin-pnc-assistant", "role": "pnc_assistant", "token": "twin:pnc_assistant"},
     {"login": "twin-admin", "role": "administrator", "token": "twin:administrator"}
@@ -48,6 +49,7 @@
     {"id": 9801, "title": "P&C Donation (monthly)", "plan_id": "10", "amount": "$10.00", "date": "2026-12-22 03:15", "donor": "Pat Example", "status": "completed", "tenant": "pnc"},
     {"id": 9802, "title": "P&C Donation (one-time)", "plan_id": "11", "amount": "$25.00", "date": "2026-12-20 09:30", "donor": "Sam Sample", "status": "completed", "tenant": "pnc"}
   ],
+  "sponsors": {"committee@wpcg.example": "twin-committee"},
   "clock": "2026-12-24T10:00:00+11:00",
   "photo": [
     {"id": 9901, "submission_id": 703, "event_id": 9402, "title": "carols-1.jpg", "url": "/mock/photos/p1.svg", "thumb": "/mock/photos/p1.svg", "status": "private", "uploaded_by": "twin-nonmember"},

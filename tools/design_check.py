@@ -24,6 +24,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_valida
 
 ROOT = Path(__file__).resolve().parents[1]
 DESIGN = ROOT / "design/community-ops"
+ENTRY_POINTS = ROOT / "capabilities/content/interest-to-publish/entry-points.yaml"
 SPECS = ROOT / "specs/community-ops/L1.md"
 FEATURES = ROOT / "tests/acceptance/community-ops/features"
 BUILT = [
@@ -343,6 +344,9 @@ def check(design: Path = DESIGN, specs: Path = SPECS, features: Path = FEATURES)
         ],
         "acceptance_criteria": sorted(acs),
     }
+    if design == DESIGN and ENTRY_POINTS.exists():   # the engine reads the capability's configuration from the same file (#51)
+        ep = yaml.safe_load(ENTRY_POINTS.read_text())
+        built["entry_points"] = {k: ep[k] for k in ("channels", "needs_catalogue", "types") if k in ep}
     return findings, built
 
 

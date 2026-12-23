@@ -21,6 +21,9 @@ errors:
   invalid_input: An input is missing or has the wrong form.
   already_voted: This member has already voted on the item.
   terms_required: The terms box must be ticked before photos are sent.
+  not_sponsored: The mail was not forwarded by a committee mailbox, or its sender check failed.
+  not_an_offer: The mail offers nothing WPCG can publish.
+  not_waiting: This submission is not waiting for a booking link.
   photos_closed: Photos can't be sent for this event (not WPCG's, not published, or more than 7 days after it ended).
 
 items:
@@ -29,6 +32,8 @@ items:
   listing: {wp_type: at_biz_dir, fields: [id, title, description, address, phone, website, status, category, tier, link]}
   deal: {wp_type: wpcg_partner_offer, fields: [id, title, business, discount, details, claim, start_date, end_date, status, current, link]}
   submission: {wp_type: wpcg_appr_item, fields: [id, type, title, status, submitted_by, submitted_at, votes_for, votes_against, threshold]}
+  # One submission with its answers and what is still open (#51). Additive: list-pending and my-submissions keep the short row.
+  submission_detail: {wp_type: wpcg_appr_item, fields: [id, type, title, status, source, submitted_by, offered_by, answers, missing, open, questions, updates, starts, ends, booking, votes_for, votes_against, threshold, link]}
   change: {wp_type: fx_admin_log, fields: [id, tool, record, title, tenant, user, at, before, after]}
   # Event photos (#39): an upload is a submission of type event_photo; each photo is one file in the media port
   # (private Drive folder on WPCG, local folder on the twin) until the committee approves it.
@@ -100,7 +105,7 @@ tools:
   - {server: wpcg, name: end-deal, context: directory, kind: end, item: deal, access: [wpcg_admin, wpcg_assistant, administrator],
      input: {id: {type: integer}}, required: [id], guards: [owned_by_tenant], emits: {always: community.deal.ended}}
   - {server: wpcg, name: list-pending, context: submissions, kind: list, item: submission, access: [wpcg_admin, administrator],
-     input: {}, guards: [committee_only]}
+     input: {status: {type: string, enum: [review, needs_details], default: review}}, guards: [committee_only]}
   - {server: wpcg, name: vote, context: submissions, kind: vote, item: submission, access: [wpcg_admin, administrator],
      input: {id: {type: integer}, vote: {type: string, enum: [approve, reject]}, note: {type: string}}, required: [id, vote],
      guards: [committee_only], delegates: wpcg_appr_vote, emits: {decided: community.submission.decided}}
@@ -128,11 +133,26 @@ tools:
   - {server: wpcg, name: list-gallery, context: media, kind: list, item: photo,
      access: [wpcg_user, wpcg_member, wpcg_admin, wpcg_assistant, administrator],
      input: {event_id: {type: integer}}, required: [event_id], guards: [published_only]}
+  # ---------------- WPCG server: offers by email and the connector door (#51, F-108, F-109) ----------------
+  # wpcg_connector is the machine role n8n signs in with. It opens these two write tools and nothing else.
+  - {server: wpcg, name: intake, context: submissions, kind: submit, item: submission_detail, access: [wpcg_connector],
+     input: {channel: {type: string, enum: [email]}, mail: {type: object, description: "One mail.received/1 (capabilities/content/interest-to-publish/contracts)"}},
+     required: [channel, mail], guards: [sponsored, one_per_thread], delegates: wpcg_appr_submit, emits: {always: community.submission.received}}
+  - {server: wpcg, name: attach-booking, context: submissions, kind: save, item: submission_detail, access: [wpcg_connector],
+     input: {id: {type: integer}, booking_ref: {type: string, maxLength: 100}, booking_url: {type: string, format: uri}},
+     required: [id, booking_ref, booking_url], guards: [waiting_for_booking], emits: {publish: community.event.published}}
+  - {server: wpcg, name: get-submission, context: submissions, kind: get, item: submission_detail, access: [wpcg_admin, administrator],
+     input: {id: {type: integer}}, required: [id], guards: [committee_only]}
+  - {server: wpcg, name: settle, context: submissions, kind: save, item: submission_detail, access: [wpcg_admin, administrator],
+     input: {id: {type: integer}, answers: {type: object, description: "The open answers by name, e.g. {date: 2027-01-23, venue: WPCG community hub}"}},
+     required: [id, answers], guards: [committee_only, needs_details_only], emits: {ready: community.submission.ready}}
   - {server: wpcg, name: my-submissions, context: submissions, kind: list, item: submission, access: [wpcg_user, wpcg_member, wpcg_admin, administrator],
      input: {}, guards: [own_items_only]}
 
 background:        # work no screen shows (screen contract: background work)
   - {name: app-index-refresh, trigger: "every 15 minutes and on a stale read", owner: wpcg-app (PR 2/8), reads: [post, event, listing, deal, photo]}
   - {name: gallery-publish, trigger: "community.submission.decided, approved, type event_photo", owner: wpcg-approvals (event_photo publish action), reads: [photo]}
+  - {name: offer-publish, trigger: "community.submission.decided, approved, type class; or attach-booking when a booking link was wanted", owner: wpcg-approvals (event publish action), reads: [submission_detail]}
+  - {name: decision-outbox, trigger: "community.submission.decided", owner: community-ops outbox (posts submission.decided/1 to n8n), reads: [submission_detail]}
   - {name: notice-sync, trigger: "domain event, then every 15 minutes", owner: wpcg-app notify.php, reads: [post, event, listing, deal]}
   - {name: approvals-mail, trigger: community.submission.decided, owner: wpcg-approvals (PR 6)}

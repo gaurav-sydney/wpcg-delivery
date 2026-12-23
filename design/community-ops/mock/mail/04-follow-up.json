@@ -1,0 +1,47 @@
+{
+  "about": "The organiser of 01 writes back in the same conversation: the date and the final flyer.",
+  "mail": {
+    "message_id": "<m04@robotics.example>",
+    "thread_ref": "<m01@robotics.example>",
+    "forwarded_by": "committee@wpcg.example",
+    "sender_checked": true,
+    "received_at": "2026-12-24T08:00:00+11:00",
+    "subject": "Fwd: Re: Re: Free holiday robotics mornings for local families",
+    "text": "Hi again,\n\nSaturday 23 January 2027 suits us best, so let's lock that in. The final flyer is attached.\n\nRobin",
+    "attachments": [
+      {
+        "name": "robotics-morning-FINAL.pdf",
+        "type": "application/pdf",
+        "size": 190000,
+        "ref": "media:pending/m04/1"
+      }
+    ]
+  },
+  "reading": {
+    "is_offer": true,
+    "type": "class",
+    "title": "Free holiday robotics morning",
+    "offered_by": {
+      "name": "Robin"
+    },
+    "answers": {
+      "date": {
+        "value": "2027-01-23"
+      },
+      "flyer": {
+        "value": "robotics-morning-FINAL.pdf"
+      }
+    },
+    "questions": []
+  },
+  "expect": {
+    "is_offer": true,
+    "date": "2027-01-23",
+    "unconfirmed": [],
+    "absent": [
+      "venue",
+      "sessions",
+      "registration"
+    ]
+  }
+}

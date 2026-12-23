@@ -79,8 +79,16 @@ contexts:
       - id: R-S2
         text: Only committee members vote; the decision rule is the approvals engine's (more than half of the whole committee).
       - id: R-S3
-        text: An entry point may name a wider eligibility in its own configuration (event photos, #39 - any signed-in user); without one, R-S1 holds.
-    events: [community.submission.received, community.submission.decided]
+        text: "An entry point may name a wider eligibility in its own configuration (event photos, #39 - any signed-in user); without one, R-S1 holds."
+      - id: R-S4
+        text: An outside organiser's email counts only when a committee mailbox forwarded it and the sender check passed; the committee member is the submitter (R-S1) and the organiser is kept as offered_by, private to the committee.
+      - id: R-S5
+        text: What an email leaves open is listed, never guessed; a submission with an open detail that blocks can't be voted on until the committee settles it.
+      - id: R-S6
+        text: One mail conversation is one submission. A later mail fills open details only; once the item is in review or decided it is noted, and changes nothing voted on.
+      - id: R-S7
+        text: Connectors (n8n) carry data in and out and decide nothing. An approved item that wants a booking link is published when the link comes back, not before.
+    events: [community.submission.received, community.submission.ready, community.submission.decided]
   media:
     title: Submitted media and event galleries (#39)
     kind: supporting
