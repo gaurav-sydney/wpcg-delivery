@@ -32,6 +32,7 @@ export function createOffers({ db, config, read, nextId, refuse }) {
       const need = config.needs_catalogue[key];
       const a = answers[key];
       if (settled(a) || (need.only_if_given && !a)) return [];
+      if (need.only_when && answers[need.only_when.answer]?.value?.mode !== need.only_when.mode) return [];
       return [{ key, ask: need.ask, kind: need.kind, blocks: need.blocks !== false, options: a?.options ?? null, value: a?.value ?? null, note: a?.note ?? null,
         owner: a ? (need.owner_if_unconfirmed ?? "wpcg") : need.owner }];
     });
@@ -106,6 +107,7 @@ export function createOffers({ db, config, read, nextId, refuse }) {
     sessions: (v) => Array.isArray(v) && v.length > 0 && v.every((x) => HHMM.test(x?.start) && HHMM.test(x?.end) && x.start < x.end),
     registration: (v) => ["tidycal", "link", "text", "email", "none"].includes(v?.mode) && (["tidycal", "none"].includes(v.mode) || Boolean(v.to)),
     text: (v) => typeof v === "string" && v.trim().length > 0,
+    number: (v) => Number.isInteger(v) && v > 0 && v < 1000,
     file: (v) => typeof v === "string" && v.trim().length > 0,
   };
 

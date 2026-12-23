@@ -110,12 +110,32 @@
      "guest_post"
     ],
     "who": "sponsored"
+   },
+   "website": {
+    "tools": [
+     "wpcg/intake"
+    ],
+    "types": [
+     "class",
+     "whats_on",
+     "guest_post"
+    ],
+    "who": "public"
    }
   },
   "needs_catalogue": {
    "body": {
     "ask": "The article",
     "kind": "text",
+    "owner": "organiser"
+   },
+   "capacity": {
+    "ask": "How many places",
+    "kind": "number",
+    "only_when": {
+     "answer": "registration",
+     "mode": "tidycal"
+    },
     "owner": "organiser"
    },
    "date": {
@@ -169,6 +189,7 @@
      "description",
      "organiser",
      "registration",
+     "capacity",
      "flyer"
     ],
     "publish": "event",

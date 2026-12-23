@@ -24,6 +24,10 @@ channels:
     tools: [wpcg/intake]
     reader: contracts/offer-reading.schema.json   # a port: recorded readings on the twin, one forced model call later
     types: [class, whats_on, guest_post]
+  website:                                        # NEW (#57): an outside organiser fills in a form on the website
+    who: public                                   # no sign-in; a trap field and an hourly limit per address
+    tools: [wpcg/intake]
+    types: [class, whats_on, guest_post]          # a WPCG venue is always left for the committee to confirm
 needs_catalogue:                                  # ask = the committee's words; owner = who can answer when nothing was said;
                                                   # a choice or an unconfirmed answer is WPCG's to settle unless owner_if_unconfirmed says otherwise
   date:         {ask: Date, kind: date, owner: organiser}
@@ -32,6 +36,7 @@ needs_catalogue:                                  # ask = the committee's words;
   description:  {ask: What it is about, kind: text, owner: organiser}
   organiser:    {ask: Who runs it, kind: text, owner: organiser}
   registration: {ask: How people register, kind: registration, owner: organiser}
+  capacity:     {ask: How many places, kind: number, owner: organiser, only_when: {answer: registration, mode: tidycal}}   # a booking page needs a limit
   flyer:        {ask: Final flyer, kind: file, owner: organiser, owner_if_unconfirmed: organiser, blocks: false, only_if_given: true}
   body:         {ask: The article, kind: text, owner: organiser}
 types:
@@ -43,7 +48,7 @@ types:
     media: optional
     terms: false
     contract_tool: null
-    needs: [date, sessions, venue, description, organiser, registration, flyer]
+    needs: [date, sessions, venue, description, organiser, registration, capacity, flyer]
     waits_for: {booking_link: {answer: registration, mode: tidycal, connector: class-booking}}
   guest_post:  {label: Guest post,        who: members,   publish: post,    media: optional, terms: false, contract_tool: wpcg/submit, needs: [body]}
   listing:     {label: Business listing,  who: members,   publish: listing, media: optional, terms: false, contract_tool: wpcg/submit}

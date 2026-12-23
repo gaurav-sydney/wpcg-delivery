@@ -1,0 +1,86 @@
+<!-- [wpcg_offer_form] (#57): an organiser offers a class, an event or an article. Sends JSON to wpcg-offers/v1/form. -->
+<style>
+.wof{max-width:620px;margin:0 auto;font-size:17px;color:#1c2340}
+.wof fieldset{border:0;padding:0;margin:0 0 20px}
+.wof label,.wof legend{display:block;font-weight:600;margin:14px 0 6px}
+.wof small{display:block;font-weight:400;color:#5b6b85;margin-top:2px}
+.wof input:not([type=radio]),.wof select,.wof textarea{width:100%;box-sizing:border-box;min-height:48px;padding:11px 12px;border:1px solid #c6cde0;border-radius:10px;font:inherit;background:#fff;color:inherit}
+.wof :focus-visible{outline:2px solid #2e3975;outline-offset:1px}
+.wof-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.wof-pick{display:flex;flex-wrap:wrap;gap:8px}
+.wof-pick label{font-weight:500;margin:0;padding:11px 14px;border:1px solid #c6cde0;border-radius:10px;cursor:pointer;background:#fff}
+.wof-pick label:has(input:checked){background:#2e3975;border-color:#2e3975;color:#fff}
+.wof-pick input{margin-right:7px;accent-color:#fff}
+.wof-err{color:#a3352a;font-size:15px;margin-top:4px}
+.wof button{width:100%;min-height:52px;border:0;border-radius:12px;background:#2e3975;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.wof button:disabled{opacity:.6}
+.wof-done{padding:28px 20px;border-radius:14px;background:#e2f0e7;text-align:center}
+.wof-trap{position:absolute;left:-9999px;height:1px;overflow:hidden}
+.wof [hidden]{display:none!important}
+</style>
+<form class="wof" data-action="__ACTION__" novalidate>
+  <fieldset><legend>What are you offering?</legend>
+    <div class="wof-pick">
+      <label><input type="radio" name="type" value="class" checked>Class or workshop</label>
+      <label><input type="radio" name="type" value="whats_on">Event</label>
+      <label><input type="radio" name="type" value="guest_post">Article</label>
+    </div>
+  </fieldset>
+  <label>Name of it<input name="title" maxlength="120" required></label>
+  <div data-for="class whats_on">
+    <label>About it<small>We use this wording if it's published.</small><textarea name="description" rows="4" maxlength="2000"></textarea></label>
+    <div class="wof-two"><label>Date<input type="date" name="date" min="__TODAY__"></label><label>Or this date<input type="date" name="date2" min="__TODAY__"></label></div>
+    <div class="wof-two"><label>From<input type="time" name="start"></label><label>To<input type="time" name="end"></label></div>
+    <fieldset><legend>Where?</legend>
+      <div class="wof-pick"><label><input type="radio" name="venue_kind" value="own" checked>I have a place</label><label><input type="radio" name="venue_kind" value="hub">Ask for the WPCG hub</label></div>
+      <label data-venue>Address or name of the place<input name="venue" maxlength="200"></label>
+    </fieldset>
+    <label>How do people join?<select name="reg_mode">
+      <option value="none">Just turn up</option><option value="text">They text me</option><option value="email">They email me</option><option value="link">My own booking link</option><option value="tidycal" data-only="class">WPCG takes the bookings</option></select></label>
+    <label data-regto hidden><span></span><input name="reg_to" maxlength="200"></label>
+    <div class="wof-two"><label>Cost<input name="cost" maxlength="60" placeholder="Free"></label><label>Places<input name="places" type="number" min="1" max="999" inputmode="numeric"></label></div>
+  </div>
+  <div data-for="guest_post" hidden>
+    <label>Your article<textarea name="body" rows="10" maxlength="12000"></textarea></label>
+    <label>One line about you<input name="author_line" maxlength="200"></label>
+  </div>
+  <div class="wof-two"><label>Your name<input name="name" autocomplete="name" maxlength="80" required></label><label>Group or business<input name="organisation" autocomplete="organization" maxlength="80"></label></div>
+  <div class="wof-two"><label>Email<input type="email" name="email" autocomplete="email" maxlength="120" required></label><label>Phone<input type="tel" name="phone" autocomplete="tel" maxlength="30"></label></div>
+  <label>Anything to ask us?<input name="question" maxlength="300"></label>
+  <div class="wof-trap" aria-hidden="true"><label>Company fax<input name="company_fax" tabindex="-1" autocomplete="off"></label></div>
+  <p><small>Your contact details go to the committee only.</small></p>
+  <p class="wof-err" role="alert" hidden></p>
+  <button type="submit">Send to the committee</button>
+</form>
+<script>
+(function () {
+  var f = document.currentScript.previousElementSibling, $ = function (s) { return f.querySelector(s); };
+  var type = function () { return f.elements.type.value; };
+  function shape() {
+    f.querySelectorAll("[data-for]").forEach(function (b) { b.hidden = b.dataset.for.split(" ").indexOf(type()) < 0; });
+    var tc = $("[data-only]"); tc.hidden = tc.disabled = type() !== "class";
+    if (tc.disabled && f.elements.reg_mode.value === "tidycal") f.elements.reg_mode.value = "none";
+    $("[data-venue]").hidden = f.elements.venue_kind.value === "hub";
+    var ask = { text: "Mobile number to text", email: "Email address to register", link: "Web address to book" }[f.elements.reg_mode.value];
+    $("[data-regto]").hidden = !ask; $("[data-regto] span").textContent = ask || "";
+  }
+  f.addEventListener("change", shape); shape();
+  f.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var b = $("button"), err = $("[role=alert]"), data = {};
+    new FormData(f).forEach(function (v, k) { data[k] = v; });
+    f.querySelectorAll(".wof-field-err").forEach(function (x) { x.remove(); });
+    b.disabled = true; b.textContent = "Sending…"; err.hidden = true;
+    fetch(f.dataset.action, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (r) {
+        if (r.ok) { var d = document.createElement("div"); d.className = "wof-done"; d.setAttribute("role", "status"); d.innerHTML = "<strong>Thanks, the committee has it.</strong><br>They will be in touch about it."; f.replaceWith(d); d.scrollIntoView({ block: "center" }); return; }
+        var fields = r.j.fields || {}, first;
+        Object.keys(fields).forEach(function (k) { var el = f.elements[k]; if (!el || !el.insertAdjacentElement) return; var p = document.createElement("span"); p.className = "wof-err wof-field-err"; p.textContent = fields[k]; el.insertAdjacentElement("afterend", p); first = first || el; });
+        err.textContent = r.j.message || "That didn't send. Please try again."; err.hidden = false; if (first) first.focus();
+      })
+      .catch(function () { err.textContent = "That didn't send. Check your connection and try again."; err.hidden = false; })
+      .then(function () { b.disabled = false; b.textContent = "Send to the committee"; });
+  });
+})();
+</script>

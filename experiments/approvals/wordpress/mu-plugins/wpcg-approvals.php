@@ -4,7 +4,7 @@
  * Description: Committee approval journey for member submissions (What's On, guest post, business listing, deal,
  *              class, EOI, proposal). Paid ProfilePress members submit from the app; the committee votes on the phone;
  *              more than half of the committee decides; approved items publish. Staging trial, not in the PRD.
- * Version: 0.2.0
+ * Version: 0.3.0
  * Author: FRACTEDGE
  *
  * Source: gaurav-sydney/wpcg-delivery, experiments/approvals/ (branch wpcg/approval-journey-build). Design: draft PR 5,
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'WPCG_APPR_VERSION', '0.2.0' );
+define( 'WPCG_APPR_VERSION', '0.3.0' );
 define( 'WPCG_APPR_DB', '1' );
 define( 'WPCG_APPR_DIR', __DIR__ . '/wpcg-approvals/' );
 
@@ -28,6 +28,9 @@ require_once WPCG_APPR_DIR . 'types.php';
 require_once WPCG_APPR_DIR . 'notify.php';
 require_once WPCG_APPR_DIR . 'agent.php';
 require_once WPCG_APPR_DIR . 'api.php';
+require_once WPCG_APPR_DIR . 'offer-rules.php';
+require_once WPCG_APPR_DIR . 'offer-reader.php';
+require_once WPCG_APPR_DIR . 'offers.php';
 if ( defined( 'WP_CLI' ) && WP_CLI ) {
 	require_once WPCG_APPR_DIR . 'cli.php';
 }

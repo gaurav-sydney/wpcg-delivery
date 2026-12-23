@@ -193,6 +193,49 @@ class WPCG_Appr_CLI {
 	}
 
 	/**
+	 * Lets a key submit offers at the intake door. Only its fingerprint is kept.
+	 *
+	 * <name>
+	 * : Who uses it, for example n8n.
+	 *
+	 * [<sha256>]
+	 * : The key's SHA-256 in hex, made by the other side. Without it, a key is made and kept on this server for tests.
+	 *
+	 * @subcommand intake-key
+	 */
+	public function intake_key( $args ) {
+		$name = sanitize_key( $args[0] );
+		$hash = strtolower( $args[1] ?? '' );
+		if ( '' === $hash ) {
+			wpcg_appr_key( 'intake-' . $name, true );
+			$hash = wpcg_appr_key_fingerprint( 'intake-' . $name );
+		}
+		if ( ! preg_match( '/^[0-9a-f]{64}$/', $hash ) ) {
+			WP_CLI::error( 'A SHA-256 in hex has 64 characters.' );
+		}
+		$keys          = (array) get_option( 'wpcg_offer_intake_keys', array() );
+		$keys[ $name ] = $hash;
+		update_option( 'wpcg_offer_intake_keys', $keys, false );
+		WP_CLI::success( 'Keys that may submit: ' . implode( ', ', array_keys( $keys ) ) );
+	}
+
+	/**
+	 * Adds a mailbox whose forwarded mails count as brought in by this committee member.
+	 *
+	 * <email>
+	 * : The mailbox. Kept in the site's options, never in the repo.
+	 *
+	 * --user=<id>
+	 * : The committee member it belongs to.
+	 */
+	public function sponsor( $args, $assoc ) {
+		$list = (array) get_option( 'wpcg_offer_sponsors', array() );
+		$list[ strtolower( trim( $args[0] ) ) ] = (int) $this->user( $assoc['user'] )->ID;
+		update_option( 'wpcg_offer_sponsors', $list, false );
+		WP_CLI::success( count( $list ) . ' mailboxes on the list.' );
+	}
+
+	/**
 	 * Casts a vote as a committee member (for tests; members vote in the app).
 	 *
 	 * <item>
@@ -222,6 +265,10 @@ class WPCG_Appr_CLI {
 	public function undo( $args, $assoc ) {
 		WP_CLI::confirm( 'Remove the approvals trial data from this site?', $assoc );
 		global $wpdb;
+		$wpdb->query( 'DROP TABLE IF EXISTS ' . wpcg_appr_table( 'offers' ) ); // phpcs:ignore
+		foreach ( array( 'wpcg_offer_db', 'wpcg_offer_sponsors', 'wpcg_offer_booking', 'wpcg_offer_intake_keys' ) as $opt ) {
+			delete_option( $opt );
+		}
 		$posts = $wpdb->get_col( "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = '_wpcg_appr_test'" ); // phpcs:ignore
 		$it    = wpcg_appr_table( 'items' );
 		if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $it ) ) === $it ) {
