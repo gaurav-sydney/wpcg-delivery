@@ -406,13 +406,12 @@ function wpcg_offer_book( $id ) {
 				$code = is_wp_error( $res ) ? 0 : (int) wp_remote_retrieve_response_code( $res );
 				$body = is_wp_error( $res ) ? array() : (array) json_decode( (string) wp_remote_retrieve_body( $res ), true );
 				$page = (string) ( $body['booking_url'] ?? '' );
-				$host = strtolower( (string) wp_parse_url( $page, PHP_URL_HOST ) );
-				if ( $code >= 200 && $code < 300 && 'https' === wp_parse_url( $page, PHP_URL_SCHEME ) && ( 'tidycal.com' === $host || '.tidycal.com' === substr( $host, -12 ) ) ) {
+				if ( $code >= 200 && $code < 300 && wpcg_offer_booking_url_ok( $page, (array) ( ( (array) get_option( 'wpcg_offer_booking', array() ) )['hosts'] ?? array() ) ) ) {
 					$slot['ref'] = sanitize_text_field( (string) ( $body['booking_id'] ?? '' ) );
 					$slot['url'] = esc_url_raw( $page );
 					wpcg_appr_log( $id, 'booking', 'page for ' . $slot['ask']['unique_id'] . ( empty( $body['reused'] ) ? ' made' : ' already there, reused' ) . ", HTTP {$code}", 0 );
 				} else {
-					$fail = is_wp_error( $res ) ? $res->get_error_message() : 'HTTP ' . $code . ' ' . sanitize_text_field( is_scalar( $body['error'] ?? null ) ? (string) $body['error'] : '' );
+					$fail = is_wp_error( $res ) ? $res->get_error_message() : 'HTTP ' . $code . ' ' . ( $code < 300 ? 'without a booking address we accept' : sanitize_text_field( is_scalar( $body['error'] ?? null ) ? (string) $body['error'] : '' ) );
 					break;
 				}
 			}

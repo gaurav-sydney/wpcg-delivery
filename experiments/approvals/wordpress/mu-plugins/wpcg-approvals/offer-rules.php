@@ -136,6 +136,12 @@ function wpcg_offer_bookings( $item_id, $title, array $answers, $prefix = 'wpcg-
 	return $out;
 }
 
+/** A booking page is https on tidycal.com or on the site's own booking address (a setting), whole host names only. */
+function wpcg_offer_booking_url_ok( $url, array $hosts = array() ) {
+	$p = parse_url( (string) $url );
+	return 'https' === ( $p['scheme'] ?? '' ) && empty( $p['user'] ) && in_array( strtolower( $p['host'] ?? '' ), array_merge( array( 'tidycal.com' ), array_map( 'strtolower', $hosts ) ), true );
+}
+
 function wpcg_offer_clock( $t ) {
 	$h = (int) substr( $t, 0, 2 );
 	return ( $h % 12 ?: 12 ) . ':' . substr( $t, 3, 2 ) . ( $h < 12 ? ' am' : ' pm' );

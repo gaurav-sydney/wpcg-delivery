@@ -70,6 +70,10 @@ check( 'AC-O5 a booking page needs a number of places: asked, not guessed', in_a
 $b['registration'] = array( 'value' => array( 'mode' => 'none' ) );
 check( 'AC-O5 without a booking page the number is not asked', in_array( 'capacity', $keys( 'class', $b ), true ), false );
 
+foreach ( array( 'https://tidycal.com/x' => true, 'https://book.club.example/x' => true, 'http://tidycal.com/x' => false, 'https://tidycal.com.evil.example/x' => false, 'https://evil.example/tidycal.com' => false, 'https://tidycal.com@evil.example/x' => false, '' => false ) as $u => $want ) {
+	check( "AC-O8 a booking address is TidyCal's or our own: {$u}", wpcg_offer_booking_url_ok( $u, array( 'book.club.example' ) ), $want );
+}
+
 foreach ( array( array( 'date', '2027-02-30', false ), array( 'date', '2026-12-01', false ), array( 'date', '2027-01-23', true ), array( 'registration', array( 'mode' => 'text', 'to' => '' ), false ), array( 'registration', array( 'mode' => 'link', 'to' => 'javascript:alert(1)' ), false ), array( 'registration', array( 'mode' => 'none' ), true ), array( 'number', 0, false ), array( 'sessions', array( array( 'start' => '11:00', 'end' => '10:00' ) ), false ) ) as $c ) {
 	check( 'AC-O2 an answer is checked: ' . $c[0] . ' ' . json_encode( $c[1] ), wpcg_offer_answer_ok( $c[0], $c[1], '2026-12-24' ), $c[2] );
 }

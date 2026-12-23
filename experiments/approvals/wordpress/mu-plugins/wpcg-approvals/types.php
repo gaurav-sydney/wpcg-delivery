@@ -363,6 +363,22 @@ function wpcg_appr_make_draft( array $item, array $f, $file_id ) {
 }
 
 /**
+ * The Events Calendar finds an event's page through its own tables, which it fills when a request ends well. Fill them
+ * now, so the page is there the moment the committee is told it is live (without it the address answers 404).
+ */
+function wpcg_appr_sync_event( $post_id ) {
+	$updates = '\TEC\Events\Custom_Tables\V1\Updates\Events';
+	if ( 'tribe_events' !== get_post_type( $post_id ) || ! function_exists( 'tribe' ) || ! class_exists( $updates ) ) {
+		return;
+	}
+	try {
+		tribe( $updates )->update( $post_id );
+	} catch ( \Throwable $e ) {
+		wpcg_appr_log( 0, 'event-sync', 'post ' . $post_id . ': ' . $e->getMessage(), 0 );
+	}
+}
+
+/**
  * Runs "approved" for an item. Publishing types publish their draft now, or on the date asked for (WordPress
  * schedules it). EOI records the role to give; on a test item it gives nothing. Proposal records the decision.
  * Returns a line for the log.
@@ -403,6 +419,7 @@ function wpcg_appr_on_approve( array $item ) {
 		return 'scheduled for ' . $local;
 	}
 	wp_update_post( array( 'ID' => $post_id, 'post_status' => 'publish' ) );
+	wpcg_appr_sync_event( $post_id );
 	return 'published post ' . $post_id;
 }
 

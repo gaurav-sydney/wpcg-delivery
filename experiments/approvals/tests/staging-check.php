@@ -43,7 +43,14 @@ $tidy = static function () use ( $was, $one, $two, $from ) {
 	echo 'put back: committee of ', count( wpcg_appr_committee_ids() ), ", mail list, sponsors; test items removed\n";
 };
 $GLOBALS['fx_made'] = array();
-register_shutdown_function( $tidy );
+$GLOBALS['wpdb']->query( "DELETE FROM {$GLOBALS['wpdb']->options} WHERE option_name LIKE '\_transient%\_wpcg\_offer\_n\_%'" ); // the hourly counts of an earlier run
+wp_cache_flush_runtime();
+// WordPress ends the process itself on a fatal error, before any later shutdown step, so catch it and clean up first.
+set_exception_handler( static function ( $e ) use ( $tidy ) {
+	echo 'STOPPED: ', $e->getMessage(), ' line ', $e->getLine(), "\n";
+	$tidy();
+	exit( 1 );
+} );
 update_option( 'fx_staging_guard_mail_to', array() );
 update_option( 'wpcg_offer_sponsors', array_merge( (array) $was['sponsors'], array( 'committee@wpcg.example' => $one->ID ) ), false );
 $one->add_role( WPCG_APPR_ROLE );
@@ -168,4 +175,5 @@ foreach ( $GLOBALS['wpdb']->get_col( $GLOBALS['wpdb']->prepare( 'SELECT id FROM 
 }
 ok( 'AC-W4 too many from one address are refused', 429 === end( $codes ), $codes );
 
+$tidy();
 echo "\n{$GLOBALS['pass']} passed, {$GLOBALS['fail']} failed\n";
