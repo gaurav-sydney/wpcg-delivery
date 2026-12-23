@@ -4,7 +4,7 @@
  * Run on the host: wp eval-file <this file> [real-booking]
  *
  * Invented organisers only (design/community-ops/mock/mail). While it runs, two test accounts sit on the committee so a
- * vote needs two people, and no mail leaves the site; both are put back at the end, and everything it made is removed.
+ * vote needs two people, and no alert goes out (for two minutes at most); the committee is put back at the end, and everything it made is removed.
  * With "real-booking" the approved class asks the staging booking connector for its one shared test page.
  */
 if ( false === strpos( (string) home_url(), 'darkorchid-swallow-433462.hostingersite.com' ) ) {
@@ -19,14 +19,14 @@ $run  = 'check-' . wp_generate_password( 8, false );
 $one  = get_user_by( 'login', 'fx-test-wpcg-admin' );
 $two  = get_user_by( 'login', 'fx-test-wpcg-assistant' );
 $out  = get_user_by( 'login', 'fx-test-stranger' );
-$was  = array( 'mail' => get_option( 'fx_staging_guard_mail_to' ), 'sponsors' => get_option( 'wpcg_offer_sponsors', array() ) );
+$was  = array( 'sponsors' => get_option( 'wpcg_offer_sponsors', array() ) );
 $from = (int) $GLOBALS['wpdb']->get_var( 'SELECT COALESCE(MAX(id),0) FROM ' . wpcg_appr_table( 'items' ) );
 $tidy = static function () use ( $was, $one, $two, $from ) {
 	global $wpdb;
 	foreach ( array( $one, $two ) as $u ) {
 		$u->remove_role( WPCG_APPR_ROLE );
 	}
-	update_option( 'fx_staging_guard_mail_to', $was['mail'] );
+	delete_option( 'wpcg_appr_quiet_until' );
 	update_option( 'wpcg_offer_sponsors', $was['sponsors'], false );
 	foreach ( $wpdb->get_results( $wpdb->prepare( 'SELECT id, post_id FROM ' . wpcg_appr_table( 'items' ) . " WHERE id > %d AND is_test = 1 AND source IN ('email','website')", $from ), ARRAY_A ) as $r ) { // phpcs:ignore
 		if ( ! in_array( (int) $r['id'], $GLOBALS['fx_made'], true ) ) {
@@ -40,7 +40,7 @@ $tidy = static function () use ( $was, $one, $two, $from ) {
 		}
 		wp_clear_scheduled_hook( 'wpcg_offer_book', array( (int) $r['id'] ) );
 	}
-	echo 'put back: committee of ', count( wpcg_appr_committee_ids() ), ", mail list, sponsors; test items removed\n";
+	echo 'put back: committee of ', count( wpcg_appr_committee_ids() ), ", sponsors; test items removed\n";
 };
 $GLOBALS['fx_made'] = array();
 $GLOBALS['wpdb']->query( "DELETE FROM {$GLOBALS['wpdb']->options} WHERE option_name LIKE '\_transient%\_wpcg\_offer\_n\_%'" ); // the hourly counts of an earlier run
@@ -51,7 +51,7 @@ set_exception_handler( static function ( $e ) use ( $tidy ) {
 	$tidy();
 	exit( 1 );
 } );
-update_option( 'fx_staging_guard_mail_to', array() );
+update_option( 'wpcg_appr_quiet_until', time() + 110, false );   // no alerts meanwhile; ends by itself
 update_option( 'wpcg_offer_sponsors', array_merge( (array) $was['sponsors'], array( 'committee@wpcg.example' => $one->ID ) ), false );
 $one->add_role( WPCG_APPR_ROLE );
 $two->add_role( WPCG_APPR_ROLE );

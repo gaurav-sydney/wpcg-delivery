@@ -20,7 +20,16 @@ function wpcg_appr_staging() {
 	return function_exists( 'fx_staging_guard_active' ) && fx_staging_guard_active();
 }
 
+/** A staging check may ask for quiet for up to two minutes. It ends by itself, so a check that crashes can't leave mail off. */
+function wpcg_appr_quiet() {
+	$until = (int) get_option( 'wpcg_appr_quiet_until', 0 );
+	return wpcg_appr_staging() && $until > time() && $until <= time() + 120;
+}
+
 function wpcg_appr_mail( $user_id, $subject, $lines ) {
+	if ( wpcg_appr_quiet() ) {
+		return true;
+	}
 	$u = get_userdata( (int) $user_id );
 	if ( ! $u || ! is_email( $u->user_email ) ) {
 		return false;
@@ -84,7 +93,7 @@ add_action(
 /** Push to every phone linked to these users. Returns how many phones took it. */
 function wpcg_appr_push_users( array $user_ids, $title, $body, $path, $tag, $respect_quiet = false ) {
 	global $wpdb;
-	if ( ! $user_ids || ! function_exists( 'wpcg_notice_vapid' ) || ! function_exists( 'wpcg_notice_push_one' ) ) {
+	if ( ! $user_ids || wpcg_appr_quiet() || ! function_exists( 'wpcg_notice_vapid' ) || ! function_exists( 'wpcg_notice_push_one' ) ) {
 		return 0;
 	}
 	if ( $respect_quiet && function_exists( 'wpcg_notice_quiet' ) && wpcg_notice_quiet( new DateTimeImmutable( 'now', wp_timezone() ) ) ) {
