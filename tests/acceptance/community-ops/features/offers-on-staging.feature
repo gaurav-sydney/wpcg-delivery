@@ -10,6 +10,6 @@ Feature: An offer by email or website form reaches the committee, and is publish
   Scenario: The committee's screen and the website form are walked at 390 px on the engine's own data
     Then the command "node experiments/approvals/tests/screens.mjs" passes
 
-  @kind:integration @writes @targets:staging-host @ac:AC-W1 @ac:AC-W2 @ac:AC-W3 @ac:AC-W4 @ac:AC-W5 @ac:AC-W8
+  @kind:integration @writes @twin:tidycal @targets:staging-host @ac:AC-W1 @ac:AC-W2 @ac:AC-W3 @ac:AC-W4 @ac:AC-W5 @ac:AC-W8
   Scenario: On staging, offers go in by both doors, are settled, voted on, booked and published, and leave nothing behind
     Then the command "sh tests/acceptance/community-ops/staging/run-check.sh offers" passes
