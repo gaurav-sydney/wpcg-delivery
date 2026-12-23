@@ -21,7 +21,7 @@ class WPCG_Photos_CLI {
 		$rows = $wpdb->get_results( 'SELECT id, item_id, event_id, title, status, drive_status, attachment_id FROM ' . wpcg_photos_table() . ' ORDER BY id', ARRAY_A ); // phpcs:ignore
 		WP_CLI\Utils\format_items( 'table', $rows, array( 'id', 'item_id', 'event_id', 'title', 'status', 'drive_status', 'attachment_id' ) );
 		WP_CLI::log( 'private store: ' . wpcg_photos_store()->root() );
-		WP_CLI::log( 'drive key set: ' . ( get_option( 'wpcg_photos_n8n_key' ) ? 'yes' : 'no' ) . '; last drive error: ' . (string) get_option( 'wpcg_photos_drive_last_error', '-' ) );
+		WP_CLI::log( 'drive key set: ' . ( ( function_exists( 'wpcg_appr_key' ) && wpcg_appr_key( 'photos' ) ) ? 'yes (engine key photos)' : ( get_option( 'wpcg_photos_n8n_key' ) ? 'yes (plugin option)' : 'no' ) ) . '; last drive error: ' . (string) get_option( 'wpcg_photos_drive_last_error', '-' ) );
 	}
 
 	/**
