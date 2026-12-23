@@ -18,7 +18,8 @@
   body { margin: 0; background: #d9dde6; font: 14px/1.4 system-ui, sans-serif; }
   .stage { display: flex; gap: 24px; align-items: flex-start; padding: 16px; flex-wrap: wrap; }
   .phone { width: 390px; height: 844px; border-radius: 28px; overflow: hidden; box-shadow: 0 10px 40px rgb(0 0 0 / .25); background: #fff; position: relative; }
-  .phone > .fx-app { height: 100%; }
+  .phone { transform: translateZ(0); }              /* sheets stay inside the frame */
+  .phone > .scroll { height: 100%; overflow: hidden auto; }
   .demo { width: 260px; background: #fff; border-radius: 12px; padding: 12px 14px; color: #333; }
   .demo h2 { font-size: 13px; margin: 0 0 4px; text-transform: uppercase; letter-spacing: .04em; color: #777; }
   .demo p { margin: 0 0 10px; color: #777; font-size: 12px; }
@@ -49,7 +50,7 @@
 </svg>
 
 <div class="stage">
-  <div class="phone"><div class="fx-app" data-brand="wpcg" id="app"></div></div>
+  <div class="phone"><div class="scroll" id="scroll"><div class="fx-app" data-brand="wpcg" id="app"></div></div></div>
   <aside class="demo" aria-label="Demo controls, not part of the app">
     <h2>Demo controls</h2>
     <p>Not part of the app. Made-up people and mock data only.</p>
@@ -127,9 +128,13 @@ const LocalAdapter = (() => {
   };
 })();
 const api = SERVED ? TwinAdapter : LocalAdapter;
+// One JSON per screen: the server puts the first screen's data in the page, so it paints with no further call.
+let boot = window.__BOOT__ || null;
+const take = (k) => { const v = boot && boot[k]; boot = null; return v; };
 
 /* ---------- Helpers ---------- */
 const app = document.getElementById("app");
+const scroller = document.getElementById("scroll");
 const state = { picks: {}, flash: null, sent: new Set(), last: null };
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const icon = (id) => `<svg class="fx-icon"><use href="#${id}"/></svg>`;
@@ -147,7 +152,7 @@ function route() {
 }
 const roleOf = () => (SERVED ? new URLSearchParams(location.search).get("as") || "visitor" : mem.role);
 function go(path, role = roleOf()) {
-  state.picks = {};
+  state.picks = {}; scroller.scrollTop = 0;
   if (SERVED) history.pushState(null, "", `/app/${path}${role !== "visitor" ? `?as=${role}` : ""}`); else Object.assign(mem, { path, role });
   return render();
 }
@@ -165,13 +170,12 @@ const pips = (s) => `<div class="fx-pips">${Array.from({ length: s.threshold }, 
 /* ---------- Committee: the offers list ---------- */
 async function offersScreen(role) {
   if (role !== "wpcg_admin") return `${appbar("Offers", "", null)}<main class="fx-content"><div class="fx-empty fx-empty--empty"><h3 class="fx-empty__title">Committee only</h3><p class="fx-empty__sub">Sign in as a committee member.</p></div></main>${nav("more")}`;
-  const [open, review] = await Promise.all(["needs_details", "review"].map((status) => api.call("list-pending", { status }, role).then((r) => r.items)));
-  const details = await Promise.all(open.map((s) => api.call("get-submission", { id: s.id }, role).then((r) => r.item)));
+  const load = (status) => api.call("list-pending", { status }, role).then((r) => Promise.all(r.items.map((s) => api.call("get-submission", { id: s.id }, role).then((x) => x.item))));
+  const { open: details, review: reviews } = take("offers") || { open: await load("needs_details"), review: await load("review") };
   const line = (s, sub, badge) => `<button class="fx-row fx-row--nav" data-go="offers/${s.id}"><span class="fx-row__lead">${icon(s.source === "email" ? "i-mail" : "i-layers")}</span><span class="fx-row__main"><span class="fx-row__title">${esc(s.title)}</span><span class="fx-row__sub">${esc(sub)}</span></span><span class="fx-row__trail">${badge}${icon("i-chev")}</span></button>`;
   const asks = (d) => d.open.filter((n) => n.blocks);
-  const reviews = await Promise.all(review.map((s) => api.call("get-submission", { id: s.id }, role).then((r) => r.item)));
-  return `${appbar("Offers", `${open.length + review.length} waiting`, null)}<main class="fx-content">${flash()}
-    ${section("Details to settle", open.length)}
+  return `${appbar("Offers", `${details.length + reviews.length} waiting`, null)}<main class="fx-content">${flash()}
+    ${section("Details to settle", details.length)}
     ${details.length ? `<div class="fx-list">${details.map((d) => line(d, asks(d).map((n) => n.ask).slice(0, 3).join(", ") + (asks(d).length > 3 ? "…" : ""), `<span class="fx-badge fx-badge--warn">${asks(d).length} open</span>`)).join("")}</div>`
       : `<div class="fx-empty fx-empty--inline"><h3 class="fx-empty__title">Nothing to settle</h3></div>`}
     ${section("Ready to vote", reviews.length)}
@@ -223,7 +227,7 @@ async function offerScreen(id, role) {
 
 /* ---------- Public: the class page ---------- */
 async function classScreen(id) {
-  let data; try { data = await api.event(id); } catch { return `${appbar("Event", "", null)}<main class="fx-content"><div class="fx-empty fx-empty--error"><h3 class="fx-empty__title">No such event</h3></div></main>${nav("events")}`; }
+  let data; try { data = take("event") || await api.event(id); } catch { return `${appbar("Event", "", null)}<main class="fx-content"><div class="fx-empty fx-empty--error"><h3 class="fx-empty__title">No such event</h3></div></main>${nav("events")}`; }
   const { event: ev, class: c } = data;
   const t = (iso) => clock(iso.slice(11, 16));
   const join = c?.registration;
@@ -281,7 +285,7 @@ app.addEventListener("click", async (e) => {
   const g = el.closest("[data-go]");
   if (g) { e.preventDefault(); state.flash = null; return go(g.dataset.go); }
   const an = el.closest("[data-answer]");
-  if (an) { e.stopPropagation(); const k = an.dataset.answer; state.picks[k] = state.picks[k] === an.dataset.value ? undefined : an.dataset.value; const y = app.scrollTop; await render(); app.scrollTop = y; return; }
+  if (an) { e.stopPropagation(); const k = an.dataset.answer; state.picks[k] = state.picks[k] === an.dataset.value ? undefined : an.dataset.value; const y = scroller.scrollTop; await render(); scroller.scrollTop = y; return; }
   if (el.closest("[data-settle]")) {
     const answers = Object.fromEntries(Object.entries(state.picks).filter(([, v]) => v));
     try { const out = await api.call("settle", { id: r.id, answers, confirm: true }, role); state.flash = { tone: "ok", text: out.item.status === "review" ? "Settled: ready to vote" : "Saved" }; } catch (err) { state.flash = { tone: "warn", text: err.message }; }

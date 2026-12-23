@@ -30,7 +30,7 @@ const demo = async (text) => { await page.locator(".demo button", { hasText: tex
 const tap = async (sel) => { await phone.locator(sel).first().click(); await settle(); };
 const openOffer = async (title) => { await phone.locator(".fx-row--nav", { hasText: title }).click(); await settle(); };
 const approve = async (times) => { for (let i = 0; i < times; i++) { await tap("[data-vote=approve]"); await tap("[data-cast]"); } };
-const down = async () => { await page.evaluate(() => { const c = document.querySelector(".fx-app"); c.scrollTop = c.scrollHeight; }); };
+const down = async () => { await page.evaluate(() => { const c = document.querySelector(".phone .scroll"); c.scrollTop = c.scrollHeight; }); };
 
 await fetch(`${BASE}/__reset`, { method: "POST" });
 try {

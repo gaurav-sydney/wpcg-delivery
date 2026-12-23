@@ -294,7 +294,16 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === "/mock/mail.json") return send(res, 200, fs.readdirSync(MAIL).filter((f) => f.endsWith(".json")).sort().map((f) => JSON.parse(fs.readFileSync(path.join(MAIL, f), "utf8"))));
     if (/^\/app\/(offers(\/\d+)?|e\/\d+)\/?$/.test(url.pathname)) {   // offers by email (#51): the committee's screens and the public class page
       res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
-      return res.end(fs.readFileSync(path.join(ROOT, "design/community-ops/wireframes/offers.html")));
+      const boot = {};   // one JSON per screen, in the page
+      const evId = Number(url.pathname.match(/^\/app\/e\/(\d+)/)?.[1]);
+      const ev = (db.event ?? []).find((e) => e.id === evId && e.status === "publish" && tenantOf(e, "event") === "wpcg");
+      if (ev) boot.event = { event: ev, class: offers.publicClass(ev.id) };
+      if (/^\/app\/offers\/?$/.test(url.pathname) && COMMITTEE.includes(roleFrom(req, url))) {
+        const of = (status) => db.submission.filter((s) => s.status === status).map((s) => offers.detail(s.id));
+        boot.offers = { open: of("needs_details"), review: of("review") };
+      }
+      const data = JSON.stringify(boot).replace(/</g, "\\u003c");
+      return res.end(fs.readFileSync(path.join(ROOT, "design/community-ops/wireframes/offers.html"), "utf8").replace('<script>\n"use strict";', () => `<script>window.__BOOT__ = ${data};</script>\n<script>\n"use strict";`));
     }
     // Event photos (#39): the clickthrough screens, their kit and mock photos, and a stand-in for the public app index.
     if (/^\/app\/(e\/\d+\/(photos|gallery)|committee)\/?$/.test(url.pathname)) {
