@@ -25,5 +25,6 @@ orchestration:
   remote_path: f/studio/delivery/wpcg/capabilities/content/interest-to-publish
   status: design-record             # the workflow factory has no WordPress-ability step kind yet (factory request, see README)
 later_entry_points:
-  - offer-a-class (capabilities/engagement/offer-a-class: Windmill + n8n + Slack + TidyCal, untouched; its approval step
-    becomes this capability's vote, and TidyCal provisioning becomes the class type's publish action)
+  - id: offer-a-class
+    now: "capabilities/engagement/offer-a-class (Windmill + n8n + Slack + TidyCal), untouched"
+    later: "its Slack approval becomes this capability's vote; TidyCal provisioning becomes the class type's publish action"
