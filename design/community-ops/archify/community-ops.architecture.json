@@ -160,7 +160,7 @@
       "id": "x_wpcg_mcp",
       "type": "backend",
       "label": "WPCG MCP server",
-      "sublabel": "/wp-json/wpcg/mcp · 17 tools",
+      "sublabel": "/wp-json/wpcg/mcp · 20 tools",
       "icon": "gateway",
       "tag": "wpcg-admin",
       "explanation": "MCP Adapter server for tenant wpcg; tools/list shows only the tools the caller's role may use. Source: design/community-ops/access.yaml."
@@ -194,7 +194,7 @@
     {
       "id": "f_contract",
       "type": "backend",
-      "label": "Contract (25 tools)",
+      "label": "Contract (28 tools)",
       "sublabel": "contract.yaml compiled to contract.json",
       "icon": "doc",
       "tag": "design",
@@ -231,7 +231,15 @@
       "label": "Member submissions and committee vote",
       "sublabel": "Guest author posts, committee vote",
       "tag": "core",
-      "explanation": "Owns Submission, Vote, Decision. Built on wpcg-approvals engine (PR 6), wrapped as is (D-K2). R-S1: Only a signed-in paid member (or committee) submits; a submission is reviewed, never published directly. R-S2: Only committee members vote; the decision rule is the approvals engine's (more than half of the whole committee). Source: design/community-ops/domain.yaml."
+      "explanation": "Owns Submission, Vote, Decision. Built on wpcg-approvals engine (PR 6), wrapped as is (D-K2). R-S1: Only a signed-in paid member (or committee) submits; a submission is reviewed, never published directly. R-S2: Only committee members vote; the decision rule is the approvals engine's (more than half of the whole committee). R-S3: An entry point may name a wider eligibility in its own configuration (event photos, Source: design/community-ops/domain.yaml."
+    },
+    {
+      "id": "d_media",
+      "type": "backend",
+      "label": "Submitted media and event galleries (#39)",
+      "sublabel": "Event photos, private until approved (#39)",
+      "tag": "supporting",
+      "explanation": "Owns Photo, Gallery, MediaStore. Built on media port - local folder (twin), private Google Drive folder (WPCG), S3 or R2 (a standalone shell, later); WordPress media holds only the published web copy. R-M1: An uploaded original stays in the private store until its submission is decided approved. R-M2: A rejected or undecided photo never leaves the private store and never shows in a gallery. R-M3: On approval the original moves to the approved folder and a web-size copy is published; the gallery shows only that copy. R-M4: Photos open for an event while it is published and until 7 days after it ends. Source: design/community-ops/domain.yaml."
     },
     {
       "id": "d_donations",
@@ -273,6 +281,14 @@
       "label": "Web Push",
       "sublabel": "Alerts to subscribed phones",
       "icon": "bell"
+    },
+    {
+      "id": "e_drive",
+      "type": "external",
+      "label": "Google Drive (private)",
+      "sublabel": "Event photo originals, pending then approved",
+      "icon": "database",
+      "explanation": "The media port's WPCG adapter (#39): originals stay in a private folder until the committee approves; the gallery shows only the web copy in WordPress media."
     }
   ],
   "boundaries": [
@@ -316,6 +332,7 @@
         "d_content",
         "d_directory",
         "d_submissions",
+        "d_media",
         "d_donations",
         "d_treasury",
         "d_notify"
@@ -471,6 +488,25 @@
       "label": "List donations"
     },
     {
+      "id": "e_media",
+      "from": "f_engine",
+      "to": "d_media",
+      "label": "Send photos, gallery"
+    },
+    {
+      "id": "media_drive",
+      "from": "d_media",
+      "to": "e_drive",
+      "label": "Private originals",
+      "variant": "security"
+    },
+    {
+      "id": "media_db",
+      "from": "d_media",
+      "to": "db_wp",
+      "label": "Web copies when approved"
+    },
+    {
       "id": "e_tr",
       "from": "f_engine",
       "to": "d_treasury",
@@ -542,6 +578,9 @@
       "dot": "cyan",
       "title": "WPCG journeys and their leaves",
       "items": [
+        "event-gallery: no alert",
+        "event-photo-review: submitter_mail",
+        "event-photo-upload: no alert",
         "guest-author-submission: submitter_mail",
         "visitor-discover: no alert",
         "wpcg-manage-deal: deal_new",

@@ -1,0 +1,29 @@
+schema_version: "0.1"
+workspace: delivery
+business: wpcg
+domain: content
+capability_id: interest-to-publish
+title: Interest to publish
+outcome: Anything a person offers WPCG (an event, class, guest post, listing, deal, role, proposal or event photos) is reviewed by the committee and, if approved, published; otherwise it stays private.
+status: DESIGN
+runtime_evidence_state: UNAVAILABLE
+requested_by: owner (Gaurav, 24 Dec 2026, epic #39)
+# One capability in the order-to-cash sense: one process, many entry points. An entry point differs only by its row in
+# entry-points.yaml (who may send it, its fields, where its media goes, what approval does).
+engine: wpcg-approvals (draft PR 6; lands on main in #41), wrapped by the community-ops contract (submit, list-pending, vote, my-submissions)
+design:
+  contract: design/community-ops/contract.yaml
+  journeys:
+    - design/community-ops/journeys/guest-author-submission.flow.yaml
+    - design/community-ops/journeys/event-photo-upload.flow.yaml
+    - design/community-ops/journeys/event-photo-review.flow.yaml
+    - design/community-ops/journeys/event-gallery.flow.yaml
+  entry_points: entry-points.yaml
+orchestration:
+  engine: windmill
+  source: process.yaml              # ExecutableProcess; Windmill is a projection of this file, not its home
+  remote_path: f/studio/delivery/wpcg/capabilities/content/interest-to-publish
+  status: design-record             # the workflow factory has no WordPress-ability step kind yet (factory request, see README)
+later_entry_points:
+  - offer-a-class (capabilities/engagement/offer-a-class: Windmill + n8n + Slack + TidyCal, untouched; its approval step
+    becomes this capability's vote, and TidyCal provisioning becomes the class type's publish action)
