@@ -104,25 +104,19 @@ add_action( 'init', 'wpcg_appr_install', 5 );
 
 /**
  * A committee view in wpDataTables (view and report only: the workflow writes the tables). SQL table type over a
- * read-only query, so editing there can't change a vote.
+ * read-only query, so editing there can't change a vote. Made once per title; returns its id, or 0 without the plugin.
+ * $cols: query column => array( heading, type: int|string|datetime|date ).
  */
-function wpcg_appr_register_wpdatatables() {
+function wpcg_appr_register_view( $title, $sql, array $cols, $id_column, $about ) {
 	global $wpdb;
 	$meta = $wpdb->prefix . 'wpdatatables';
 	if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $meta ) ) !== $meta ) {
 		return 0;
 	}
-	$title = 'WPCG submissions and votes';
-	$id    = (int) $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$meta} WHERE title = %s LIMIT 1", $title ) );
+	$id = (int) $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$meta} WHERE title = %s LIMIT 1", $title ) );
 	if ( $id ) {
 		return $id;
 	}
-	$i   = wpcg_appr_table( 'items' );
-	$v   = wpcg_appr_table( 'votes' );
-	$sql = "SELECT i.id AS item, i.type, i.title, i.status, i.created_at AS submitted, i.decided_at AS decided, "
-		. "SUM(v.vote = 'approve') AS approvals, SUM(v.vote = 'reject') AS rejections, "
-		. "DATEDIFF(COALESCE(i.decided_at, NOW()), i.created_at) AS days_waiting, i.is_test AS test "
-		. "FROM {$i} i LEFT JOIN {$v} v ON v.item_id = i.id GROUP BY i.id ORDER BY i.id DESC";
 	$wpdb->insert(
 		$meta,
 		array(
@@ -139,30 +133,45 @@ function wpcg_appr_register_wpdatatables() {
 			'mysql_table_name'  => '',
 			'display_length'    => 25,
 			'tabletools_config' => serialize( array( 'print' => 1, 'copy' => 1, 'excel' => 1, 'csv' => 1, 'pdf' => 0 ) ),
-			'advanced_settings' => wp_json_encode( array( 'show_table_description' => false, 'table_description' => 'Written by WPCG approvals (mu-plugins/wpcg-approvals). View only.' ) ),
+			'advanced_settings' => wp_json_encode( array( 'show_table_description' => false, 'table_description' => $about ) ),
 		)
 	);
 	$id = (int) $wpdb->insert_id;
 	if ( ! $id ) {
 		return 0;
 	}
-	$cols = array(
-		'item'         => array( 'Item', 'int' ),
-		'type'         => array( 'Type', 'string' ),
-		'title'        => array( 'Title', 'string' ),
-		'status'       => array( 'Status', 'string' ),
-		'submitted'    => array( 'Submitted', 'datetime' ),
-		'decided'      => array( 'Decided', 'datetime' ),
-		'approvals'    => array( 'Approvals', 'int' ),
-		'rejections'   => array( 'Rejections', 'int' ),
-		'days_waiting' => array( 'Days waiting', 'int' ),
-		'test'         => array( 'Test', 'int' ),
-	);
 	$pos = 0;
 	foreach ( $cols as $name => $c ) {
-		$wpdb->insert( $wpdb->prefix . 'wpdatatables_columns', array( 'table_id' => $id, 'orig_header' => $name, 'display_header' => $c[0], 'filter_type' => 'text', 'column_type' => $c[1], 'input_type' => 'none', 'visible' => 1, 'pos' => $pos++, 'id_column' => 'item' === $name ? 1 : 0 ) );
+		$wpdb->insert( $wpdb->prefix . 'wpdatatables_columns', array( 'table_id' => $id, 'orig_header' => $name, 'display_header' => $c[0], 'filter_type' => 'text', 'column_type' => $c[1], 'input_type' => 'none', 'visible' => 1, 'pos' => $pos++, 'id_column' => $id_column === $name ? 1 : 0 ) );
 	}
 	return $id;
+}
+
+function wpcg_appr_register_wpdatatables() {
+	$i   = wpcg_appr_table( 'items' );
+	$v   = wpcg_appr_table( 'votes' );
+	$sql = "SELECT i.id AS item, i.type, i.title, i.status, i.created_at AS submitted, i.decided_at AS decided, "
+		. "SUM(v.vote = 'approve') AS approvals, SUM(v.vote = 'reject') AS rejections, "
+		. "DATEDIFF(COALESCE(i.decided_at, NOW()), i.created_at) AS days_waiting, i.is_test AS test "
+		. "FROM {$i} i LEFT JOIN {$v} v ON v.item_id = i.id GROUP BY i.id ORDER BY i.id DESC";
+	return wpcg_appr_register_view(
+		'WPCG submissions and votes',
+		$sql,
+		array(
+			'item'         => array( 'Item', 'int' ),
+			'type'         => array( 'Type', 'string' ),
+			'title'        => array( 'Title', 'string' ),
+			'status'       => array( 'Status', 'string' ),
+			'submitted'    => array( 'Submitted', 'datetime' ),
+			'decided'      => array( 'Decided', 'datetime' ),
+			'approvals'    => array( 'Approvals', 'int' ),
+			'rejections'   => array( 'Rejections', 'int' ),
+			'days_waiting' => array( 'Days waiting', 'int' ),
+			'test'         => array( 'Test', 'int' ),
+		),
+		'item',
+		'Written by WPCG approvals (mu-plugins/wpcg-approvals). View only.'
+	);
 }
 
 /* ---------- Who is who ---------- */
@@ -203,10 +212,42 @@ function wpcg_appr_can_submit( $user_id, $type ) {
 	if ( ! $def || ! $user_id ) {
 		return false;
 	}
-	if ( 'committee' === $def['who'] ) {
-		return wpcg_appr_is_committee( $user_id );
+	return wpcg_appr_may_submit( (string) $def['who'], wpcg_appr_is_committee( $user_id ), null !== wpcg_appr_member_plan( $user_id ) );
+}
+
+/**
+ * Who may send a type, from its 'who' row and what the signed-in user is. Pure. R-S1: a paid member or a committee
+ * member; 'signed_in' is any signed-in user. A 'who' this engine does not know opens nothing (#49: unknown means no).
+ */
+function wpcg_appr_may_submit( $who, $committee, $member ) {
+	switch ( $who ) {
+		case 'committee':
+			return (bool) $committee;
+		case 'members':
+			return $member || $committee;
+		case 'signed_in':
+			return true;
 	}
-	return null !== wpcg_appr_member_plan( $user_id );
+	return false;
+}
+
+/* ---------- Named keys for calls between this site and a connector ---------- */
+
+/** One key by name, made on the server the first time it is asked for with $make. Never printed, logged or returned to a page. */
+function wpcg_appr_key( $name, $make = false ) {
+	$keys = get_option( 'wpcg_appr_keys', array() );
+	$keys = is_array( $keys ) ? $keys : array();
+	if ( empty( $keys[ $name ] ) && $make ) {
+		$keys[ $name ] = bin2hex( random_bytes( 32 ) );
+		update_option( 'wpcg_appr_keys', $keys, false );
+	}
+	return (string) ( $keys[ $name ] ?? '' );
+}
+
+/** What the other side compares against: SHA-256 of the exact header value. Safe to show. */
+function wpcg_appr_key_fingerprint( $name ) {
+	$k = wpcg_appr_key( $name );
+	return '' === $k ? '' : hash( 'sha256', $k );
 }
 
 /* ---------- The rule (decided: more than half of the committee) ---------- */
@@ -309,8 +350,10 @@ function wpcg_appr_submit( $user_id, $type, array $answers, array $opts = array(
 		wp_update_post( array( 'ID' => $row['file_id'], 'post_parent' => $post_id ) );
 	}
 	wpcg_appr_log( $row['id'], 'submitted', $type . ' via ' . $row['source'] . ( $post_id ? ', draft post ' . $post_id : '' ), $user_id );
-	wpcg_appr_notify_submitted( wpcg_appr_get( $row['id'] ) );
-	return wpcg_appr_get( $row['id'] );
+	$item = wpcg_appr_get( $row['id'] );
+	wpcg_appr_notify_submitted( $item );
+	do_action( 'wpcg_appr_submitted', $item );
+	return $item;
 }
 
 /** Records a vote and decides the item when the rule is met. Returns the item or WP_Error. */
@@ -325,6 +368,9 @@ function wpcg_appr_vote( $item_id, $user_id, $vote, $note = '' ) {
 	$item = wpcg_appr_get( $item_id );
 	if ( ! $item ) {
 		return new WP_Error( 'item', 'No such item.', array( 'status' => 404 ) );
+	}
+	if ( 'needs_details' === $item['status'] ) {
+		return new WP_Error( 'details', 'This still has details to settle before the vote.', array( 'status' => 409 ) );
 	}
 	if ( 'review' !== $item['status'] ) {
 		return new WP_Error( 'decided', 'This item is already decided.', array( 'status' => 409 ) );
@@ -353,11 +399,16 @@ function wpcg_appr_check( $item_id ) {
 		return wpcg_appr_get( $item_id );
 	}
 	$item['status'] = $outcome;
-	$done           = 'approved' === $outcome ? wpcg_appr_on_approve( $item ) : wpcg_appr_on_reject( $item );
+	// An approved item may have to wait for something from outside before it is published (a booking link). Whoever
+	// holds it says why, and publishes it later with wpcg_appr_on_approve().
+	$hold = 'approved' === $outcome ? (string) apply_filters( 'wpcg_appr_hold_publish', '', $item ) : '';
+	$done = '' !== $hold ? $hold : ( 'approved' === $outcome ? wpcg_appr_on_approve( $item ) : wpcg_appr_on_reject( $item ) );
 	$wpdb->update( wpcg_appr_table( 'items' ), array( 'outcome' => mb_substr( $done, 0, 255 ) ), array( 'id' => (int) $item_id ) );
 	wpcg_appr_log( $item_id, $outcome, $done . " ({$a} approve, {$r} reject, committee of " . count( wpcg_appr_committee_ids() ) . ')', 0 );
 	$item = wpcg_appr_get( $item_id );
 	wpcg_appr_notify_decided( $item );
+	// The one place a decision is announced, whatever screen or tool the last vote came from.
+	do_action( 'wpcg_appr_decided', $item );
 	return $item;
 }
 
@@ -381,9 +432,10 @@ function wpcg_appr_public( array $item, $viewer = 0 ) {
 		$mine = $wpdb->get_var( $wpdb->prepare( 'SELECT vote FROM ' . wpcg_appr_table( 'votes' ) . ' WHERE item_id = %d AND user_id = %d', (int) $item['id'], (int) $viewer ) ); // phpcs:ignore
 	}
 	$file = (int) $item['file_id'];
-	return array(
+	$out = array(
 		'id'         => (int) $item['id'],
 		'type'       => $item['type'],
+		'source'     => $item['source'],
 		'typeLabel'  => $def['label'],
 		'status'     => $item['status'],
 		'title'      => $item['title'],
@@ -404,6 +456,7 @@ function wpcg_appr_public( array $item, $viewer = 0 ) {
 		'myVote'     => $mine ? (string) $mine : '',
 		'link'       => $item['post_id'] && 'publish' === get_post_status( (int) $item['post_id'] ) ? (string) get_permalink( (int) $item['post_id'] ) : '',
 	);
+	return apply_filters( 'wpcg_appr_public', $out, $item, $viewer );
 }
 
 /* ---------- Reminders (hourly): items still in review past the reminder time get one nudge. ---------- */

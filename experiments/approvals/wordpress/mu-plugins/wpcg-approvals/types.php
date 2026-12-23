@@ -373,6 +373,11 @@ function wpcg_appr_on_approve( array $item ) {
 	if ( ! $def ) {
 		return 'unknown type';
 	}
+	// A type added by another plugin can publish its own way (event photos to the gallery): it returns the log line.
+	$own = apply_filters( 'wpcg_appr_publish_' . $def['publish'], null, $item, $f );
+	if ( null !== $own ) {
+		return (string) $own;
+	}
 	if ( 'role' === $def['publish'] ) {
 		$map = wpcg_appr_eoi_roles()[ $f['role'] ?? '' ] ?? null;
 		if ( ! empty( $item['is_test'] ) ) {
@@ -403,6 +408,11 @@ function wpcg_appr_on_approve( array $item ) {
 
 /** Runs "rejected": the draft goes back to draft (kept for the record, never published). */
 function wpcg_appr_on_reject( array $item ) {
+	$def = wpcg_appr_types()[ $item['type'] ] ?? array( 'publish' => 'none' );
+	$own = apply_filters( 'wpcg_appr_reject_' . $def['publish'], null, $item );
+	if ( null !== $own ) {
+		return (string) $own;
+	}
 	if ( $item['post_id'] ) {
 		wp_update_post( array( 'ID' => (int) $item['post_id'], 'post_status' => 'draft' ) );
 		return 'draft kept, not published';

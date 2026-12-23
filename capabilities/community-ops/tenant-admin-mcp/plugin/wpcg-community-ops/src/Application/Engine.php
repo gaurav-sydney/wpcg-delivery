@@ -12,6 +12,9 @@ use FX\CommunityOps\Domain\Refused;
 use FX\CommunityOps\Domain\Rules;
 
 final class Engine {
+	/** The guards this engine enforces, here or in Domain. A contract tool that names any other one is refused (#49). */
+	const GUARDS = array( 'member_only', 'committee_only', 'owned_by_tenant', 'own_items_only', 'tenant_items_only', 'category_allowed', 'only_given_fields' );
+
 	private $contract;
 	private $stores;
 	private $subs;
@@ -34,6 +37,10 @@ final class Engine {
 	public function run( array $tool, array $input, Caller $caller, ?string $route_tenant ): array {
 		Access::check( $tool, $caller->roles, $route_tenant );
 		$guards = $tool['guards'] ?? array();
+		// Fail closed: a guard the design names but this code does not hold must stop the tool, not be skipped.
+		if ( array_diff( $guards, self::GUARDS ) ) {
+			throw new Refused( 'forbidden' );
+		}
 		if ( in_array( 'member_only', $guards, true ) && ! $this->subs->is_member( $caller->user_id ) && ! array_intersect( $caller->roles, array( 'wpcg_admin', 'administrator' ) ) ) {
 			throw new Refused( 'not_member' );
 		}

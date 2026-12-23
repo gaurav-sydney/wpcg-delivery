@@ -120,6 +120,11 @@ function wpcg_appr_route( $route ) {
 			wpcg_appr_json( array( 'error' => 'Please sign in again.' ), 403 );
 		}
 	}
+	// Another file or plugin can answer its own route here: a callable that ends in wpcg_appr_json().
+	$own = apply_filters( 'wpcg_appr_api_routes', array() );
+	if ( isset( $own[ $route ] ) && is_callable( $own[ $route ] ) ) {
+		call_user_func( $own[ $route ], $method, $uid );
+	}
 	switch ( $route ) {
 		case 'session':
 			$u = $uid ? wp_get_current_user() : null;
@@ -179,7 +184,7 @@ function wpcg_appr_route( $route ) {
 			global $wpdb;
 			$t       = wpcg_appr_table( 'items' );
 			$review  = $wpdb->get_results( "SELECT * FROM {$t} WHERE status = 'review' ORDER BY id ASC LIMIT 50", ARRAY_A ); // phpcs:ignore
-			$decided = $wpdb->get_results( "SELECT * FROM {$t} WHERE status <> 'review' ORDER BY decided_at DESC LIMIT 20", ARRAY_A ); // phpcs:ignore
+			$decided = $wpdb->get_results( "SELECT * FROM {$t} WHERE status IN ('approved','rejected') ORDER BY decided_at DESC LIMIT 20", ARRAY_A ); // phpcs:ignore
 			$map     = static function ( $r ) use ( $uid ) {
 				return wpcg_appr_public( $r, $uid );
 			};

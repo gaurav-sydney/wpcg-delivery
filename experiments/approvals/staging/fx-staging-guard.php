@@ -4,7 +4,7 @@
  * Description: Staging only. Keeps a copy of live WPCG from reaching anything real: no email leaves the site,
  *              no server-side calls to payment, mailing-list, automation or social services, and the SendFox
  *              newsletter forms in page content are switched off. Does nothing unless the site address is staging.
- * Version: 1.1.0 (1.1.0, Dec 2026: approvals test mail may reach the addresses in the option fx_staging_guard_mail_to)
+ * Version: 1.2.0 (1.2.0, Dec 2026: exact connector addresses in the option fx_staging_guard_http_to; 1.1.0, Dec 2026: approvals test mail may reach the addresses in the option fx_staging_guard_mail_to)
  *
  * Source: wpcg-delivery go-live/staging-guard (12 Dec 2026). Install as wp-content/mu-plugins/fx-staging-guard.php.
  */
@@ -102,9 +102,18 @@ add_filter('pre_wp_mail', static function ($return, $atts) {
     return $allowed ? $return : true;
 }, 1, 2);
 
-// 2. No server-side calls to payment, mailing-list, automation, social or analytics services.
+// 2. No server-side calls to payment, mailing-list, automation, social or analytics services, with one narrow
+//    exception (Dec 2026): a call to an address listed whole in the option fx_staging_guard_http_to, for a connector
+//    workflow made for staging. A list, shared by the features that use one. Never a host or a prefix: the scheme,
+//    host and path must all match, with no query. Redirects are checked again, because WordPress asks per request.
+function fx_staging_guard_http_allowed($url)
+{
+    $list = get_option('fx_staging_guard_http_to', array());
+    return is_array($list) && in_array((string) $url, array_map('strval', $list), true) && strpos((string) $url, 'https://') === 0;
+}
+
 add_filter('pre_http_request', static function ($pre, $args, $url) {
-    if (fx_staging_guard_blocked_host(wp_parse_url($url, PHP_URL_HOST))) {
+    if (fx_staging_guard_blocked_host(wp_parse_url($url, PHP_URL_HOST)) && !fx_staging_guard_http_allowed($url)) {
         return new WP_Error('fx_staging_guard', 'Blocked on staging: ' . wp_parse_url($url, PHP_URL_HOST));
     }
     return $pre;

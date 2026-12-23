@@ -180,6 +180,19 @@ class WPCG_Appr_CLI {
 	}
 
 	/**
+	 * Makes a named key on this server if there is none, and prints only its fingerprint (SHA-256 of the exact header
+	 * value), which is what the other side needs. The key itself is never printed.
+	 *
+	 * <name>
+	 * : For example booking or photos.
+	 */
+	public function key( $args ) {
+		$name = sanitize_key( $args[0] );
+		wpcg_appr_key( $name, true );
+		WP_CLI::log( wpcg_appr_key_fingerprint( $name ) );
+	}
+
+	/**
 	 * Casts a vote as a committee member (for tests; members vote in the app).
 	 *
 	 * <item>
