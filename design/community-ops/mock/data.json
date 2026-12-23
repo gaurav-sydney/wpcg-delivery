@@ -28,7 +28,8 @@
     {"id": 9301, "title": "P&C summer disco", "description": "Years 3 to 6.", "start": "2027-02-13T18:00:00+11:00", "end": "2027-02-13T20:00:00+11:00", "venue": "Wentworth Point Public School", "organiser": "Wentworth Point Public School P&C Assoc", "status": "publish", "tenant": "pnc", "link": "/event/pnc-summer-disco/"},
     {"id": 9401, "title": "Twilight market", "description": "Local makers on the foreshore.", "start": "2027-01-23T17:00:00+11:00", "end": "2027-01-23T21:00:00+11:00", "venue": "Peninsula Park", "organiser": "WPCG", "status": "publish", "tenant": "wpcg", "link": "/event/twilight-market/"},
     {"id": 9402, "title": "Carols by the bay", "description": "Community carols on the foreshore.", "start": "2026-12-20T18:30:00+11:00", "end": "2026-12-20T20:30:00+11:00", "venue": "Peninsula Park", "organiser": "WPCG", "status": "publish", "tenant": "wpcg", "link": "/event/carols-by-the-bay/"},
-    {"id": 9403, "title": "Spring fair", "description": "Stalls, rides and a dog show.", "start": "2026-10-10T10:00:00+11:00", "end": "2026-10-10T15:00:00+11:00", "venue": "Peninsula Park", "organiser": "WPCG", "status": "publish", "tenant": "wpcg", "link": "/event/spring-fair/"}
+    {"id": 9403, "title": "Spring fair", "description": "Stalls, rides and a dog show.", "start": "2026-10-10T10:00:00+11:00", "end": "2026-10-10T15:00:00+11:00", "venue": "Peninsula Park", "organiser": "WPCG", "status": "publish", "tenant": "wpcg", "link": "/event/spring-fair/"},
+    {"id": 9404, "title": "Paper boats afternoon", "description": "Fold, float and race paper boats. Text 0491 570 157 to register.", "start": "2027-01-10T14:00:00+11:00", "end": "2027-01-10T16:00:00+11:00", "venue": "WPCG community hub", "organiser": "Foldaway Crafts", "status": "publish", "tenant": "wpcg", "link": "/app/e/9404"}
   ],
   "listing": [
     {"id": 9501, "title": "Bayside Clay Studio (test)", "description": "Pottery classes for all ages.", "address": "Wentworth Point NSW", "phone": "+61 400 000 001", "website": "https://example.org/clay", "status": "publish", "category": "Arts", "tier": "basic", "link": "/directory/bayside-clay-studio-test/"},
@@ -42,8 +43,16 @@
     {"id": 701, "type": "guest_post", "title": "My first year in Wentworth Point", "status": "review", "submitted_by": "twin-member", "submitted_at": "2026-12-21T10:00:00+11:00", "votes_for": 1, "votes_against": 0, "threshold": 3},
     {"id": 702, "type": "deal", "title": "Ten percent off haircuts", "status": "approved", "submitted_by": "twin-committee", "submitted_at": "2026-12-10T10:00:00+11:00", "votes_for": 3, "votes_against": 0, "threshold": 3},
     {"id": 703, "type": "event_photo", "title": "Carols by the bay: 3 photos", "status": "review", "submitted_by": "twin-nonmember", "submitted_at": "2026-12-21T08:10:00+11:00", "votes_for": 1, "votes_against": 0, "threshold": 3},
-    {"id": 704, "type": "event_photo", "title": "Carols by the bay: 4 photos", "status": "approved", "submitted_by": "twin-member", "submitted_at": "2026-12-20T21:05:00+11:00", "votes_for": 3, "votes_against": 0, "threshold": 3}
+    {"id": 704, "type": "event_photo", "title": "Carols by the bay: 4 photos", "status": "approved", "submitted_by": "twin-member", "submitted_at": "2026-12-20T21:05:00+11:00", "votes_for": 3, "votes_against": 0, "threshold": 3},
+    {"id": 705, "type": "class", "title": "Paper boats afternoon", "status": "approved", "submitted_by": "twin-committee", "submitted_at": "2026-12-18T09:00:00+11:00", "votes_for": 3, "votes_against": 0, "threshold": 3}
   ],
+  "offers": {
+    "705": {"source": "email", "thread_ref": "<m00@paper.example>", "messages": ["<m00@paper.example>"], "offered_by": {"name": "Jo Sample", "organisation": "Foldaway Crafts"},
+      "answers": {"date": {"value": "2027-01-10"}, "sessions": {"value": [{"label": "Under 7s", "start": "14:00", "end": "14:50", "about": "Simple boats"}, {"label": "7 and over", "start": "15:00", "end": "16:00", "about": "Boats that race"}]},
+        "venue": {"value": "WPCG community hub"}, "description": {"value": "Fold, float and race paper boats."}, "organiser": {"value": "Foldaway Crafts"}, "cost": {"value": "Free"},
+        "registration": {"value": {"mode": "text", "to": "0491 570 157", "note": "Your child's age"}}},
+      "questions": [], "updates": [], "booking": null, "link": "/app/e/9404", "event_id": 9404}
+  },
   "change": [],
   "donation": [
     {"id": 9801, "title": "P&C Donation (monthly)", "plan_id": "10", "amount": "$10.00", "date": "2026-12-22 03:15", "donor": "Pat Example", "status": "completed", "tenant": "pnc"},

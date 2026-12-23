@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WPCG offers by email: clickthrough on mock data (#51)</title>
+<meta name="claude:search" content="A phone-sized clickthrough of a community group app where a class offered by email becomes one submission: the committee picks the date and confirms the venue, votes, and the class is published, with a booking link when the group takes the bookings. Demo controls beside the phone make emails arrive. Made-up mock data.">
+<!-- Offers by email (#51, F-108, F-109). Composed only from the FRACTEDGE app kit (pinned copy in ./kit) with the WPCG
+     tokens; no CSS of its own inside the phone frame. Served by the contract twin, every read and write goes through the
+     contract's abilities route. Opened on its own (the standalone build), the same rules file
+     (capabilities/content/interest-to-publish/rules/offers.mjs) runs in the page on the same mock data.
+     Surfaces: F = fixed frame, S = model-filled slot (data-slot): what the reader took from the mail. -->
+<link rel="stylesheet" href="/wireframes/kit/tokens.css" data-inline>
+<link rel="stylesheet" href="/wireframes/kit/wpcg.css" data-inline>
+<link rel="stylesheet" href="/wireframes/kit/kit.css" data-inline>
+<style>
+  /* Demo stage only: lays the phone frame beside the demo controls. Nothing here styles the app. */
+  body { margin: 0; background: #d9dde6; font: 14px/1.4 system-ui, sans-serif; }
+  .stage { display: flex; gap: 24px; align-items: flex-start; padding: 16px; flex-wrap: wrap; }
+  .phone { width: 390px; height: 844px; border-radius: 28px; overflow: hidden; box-shadow: 0 10px 40px rgb(0 0 0 / .25); background: #fff; position: relative; }
+  .phone > .fx-app { height: 100%; }
+  .demo { width: 260px; background: #fff; border-radius: 12px; padding: 12px 14px; color: #333; }
+  .demo h2 { font-size: 13px; margin: 0 0 4px; text-transform: uppercase; letter-spacing: .04em; color: #777; }
+  .demo p { margin: 0 0 10px; color: #777; font-size: 12px; }
+  .demo button { display: block; width: 100%; margin: 4px 0; padding: 8px; border: 1px solid #ccd; border-radius: 8px; background: #f7f8fb; text-align: left; cursor: pointer; font: inherit; }
+  .demo button[aria-pressed="true"] { background: #2e3975; color: #fff; border-color: #2e3975; }
+  .demo hr { border: 0; border-top: 1px solid #eee; margin: 10px 0; }
+  @media (max-width: 700px) { .stage { padding: 0; } .phone { border-radius: 0; box-shadow: none; width: 100vw; height: 100dvh; } .demo { width: 100%; border-radius: 0; } }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5.5h16v11H9l-5 4z"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3.5 8h4l1.5-2.5h6L16.5 8h4v11h-17z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17.5l5-4.5 4 3.5 3-2.5 4 3.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4l9 16H3zM12 10v4.5M12 17.5h.01"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3.5l8.5 4.5-8.5 4.5L3.5 8zM3.5 12.5l8.5 4.5 8.5-4.5M3.5 16.5l8.5 4.5 8.5-4.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+</svg>
+
+<div class="stage">
+  <div class="phone"><div class="fx-app" data-brand="wpcg" id="app"></div></div>
+  <aside class="demo" aria-label="Demo controls, not part of the app">
+    <h2>Demo controls</h2>
+    <p>Not part of the app. Made-up people and mock data only.</p>
+    <div id="demo-mail"></div>
+    <hr>
+    <div id="demo-connector"></div>
+    <hr>
+    <div id="demo-who"></div>
+    <hr>
+    <button id="demo-reset" type="button">Start again</button>
+  </aside>
+</div>
+
+<script>
+"use strict";
+const CATEGORY = "wpcg-admin";
+const WRITES = new Set(["intake", "settle", "vote", "attach-booking"]);
+const SERVED = /\/app\//.test(location.pathname);
+const mem = { path: "offers", role: "wpcg_admin" };   // standalone: the route lives in memory
+
+/* ---------- Port: one call shape, two adapters ---------- */
+const TwinAdapter = {
+  async call(tool, input, role) {
+    const base = `/wp-json/wp-abilities/v1/abilities/${CATEGORY}/${tool}/run`;
+    let r;
+    if (WRITES.has(tool)) r = await fetch(base, { method: "POST", headers: { "content-type": "application/json", "x-twin-as": role }, body: JSON.stringify({ input }) });
+    else {
+      const q = new URLSearchParams({ as: role });
+      for (const [k, v] of Object.entries(input)) q.set(`input[${k}]`, String(v));
+      r = await fetch(`${base}?${q}`);
+    }
+    const body = await r.json();
+    if (!r.ok) throw Object.assign(new Error(body.message || body.code), { code: body.code });
+    return body;
+  },
+  async event(id) { const r = await fetch(`/app/api/events/${id}`); if (!r.ok) throw new Error("not found"); return r.json(); },
+  async mails() { return (await fetch("/mock/mail.json")).json(); },
+  async outbox() { return (await fetch("/__outbox")).json(); },
+  async ack(id) { await fetch("/__outbox/ack", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ delivery_id: id }) }); },
+  async reset() { await fetch("/__reset", { method: "POST" }); },
+};
+const LocalAdapter = (() => {
+  if (!window.__MOCK__) return null;
+  let db, rules, next;
+  const refuse = (code, msg) => { throw Object.assign(new Error(msg || code), { code }); };
+  const reset = () => {
+    db = structuredClone(window.__MOCK__); next = 30000;
+    rules = window.__createOffers__({ db, config: window.__CONFIG__, nextId: () => next++, refuse,
+      read: (m) => window.__MAILS__.find((x) => x.mail.message_id === m.message_id)?.reading });
+  };
+  reset();
+  return {
+    async call(tool, input, role) {
+      if (tool === "intake") return rules.intake(input);
+      if (tool === "attach-booking") return rules.attachBooking(input);
+      if (role !== "wpcg_admin") refuse("forbidden");
+      if (tool === "settle") return rules.settle(input);
+      if (tool === "get-submission") return { item: rules.detail(input.id) };
+      if (tool === "list-pending") return { items: db.submission.filter((s) => s.status === (input.status || "review")) };
+      if (tool === "vote") {
+        const s = db.submission.find((x) => x.id === input.id);
+        if (s.status !== "review") refuse("invalid_input");
+        s[input.vote === "approve" ? "votes_for" : "votes_against"] += 1;
+        s.status = s.votes_for >= s.threshold ? "approved" : s.votes_against >= s.threshold ? "rejected" : "review";
+        if (s.status !== "review") rules.onDecided(s.id);
+        return { saved: true, item: rules.detail(s.id) };
+      }
+      return refuse("invalid_input");
+    },
+    async event(id) { const event = db.event.find((e) => e.id === id && e.status === "publish"); if (!event) refuse("not_found"); return { event, class: rules.publicClass(id) }; },
+    async mails() { return window.__MAILS__; },
+    async outbox() { return db.outbox.filter((d) => !d.delivered).map((d) => d.message); },
+    async ack(id) { db.outbox.forEach((d) => { if (d.message.delivery_id === id) d.delivered = true; }); },
+    async reset() { reset(); },
+  };
+})();
+const api = SERVED ? TwinAdapter : LocalAdapter;
+
+/* ---------- Helpers ---------- */
+const app = document.getElementById("app");
+const state = { picks: {}, flash: null, sent: new Set(), last: null };
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const icon = (id) => `<svg class="fx-icon"><use href="#${id}"/></svg>`;
+const day = (d, long) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-AU", { weekday: long ? "long" : "short", day: "numeric", month: long ? "long" : "short", timeZone: "UTC" });
+const clock = (t) => { const [h, m] = t.split(":").map(Number); return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`; };
+const TYPE = { class: "Class", whats_on: "What's On", guest_post: "Guest post", listing: "Listing", deal: "Deal", event_photo: "Event photos", eoi: "Volunteer", proposal: "Proposal" };
+const HOW = { text: (r) => `Text ${r.to}`, email: (r) => `Email ${r.to}`, link: () => "Organiser's own link", tidycal: () => "WPCG takes bookings", none: () => "Just turn up" };
+
+function route() {
+  const p = SERVED ? location.pathname.replace(/^.*\/app\//, "").replace(/\/$/, "") : mem.path;
+  let m;
+  if ((m = p.match(/^offers\/(\d+)$/))) return { screen: "offer", id: Number(m[1]) };
+  if ((m = p.match(/^e\/(\d+)$/))) return { screen: "class", id: Number(m[1]) };
+  return { screen: "offers" };
+}
+const roleOf = () => (SERVED ? new URLSearchParams(location.search).get("as") || "visitor" : mem.role);
+function go(path, role = roleOf()) {
+  state.picks = {};
+  if (SERVED) history.pushState(null, "", `/app/${path}${role !== "visitor" ? `?as=${role}` : ""}`); else Object.assign(mem, { path, role });
+  return render();
+}
+window.addEventListener("popstate", render);
+
+const appbar = (title, sub, back) => `<header class="fx-appbar fx-appbar--compact">${back ? `<a href="#" class="fx-appbar__back" data-go="${back[0]}">${icon("i-back")}${back[1]}</a>` : "<span></span>"}
+  <h1 class="fx-appbar__title">${esc(title)}${sub ? `<span class="fx-appbar__sub">${esc(sub)}</span>` : ""}</h1><span></span></header>`;
+const nav = (cur) => `<nav class="fx-nav fx-nav--pill">${[["now", "Now", "i-home"], ["events", "Events", "i-calendar"], ["ask", "Ask", "i-chat"], ["more", "More", "i-settings"]].map(([k, l, i]) => `<a class="fx-nav__item" ${k === cur ? 'aria-current="page"' : ""} data-tab="${k}">${icon(i)}<span class="fx-nav__label">${l}</span></a>`).join("")}</nav>`;
+const flash = () => (state.flash ? `<div class="fx-banner fx-banner--${state.flash.tone}">${icon(state.flash.tone === "ok" ? "i-check" : "i-alert")}${esc(state.flash.text)}</div>` : "");
+const section = (t, n) => `<div class="fx-section"><h2 class="fx-section__title">${t}</h2>${n === undefined ? "" : `<span class="fx-section__count">${n}</span>`}</div>`;
+const fact = (label, value, trail = "") => `<div class="fx-row"><span class="fx-row__kicker">${esc(label)}</span><span class="fx-row__main"><span class="fx-row__title">${esc(value)}</span></span>${trail ? `<span class="fx-row__trail">${trail}</span>` : ""}</div>`;
+const sessionRows = (list) => list.map((s) => `<div class="fx-row" data-slot="session"><span class="fx-row__main"><span class="fx-row__title">${esc(s.label)}</span><span class="fx-row__sub">${esc(clock(s.start))} to ${esc(clock(s.end))}</span></span></div>`).join("");
+const pips = (s) => `<div class="fx-pips">${Array.from({ length: s.threshold }, (_, i) => `<i class="fx-pips__pip" data-state="${i < s.votes_for ? "done" : i === s.votes_for ? "current" : ""}"></i>`).join("")}</div>`;
+
+/* ---------- Committee: the offers list ---------- */
+async function offersScreen(role) {
+  if (role !== "wpcg_admin") return `${appbar("Offers", "", null)}<main class="fx-content"><div class="fx-empty fx-empty--empty"><h3 class="fx-empty__title">Committee only</h3><p class="fx-empty__sub">Sign in as a committee member.</p></div></main>${nav("more")}`;
+  const [open, review] = await Promise.all(["needs_details", "review"].map((status) => api.call("list-pending", { status }, role).then((r) => r.items)));
+  const details = await Promise.all(open.map((s) => api.call("get-submission", { id: s.id }, role).then((r) => r.item)));
+  const line = (s, sub, badge) => `<button class="fx-row fx-row--nav" data-go="offers/${s.id}"><span class="fx-row__lead">${icon(s.source === "email" ? "i-mail" : "i-layers")}</span><span class="fx-row__main"><span class="fx-row__title">${esc(s.title)}</span><span class="fx-row__sub">${esc(sub)}</span></span><span class="fx-row__trail">${badge}${icon("i-chev")}</span></button>`;
+  const asks = (d) => d.open.filter((n) => n.blocks);
+  const reviews = await Promise.all(review.map((s) => api.call("get-submission", { id: s.id }, role).then((r) => r.item)));
+  return `${appbar("Offers", `${open.length + review.length} waiting`, null)}<main class="fx-content">${flash()}
+    ${section("Details to settle", open.length)}
+    ${details.length ? `<div class="fx-list">${details.map((d) => line(d, asks(d).map((n) => n.ask).slice(0, 3).join(", ") + (asks(d).length > 3 ? "…" : ""), `<span class="fx-badge fx-badge--warn">${asks(d).length} open</span>`)).join("")}</div>`
+      : `<div class="fx-empty fx-empty--inline"><h3 class="fx-empty__title">Nothing to settle</h3></div>`}
+    ${section("Ready to vote", reviews.length)}
+    <div class="fx-list">${reviews.map((s) => line(s, TYPE[s.type] || s.type, `<span class="fx-badge fx-badge--primary">${s.votes_for}/${s.threshold}</span>`)).join("")}</div>
+  </main>${nav("more")}`;
+}
+
+/* ---------- Committee: one offer, settle then vote ---------- */
+function askCard(n) {
+  const picked = state.picks[n.key];
+  const from = n.owner === "wpcg" ? `<span class="fx-badge fx-badge--info">Yours to settle</span>` : `<span class="fx-badge fx-badge--neutral">Waiting on organiser</span>`;
+  let control = "";
+  if (n.options) control = `<div class="fx-options" role="radiogroup" aria-label="${esc(n.ask)}">${n.options.map((o) => `<button class="fx-option" role="radio" aria-checked="${picked === o}" data-answer="${n.key}" data-value="${esc(o)}"><span class="fx-option__key">${picked === o ? icon("i-check") : ""}</span><span class="fx-option__title">${esc(n.kind === "date" ? day(o) : o)}</span></button>`).join("")}</div>`;
+  else if (n.value && n.kind === "text") control = `<div class="fx-options" role="group"><button class="fx-option" role="checkbox" aria-checked="${picked === n.value}" data-answer="${n.key}" data-value="${esc(n.value)}"><span class="fx-option__key">${picked === n.value ? icon("i-check") : ""}</span><span class="fx-option__title">${esc(n.value)} is confirmed</span>${n.note ? `<span class="fx-option__sub">${esc(n.note)}</span>` : ""}</button></div>`;
+  return `<section class="fx-card" data-slot="open" data-key="${n.key}"><div class="fx-card__head"><div class="fx-card__lead"><h3 class="fx-card__title">${esc(n.ask)}</h3></div>${from}</div>${control}</section>`;
+}
+
+async function offerScreen(id, role) {
+  if (role !== "wpcg_admin") return offersScreen(role);
+  const { item: d } = await api.call("get-submission", { id }, role);
+  const a = d.answers; const open = d.open.filter((n) => n.blocks); const soft = d.open.filter((n) => !n.blocks);
+  const kicker = `${TYPE[d.type] || d.type}${d.source === "email" ? " · by email" : ""}`;
+  const badge = { needs_details: `<span class="fx-badge fx-badge--warn">${open.length} open</span>`, review: `<span class="fx-badge fx-badge--primary">${d.votes_for}/${d.threshold}</span>`,
+    approved: d.link ? `<span class="fx-badge fx-badge--ok">${icon("i-check")}Live</span>` : `<span class="fx-badge fx-badge--warn">${icon("i-clock")}Booking link</span>`, rejected: `<span class="fx-badge fx-badge--neutral">Not used</span>` }[d.status];
+  let body = `${flash()}<article class="fx-card fx-card--emphasis" data-slot="offer"><div class="fx-card__head"><div class="fx-card__lead"><span class="fx-kicker">${esc(kicker)}</span><h3 class="fx-card__title">${esc(d.title)}</h3>
+    ${a.organiser?.value || d.offered_by?.name ? `<span class="fx-card__foot">${esc(a.organiser?.value || d.offered_by.name)}</span>` : ""}</div>${badge}</div>${d.status === "review" ? pips(d) : ""}</article>`;
+  if (open.length) body += section("Settle before the vote", open.length) + open.map(askCard).join("");
+  const facts = [d.starts ? fact("When", `${day(d.starts.slice(0, 10))}, ${clock(d.starts.slice(11))} to ${clock(d.ends.slice(11))}`) : "",
+    !open.some((n) => n.key === "venue") && a.venue ? fact("Where", a.venue.value) : "", a.cost ? fact("Cost", a.cost.value) : "",
+    a.registration?.value ? fact("Join", HOW[a.registration.value.mode](a.registration.value)) : "", a.capacity ? fact("Places", a.capacity.value) : "",
+    ...soft.map((n) => fact("Flyer", "Draft, not shown", `<span class="fx-badge fx-badge--neutral">Final to come</span>`)), a.flyer && !soft.length ? fact("Flyer", "Final") : ""].join("");
+  if (a.sessions?.value?.length > 1) body += section("Sessions", a.sessions.value.length) + `<div class="fx-list">${sessionRows(a.sessions.value)}</div>`;
+  if (facts) body += section(d.source === "email" ? "From the email" : "Details") + `<div class="fx-list">${facts}</div>`;
+  if (d.questions.length && d.status === "needs_details") body += `<details class="fx-more"><summary class="fx-more__summary">${d.questions.length === 1 ? "They ask 1 thing" : `They ask ${d.questions.length} things`}${icon("i-chev")}</summary><div class="fx-more__body">${d.questions.map((q) => `<div class="fx-row fx-row--compact"><span class="fx-row__main"><span class="fx-row__sub">${esc(q)}</span></span></div>`).join("")}</div></details>`;
+  if (a.description || a.body) body += `<details class="fx-more"><summary class="fx-more__summary">Wording to publish${icon("i-chev")}</summary><div class="fx-more__body">${esc((a.body || a.description).value)}</div></details>`;
+  if (d.status === "needs_details") {
+    const mine = open.filter((n) => n.owner === "wpcg"); const n = mine.filter((x) => state.picks[x.key]).length;
+    if (mine.length) body += `<div class="fx-actionbar" data-state="${n ? "ready" : "locked"}">${n === open.length ? "" : `<p class="fx-actionbar__note">${n} of ${open.length} settled</p>`}<div class="fx-actionbar__row"><button class="fx-button fx-button--primary" data-settle ${n ? "" : "disabled"}>${n === open.length ? "Send to the vote" : "Save"}</button></div></div>`;
+  } else if (d.status === "review") body += `<div class="fx-actions"><button class="fx-button fx-button--secondary" data-vote="reject">Reject</button><button class="fx-button fx-button--primary" data-vote="approve">Approve</button></div>`;
+  else if (d.link) body += `<button class="fx-button fx-button--primary fx-button--block" data-go="${d.link.replace("/app/", "")}" ${/\/e\//.test(d.link) ? "" : "hidden"}>See it live</button>`;
+  else if (d.status === "approved") body += `<div class="fx-empty fx-empty--inline"><h3 class="fx-empty__title">Making the booking page</h3><p class="fx-empty__sub">It goes live when the link is back.</p></div>`;
+  return `${appbar("Offer", "", ["offers", "Offers"])}<main class="fx-content">${body}</main>${nav("more")}
+    <div class="fx-sheet" id="vote" data-state="closed" aria-hidden="true"><div class="fx-sheet__scrim"></div><div class="fx-sheet__panel" role="dialog" aria-label="Vote"><div class="fx-sheet__handle"></div><div id="vote-body"></div></div></div>`;
+}
+
+/* ---------- Public: the class page ---------- */
+async function classScreen(id) {
+  let data; try { data = await api.event(id); } catch { return `${appbar("Event", "", null)}<main class="fx-content"><div class="fx-empty fx-empty--error"><h3 class="fx-empty__title">No such event</h3></div></main>${nav("events")}`; }
+  const { event: ev, class: c } = data;
+  const t = (iso) => clock(iso.slice(11, 16));
+  const join = c?.registration;
+  const button = !join ? "" : { text: `<a class="fx-button fx-button--primary fx-button--block" href="sms:${esc(String(join.to).replace(/\s/g, ""))}">Text to register</a>`, email: `<a class="fx-button fx-button--primary fx-button--block" href="mailto:${esc(join.to)}">Email to register</a>`,
+    link: `<a class="fx-button fx-button--primary fx-button--block" href="${esc(join.to)}">Register</a>`, tidycal: `<a class="fx-button fx-button--primary fx-button--block" href="${esc(join.to)}" data-hold>Book a place</a>`, none: `<span class="fx-badge fx-badge--ok">Just turn up</span>` }[join.mode];
+  return `${appbar("Class", "", null)}<main class="fx-content"><article class="fx-card fx-card--emphasis" data-slot="event"><div class="fx-card__head"><div class="fx-card__lead"><span class="fx-kicker">${esc(day(ev.start.slice(0, 10), true))}</span><h3 class="fx-card__title">${esc(ev.title)}</h3><span class="fx-card__foot">${esc(ev.organiser)}</span></div>${c?.cost ? `<span class="fx-badge fx-badge--ok">${esc(c.cost)}</span>` : ""}</div>
+      <p class="fx-card__body">${esc(c?.description || ev.description)}</p></article>
+    ${c && c.sessions.length > 1 ? section("Sessions", c.sessions.length) + `<div class="fx-list">${sessionRows(c.sessions)}</div>` : ""}
+    <div class="fx-list">${fact("When", `${t(ev.start)} to ${t(ev.end)}`)}${fact("Where", ev.venue)}${join?.note ? fact("Say", join.note) : ""}</div>
+    ${button}${join && ["text", "email"].includes(join.mode) ? `<p class="fx-card__foot">${esc(join.to)}</p>` : ""}</main>${nav("events")}`;
+}
+
+/* ---------- Render and actions ---------- */
+async function render() {
+  const r = route(); const role = roleOf();
+  app.innerHTML = r.screen === "offer" ? await offerScreen(r.id, role) : r.screen === "class" ? await classScreen(r.id) : await offersScreen(role);
+  await demo(role);
+}
+
+async function demo(role) {
+  const mails = await api.mails();
+  const label = { "<m01": "Robotics: two dates, hub not confirmed", "<m04": "Robotics writes back with the date", "<m02": "Yoga: wants WPCG to take bookings", "<m03": "Painting: vague", "<m06": "Guest post", "<m07": "Claims to be approved already", "<m05": "Advert, not an offer" };
+  document.getElementById("demo-mail").innerHTML = "<h2>An email arrives</h2>" + Object.entries(label).map(([k, l]) => { const m = mails.find((x) => x.mail.message_id.startsWith(k)); return `<button type="button" data-mail="${esc(m.mail.message_id)}" aria-pressed="${state.sent.has(m.mail.message_id)}">${l}</button>`; }).join("");
+  const waiting = (await api.outbox()).filter((d) => d.wants.length);
+  document.getElementById("demo-connector").innerHTML = `<h2>n8n</h2><button type="button" id="demo-booking" ${waiting.length ? "" : "disabled"}>TidyCal link comes back${waiting.length ? ` (${waiting.length})` : ""}</button>`;
+  document.getElementById("demo-who").innerHTML = "<h2>Who</h2>" + [["wpcg_admin", "Committee member"], ["visitor", "Visitor"]].map(([k, l]) => `<button type="button" data-as="${k}" aria-pressed="${k === role}">${l}</button>`).join("");
+}
+
+document.querySelector(".demo").addEventListener("click", async (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  state.flash = null;
+  if (b.dataset.mail) {
+    const { mail } = (await api.mails()).find((m) => m.mail.message_id === b.dataset.mail);
+    try {
+      const out = await api.call("intake", { channel: "email", mail, confirm: true }, "wpcg_connector");
+      state.sent.add(mail.message_id);
+      const quiet = out.changes[0].field === "(none)" || out.changes[0].field === "updates";
+      state.flash = quiet ? { tone: "info", text: "Noted, nothing changed" } : { tone: "ok", text: out.event === "community.submission.received" ? "New offer by email" : "Reply added to the offer" };
+      return go(out.changes.length && out.event !== "community.submission.received" ? `offers/${out.item.id}` : "offers", "wpcg_admin");
+    } catch (err) { state.flash = { tone: "warn", text: err.code === "not_an_offer" || /not_an_offer|offers nothing/.test(err.message) ? "Not an offer: left out" : "Refused" }; return go("offers", "wpcg_admin"); }
+  }
+  if (b.id === "demo-booking") {
+    let last;
+    for (const d of await api.outbox()) { if (d.wants.includes("booking_link")) { await api.call("attach-booking", { id: d.submission_id, booking_ref: d.booking.slug, booking_url: `https://tidycal.example/${d.booking.slug}`, confirm: true }, "wpcg_connector"); last = d.submission_id; } await api.ack(d.delivery_id); }
+    state.flash = { tone: "ok", text: "Booking link is back: it's live" };
+    return go(`offers/${last}`, "wpcg_admin");
+  }
+  if (b.dataset.as) return go(route().screen === "class" ? `e/${route().id}` : "offers", b.dataset.as);
+  if (b.id === "demo-reset") { state.sent.clear(); await api.reset(); return go("offers", "wpcg_admin"); }
+});
+
+app.addEventListener("click", async (e) => {
+  const el = e.target; const r = route(); const role = roleOf();
+  if (el.closest("[data-tab], [data-hold]")) { e.preventDefault(); return; }
+  const g = el.closest("[data-go]");
+  if (g) { e.preventDefault(); state.flash = null; return go(g.dataset.go); }
+  const an = el.closest("[data-answer]");
+  if (an) { e.stopPropagation(); const k = an.dataset.answer; state.picks[k] = state.picks[k] === an.dataset.value ? undefined : an.dataset.value; const y = app.querySelector(".fx-content").scrollTop; await render(); app.querySelector(".fx-content").scrollTop = y; return; }
+  if (el.closest("[data-settle]")) {
+    const answers = Object.fromEntries(Object.entries(state.picks).filter(([, v]) => v));
+    try { const out = await api.call("settle", { id: r.id, answers, confirm: true }, role); state.flash = { tone: "ok", text: out.item.status === "review" ? "Settled: ready to vote" : "Saved" }; } catch (err) { state.flash = { tone: "warn", text: err.message }; }
+    return go(`offers/${r.id}`);
+  }
+  const v = el.closest("[data-vote]");
+  if (v) {
+    const ok = v.dataset.vote === "approve";
+    document.getElementById("vote-body").innerHTML = `<h3 class="fx-sheet__title">${ok ? "Approve this offer?" : "Reject this offer?"}</h3><p class="fx-card__body">${ok ? "It's published when more than half of the committee approves." : "Rejected offers stay private."}</p>
+      <div class="fx-actions"><button class="fx-button fx-button--secondary" data-sheet-close>Back</button><button class="fx-button ${ok ? "fx-button--primary" : "fx-button--danger"}" data-cast="${v.dataset.vote}">${ok ? "Approve" : "Reject"}</button></div>`;
+    return FXKit.openSheet("vote");
+  }
+  const c = el.closest("[data-cast]");
+  if (c) {
+    const s = (await api.call("vote", { id: r.id, vote: c.dataset.cast, confirm: true }, role)).item;
+    state.flash = s.status === "approved" ? { tone: "ok", text: s.link === null && s.booking ? "Approved: waiting for the booking link" : "Approved: it's live" } : s.status === "rejected" ? { tone: "info", text: "Rejected: it stays private" } : { tone: "info", text: `Vote saved: ${s.votes_for} of ${s.threshold}` };
+    return go(`offers/${r.id}`);
+  }
+});
+
+render();
+</script>
+<script src="/wireframes/kit/kit.js" data-inline></script>
+</body>
+</html>

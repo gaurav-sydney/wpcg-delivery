@@ -133,7 +133,8 @@
     "blocks": false,
     "kind": "file",
     "only_if_given": true,
-    "owner": "organiser"
+    "owner": "organiser",
+    "owner_if_unconfirmed": "organiser"
    },
    "organiser": {
     "ask": "Who runs it",

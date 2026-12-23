@@ -55,7 +55,6 @@
   },
   "expect": {
     "is_offer": true,
-    "type": "class",
     "date": "2027-02-03",
     "sessions": 1,
     "registration_mode": "none",

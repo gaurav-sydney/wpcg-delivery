@@ -185,3 +185,12 @@ Feature: A class offered by email is settled, voted on and published; n8n only c
     And the page fits a 390 px wide screen
     Given I open "app/offers"
     Then the page shows "Committee only"
+    Given I open "app/e/9404"
+    Then the page shows "Under 7s"
+    And the page shows "Text to register"
+    And the page does not show "Jo Sample"
+    And the page fits a 390 px wide screen
+
+  @kind:visual @readonly @targets:twin @ac:AC-O11
+  Scenario: Every moment of the journey, from the email to the published class, clicks through
+    Then the command "node tests/acceptance/community-ops/twin/screens-offers.mjs" passes

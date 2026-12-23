@@ -35,6 +35,11 @@ mock = json.loads((ROOT / "design/community-ops/mock/data.json").read_text())
 assets = {f"/mock/photos/{p.name}": "data:image/svg+xml;base64," + base64.b64encode(p.read_bytes()).decode()
           for p in sorted((ROOT / "design/community-ops/mock/photos").glob("*.svg"))}
 boot = f"<script>window.__MOCK__ = {json.dumps(mock)};\nwindow.__ASSETS__ = {json.dumps(assets)};</script>\n"
+if "__createOffers__" in html:   # the offers page (#51) runs the capability's own rules file, configuration and mock mails
+    rules = (ROOT / "capabilities/content/interest-to-publish/rules/offers.mjs").read_text().replace("export function createOffers", "window.__createOffers__ = function createOffers", 1)
+    config = json.loads((ROOT / "tests/acceptance/community-ops/twin/contract.json").read_text())["entry_points"]
+    mails = [json.loads(p.read_text()) for p in sorted((ROOT / "design/community-ops/mock/mail").glob("*.json"))]
+    boot = boot.replace("</script>", f"window.__CONFIG__ = {json.dumps(config)};\nwindow.__MAILS__ = {json.dumps(mails)};\n{rules}</script>", 1)
 html = html.replace('<script>\n"use strict";', boot + '<script>\n"use strict";', 1)
 if "window.__MOCK__ =" not in html or "data-inline" in html:
     sys.exit("build failed: a marker was not replaced")

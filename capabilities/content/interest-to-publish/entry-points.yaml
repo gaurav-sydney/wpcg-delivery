@@ -24,14 +24,15 @@ channels:
     tools: [wpcg/intake]
     reader: contracts/offer-reading.schema.json   # a port: recorded readings on the twin, one forced model call later
     types: [class, whats_on, guest_post]
-needs_catalogue:                                  # ask = the committee's words; owner = who can answer when nothing was said
+needs_catalogue:                                  # ask = the committee's words; owner = who can answer when nothing was said;
+                                                  # a choice or an unconfirmed answer is WPCG's to settle unless owner_if_unconfirmed says otherwise
   date:         {ask: Date, kind: date, owner: organiser}
   sessions:     {ask: Start and end time, kind: sessions, owner: organiser}
   venue:        {ask: Venue, kind: text, owner: organiser}
   description:  {ask: What it is about, kind: text, owner: organiser}
   organiser:    {ask: Who runs it, kind: text, owner: organiser}
   registration: {ask: How people register, kind: registration, owner: organiser}
-  flyer:        {ask: Final flyer, kind: file, owner: organiser, blocks: false, only_if_given: true}
+  flyer:        {ask: Final flyer, kind: file, owner: organiser, owner_if_unconfirmed: organiser, blocks: false, only_if_given: true}
   body:         {ask: The article, kind: text, owner: organiser}
 types:
   whats_on:    {label: "What's On event", who: members,   publish: event,   media: optional, terms: false, contract_tool: wpcg/submit, needs: [date, sessions, venue, description, organiser, flyer]}
