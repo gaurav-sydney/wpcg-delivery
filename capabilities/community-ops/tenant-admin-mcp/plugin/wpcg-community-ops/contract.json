@@ -8,6 +8,17 @@
   "AC-G4",
   "AC-G5",
   "AC-G6",
+  "AC-I1",
+  "AC-M1",
+  "AC-M10",
+  "AC-M2",
+  "AC-M3",
+  "AC-M4",
+  "AC-M5",
+  "AC-M6",
+  "AC-M7",
+  "AC-M8",
+  "AC-M9",
   "AC-N1",
   "AC-N2",
   "AC-N3",
@@ -70,6 +81,8 @@
   "not_found": "No such item.",
   "not_member": "Only a signed-in member with a paid plan may submit.",
   "not_owned": "The item does not belong to this tenant.",
+  "photos_closed": "Photos can't be sent for this event (not WPCG's, not published, or more than 7 days after it ended).",
+  "terms_required": "The terms box must be ticked before photos are sent.",
   "wrong_tenant": "The tool belongs to another tenant's server."
  },
  "roles": {
@@ -2705,6 +2718,309 @@
    "server": "wpcg",
    "sets": {},
    "writes": true
+  },
+  {
+   "ability": "wpcg-admin/submit-photos",
+   "access": [
+    "wpcg_user",
+    "wpcg_member",
+    "wpcg_admin",
+    "administrator"
+   ],
+   "context": "submissions",
+   "delegates": "wpcg_appr_submit",
+   "emits": {
+    "always": "community.submission.received"
+   },
+   "guards": [
+    "signed_in",
+    "terms_accepted",
+    "photos_open",
+    "photo_limits"
+   ],
+   "id": "wpcg/submit-photos",
+   "input": {
+    "accept_terms": {
+     "description": "The terms box; must be true",
+     "type": "boolean"
+    },
+    "event_id": {
+     "type": "integer"
+    },
+    "photos": {
+     "description": "Each {name, type, size, data}: JPEG, PNG, WebP or HEIC, up to 10 MB",
+     "maxItems": 10,
+     "minItems": 1,
+     "type": "array"
+    },
+    "title": {
+     "maxLength": 200,
+     "type": "string"
+    }
+   },
+   "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "accept_terms": {
+      "description": "The terms box; must be true",
+      "type": "boolean"
+     },
+     "confirm": {
+      "default": false,
+      "description": "false (default): preview only. true: save the previewed change.",
+      "type": "boolean"
+     },
+     "event_id": {
+      "type": "integer"
+     },
+     "photos": {
+      "description": "Each {name, type, size, data}: JPEG, PNG, WebP or HEIC, up to 10 MB",
+      "maxItems": 10,
+      "minItems": 1,
+      "type": "array"
+     },
+     "title": {
+      "maxLength": 200,
+      "type": "string"
+     }
+    },
+    "required": [
+     "event_id",
+     "photos",
+     "accept_terms"
+    ],
+    "type": "object"
+   },
+   "item": "submission",
+   "kind": "submit",
+   "name": "submit-photos",
+   "output_schema": {
+    "properties": {
+     "changes": {
+      "type": "array"
+     },
+     "event": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "item": {
+      "properties": {
+       "id": {},
+       "status": {},
+       "submitted_at": {},
+       "submitted_by": {},
+       "threshold": {},
+       "title": {},
+       "type": {},
+       "votes_against": {},
+       "votes_for": {}
+      },
+      "type": "object"
+     },
+     "preview": {
+      "type": "boolean"
+     },
+     "record_id": {
+      "type": "integer"
+     },
+     "saved": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "saved"
+    ],
+    "type": "object"
+   },
+   "required": [
+    "event_id",
+    "photos",
+    "accept_terms"
+   ],
+   "required_new": [],
+   "server": "wpcg",
+   "sets": {
+    "media": "private",
+    "type": "event_photo"
+   },
+   "writes": true
+  },
+  {
+   "ability": "wpcg-admin/list-event-photos",
+   "access": [
+    "wpcg_user",
+    "wpcg_member",
+    "wpcg_admin",
+    "administrator"
+   ],
+   "context": "media",
+   "delegates": null,
+   "emits": {},
+   "guards": [
+    "committee_or_own"
+   ],
+   "id": "wpcg/list-event-photos",
+   "input": {
+    "submission_id": {
+     "type": "integer"
+    }
+   },
+   "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "page": {
+      "default": 1,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "per_page": {
+      "default": 20,
+      "maximum": 50,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "submission_id": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "submission_id"
+    ],
+    "type": "object"
+   },
+   "item": "photo",
+   "kind": "list",
+   "name": "list-event-photos",
+   "output_schema": {
+    "properties": {
+     "items": {
+      "items": {
+       "properties": {
+        "event_id": {},
+        "id": {},
+        "status": {},
+        "submission_id": {},
+        "thumb": {},
+        "title": {},
+        "uploaded_by": {},
+        "url": {}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "page": {
+      "type": "integer"
+     },
+     "pages": {
+      "type": "integer"
+     },
+     "total": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "items"
+    ],
+    "type": "object"
+   },
+   "required": [
+    "submission_id"
+   ],
+   "required_new": [],
+   "server": "wpcg",
+   "sets": {},
+   "writes": false
+  },
+  {
+   "ability": "wpcg-admin/list-gallery",
+   "access": [
+    "wpcg_user",
+    "wpcg_member",
+    "wpcg_admin",
+    "wpcg_assistant",
+    "administrator"
+   ],
+   "context": "media",
+   "delegates": null,
+   "emits": {},
+   "guards": [
+    "published_only"
+   ],
+   "id": "wpcg/list-gallery",
+   "input": {
+    "event_id": {
+     "type": "integer"
+    }
+   },
+   "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "event_id": {
+      "type": "integer"
+     },
+     "page": {
+      "default": 1,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "per_page": {
+      "default": 20,
+      "maximum": 50,
+      "minimum": 1,
+      "type": "integer"
+     }
+    },
+    "required": [
+     "event_id"
+    ],
+    "type": "object"
+   },
+   "item": "photo",
+   "kind": "list",
+   "name": "list-gallery",
+   "output_schema": {
+    "properties": {
+     "items": {
+      "items": {
+       "properties": {
+        "event_id": {},
+        "id": {},
+        "status": {},
+        "submission_id": {},
+        "thumb": {},
+        "title": {},
+        "uploaded_by": {},
+        "url": {}
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "page": {
+      "type": "integer"
+     },
+     "pages": {
+      "type": "integer"
+     },
+     "total": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "items"
+    ],
+    "type": "object"
+   },
+   "required": [
+    "event_id"
+   ],
+   "required_new": [],
+   "server": "wpcg",
+   "sets": {},
+   "writes": false
   },
   {
    "ability": "wpcg-admin/my-submissions",
