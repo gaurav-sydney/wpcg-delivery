@@ -198,10 +198,10 @@ function nav(current) {
   const tabs = [["now", "Now", "i-home"], ["events", "Events", "i-calendar"], ["ask", "Ask", "i-chat"], ["more", "More", "i-settings"]];
   return `<nav class="fx-nav fx-nav--pill">${tabs.map(([k, l, i]) => `<a class="fx-nav__item" ${k === current ? 'aria-current="page"' : ""} data-tab="${k}">${icon(i)}<span class="fx-nav__label">${l}</span></a>`).join("")}</nav>`;
 }
-const thumbs = (photos, grid) => `<div class="fx-gallery ${grid ? "fx-gallery--grid" : ""}" data-slot="photos">${photos.map((p, i) =>
+const thumbs = (photos) => `<div class="fx-gallery fx-gallery--grid" data-slot="photos">${photos.map((p, i) =>
   `<button class="fx-gallery__item" data-photo="${i}"><span class="fx-gallery__thumb"><img alt="${esc(p.title)}" src="${esc(asset(p.thumb))}"></span></button>`).join("")}</div>`;
-const statusBadge = (s) => s === "approved" ? `<span class="fx-badge fx-badge--ok">${icon("i-check")}In the gallery</span>`
-  : s === "rejected" ? `<span class="fx-badge fx-badge--neutral">Not used</span>` : `<span class="fx-badge fx-badge--warn">${icon("i-clock")}Waiting for the committee</span>`;
+const statusBadge = (s) => s === "approved" ? `<span class="fx-badge fx-badge--ok">${icon("i-check")}Live</span>`
+  : s === "rejected" ? `<span class="fx-badge fx-badge--neutral">Not used</span>` : `<span class="fx-badge fx-badge--warn">${icon("i-clock")}Waiting</span>`;
 
 /* ---------- Screens ---------- */
 async function photosScreen(id, role) {
@@ -230,13 +230,15 @@ async function photosScreen(id, role) {
       ${n ? thumbs(state.picked.map((p) => ({ title: p.title, thumb: p.preview }))) + `<button class="fx-button fx-button--ghost fx-button--sm" data-clear>${icon("i-x")}Clear</button>` : ""}
       <div class="fx-options" role="group"><button class="fx-option" role="checkbox" aria-checked="${state.terms}" data-terms><span class="fx-option__key">${state.terms ? icon("i-check") : ""}</span><span class="fx-option__title">I agree to the photo terms</span><span class="fx-option__sub" data-sheet-open="terms">Read the terms</span></button></div>`;
     const ready = n > 0 && state.terms;
-    body += `<div class="fx-actionbar" data-state="${ready ? "ready" : "locked"}">${ready ? "" : `<p class="fx-actionbar__note">${n ? "Tick the terms to send" : "Choose photos first"}</p>`}
+    state.bar = `<div class="fx-actionbar" data-state="${ready ? "ready" : "locked"}">${ready ? "" : `<p class="fx-actionbar__note">${n ? "Tick the terms to send" : "Choose photos first"}</p>`}
       <div class="fx-actionbar__row"><button class="fx-button fx-button--primary" data-send ${ready ? "" : "disabled"}>${icon("i-send")}Send ${n || ""} to the committee</button></div></div>`;
   }
+  const bar = state.bar || ""; state.bar = null;
   if (signedIn) body += `<div id="uploads" data-slot="uploads"><div class="fx-skeleton"><div class="fx-skeleton__line"></div><div class="fx-skeleton__line fx-skeleton__line--mid"></div></div></div>`;   // filled after first paint
   if (data.photos.length && data.photos_open) {
-    body += `<div class="fx-section"><h2 class="fx-section__title">Gallery</h2><span class="fx-section__count">${data.photos.length}</span><button class="fx-section__action" data-go="gallery">See all</button></div>${thumbs(data.photos.slice(0, 6))}`;
+    body += `<div class="fx-section"><h2 class="fx-section__title">Gallery</h2><span class="fx-section__count">${data.photos.length}</span><button class="fx-section__action" data-go="gallery">See all</button></div>${thumbs(data.photos.slice(0, 3))}`;
   }
+  body += bar;
   return `${appbar(signedIn ? "Add photos" : ev.title, signedIn ? ev.title : "Event photos", "events")}<main class="fx-content">${body}</main>${nav("events")}
     <div class="fx-sheet" id="terms" data-state="closed" aria-hidden="true"><div class="fx-sheet__scrim"></div><div class="fx-sheet__panel" role="dialog" aria-label="Photo terms"><div class="fx-sheet__handle"></div>
       <h3 class="fx-sheet__title">Photo terms</h3><p class="fx-card__body">Placeholder for WPCG's photo terms (a legal document Gaurav provides). You confirm the photos are yours to share and that people in them are happy to appear. WPCG may show approved photos on its website, app and social pages.</p>
@@ -253,7 +255,7 @@ async function myUploads(role) {
   for (const [i, s] of mine.entries()) {
     const first = firsts[i];
     rows.unshift(`<div class="fx-row fx-row--thumb" data-slot="upload"><span class="fx-row__lead"><span class="fx-row__thumb">${first ? `<img alt="" src="${esc(asset(first.thumb))}">` : icon("i-image")}</span></span>
-      <span class="fx-row__main"><span class="fx-row__title">${esc(s.title)}</span><span class="fx-row__sub">${esc(day(s.submitted_at))}</span></span><span class="fx-row__trail">${statusBadge(s.status)}</span></div>`);
+      <span class="fx-row__main"><span class="fx-row__title">${esc(s.title.split(":").pop().trim())}</span><span class="fx-row__sub">${esc(day(s.submitted_at))}</span></span><span class="fx-row__trail">${statusBadge(s.status)}</span></div>`);
   }
   return `<div class="fx-section"><h2 class="fx-section__title">Your uploads</h2><span class="fx-section__count">${mine.length}</span></div>${rows.join("")}`;
 }
@@ -267,10 +269,10 @@ async function galleryScreen(id, role) {
   const body = `<div class="fx-stats"><div class="fx-stat fx-stat--info"><span class="fx-stat__value">${ph.length}</span><span class="fx-stat__label">photos</span></div>
       <div class="fx-stat"><span class="fx-stat__value">${guests}</span><span class="fx-stat__label">guests</span></div>
       <div class="fx-stat ${data.photos_open ? "fx-stat--ok" : ""}"><span class="fx-stat__value">${data.photos_open ? "Open" : "Closed"}</span><span class="fx-stat__label">${data.photos_open ? "until " : ""}${esc(closesOn(ev))}</span></div></div>
-    ${ph.length ? thumbs(ph, true) : `<div class="fx-empty fx-empty--empty"><span class="fx-empty__art">${icon("i-image")}</span><h3 class="fx-empty__title">No photos yet</h3><p class="fx-empty__sub">Approved photos show here.</p></div>`}
+    ${ph.length ? thumbs(ph) : `<div class="fx-empty fx-empty--empty"><span class="fx-empty__art">${icon("i-image")}</span><h3 class="fx-empty__title">No photos yet</h3><p class="fx-empty__sub">Approved photos show here.</p></div>`}
     ${data.photos_open ? `<button class="fx-button fx-button--primary fx-button--block" data-go="photos">${icon("i-camera")}Add yours</button>` : ""}
     <div class="fx-sheet" id="viewer" data-state="closed" aria-hidden="true"><div class="fx-sheet__scrim"></div><div class="fx-sheet__panel" role="dialog" aria-label="Photo"><div class="fx-sheet__handle"></div><div id="viewer-body"></div></div></div>`;
-  return `${appbar(ev.title, `${day(ev.start)} · Gallery`, "events")}<main class="fx-content">${body}</main>${nav("events")}`;
+  return `${appbar(ev.title, "Gallery", "events")}<main class="fx-content">${body}</main>${nav("events")}`;
 }
 
 async function committeeScreen(role) {

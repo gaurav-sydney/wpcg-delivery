@@ -99,7 +99,7 @@ Feature: Guests send event photos; the committee decides; only approved photos r
   Scenario: A visitor sees the approved photos and is asked to sign in to add some
     Given I open "app/e/9402/gallery"
     Then the page shows "Carols by the bay"
-    And the page does not show "Waiting for the committee"
+    And the page does not show "Waiting"
     Given I open "app/e/9402/photos"
     Then the page shows "Sign in to add photos"
 
