@@ -49,8 +49,8 @@ update_option( 'wpcg_offer_sponsors', array_merge( (array) $was['sponsors'], arr
 $one->add_role( WPCG_APPR_ROLE );
 $two->add_role( WPCG_APPR_ROLE );
 
-$pass = 0;
-$fail = 0;
+$GLOBALS['pass'] = 0;
+$GLOBALS['fail'] = 0;
 function ok( $id, $good, $saw = '' ) {
 	global $pass, $fail;
 	$good ? ++$pass : ++$fail;
@@ -109,8 +109,9 @@ $post = get_post( (int) $i['post_id'] );
 ok( 'AC-O7 two votes publish it at once, no booking asked', 'approved' === $i['status'] && 'publish' === $post->post_status && ! wpcg_offer_row( $id )['booking'], $i['outcome'] );
 ok( 'AC-O11 the page has both sessions and how to register', false !== strpos( $post->post_content, 'Kindergarten to Year 2' ) && false !== strpos( $post->post_content, 'Years 3 to 6' ) && false !== strpos( $post->post_content, '0491 570 156' ) );
 ok( 'AC-O11 the event runs 9:30 to 11:30 in Sydney', array( '2027-01-23 09:30:00', '2027-01-23 11:30:00', '2027-01-22 22:30:00' ) === array( get_post_meta( $post->ID, '_EventStartDate', true ), get_post_meta( $post->ID, '_EventEndDate', true ), get_post_meta( $post->ID, '_EventStartDateUTC', true ) ) );
-$page = (string) wp_remote_retrieve_body( wp_remote_get( get_permalink( $post ), array( 'timeout' => 40 ) ) );
-ok( "AC-O11 a visitor sees the class, not the organiser's private address or name", false !== strpos( $page, 'Years 3 to 6' ) && false === strpos( $page, 'robin@robotics.example' ) && false === strpos( $page, 'Robin Sample' ) );
+$got  = wp_remote_get( get_permalink( $post ), array( 'timeout' => 40 ) );
+$page = (string) wp_remote_retrieve_body( $got );
+ok( "AC-O11 a visitor sees the class, not the organiser's private address or name", false !== strpos( $page, 'Years 3 to 6' ) && false === strpos( $page, 'robin@robotics.example' ) && false === strpos( $page, 'Robin Sample' ), array( is_wp_error( $got ) ? $got->get_error_message() : wp_remote_retrieve_response_code( $got ), 'sessions' => strpos( $page, 'Years 3 to 6' ), 'address' => strpos( $page, 'robin@' ), 'name' => strpos( $page, 'Robin Sample' ), 'link' => get_permalink( $post ) ) );
 list( $code, $r ) = $in( $as_mail( '04', array( 'message_id' => 'late' ) ) );
 ok( 'AC-O4 a later mail changes nothing once it is decided', 200 === $code && 'approved' === $r['status'] && 1 === count( array_filter( array_column( wpcg_offer_row( $id )['updates'], 'filled' ) ) ) );
 
@@ -167,4 +168,4 @@ foreach ( $GLOBALS['wpdb']->get_col( $GLOBALS['wpdb']->prepare( 'SELECT id FROM 
 }
 ok( 'AC-W4 too many from one address are refused', 429 === end( $codes ), $codes );
 
-echo "\n{$pass} passed, {$fail} failed\n";
+echo "\n{$GLOBALS['pass']} passed, {$GLOBALS['fail']} failed\n";
