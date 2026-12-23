@@ -138,7 +138,7 @@ class WPCG_Photos_CLI {
 			imagedestroy( $img );
 			$files[] = array( 'name' => "test-photo-{$i}.jpg", 'type' => 'image/jpeg', 'size' => filesize( $tmp ), 'tmp_name' => $tmp );
 		}
-		$item = wpcg_photos_submit( (int) $assoc['as'], (int) $assoc['event'], $files, empty( $assoc['no-terms'] ) );
+		$item = wpcg_photos_submit( (int) $assoc['as'], (int) $assoc['event'], $files, (bool) \WP_CLI\Utils\get_flag_value( $assoc, 'terms', true ) ); // WP-CLI turns --no-terms into terms=false
 		if ( is_wp_error( $item ) ) {
 			WP_CLI::error( $item->get_error_code() . ': ' . $item->get_error_message() );
 		}
