@@ -45,36 +45,53 @@
       },
       "description": "What the engine is waiting for before it publishes. Empty = nothing to do."
     },
-    "booking": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "slug",
-        "title",
-        "starts",
-        "ends"
-      ],
-      "description": "Only when booking_link is wanted. No organiser contact details: the booking page doesn't need them.",
-      "properties": {
-        "slug": {
-          "type": "string",
-          "pattern": "^wpcg-class-[0-9]+$",
-          "description": "The connector finds a booking type by this slug before it creates one"
-        },
-        "title": {
-          "type": "string"
-        },
-        "starts": {
-          "type": "string"
-        },
-        "ends": {
-          "type": "string"
-        },
-        "places": {
-          "type": [
-            "integer",
-            "null"
-          ]
+    "bookings": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Only when booking_link is wanted: one per session, because places are per session. Each is one call of the n8n provision step, in its own field names.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "unique_id",
+          "title",
+          "provider_name",
+          "class_date",
+          "start_time",
+          "duration_minutes",
+          "max_participants"
+        ],
+        "properties": {
+          "unique_id": {
+            "type": "string",
+            "pattern": "^[0-9]+-[0-9]+$",
+            "description": "<submission>-<session>. The booking page's slug is wpcg-class-<unique_id>, so a repeat finds the first one"
+          },
+          "title": {
+            "type": "string"
+          },
+          "provider_name": {
+            "type": "string",
+            "description": "The public name of who runs it. The organiser's email is never sent: a booking page is public"
+          },
+          "class_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "start_time": {
+            "type": "string",
+            "pattern": "^[0-2][0-9]:[0-5][0-9]$"
+          },
+          "duration_minutes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "max_participants": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
         }
       }
     }

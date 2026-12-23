@@ -139,8 +139,8 @@ tools:
      input: {channel: {type: string, enum: [email]}, mail: {type: object, description: "One mail.received/1 (capabilities/content/interest-to-publish/contracts)"}},
      required: [channel, mail], guards: [sponsored, one_per_thread], delegates: wpcg_appr_submit, emits: {always: community.submission.received}}
   - {server: wpcg, name: attach-booking, context: submissions, kind: save, item: submission_detail, access: [wpcg_connector],
-     input: {id: {type: integer}, booking_ref: {type: string, maxLength: 100}, booking_url: {type: string, format: uri}},
-     required: [id, booking_ref, booking_url], guards: [waiting_for_booking], emits: {publish: community.event.published}}
+     input: {id: {type: integer}, unique_id: {type: string, maxLength: 40}, booking_ref: {type: string, maxLength: 100}, booking_url: {type: string, format: uri}},
+     required: [id, unique_id, booking_ref, booking_url], guards: [waiting_for_booking], emits: {publish: community.event.published}}
   - {server: wpcg, name: get-submission, context: submissions, kind: get, item: submission_detail, access: [wpcg_admin, administrator],
      input: {id: {type: integer}}, required: [id], guards: [committee_only]}
   - {server: wpcg, name: settle, context: submissions, kind: save, item: submission_detail, access: [wpcg_admin, administrator],

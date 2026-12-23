@@ -77,7 +77,7 @@ if args.decisions:
     for d in json.loads(args.decisions.read_text()):
         n += 1
         findings += [f"decision {d.get('submission_id')}: {e}" for e in errors("submission-decided", d)]
-        if "booking_link" in d.get("wants", []) and "booking" not in d:
+        if "booking_link" in d.get("wants", []) and "bookings" not in d:
             findings.append(f"decision {d.get('submission_id')}: wants a booking link but carries no booking")
 for x in findings:
     print("FINDING", x)

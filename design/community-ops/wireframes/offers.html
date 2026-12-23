@@ -159,7 +159,7 @@ const nav = (cur) => `<nav class="fx-nav fx-nav--pill">${[["now", "Now", "i-home
 const flash = () => (state.flash ? `<div class="fx-banner fx-banner--${state.flash.tone}">${icon(state.flash.tone === "ok" ? "i-check" : "i-alert")}${esc(state.flash.text)}</div>` : "");
 const section = (t, n) => `<div class="fx-section"><h2 class="fx-section__title">${t}</h2>${n === undefined ? "" : `<span class="fx-section__count">${n}</span>`}</div>`;
 const fact = (label, value, trail = "") => `<div class="fx-row"><span class="fx-row__kicker">${esc(label)}</span><span class="fx-row__main"><span class="fx-row__title">${esc(value)}</span></span>${trail ? `<span class="fx-row__trail">${trail}</span>` : ""}</div>`;
-const sessionRows = (list) => list.map((s) => `<div class="fx-row" data-slot="session"><span class="fx-row__main"><span class="fx-row__title">${esc(s.label)}</span><span class="fx-row__sub">${esc(clock(s.start))} to ${esc(clock(s.end))}</span></span></div>`).join("");
+const sessionRows = (list) => list.map((s) => `<div class="fx-row" data-slot="session"><span class="fx-row__main"><span class="fx-row__title">${esc(s.label)}</span><span class="fx-row__sub">${esc(clock(s.start))} to ${esc(clock(s.end))}</span></span>${s.book && list.length > 1 ? `<span class="fx-row__trail"><a class="fx-button fx-button--primary fx-button--sm" href="${esc(s.book)}" data-hold>Book</a></span>` : ""}</div>`).join("");
 const pips = (s) => `<div class="fx-pips">${Array.from({ length: s.threshold }, (_, i) => `<i class="fx-pips__pip" data-state="${i < s.votes_for ? "done" : i === s.votes_for ? "current" : ""}"></i>`).join("")}</div>`;
 
 /* ---------- Committee: the offers list ---------- */
@@ -227,7 +227,7 @@ async function classScreen(id) {
   const { event: ev, class: c } = data;
   const t = (iso) => clock(iso.slice(11, 16));
   const join = c?.registration;
-  const button = !join ? "" : { text: `<a class="fx-button fx-button--primary fx-button--block" href="sms:${esc(String(join.to).replace(/\s/g, ""))}">Text to register</a>`, email: `<a class="fx-button fx-button--primary fx-button--block" href="mailto:${esc(join.to)}">Email to register</a>`,
+  const button = !join || (join.mode === "tidycal" && c.sessions.length > 1) ? "" : { text: `<a class="fx-button fx-button--primary fx-button--block" href="sms:${esc(String(join.to).replace(/\s/g, ""))}">Text to register</a>`, email: `<a class="fx-button fx-button--primary fx-button--block" href="mailto:${esc(join.to)}">Email to register</a>`,
     link: `<a class="fx-button fx-button--primary fx-button--block" href="${esc(join.to)}">Register</a>`, tidycal: `<a class="fx-button fx-button--primary fx-button--block" href="${esc(join.to)}" data-hold>Book a place</a>`, none: `<span class="fx-badge fx-badge--ok">Just turn up</span>` }[join.mode];
   return `${appbar("Class", "", null)}<main class="fx-content"><article class="fx-card fx-card--emphasis" data-slot="event"><div class="fx-card__head"><div class="fx-card__lead"><span class="fx-kicker">${esc(day(ev.start.slice(0, 10), true))}</span><h3 class="fx-card__title">${esc(ev.title)}</h3><span class="fx-card__foot">${esc(ev.organiser)}</span></div>${c?.cost ? `<span class="fx-badge fx-badge--ok">${esc(c.cost)}</span>` : ""}</div>
       <p class="fx-card__body">${esc(c?.description || ev.description)}</p></article>
@@ -267,7 +267,7 @@ document.querySelector(".demo").addEventListener("click", async (e) => {
   }
   if (b.id === "demo-booking") {
     let last;
-    for (const d of await api.outbox()) { if (d.wants.includes("booking_link")) { await api.call("attach-booking", { id: d.submission_id, booking_ref: d.booking.slug, booking_url: `https://tidycal.example/${d.booking.slug}`, confirm: true }, "wpcg_connector"); last = d.submission_id; } await api.ack(d.delivery_id); }
+    for (const d of await api.outbox()) { for (const b of d.bookings || []) { await api.call("attach-booking", { id: d.submission_id, unique_id: b.unique_id, booking_ref: b.unique_id, booking_url: `https://tidycal.example/wpcg-class-${b.unique_id}`, confirm: true }, "wpcg_connector"); last = d.submission_id; } await api.ack(d.delivery_id); }
     state.flash = { tone: "ok", text: "Booking link is back: it's live" };
     return go(`offers/${last}`, "wpcg_admin");
   }

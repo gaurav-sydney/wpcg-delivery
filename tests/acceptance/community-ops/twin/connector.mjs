@@ -45,12 +45,17 @@ if (cmd === "mail") {
   fs.writeFileSync(file, JSON.stringify(decisions));
   execFileSync("python3", [path.join(ROOT, "capabilities/content/interest-to-publish/tests/verify_contracts.py"), "--decisions", file], { stdio: "inherit" });
   const tidycal = new Map(); let created = 0;
+  // The provision step as n8n has it (read 24 Dec): find the booking type by slug, else create it; answer booking_id and booking_url.
+  const provision = ({ unique_id }) => {
+    const slug = `wpcg-class-${unique_id.toLowerCase()}`;
+    if (!tidycal.has(slug)) { tidycal.set(slug, `${1000 + tidycal.size}`); created++; }
+    return { booking_id: tidycal.get(slug), booking_url: `https://tidycal.example/${slug}` };
+  };
   for (const d of decisions) for (let turn = 0; turn < (rest.includes("--twice") ? 2 : 1); turn++) {
-    if (d.wants.includes("booking_link")) {
-      if (!tidycal.has(d.booking.slug)) { tidycal.set(d.booking.slug, `https://tidycal.example/${d.booking.slug}`); created++; }   // check, then create
-      const out = await call("attach-booking", { id: d.submission_id, booking_ref: d.booking.slug, booking_url: tidycal.get(d.booking.slug), confirm: true });
-      if (turn === 1 && out.event) fail(`the second delivery of ${d.delivery_id} published again`);
-      if (turn === 1 && out.changes[0].field !== "(none)") fail(`the second delivery of ${d.delivery_id} changed something`);
+    for (const b of d.bookings ?? []) {
+      const made = provision({ ...b, request_id: d.delivery_id });
+      const out = await call("attach-booking", { id: d.submission_id, unique_id: b.unique_id, booking_ref: made.booking_id, booking_url: made.booking_url, confirm: true });
+      if (turn === 1 && (out.event || out.changes[0].field !== "(none)")) fail(`the second delivery of ${d.delivery_id} changed something`);
     }
     await fetch(`${BASE}/__outbox/ack`, { method: "POST", headers, body: JSON.stringify({ delivery_id: d.delivery_id }) });
   }

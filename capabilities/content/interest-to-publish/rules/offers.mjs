@@ -139,9 +139,11 @@ export function createOffers({ db, config, read, nextId, refuse }) {
     const wants = wantsOf(s);
     const d = { event: "community.submission.decided", delivery_id: `d-${id}`, submission_id: id, type: s.type, status: s.status, decided_at: now().toISOString(), wants };
     if (wants.includes("booking_link")) {
-      const t = span(o.answers);
-      d.booking = { slug: `wpcg-class-${id}`, title: s.title, starts: t.starts, ends: t.ends, places: o.answers.capacity?.value ?? null };
-      o.booking = { state: "waiting", ref: null, url: null };
+      const a = o.answers; const many = a.sessions.value.length > 1;
+      const mins = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
+      d.bookings = a.sessions.value.map((x, i) => ({ unique_id: `${id}-${i + 1}`, title: many ? `${s.title}: ${x.label}` : s.title, provider_name: a.organiser.value, class_date: a.date.value,
+        start_time: x.start, duration_minutes: mins(x.end) - mins(x.start), max_participants: a.capacity?.value ?? null }));
+      o.booking = { state: "waiting", slots: d.bookings.map((b) => ({ unique_id: b.unique_id, ref: null, url: null })) };
     } else if (o && s.status === "approved") publish(s, o);
     db.outbox.push({ message: d, delivered: false });
   }
@@ -162,15 +164,18 @@ export function createOffers({ db, config, read, nextId, refuse }) {
     o.link = `/app/e/${id}`; o.event_id = id;
   }
 
-  /** wpcg/attach-booking: the link comes back; the item is published with it. A repeat changes nothing. */
-  function attachBooking({ id, booking_ref, booking_url, confirm }) {
+  /** wpcg/attach-booking: one session's link comes back. The item is published when every session has its link. A repeat changes nothing. */
+  function attachBooking({ id, unique_id, booking_ref, booking_url, confirm }) {
     const s = row(id); const o = db.offers[id];
-    if (o?.booking?.state === "attached" && o.booking.ref === booking_ref) return saved(id, []);
-    if (o?.booking?.state !== "waiting") refuse("not_waiting");
+    const slot = o?.booking?.slots.find((x) => x.unique_id === unique_id);
+    if (!slot) refuse("not_waiting");
+    if (slot.ref) return slot.ref === booking_ref ? saved(id, []) : refuse("not_waiting");
     if (!/^https:\/\//.test(booking_url)) refuse("invalid_input", "booking_url must be an https address");
     const changes = [{ field: "booking", from: "waiting", to: booking_url }];
     if (!confirm) return { saved: false, preview: true, changes, item: detail(id), event: null };
-    o.booking = { state: "attached", ref: booking_ref, url: booking_url };
+    Object.assign(slot, { ref: booking_ref, url: booking_url });
+    if (o.booking.slots.some((x) => !x.ref)) return saved(id, changes);
+    o.booking.state = "attached";
     publish(s, o);
     return saved(id, changes, "community.event.published");
   }
@@ -180,8 +185,9 @@ export function createOffers({ db, config, read, nextId, refuse }) {
     const o = Object.values(db.offers).find((x) => x.event_id === eventId);
     if (!o) return null;
     const r = o.answers.registration?.value ?? null;
-    return { sessions: o.answers.sessions.value, cost: o.answers.cost?.value ?? null, description: o.answers.description.value,
-      registration: r && { mode: r.mode, to: r.mode === "tidycal" ? o.booking?.url ?? null : r.to ?? null, note: r.mode === "tidycal" ? null : r.note ?? null } };
+    const urls = o.booking?.slots.map((x) => x.url) ?? [];
+    return { sessions: o.answers.sessions.value.map((x, i) => ({ ...x, book: urls[i] ?? null })), cost: o.answers.cost?.value ?? null, description: o.answers.description.value,
+      registration: r && { mode: r.mode, to: r.mode === "tidycal" ? urls[0] ?? null : r.to ?? null, note: r.mode === "tidycal" ? null : r.note ?? null } };
   }
 
   return { intake, settle, attachBooking, onDecided, detail, publicClass };

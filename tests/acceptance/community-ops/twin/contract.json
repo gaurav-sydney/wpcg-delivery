@@ -3393,6 +3393,10 @@
     },
     "id": {
      "type": "integer"
+    },
+    "unique_id": {
+     "maxLength": 40,
+     "type": "string"
     }
    },
    "input_schema": {
@@ -3413,10 +3417,15 @@
      },
      "id": {
       "type": "integer"
+     },
+     "unique_id": {
+      "maxLength": 40,
+      "type": "string"
      }
     },
     "required": [
      "id",
+     "unique_id",
      "booking_ref",
      "booking_url"
     ],
@@ -3477,6 +3486,7 @@
    },
    "required": [
     "id",
+    "unique_id",
     "booking_ref",
     "booking_url"
    ],

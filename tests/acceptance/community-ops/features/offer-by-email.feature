@@ -149,6 +149,22 @@ Feature: A class offered by email is settled, voted on and published; n8n only c
     When I call "list-events" with {"scope": "all"}
     Then the answer lists "Sunrise yoga"
 
+  @writes @twin:none @targets:twin @ac:AC-O8 @ac:AC-O2
+  Scenario: Two sessions with WPCG taking the bookings make two booking pages, and one event when both are back
+    Given I am signed in to the "wpcg" MCP server as "wpcg_connector"
+    When I call "intake" with {"channel": "email", "mail": {"message_id": "<m03.two@seniors.example>", "thread_ref": "<m03.two@seniors.example>", "forwarded_by": "committee@wpcg.example", "sender_checked": true, "received_at": "2026-12-23T12:00:00+11:00", "subject": "Fwd: Hello", "text": "mock mail 03", "attachments": []}, "confirm": true}
+    Then the answer is saved
+    Given I am signed in to the "wpcg" MCP server as "wpcg_admin"
+    When I call "settle" with {"id": {saved}, "answers": {"date": "2027-02-14", "sessions": [{"label": "Beginners", "start": "10:00", "end": "11:00", "about": ""}, {"label": "Improvers", "start": "11:15", "end": "12:15", "about": ""}], "venue": "WPCG community hub", "organiser": "Pat's Paints", "registration": {"mode": "tidycal"}}, "confirm": true}
+    Then the saved item has "status" equal to "review"
+    When I call "vote" with {"id": {saved}, "vote": "approve", "confirm": true}
+    And I call "vote" with {"id": {saved}, "vote": "approve", "confirm": true}
+    And I call "vote" with {"id": {saved}, "vote": "approve", "confirm": true}
+    Then the saved item has "status" equal to "approved"
+    And the command "node tests/acceptance/community-ops/twin/connector.mjs bookings --twice --expect 2" passes
+    When I call "list-events" with {"scope": "all"}
+    Then the answer lists "Watercolour painting for seniors"
+
   @writes @twin:none @targets:twin @ac:AC-O9
   Scenario: A rejected offer publishes nothing and asks for no booking
     Given I am signed in to the "wpcg" MCP server as "wpcg_connector"
@@ -169,7 +185,7 @@ Feature: A class offered by email is settled, voted on and published; n8n only c
     Then the tools are exactly "intake, attach-booking"
     When I call "vote" with {"id": 701, "vote": "approve", "confirm": true}
     Then the call is refused with "forbidden"
-    When I call "attach-booking" with {"id": 701, "booking_ref": "x", "booking_url": "https://example.org/x", "confirm": true}
+    When I call "attach-booking" with {"id": 701, "unique_id": "701-1", "booking_ref": "x", "booking_url": "https://example.org/x", "confirm": true}
     Then the call is refused with "not_waiting"
     And my key is refused by the "pnc" MCP server
 
