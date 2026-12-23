@@ -1,0 +1,75 @@
+<?php
+/**
+ * Offers from outside, with no WordPress (#52, #53, #57): the rules and the mail reader over the design's mock mails.
+ * Included by unit.php; uses its check().
+ */
+require __DIR__ . '/../wordpress/mu-plugins/wpcg-approvals/offer-rules.php';
+require __DIR__ . '/../wordpress/mu-plugins/wpcg-approvals/offer-reader.php';
+
+$root  = __DIR__ . '/../../..';
+$mails = array();
+foreach ( glob( $root . '/design/community-ops/mock/mail/*.json' ) as $file ) {
+	$mails[ substr( basename( $file ), 0, 2 ) ] = json_decode( file_get_contents( $file ), true );
+}
+check( 'AC-O6 the engine reads the same entry points as the contract', wpcg_offer_config(), json_decode( file_get_contents( $root . '/tests/acceptance/community-ops/twin/contract.json' ), true )['entry_points'] );
+
+// AC-O12: the rules reader against what each mock mail is expected to give. Wording written to the committee, and not
+// given for publication, is left for them to check, so 'description' may be open too.
+foreach ( $mails as $n => $m ) {
+	$r = wpcg_offer_read( $m['mail'] );
+	$x = $m['expect'];
+	$a = $r['answers'];
+	check( "AC-O3 mail {$n} is an offer or not", $r['is_offer'], $x['is_offer'] );
+	if ( isset( $x['type'] ) ) {
+		check( "AC-O1 mail {$n} type", $r['type'], $x['type'] );
+	}
+	if ( isset( $x['date'] ) ) {
+		check( "AC-O1 mail {$n} date", $a['date']['value'] ?? null, $x['date'] );
+	}
+	if ( isset( $x['date_options'] ) ) {
+		check( "AC-O1 mail {$n} choice of dates", $a['date']['options'] ?? null, $x['date_options'] );
+	}
+	if ( isset( $x['sessions'] ) ) {
+		check( "AC-O1 mail {$n} sessions", count( $a['sessions']['value'] ?? array() ), $x['sessions'] );
+	}
+	if ( isset( $x['registration_mode'] ) ) {
+		check( "AC-O1 mail {$n} registration", $a['registration']['value']['mode'] ?? null, $x['registration_mode'] );
+	}
+	$unsure = array_keys( array_filter( $a, static function ( $v ) { return false === ( $v['confirmed'] ?? true ); } ) );
+	check( "AC-O5 mail {$n} says what is unsure", array_values( array_diff( $unsure, array( 'description' ) ) ), $x['unconfirmed'] ?? array() );
+	check( "AC-O5 mail {$n} guesses nothing", array_values( array_intersect( array_keys( $a ), $x['absent'] ?? array() ) ), array() );
+	check( "AC-O5 mail {$n} carries no status or vote", array_intersect( array_keys( $r ), array( 'status', 'vote', 'publish' ) ), array() );
+}
+$keys = static function ( $type, $a ) { return array_column( wpcg_offer_blocking( $type, $a ), 'key' ); };
+$one  = wpcg_offer_read( $mails['01']['mail'] );
+check( 'AC-O2 the choice of dates and the hub block the vote, the draft flyer does not', $keys( 'class', $one['answers'] ), array( 'date', 'venue' ) );
+$fwd         = $mails['02']['mail'];
+$fwd['text'] = "Can we look at this one?\n\n---------- Forwarded message ---------\nFrom: Asha Example <asha@yoga.example>\nDate: Wed, 23 Dec 2026 at 09:00\nSubject: Sunrise yoga class offer\nTo: WPCG <committee@wpcg.example>\n\n" . $fwd['text'] . "\n\nOn Tue, 22 Dec 2026 at 10:00, WPCG wrote:\n> Saturday 2 January 2027, 1:00 to 2:00 pm";
+$two         = wpcg_offer_read( $fwd );
+check( 'AC-O1 a forwarded mail: who offers it is the organiser, not the forwarder', $two['offered_by']['reply_to'], 'asha@yoga.example' );
+check( 'AC-O4 the quoted conversation is not read again', array( $two['answers']['date']['value'], count( $two['answers']['sessions']['value'] ) ), array( '2027-02-07', 1 ) );
+
+// Settling and the engine's own answers.
+$a          = $one['answers'];
+$a['date']  = array( 'value' => '2027-01-23' );
+$a['venue'] = array( 'value' => 'WPCG community hub' );
+check( 'AC-O2 settled: nothing blocks', $keys( 'class', $a ), array() );
+$f = wpcg_offer_fields( 'class', $one['title'], $a );
+check( 'AC-O11 the class runs from the first start to the last end', array( $f['start'], $f['end'] ), array( '2027-01-23T09:30', '2027-01-23T11:30' ) );
+check( 'AC-O11 both sessions and how to register are in the text', 1 === preg_match( '/9:30 am to 10:15 am, Kindergarten.*10:30 am to 11:30 am, Years 3 to 6.*text 0491 570 156 with/s', $f['description'] ), true );
+check( "AC-O7 they take the registrations: no booking asked for", wpcg_offer_wants( 'class', $a ), array() );
+
+$b = $two['answers'];
+check( 'AC-O8 WPCG takes the bookings: a link is wanted', wpcg_offer_wants( 'class', $b ), array( 'booking_link' ) );
+$ask = wpcg_offer_bookings( 12, 'Sunrise yoga', $b );
+check( 'AC-O8 one booking per session, in the connector\'s own words', $ask, array( array( 'unique_id' => 'wpcg-12-1', 'request_id' => 'wpcg-12-1', 'title' => 'Sunrise yoga', 'provider_name' => 'Bay Yoga', 'class_date' => '2027-02-07', 'start_time' => '07:00', 'duration_minutes' => 60, 'max_participants' => 15 ) ) );
+check( "AC-O10 the organiser's address never goes to the connector", strpos( json_encode( $ask ), '@' ), false );
+check( 'AC-O8 staging shares one test page', array_unique( array_column( wpcg_offer_bookings( 13, 'x', $a + array( 'capacity' => array( 'value' => 9 ) ), 'stg-', 'stg-offer-1' ), 'unique_id' ) ), array( 'stg-offer-1' ) );
+unset( $b['capacity'] );
+check( 'AC-O5 a booking page needs a number of places: asked, not guessed', in_array( 'capacity', $keys( 'class', $b ), true ), true );
+$b['registration'] = array( 'value' => array( 'mode' => 'none' ) );
+check( 'AC-O5 without a booking page the number is not asked', in_array( 'capacity', $keys( 'class', $b ), true ), false );
+
+foreach ( array( array( 'date', '2027-02-30', false ), array( 'date', '2026-12-01', false ), array( 'date', '2027-01-23', true ), array( 'registration', array( 'mode' => 'text', 'to' => '' ), false ), array( 'registration', array( 'mode' => 'link', 'to' => 'javascript:alert(1)' ), false ), array( 'registration', array( 'mode' => 'none' ), true ), array( 'number', 0, false ), array( 'sessions', array( array( 'start' => '11:00', 'end' => '10:00' ) ), false ) ) as $c ) {
+	check( 'AC-O2 an answer is checked: ' . $c[0] . ' ' . json_encode( $c[1] ), wpcg_offer_answer_ok( $c[0], $c[1], '2026-12-24' ), $c[2] );
+}

@@ -28,7 +28,7 @@ function check( $id, $got, $want ) {
 	global $fail;
 	$ok = $got === $want;
 	$fail += $ok ? 0 : 1;
-	printf( "%s %s: got %s, want %s\n", $ok ? 'PASS' : 'FAIL', $id, var_export( $got, true ), var_export( $want, true ) );
+	echo $ok ? "PASS {$id}\n" : "FAIL {$id}: got " . json_encode( $got ) . ', want ' . json_encode( $want ) . "\n";
 }
 
 // AC-R1 more than half of all committee members decides.
@@ -68,6 +68,8 @@ check( 'AC-G6 a longer path is not', fx_staging_guard_http_allowed( 'https://con
 check( 'AC-G6 a query is not', fx_staging_guard_http_allowed( 'https://connector.example.test/webhook/staging-booking?a=1' ), false );
 check( 'AC-G6 plain http is not', fx_staging_guard_http_allowed( 'http://connector.example.test/webhook/staging-booking' ), false );
 check( 'AC-G6 the automation host stays on the blocked list', fx_staging_guard_blocked_host( 'fractedge.apps.n8nitro.com' ), true );
+
+require __DIR__ . '/offers.php';
 
 echo $fail ? "\n{$fail} failed\n" : "\nAll passed\n";
 exit( $fail ? 1 : 0 );
