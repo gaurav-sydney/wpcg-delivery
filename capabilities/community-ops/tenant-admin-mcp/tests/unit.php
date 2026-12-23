@@ -113,5 +113,10 @@ check( 'AC-D3 the tool is not served on the WPCG route', $tool && 'wrong_tenant'
 check( 'AC-D4 the WPCG MCP server has no donation tool', ! array_filter( $contract->tools(), fn( $x ) => 'wpcg' === $x['server'] && ( 'donation' === $x['item'] || false !== stripos( $x['name'], 'donat' ) ) ) );
 check( 'AC-D4 no WPCG role reaches the P&C donations', $tool && ! array_filter( array( 'wpcg_admin', 'wpcg_assistant', 'wpcg_member', 'wpcg_user' ), fn( $r ) => Access::allows( $tool, array( $r ), 'pnc' ) ) );
 
+// #49: a guard this engine does not know stops the tool; it is never skipped.
+$tool = array_merge( $t( 'wpcg', 'save-post' ), array( 'guards' => array( 'a_guard_from_the_future' ) ) );
+check( '#49 a tool with an unknown guard is refused', 'forbidden' === refused( fn() => engine()->run( $tool, array( 'title' => 'x', 'content' => 'y', 'confirm' => true ), $c( 'administrator' ), 'wpcg' ) ) );
+check( '#49 the same tool with the guards it knows runs', null === refused( fn() => engine()->run( $t( 'wpcg', 'save-post' ), array( 'title' => 'x', 'content' => 'y' ), $c( 'administrator' ), 'wpcg' ) ) );
+
 echo "\n$pass passed, $fail failed\n";
 exit( $fail ? 1 : 0 );

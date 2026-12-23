@@ -1,6 +1,6 @@
 <?php
 /**
- * Unit checks with no WordPress: the approval rule (AC-R1..R4) and the staging mail guard (AC-G1..G5).
+ * Unit checks with no WordPress: the approval rule (AC-R1..R4), who may send (R-S1) and the staging guard (AC-G1..G6).
  * Run: php experiments/approvals/tests/unit.php   (exit 0 = all pass)
  */
 
@@ -13,6 +13,9 @@ function wp_parse_url( $u, $c = -1 ) { return parse_url( $u, $c ); }
 function get_option( $k, $d = null ) {
 	if ( 'fx_staging_guard_mail_to' === $k ) {
 		return array( 'committee.test@example.org', 'Member.Test@example.net' );
+	}
+	if ( 'fx_staging_guard_http_to' === $k ) {
+		return array( 'https://connector.example.test/webhook/staging-booking' );
 	}
 	return 'home' === $k ? 'https://darkorchid-swallow-433462.hostingersite.com' : $d;
 }
@@ -49,6 +52,22 @@ check( 'AC-G3 no marker is blocked', fx_staging_guard_mail_allowed( array( 'to' 
 check( 'AC-G4 Cc is blocked', fx_staging_guard_mail_allowed( array( 'to' => 'committee.test@example.org', 'headers' => array_merge( $mark, array( 'Cc: x@example.org' ) ) ) ), false );
 check( 'AC-G4 Bcc in string headers is blocked', fx_staging_guard_mail_allowed( array( 'to' => 'committee.test@example.org', 'headers' => "X-WPCG-Approvals: 1\nBcc: committee.test@example.org" ) ), false );
 check( 'AC-G5 empty recipient is blocked', fx_staging_guard_mail_allowed( array( 'to' => '', 'headers' => $mark ) ), false );
+
+// Who may send a type (R-S1). An unknown 'who' opens nothing (#49).
+check( 'R-S1 a paid member sends a member type', wpcg_appr_may_submit( 'members', false, true ), true );
+check( 'R-S1 a committee member sends a member type without a plan', wpcg_appr_may_submit( 'members', true, false ), true );
+check( 'R-S1 a signed-in stranger does not', wpcg_appr_may_submit( 'members', false, false ), false );
+check( 'R-S1 only the committee raises a proposal', wpcg_appr_may_submit( 'committee', false, true ), false );
+check( 'R-P1 any signed-in user sends a signed_in type', wpcg_appr_may_submit( 'signed_in', false, false ), true );
+check( "#49 an unknown 'who' opens nothing, even for the committee", wpcg_appr_may_submit( 'friends', true, true ), false );
+
+// AC-G6 staging calls one listed connector address, whole; anything else on that kind of host stays blocked.
+check( 'AC-G6 the listed address is allowed', fx_staging_guard_http_allowed( 'https://connector.example.test/webhook/staging-booking' ), true );
+check( 'AC-G6 another path on the same host is not', fx_staging_guard_http_allowed( 'https://connector.example.test/webhook/live-booking' ), false );
+check( 'AC-G6 a longer path is not', fx_staging_guard_http_allowed( 'https://connector.example.test/webhook/staging-booking/x' ), false );
+check( 'AC-G6 a query is not', fx_staging_guard_http_allowed( 'https://connector.example.test/webhook/staging-booking?a=1' ), false );
+check( 'AC-G6 plain http is not', fx_staging_guard_http_allowed( 'http://connector.example.test/webhook/staging-booking' ), false );
+check( 'AC-G6 the automation host stays on the blocked list', fx_staging_guard_blocked_host( 'fractedge.apps.n8nitro.com' ), true );
 
 echo $fail ? "\n{$fail} failed\n" : "\nAll passed\n";
 exit( $fail ? 1 : 0 );
