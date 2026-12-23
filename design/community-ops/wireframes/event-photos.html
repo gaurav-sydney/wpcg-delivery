@@ -233,7 +233,7 @@ async function photosScreen(id, role) {
     body += `<div class="fx-actionbar" data-state="${ready ? "ready" : "locked"}">${ready ? "" : `<p class="fx-actionbar__note">${n ? "Tick the terms to send" : "Choose photos first"}</p>`}
       <div class="fx-actionbar__row"><button class="fx-button fx-button--primary" data-send ${ready ? "" : "disabled"}>${icon("i-send")}Send ${n || ""} to the committee</button></div></div>`;
   }
-  if (signedIn) body += await myUploads(role, id);
+  if (signedIn) body += `<div id="uploads" data-slot="uploads"><div class="fx-skeleton"><div class="fx-skeleton__line"></div><div class="fx-skeleton__line fx-skeleton__line--mid"></div></div></div>`;   // filled after first paint
   if (data.photos.length && data.photos_open) {
     body += `<div class="fx-section"><h2 class="fx-section__title">Gallery</h2><span class="fx-section__count">${data.photos.length}</span><button class="fx-section__action" data-go="gallery">See all</button></div>${thumbs(data.photos.slice(0, 6))}`;
   }
@@ -244,15 +244,15 @@ async function photosScreen(id, role) {
     <div class="fx-sheet" id="confirm" data-state="closed" aria-hidden="true"><div class="fx-sheet__scrim"></div><div class="fx-sheet__panel" role="dialog" aria-label="Send photos"><div class="fx-sheet__handle"></div><div id="confirm-body"></div></div></div>`;
 }
 
-async function myUploads(role, eventId) {
+async function myUploads(role) {
   let mine = [];
   try { mine = (await api.call("my-submissions", {}, role)).items.filter((s) => s.type === "event_photo"); } catch { return ""; }
   if (!mine.length) return "";
+  const firsts = await Promise.all(mine.map((s) => api.call("list-event-photos", { submission_id: s.id }, role).then((r) => r.items[0], () => null)));
   const rows = [];
-  for (const s of mine.slice().reverse()) {
-    let first = null;
-    try { first = (await api.call("list-event-photos", { submission_id: s.id }, role)).items[0]; } catch { /* none */ }
-    rows.push(`<div class="fx-row fx-row--thumb" data-slot="upload"><span class="fx-row__lead"><span class="fx-row__thumb">${first ? `<img alt="" src="${esc(asset(first.thumb))}">` : icon("i-image")}</span></span>
+  for (const [i, s] of mine.entries()) {
+    const first = firsts[i];
+    rows.unshift(`<div class="fx-row fx-row--thumb" data-slot="upload"><span class="fx-row__lead"><span class="fx-row__thumb">${first ? `<img alt="" src="${esc(asset(first.thumb))}">` : icon("i-image")}</span></span>
       <span class="fx-row__main"><span class="fx-row__title">${esc(s.title)}</span><span class="fx-row__sub">${esc(day(s.submitted_at))}</span></span><span class="fx-row__trail">${statusBadge(s.status)}</span></div>`);
   }
   return `<div class="fx-section"><h2 class="fx-section__title">Your uploads</h2><span class="fx-section__count">${mine.length}</span></div>${rows.join("")}`;
@@ -306,6 +306,8 @@ async function render() {
   const r = routeOf(); const role = roleOf();
   app.innerHTML = r.screen === "photos" ? await photosScreen(r.event, role) : r.screen === "gallery" ? await galleryScreen(r.event, role) : await committeeScreen(role);
   demo(r, role);
+  const up = document.getElementById("uploads");
+  if (up) up.innerHTML = await myUploads(role);
 }
 
 function demo(r, role) {
