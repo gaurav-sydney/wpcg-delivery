@@ -155,7 +155,7 @@ Feature: A class offered by email is settled, voted on and published; n8n only c
     When I call "intake" with {"channel": "email", "mail": {"message_id": "<m03.two@seniors.example>", "thread_ref": "<m03.two@seniors.example>", "forwarded_by": "committee@wpcg.example", "sender_checked": true, "received_at": "2026-12-23T12:00:00+11:00", "subject": "Fwd: Hello", "text": "mock mail 03", "attachments": []}, "confirm": true}
     Then the answer is saved
     Given I am signed in to the "wpcg" MCP server as "wpcg_admin"
-    When I call "settle" with {"id": {saved}, "answers": {"date": "2027-02-14", "sessions": [{"label": "Beginners", "start": "10:00", "end": "11:00", "about": ""}, {"label": "Improvers", "start": "11:15", "end": "12:15", "about": ""}], "venue": "WPCG community hub", "organiser": "Pat's Paints", "registration": {"mode": "tidycal"}}, "confirm": true}
+    When I call "settle" with {"id": {saved}, "answers": {"date": "2027-02-14", "sessions": [{"label": "Beginners", "start": "10:00", "end": "11:00", "about": ""}, {"label": "Improvers", "start": "11:15", "end": "12:15", "about": ""}], "venue": "WPCG community hub", "organiser": "Pat's Paints", "registration": {"mode": "tidycal"}, "capacity": 12}, "confirm": true}
     Then the saved item has "status" equal to "review"
     When I call "vote" with {"id": {saved}, "vote": "approve", "confirm": true}
     And I call "vote" with {"id": {saved}, "vote": "approve", "confirm": true}

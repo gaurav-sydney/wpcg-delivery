@@ -39,8 +39,15 @@ function wpcg_appr_mail( $user_id, $subject, $lines ) {
 	$name    = wpcg_appr_settings()['from_name'] . ( wpcg_appr_staging() ? ' (staging test)' : '' );
 	$body    = implode( "\n", array_merge( array( 'Hi ' . ( $u->first_name ?: $u->display_name ) . ',', '' ), $lines, array( '', 'Wentworth Point Community Group' ) ) );
 	$headers = array( 'From: ' . $name . ' <' . $from . '>', 'Content-Type: text/plain; charset=UTF-8', 'X-WPCG-Approvals: 1' );
+	$why     = '';
+	$hear    = static function ( $e ) use ( &$why ) {
+		$why = is_wp_error( $e ) ? $e->get_error_message() : '';
+	};
+	add_action( 'wp_mail_failed', $hear );
 	$ok      = wp_mail( $u->user_email, ( wpcg_appr_staging() ? '[STAGING TEST] ' : '' ) . $subject, $body, $headers );
-	if ( ! $ok && empty( $GLOBALS['wpcg_appr_retrying'] ) ) {
+	remove_action( 'wp_mail_failed', $hear );
+	$GLOBALS['wpcg_appr_mail_refused'] = ! $ok && wpcg_appr_mail_refused_for_good( $why );
+	if ( ! $ok && ! $GLOBALS['wpcg_appr_mail_refused'] && empty( $GLOBALS['wpcg_appr_retrying'] ) ) {
 		wpcg_appr_mail_queue( (int) $user_id, $subject, $lines );
 	}
 	return $ok;
@@ -77,6 +84,9 @@ add_action(
 			}
 			if ( $sent < 6 ) {
 				++$m['t'];
+				if ( ! empty( $GLOBALS['wpcg_appr_mail_refused'] ) ) {
+					continue; // dropped: the host won't ever take it
+				}
 			}
 			if ( $m['t'] < 5 ) {
 				$left[] = $m;
@@ -142,7 +152,7 @@ function wpcg_appr_notify_submitted( array $item ) {
 		$c += (int) wpcg_appr_mail( $uid, 'For your vote: ' . $test . $p['title'], array_merge( array( 'A new item is waiting for the committee.', '' ), wpcg_appr_item_lines( $item ), array( '', $rule, '', 'Vote in the app: ' . wpcg_appr_app_url( wpcg_appr_item_path( $item ) ), '(Sign in with your WPCG website account if asked.)' ) ) );
 	}
 	$phone = wpcg_appr_push_users( wpcg_appr_committee_ids(), 'For your vote: ' . $test . $p['typeLabel'], $p['title'], wpcg_appr_item_path( $item ), 'wpcg-appr-' . $p['id'], ! empty( wpcg_appr_settings()['committee_quiet_hours'] ) );
-	wpcg_appr_log( $item['id'], 'notified', 'submitter mail ' . ( $s ? 'sent' : 'queued to retry' ) . ", committee mails {$c}, committee phones {$phone}", 0 );
+	wpcg_appr_log( $item['id'], 'notified', 'submitter mail ' . ( $s ? 'sent' : ( empty( $GLOBALS['wpcg_appr_mail_refused'] ) ? 'queued to retry' : 'refused by the host' ) ) . ", committee mails {$c}, committee phones {$phone}", 0 );
 }
 
 function wpcg_appr_notify_decided( array $item ) {
@@ -162,7 +172,7 @@ function wpcg_appr_notify_decided( array $item ) {
 	$word  = 'approved' === $item['status'] ? 'Approved' : 'Not accepted';
 	$phone = wpcg_appr_push_users( wpcg_appr_committee_ids(), $word . ': ' . $test . $p['title'], $p['approvals'] . ' approve, ' . $p['rejections'] . ' reject', wpcg_appr_item_path( $item ), 'wpcg-appr-' . $p['id'] );
 	$phone += wpcg_appr_push_users( array( (int) $item['submitter_id'] ), $word . ': ' . $p['title'], 'approved' === $item['status'] ? 'The committee approved it.' : 'The committee decided not to publish it this time.', 'submit', 'wpcg-appr-mine-' . $p['id'] );
-	wpcg_appr_log( $item['id'], 'notified', 'decision: submitter mail ' . ( $s ? 'sent' : 'queued to retry' ) . ", phones {$phone}", 0 );
+	wpcg_appr_log( $item['id'], 'notified', 'decision: submitter mail ' . ( $s ? 'sent' : ( empty( $GLOBALS['wpcg_appr_mail_refused'] ) ? 'queued to retry' : 'refused by the host' ) ) . ", phones {$phone}", 0 );
 }
 
 function wpcg_appr_notify_reminder( array $item ) {

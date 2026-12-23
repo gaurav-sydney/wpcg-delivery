@@ -81,7 +81,9 @@ try {
   await back(); await row("Watercolour"); await shot("12-vague-offer", "Ask the organiser", "Start and end time");
   await page.locator("[data-in=r_mode]").selectOption("text"); await page.locator("[data-in=s_start]").fill("10:00"); await page.locator("[data-in=s_end]").fill("11:30"); await bottom(); await shot("13-filled-in-by-phone", "Save");
   await back(); await row("Clay"); await shot("14-website-offer", "from the website", "Sat 13 Feb", "Sat 20 Feb", "They ask 1 thing");
-  await page.goto("https://staging.test/form"); await tap("button[type=submit]"); await shot("15-form-needs-a-look", "Needed.", "That is not an email address.");
+  await page.goto("https://staging.test/form"); await settle();
+  assert.deepEqual(await page.evaluate(() => { const c = document.querySelector(".wof").getBoundingClientRect(); return [...document.querySelectorAll(".wof input:not([type=radio]),.wof select,.wof textarea")].filter((e) => e.offsetParent && !e.closest("[aria-hidden]") && e.getBoundingClientRect().right > c.right - 10).map((e) => e.name); }), [], "a field sticks out of the form");
+  await tap("button[type=submit]"); await shot("15-form-needs-a-look", "Needed.", "That is not an email address.");
   await page.locator("[name=title]").fill("Clay for beginners"); await page.locator("[value=hub]").check(); await page.locator("[name=reg_mode]").selectOption("email"); assert.equal(await page.locator("[data-regto]").isVisible(), true); assert.equal(await page.locator("[data-venue]").isVisible(), false);
   formOk = true; await tap("button[type=submit]"); await shot("16-form-sent", "the committee has it"); assert.equal(forms.at(-1).venue_kind, "hub"); assert.equal(forms.at(-1).company_fax, "");
   console.log("offers screens: all steps passed");

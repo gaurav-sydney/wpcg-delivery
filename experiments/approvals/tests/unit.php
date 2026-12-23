@@ -69,6 +69,10 @@ check( 'AC-G6 a query is not', fx_staging_guard_http_allowed( 'https://connector
 check( 'AC-G6 plain http is not', fx_staging_guard_http_allowed( 'http://connector.example.test/webhook/staging-booking' ), false );
 check( 'AC-G6 the automation host stays on the blocked list', fx_staging_guard_blocked_host( 'fractedge.apps.n8nitro.com' ), true );
 
+// AC-N4 a mail the host will never take is not tried again; a busy host's refusal is.
+check( 'AC-N4 temporary domain is final', wpcg_appr_mail_refused_for_good( '550 Sending email from a temporary domain is not allowed. Connect your own domain to send email.' ), true );
+check( 'AC-N4 too many mails is not final', wpcg_appr_mail_refused_for_good( '451 Rate limit exceeded, try again later' ), false );
+
 require __DIR__ . '/offers.php';
 
 echo $fail ? "\n{$fail} failed\n" : "\nAll passed\n";

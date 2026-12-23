@@ -485,3 +485,8 @@ add_action(
 		}
 	}
 );
+
+/** The host says it will never take mail from this site (staging's temporary address), so trying again only repeats it. */
+function wpcg_appr_mail_refused_for_good( $error ) {
+	return (bool) preg_match( '/temporary domain|connect your own domain/i', (string) $error );
+}

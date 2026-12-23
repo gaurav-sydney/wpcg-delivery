@@ -35,6 +35,34 @@ committee and votes; his second account gets a free staging-only test membership
   approvals marker header, has no Cc or Bcc, and goes only to addresses in the staging-only option
   `fx_staging_guard_mail_to`. No address is in the repo. `fx-staging-guard.v1.php` is the version it replaced.
 
+## Offers from outside: email and the website form (0.3.0, #52, #53, #57)
+
+An outside organiser can offer a class, event or article without an account. Both doors make the same item.
+
+| Step | Where |
+|---|---|
+| Email | n8n posts the labelled mail to `/wp-json/wpcg-offers/v1/intake` with its own key (submit only). The committee mailbox that forwards it sponsors the offer |
+| Website | page `/offer-a-class/`, shortcode `[wpcg_offer_form]` |
+| Settle and vote | `/app/offers` on the app's address, committee accounts only. Open details (two dates, is the hub free, wording to check) are settled before a vote counts |
+| Booking | only when WPCG takes the bookings: the server asks n8n for one private booking page per session, and publishes when the links are back |
+| Record | wpDataTables view "WPCG offers from outside", view only |
+
+- `offer-rules.php` (what a type needs, what is open) and `offer-reader.php` (reads a mail by rules, guesses nothing) are
+  plain PHP. The types come from `capabilities/content/interest-to-publish/entry-points.yaml`; `offers/entry-points.json` is
+  generated, not edited. `offers.php` is the WordPress side. Another type plugs in through the engine's filters
+  (`wpcg_appr_hold_publish`, `wpcg_appr_public`, `wpcg_appr_publish_<kind>`, `wpcg_appr_api_routes`).
+- Keys: each side makes its own with `wp wpcg-appr key <name>` (or its own tool) and hands over the SHA-256 only
+  (`wp wpcg-appr intake-key <name> <sha256>`). No key is in the repo.
+- The staging guard lets exactly the addresses in option `fx_staging_guard_http_to` out; read it, add, write it back.
+- Organisers' contact details stay in the engine's table for the committee and never reach the published page or the log.
+
+Checks: unit as below; `tests/staging-check.php` (on the host, over HTTP, clears up after itself); `tests/screens.mjs`
+(the screens in Chrome at 390 px on the engine's own data, in CI). Screenshots: `docs/screenshots/52/`.
+Put on staging and take off: `staging/deploy.sh --apply`, `--rollback`.
+
+Not here yet: a model reading the mail (#55), flyers and logos (named, not fetched), closing an offer that will never be
+settled, a tile for this screen in the app's More menu.
+
 ## Trial defaults for the open questions (Gaurav to decide; plan section 9)
 
 | Question | Trial default |

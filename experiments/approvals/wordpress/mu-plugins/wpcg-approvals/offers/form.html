@@ -6,7 +6,7 @@
 .wof small{display:block;font-weight:400;color:#5b6b85;margin-top:2px}
 .wof input:not([type=radio]),.wof select,.wof textarea{width:100%;box-sizing:border-box;min-height:48px;padding:11px 12px;border:1px solid #c6cde0;border-radius:10px;font:inherit;background:#fff;color:inherit}
 .wof :focus-visible{outline:2px solid #2e3975;outline-offset:1px}
-.wof-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.wof-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,176px),1fr));gap:0 12px}.wof-two>*{min-width:0}
 .wof-pick{display:flex;flex-wrap:wrap;gap:8px}
 .wof-pick label{font-weight:500;margin:0;padding:11px 14px;border:1px solid #c6cde0;border-radius:10px;cursor:pointer;background:#fff}
 .wof-pick label:has(input:checked){background:#2e3975;border-color:#2e3975;color:#fff}
