@@ -125,6 +125,9 @@ function wpcg_appr_route( $route ) {
 	if ( isset( $own[ $route ] ) && is_callable( $own[ $route ] ) ) {
 		call_user_func( $own[ $route ], $method, $uid );
 	}
+	if ( in_array( $route, array( 'submit', 'mine', 'agent' ), true ) && ! wpcg_appr_door( 'members' ) ) {
+		wpcg_appr_json( array( 'error' => 'Not found.' ), 404 );
+	}
 	switch ( $route ) {
 		case 'session':
 			$u = $uid ? wp_get_current_user() : null;
@@ -134,13 +137,13 @@ function wpcg_appr_route( $route ) {
 					'name'      => $u ? ( $u->first_name ?: $u->display_name ) : '',
 					'committee' => $uid ? wpcg_appr_is_committee( $uid ) : false,
 					'member'    => $uid ? wpcg_appr_member_plan( $uid ) : null,
-					'types'     => $uid ? wpcg_appr_types_for( $uid ) : array(),
+					'types'     => $uid && wpcg_appr_door( 'members' ) ? wpcg_appr_types_for( $uid ) : array(),
 					'nonce'     => $uid ? wp_create_nonce( 'wpcg_appr' ) : '',
 					'loginUrl'  => wp_login_url( wpcg_appr_app_url( 'submit' ) ),
 					'loginCommitteeUrl' => wp_login_url( wpcg_appr_app_url( 'approvals' ) ),
-					'plans'     => wpcg_appr_join_plans(),
+					'plans'     => wpcg_appr_door( 'members' ) ? wpcg_appr_join_plans() : array(),
 					'fileMaxMb' => (int) wpcg_appr_settings()['file_max_mb'],
-					'agent'     => wpcg_appr_agent_available(),
+					'agent'     => wpcg_appr_door( 'members' ) && wpcg_appr_agent_available(),
 					'staging'   => wpcg_appr_staging(),
 				)
 			);

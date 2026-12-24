@@ -67,7 +67,7 @@ check( "AC-O7 they take the registrations: no booking asked for", wpcg_offer_wan
 $b = $two['answers'];
 check( 'AC-O8 WPCG takes the bookings: a link is wanted', wpcg_offer_wants( 'class', $b ), array( 'booking_link' ) );
 $ask = wpcg_offer_bookings( 12, 'Sunrise yoga', $b );
-check( 'AC-O8 one booking per session, in the connector\'s own words', $ask, array( array( 'unique_id' => 'wpcg-12-1', 'request_id' => 'wpcg-12-1', 'title' => 'Sunrise yoga', 'provider_name' => 'Bay Yoga', 'class_date' => '2027-02-07', 'start_time' => '07:00', 'duration_minutes' => 60, 'max_participants' => 15 ) ) );
+check( 'AC-O8 one booking per session, in the connector\'s own words', $ask, array( array( 'unique_id' => 'wpcg-12-1', 'request_id' => 'wpcg-12-1', 'title' => 'Sunrise yoga', 'provider_name' => 'Bay Yoga', 'class_date' => '2027-02-07', 'start_time' => '07:00', 'duration_minutes' => 60, 'max_participants' => 15, 'starts_at' => '2027-02-06T20:00:00Z', 'ends_at' => '2027-02-06T21:00:00Z', 'description' => '<p>Sunday 7 February 2027, 7:00 am to 8:00 am, Peninsula Park.</p>' ) ) );
 check( "AC-O10 the organiser's address never goes to the connector", strpos( json_encode( $ask ), '@' ), false );
 check( 'AC-O8 staging shares one test page', array_unique( array_column( wpcg_offer_bookings( 13, 'x', $a + array( 'capacity' => array( 'value' => 9 ) ), 'stg-', 'stg-offer-1' ), 'unique_id' ) ), array( 'stg-offer-1' ) );
 unset( $b['capacity'] );

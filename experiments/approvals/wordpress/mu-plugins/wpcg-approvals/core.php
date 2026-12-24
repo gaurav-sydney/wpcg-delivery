@@ -29,6 +29,19 @@ function wpcg_appr_settings() {
 	return array_merge( $defaults, is_array( $saved ) ? $saved : array() );
 }
 
+/**
+ * The engine's doors: 'email' (offers by mail), 'form' (the public form), 'members' (submissions from the app), 'views'
+ * (reporting tables) and 'announce' (app alerts to everyone when something is published). Staging has them all. Anywhere
+ * else only the mail door is open until the setting 'doors' names another (#60, AC-L1). Pure.
+ */
+function wpcg_appr_door_open( $door, $staging, array $opened ) {
+	return $staging || 'email' === $door || in_array( $door, $opened, true );
+}
+
+function wpcg_appr_door( $door ) {
+	return wpcg_appr_door_open( $door, wpcg_appr_staging(), (array) ( wpcg_appr_settings()['doors'] ?? array() ) );
+}
+
 /* ---------- Install ---------- */
 
 function wpcg_appr_install() {
@@ -108,6 +121,9 @@ add_action( 'init', 'wpcg_appr_install', 5 );
  * $cols: query column => array( heading, type: int|string|datetime|date ).
  */
 function wpcg_appr_register_view( $title, $sql, array $cols, $id_column, $about ) {
+	if ( ! wpcg_appr_door( 'views' ) ) {
+		return 0;
+	}
 	global $wpdb;
 	$meta = $wpdb->prefix . 'wpdatatables';
 	if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $meta ) ) !== $meta ) {
