@@ -141,7 +141,8 @@ const icon = (id) => `<svg class="fx-icon"><use href="#${id}"/></svg>`;
 const day = (d, long) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-AU", { weekday: long ? "long" : "short", day: "numeric", month: long ? "long" : "short", timeZone: "UTC" }).replace(",", "");
 const clock = (t) => { const [h, m] = t.split(":").map(Number); return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`; };
 const TYPE = { class: "Class", whats_on: "What's On", guest_post: "Guest post", listing: "Listing", deal: "Deal", event_photo: "Event photos", eoi: "Volunteer", proposal: "Proposal" };
-const HOW = { text: (r) => `Text ${r.to}`, email: (r) => `Email ${r.to}`, link: () => "Organiser's own link", tidycal: () => "WPCG takes bookings", none: () => "Just turn up" };
+const HOW = { text: (r) => `Text ${r.to}`, email: (r) => `Email ${r.to}`, link: () => "Organiser's own link", tidycal: () => "Booking page", none: () => "Just turn up" };
+const how = (type, r) => (type !== "class" ? HOW[r.mode](r) : ["tidycal", "none"].includes(r.mode) ? "Booking page" : `Booking page, or ${HOW[r.mode](r).replace(/^./, (c) => c.toLowerCase())}`);
 
 function route() {
   const p = SERVED ? location.pathname.replace(/^.*\/app\//, "").replace(/\/$/, "") : mem.path;
@@ -187,7 +188,7 @@ async function offersScreen(role) {
 function askCard(n) {
   const picked = state.picks[n.key];
   const from = n.owner === "wpcg" ? `<span class="fx-badge fx-badge--info">Yours to settle</span>` : `<span class="fx-badge fx-badge--neutral">Waiting on organiser</span>`;
-  let control = "";
+  let control = n.kind === "number" ? `<input class="fx-input" style="width:100%;box-sizing:border-box;min-height:48px;padding:0 12px;font:inherit;border:1px solid var(--fx-color-line);border-radius:12px" type="number" min="1" max="999" inputmode="numeric" data-number="${n.key}" aria-label="${esc(n.ask)}" value="${esc(picked ?? "")}">` : "";
   if (n.options) control = `<div class="fx-options" role="radiogroup" aria-label="${esc(n.ask)}">${n.options.map((o) => `<button class="fx-option" role="radio" aria-checked="${picked === o}" data-answer="${n.key}" data-value="${esc(o)}"><span class="fx-option__key">${picked === o ? icon("i-check") : ""}</span><span class="fx-option__title">${esc(n.kind === "date" ? day(o) : o)}</span></button>`).join("")}</div>`;
   else if (n.value && n.kind === "text") control = `<div class="fx-options" role="group"><button class="fx-option" role="checkbox" aria-checked="${picked === n.value}" data-answer="${n.key}" data-value="${esc(n.value)}"><span class="fx-option__key">${picked === n.value ? icon("i-check") : ""}</span><span class="fx-option__title">${esc(n.value)} is confirmed</span>${n.note ? `<span class="fx-option__sub">${esc(n.note)}</span>` : ""}</button></div>`;
   return `<section class="fx-card" data-slot="open" data-key="${n.key}"><div class="fx-card__head"><div class="fx-card__lead"><h3 class="fx-card__title">${esc(n.ask)}</h3></div>${from}</div>${control}</section>`;
@@ -195,7 +196,7 @@ function askCard(n) {
 
 /* The action of this moment sits right under the open details (the kit's sticky action bar would hide behind the nav). */
 function settleButton(open) {
-  const mine = open.filter((n) => n.owner === "wpcg"); const n = mine.filter((x) => state.picks[x.key]).length;
+  const mine = open.filter((n) => n.owner === "wpcg"); const n = open.filter((x) => state.picks[x.key]).length;
   if (!mine.length) return "";
   return `<button class="fx-button fx-button--primary fx-button--block" data-settle ${n ? "" : "disabled"}>${n && n < open.length ? "Save" : "Send to the vote"}</button>`;
 }
@@ -212,7 +213,7 @@ async function offerScreen(id, role) {
   if (open.length) body += section("Settle before the vote", open.length) + open.map(askCard).join("") + settleButton(open);
   const facts = [d.starts ? fact("When", `${day(d.starts.slice(0, 10))}, ${clock(d.starts.slice(11))} to ${clock(d.ends.slice(11))}`) : "",
     !open.some((n) => n.key === "venue") && a.venue ? fact("Where", a.venue.value) : "", a.cost ? fact("Cost", a.cost.value) : "",
-    a.registration?.value ? fact("Join", HOW[a.registration.value.mode](a.registration.value)) : "", a.capacity ? fact("Places", a.capacity.value) : "",
+    a.registration?.value ? fact("Join", how(d.type, a.registration.value)) : "", a.capacity ? fact("Places", a.capacity.value) : "",
     !a.flyer ? "" : a.flyer.confirmed === false ? fact("Flyer", "Draft, not shown", `<span class="fx-badge fx-badge--neutral">Final to come</span>`) : fact("Flyer", "Final")].join("");
   if (a.sessions?.value?.length > 1) body += section("Sessions", a.sessions.value.length) + `<div class="fx-list">${sessionRows(a.sessions.value)}</div>`;
   if (facts) body += section(d.source === "email" ? "From the email" : "Details") + `<div class="fx-list">${facts}</div>`;
@@ -231,13 +232,14 @@ async function classScreen(id) {
   const { event: ev, class: c } = data;
   const t = (iso) => clock(iso.slice(11, 16));
   const join = c?.registration;
-  const button = !join || (join.mode === "tidycal" && c.sessions.length > 1) ? "" : { text: `<a class="fx-button fx-button--primary fx-button--block" href="sms:${esc(String(join.to).replace(/\s/g, ""))}">Text to register</a>`, email: `<a class="fx-button fx-button--primary fx-button--block" href="mailto:${esc(join.to)}">Email to register</a>`,
+  const book = c?.sessions.length === 1 && c.sessions[0].book && join?.mode !== "tidycal" ? `<a class="fx-button fx-button--primary fx-button--block" href="${esc(c.sessions[0].book)}" data-hold>Book a place</a>` : "";
+  const button = !join || (join.mode === "tidycal" && c.sessions.length > 1) || (join.mode === "none" && c.sessions[0]?.book) ? "" : { text: `<a class="fx-button fx-button--primary fx-button--block" href="sms:${esc(String(join.to).replace(/\s/g, ""))}">Text to register</a>`, email: `<a class="fx-button fx-button--primary fx-button--block" href="mailto:${esc(join.to)}">Email to register</a>`,
     link: `<a class="fx-button fx-button--primary fx-button--block" href="${esc(join.to)}">Register</a>`, tidycal: `<a class="fx-button fx-button--primary fx-button--block" href="${esc(join.to)}" data-hold>Book a place</a>`, none: `<span class="fx-badge fx-badge--ok">Just turn up</span>` }[join.mode];
   return `${appbar("Class", "", null)}<main class="fx-content"><article class="fx-card fx-card--emphasis" data-slot="event"><div class="fx-card__head"><div class="fx-card__lead"><span class="fx-kicker">${esc(day(ev.start.slice(0, 10), true))}</span><h3 class="fx-card__title">${esc(ev.title)}</h3><span class="fx-card__foot">${esc(ev.organiser)}</span></div>${c?.cost ? `<span class="fx-badge fx-badge--ok">${esc(c.cost)}</span>` : ""}</div>
       <p class="fx-card__body">${esc(c?.description || ev.description)}</p></article>
     ${c && c.sessions.length > 1 ? section("Sessions", c.sessions.length) + `<div class="fx-list">${sessionRows(c.sessions)}</div>` : ""}
     <div class="fx-list">${fact("When", `${t(ev.start)} to ${t(ev.end)}`)}${fact("Where", ev.venue)}${join?.note ? fact("Say", join.note) : ""}</div>
-    ${button}${join && ["text", "email"].includes(join.mode) ? `<p class="fx-card__foot">${esc(join.to)}</p>` : ""}</main>${nav("events")}`;
+    ${book}${button}${join && ["text", "email"].includes(join.mode) ? `<p class="fx-card__foot">${esc(join.to)}</p>` : ""}</main>${nav("events")}`;
 }
 
 /* ---------- Render and actions ---------- */
@@ -279,6 +281,10 @@ document.querySelector(".demo").addEventListener("click", async (e) => {
   if (b.id === "demo-reset") { state.sent.clear(); await api.reset(); return go("offers", "wpcg_admin"); }
 });
 
+app.addEventListener("change", async (e) => {
+  const k = e.target.dataset?.number; if (!k) return;
+  state.picks[k] = Number(e.target.value) || undefined; const y = scroller.scrollTop; await render(); scroller.scrollTop = y;
+});
 app.addEventListener("click", async (e) => {
   const el = e.target; const r = route(); const role = roleOf();
   if (el.closest("[data-tab], [data-hold]")) { e.preventDefault(); return; }

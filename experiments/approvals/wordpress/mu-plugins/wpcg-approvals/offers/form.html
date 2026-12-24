@@ -38,8 +38,8 @@
       <div class="wof-pick"><label><input type="radio" name="venue_kind" value="own" checked>I have a place</label><label><input type="radio" name="venue_kind" value="hub">Ask for the WPCG hub</label></div>
       <label data-venue>Address or name of the place<input name="venue" maxlength="200"></label>
     </fieldset>
-    <label>How do people join?<select name="reg_mode">
-      <option value="none">Just turn up</option><option value="text">They text me</option><option value="email">They email me</option><option value="link">My own booking link</option><option value="tidycal" data-only="class">WPCG takes the bookings</option></select></label>
+    <label>How do people join?<small data-only="class">Every class gets a WPCG booking page. People can also reach you directly.</small><select name="reg_mode">
+      <option value="tidycal" data-only="class">On the booking page only</option><option value="none" data-only="whats_on">Just turn up</option><option value="text">They text me</option><option value="email">They email me</option><option value="link">On my own link</option></select></label>
     <label data-regto hidden><span></span><input name="reg_to" maxlength="200"></label>
     <div class="wof-two"><label>Cost<input name="cost" maxlength="60" placeholder="Free"></label><label>Places<input name="places" type="number" min="1" max="999" inputmode="numeric"></label></div>
   </div>
@@ -61,8 +61,8 @@
   var type = function () { return f.elements.type.value; };
   function shape() {
     f.querySelectorAll("[data-for]").forEach(function (b) { b.hidden = b.dataset.for.split(" ").indexOf(type()) < 0; });
-    var tc = $("[data-only]"); tc.hidden = tc.disabled = type() !== "class";
-    if (tc.disabled && f.elements.reg_mode.value === "tidycal") f.elements.reg_mode.value = "none";
+    f.querySelectorAll("[data-only]").forEach(function (x) { x.hidden = x.disabled = x.dataset.only !== type(); });
+    var m = f.elements.reg_mode; if (m.selectedOptions[0] && m.selectedOptions[0].disabled) m.value = type() === "class" ? "tidycal" : "none";
     $("[data-venue]").hidden = f.elements.venue_kind.value === "hub";
     var ask = { text: "Mobile number to text", email: "Email address to register", link: "Web address to book" }[f.elements.reg_mode.value];
     $("[data-regto]").hidden = !ask; $("[data-regto] span").textContent = ask || "";

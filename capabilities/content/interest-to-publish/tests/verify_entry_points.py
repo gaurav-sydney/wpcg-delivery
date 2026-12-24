@@ -75,15 +75,19 @@ email_types = set(entry.get("channels", {}).get("email", {}).get("types", []))
 if email_types != set(reading["type"]["enum"]) - {None}:
     findings.append(f"channel email: types {sorted(email_types)} differ from the reader's {reading['type']['enum']}")
 boundary = yaml.safe_load((HERE / "integrations/n8n/connectors.yaml").read_text())
+if entry.get("scheduler", {}).get("connector") not in boundary["connectors"]:
+    findings.append("scheduler: its connector is not one of the boundary's")
 for name, row in types.items():
     for need in row.get("needs", []):
         if need not in catalogue:
             findings.append(f"{name}: need {need} is not in the catalogue")
         if need not in readable:
             findings.append(f"{name}: need {need} is not something the reader can answer")
-    for want, rule in row.get("waits_for", {}).items():
-        if rule["connector"] not in boundary["connectors"]:
-            findings.append(f"{name}: waits for {want} from {rule['connector']}, which is not a connector")
+    # AC-T2 (#64): every type says whether it is schedulable, and one that is can be given a page: when, for how many
+    if not isinstance(row.get("schedulable"), bool):
+        findings.append(f"{name}: schedulable must be true or false")
+    elif row["schedulable"] and not {"date", "sessions", "organiser", "capacity"} <= set(row.get("needs", [])):
+        findings.append(f"{name}: schedulable, but its needs can't fill a booking page")
 door = boundary["engine_door"]
 opens = {tid for tid, t in tools.items() if door["role"] in t["access"]}
 if opens != set(door["tools"]):

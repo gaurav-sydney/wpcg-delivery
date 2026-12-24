@@ -44,8 +44,9 @@ function wpcg_appr_types() {
 				array( 'key' => 'venue', 'label' => 'Where', 'kind' => 'text', 'required' => true ),
 				array( 'key' => 'description', 'label' => 'About the class', 'kind' => 'textarea', 'required' => true ),
 				array( 'key' => 'organiser', 'label' => 'Run by', 'kind' => 'text', 'required' => true ),
+				array( 'key' => 'places', 'label' => 'How many places', 'kind' => 'number', 'required' => true ),
 				array( 'key' => 'cost', 'label' => 'Cost (optional)', 'kind' => 'text' ),
-				array( 'key' => 'link', 'label' => 'Booking link (optional)', 'kind' => 'url' ),
+				array( 'key' => 'link', 'label' => 'Your own booking link (optional)', 'kind' => 'url' ),
 				array( 'key' => 'file', 'label' => 'Picture (optional)', 'kind' => 'file' ),
 			),
 		),
@@ -181,6 +182,9 @@ function wpcg_appr_clean_fields( $type, array $in ) {
 					$v                   = '';
 				}
 				break;
+			case 'number':
+				$v = preg_match( '/^\d{1,3}$/', trim( $v ) ) && (int) $v > 0 ? (string) (int) $v : '';
+				break;
 			case 'select':
 				$v = in_array( $v, $f['options'], true ) ? $v : '';
 				break;
@@ -235,8 +239,8 @@ function wpcg_appr_term_id( $taxonomy, $name ) {
 	return $t ? (int) $t->term_id : 0;
 }
 
-/** Makes the draft post for a publishing type, in WordPress "Pending review". Returns the post id or 0. */
-function wpcg_appr_make_draft( array $item, array $f, $file_id ) {
+/** Makes the draft post for a publishing type, in WordPress "Pending review". Returns the post id or 0. $into: a post to use again. */
+function wpcg_appr_make_draft( array $item, array $f, $file_id, $into = 0 ) {
 	$type   = $item['type'];
 	$def    = wpcg_appr_types()[ $type ];
 	$test   = ! empty( $item['is_test'] );
@@ -274,7 +278,7 @@ function wpcg_appr_make_draft( array $item, array $f, $file_id ) {
 	}
 	$post['post_status'] = 'pending';
 	$post['post_author'] = $author;
-	$id                  = wp_insert_post( wp_slash( $post ), true );
+	$id                  = $into ? wp_update_post( wp_slash( array( 'ID' => $into ) + $post ), true ) : wp_insert_post( wp_slash( $post ), true );
 	if ( is_wp_error( $id ) || ! $id ) {
 		return 0;
 	}
@@ -301,6 +305,8 @@ function wpcg_appr_make_draft( array $item, array $f, $file_id ) {
 		update_post_meta( $id, '_EventDuration', max( 0, strtotime( $end ) - strtotime( $start ) ) );
 		if ( ! empty( $f['link'] ) ) {
 			update_post_meta( $id, '_EventURL', $f['link'] );
+		} elseif ( $into ) {
+			delete_post_meta( $id, '_EventURL' );
 		}
 		if ( ! empty( $f['cost'] ) ) {
 			update_post_meta( $id, '_EventCost', $f['cost'] );

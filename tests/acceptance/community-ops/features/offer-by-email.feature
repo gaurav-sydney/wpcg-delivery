@@ -13,7 +13,7 @@ Feature: A class offered by email is settled, voted on and published; n8n only c
     And the saved item has "type" equal to "class"
     And the saved item has "status" equal to "needs_details"
     And the saved item has "submitted_by" equal to "twin-committee"
-    And the saved item has "missing" equal to "date,venue"
+    And the saved item has "missing" equal to "date,venue,capacity"
 
   @writes @twin:none @targets:twin @ac:AC-O2
   Scenario: Open details hold the vote until the committee settles them
@@ -24,9 +24,9 @@ Feature: A class offered by email is settled, voted on and published; n8n only c
     When I call "vote" with {"id": {saved}, "vote": "approve", "confirm": true}
     Then the call is refused with "invalid_input"
     When I call "settle" with {"id": {saved}, "answers": {"date": "2027-01-23"}, "confirm": true}
-    Then the saved item has "missing" equal to "venue"
+    Then the saved item has "missing" equal to "venue,capacity"
     And the saved item has "status" equal to "needs_details"
-    When I call "settle" with {"id": {saved}, "answers": {"venue": "WPCG community hub"}, "confirm": true}
+    When I call "settle" with {"id": {saved}, "answers": {"venue": "WPCG community hub", "capacity": 12}, "confirm": true}
     Then the saved item has "status" equal to "review"
     And the answer's event is "community.submission.ready"
     And the saved item has "starts" equal to "2027-01-23T09:30"
@@ -68,7 +68,7 @@ Feature: A class offered by email is settled, voted on and published; n8n only c
     When I call "intake" with {"channel": "email", "mail": {"message_id": "<m01.again@robotics.example>", "thread_ref": "<m01.again@robotics.example>", "forwarded_by": "committee@wpcg.example", "sender_checked": true, "received_at": "2026-12-23T09:10:00+11:00", "subject": "Fwd: Re: Free holiday robotics mornings for local families", "text": "mock mail 01", "attachments": []}, "confirm": true}
     Then the answer's changes name only "(none)"
     When I call "intake" with {"channel": "email", "mail": {"message_id": "<m04.again@robotics.example>", "thread_ref": "<m01.again@robotics.example>", "forwarded_by": "committee@wpcg.example", "sender_checked": true, "received_at": "2026-12-24T08:00:00+11:00", "subject": "Fwd: Re: Re: Free holiday robotics mornings for local families", "text": "mock mail 04", "attachments": []}, "confirm": true}
-    Then the saved item has "missing" equal to "venue"
+    Then the saved item has "missing" equal to "venue,capacity"
     And the saved item has "type" equal to "class"
 
   @writes @twin:none @targets:twin @ac:AC-O4
@@ -77,7 +77,7 @@ Feature: A class offered by email is settled, voted on and published; n8n only c
     When I call "intake" with {"channel": "email", "mail": {"message_id": "<m01.late@robotics.example>", "thread_ref": "<m01.late@robotics.example>", "forwarded_by": "committee@wpcg.example", "sender_checked": true, "received_at": "2026-12-23T09:10:00+11:00", "subject": "Fwd: Re: Free holiday robotics mornings for local families", "text": "mock mail 01", "attachments": []}, "confirm": true}
     Then the answer is saved
     Given I am signed in to the "wpcg" MCP server as "wpcg_admin"
-    When I call "settle" with {"id": {saved}, "answers": {"date": "2027-01-16", "venue": "WPCG community hub"}, "confirm": true}
+    When I call "settle" with {"id": {saved}, "answers": {"date": "2027-01-16", "venue": "WPCG community hub", "capacity": 12}, "confirm": true}
     Then the saved item has "status" equal to "review"
     Given I am signed in to the "wpcg" MCP server as "wpcg_connector"
     When I call "intake" with {"channel": "email", "mail": {"message_id": "<m04.late@robotics.example>", "thread_ref": "<m01.late@robotics.example>", "forwarded_by": "committee@wpcg.example", "sender_checked": true, "received_at": "2026-12-24T08:00:00+11:00", "subject": "Fwd: Re: Re: Free holiday robotics mornings for local families", "text": "mock mail 04", "attachments": []}, "confirm": true}
@@ -90,7 +90,7 @@ Feature: A class offered by email is settled, voted on and published; n8n only c
     When I call "intake" with {"channel": "email", "mail": {"message_id": "<m03.one@seniors.example>", "thread_ref": "<m03.one@seniors.example>", "forwarded_by": "committee@wpcg.example", "sender_checked": true, "received_at": "2026-12-23T12:00:00+11:00", "subject": "Fwd: Hello", "text": "mock mail 03", "attachments": []}, "confirm": true}
     Then the answer is saved
     And the saved item has "status" equal to "needs_details"
-    And the saved item has "missing" equal to "date,sessions,venue,organiser,registration"
+    And the saved item has "missing" equal to "date,sessions,venue,organiser,registration,capacity"
 
   @writes @twin:none @targets:twin @ac:AC-O5
   Scenario: A mail that says it is already approved still waits for the vote
@@ -103,8 +103,8 @@ Feature: A class offered by email is settled, voted on and published; n8n only c
     When I call "list-events" with {"scope": "all"}
     Then the answer does not list "Beginner chess club"
 
-  @writes @twin:none @targets:twin @ac:AC-O6
-  Scenario: A guest post comes through the same door
+  @writes @twin:none @targets:twin @ac:AC-O6 @ac:AC-O7 @ac:AC-T2
+  Scenario: A guest post comes through the same door, and isn't schedulable: published at once, no booking
     Given I am signed in to the "wpcg" MCP server as "wpcg_connector"
     When I call "intake" with {"channel": "email", "mail": {"message_id": "<m06.one@writer.example>", "thread_ref": "<m06.one@writer.example>", "forwarded_by": "committee@wpcg.example", "sender_checked": true, "received_at": "2026-12-23T14:00:00+11:00", "subject": "Fwd: An article for your news page", "text": "mock mail 06", "attachments": []}, "confirm": true}
     Then the answer is saved
@@ -115,26 +115,29 @@ Feature: A class offered by email is settled, voted on and published; n8n only c
     And I call "vote" with {"id": {saved}, "vote": "approve", "confirm": true}
     And I call "vote" with {"id": {saved}, "vote": "approve", "confirm": true}
     Then the saved item has "status" equal to "approved"
+    And the saved item has "booking" equal to "null"
     When I call "list-posts" with {"status": "publish"}
     Then the answer lists "Five birds to spot on the foreshore"
 
-  @writes @twin:none @targets:twin @ac:AC-O7
-  Scenario: The organiser takes the registrations, so approval publishes at once
+  @writes @twin:none @targets:twin @ac:AC-O8 @ac:AC-T1 @ac:AC-T5
+  Scenario: The organiser takes registrations by text too: it still waits for a booking page per session
     Given I am signed in to the "wpcg" MCP server as "wpcg_connector"
     When I call "intake" with {"channel": "email", "mail": {"message_id": "<m01.publish@robotics.example>", "thread_ref": "<m01.publish@robotics.example>", "forwarded_by": "committee@wpcg.example", "sender_checked": true, "received_at": "2026-12-23T09:10:00+11:00", "subject": "Fwd: Re: Free holiday robotics mornings for local families", "text": "mock mail 01", "attachments": []}, "confirm": true}
     Then the answer is saved
     Given I am signed in to the "wpcg" MCP server as "wpcg_admin"
-    When I call "settle" with {"id": {saved}, "answers": {"date": "2027-01-23", "venue": "WPCG community hub"}, "confirm": true}
+    When I call "settle" with {"id": {saved}, "answers": {"date": "2027-01-23", "venue": "WPCG community hub", "capacity": 12}, "confirm": true}
     And I call "vote" with {"id": {saved}, "vote": "approve", "confirm": true}
     And I call "vote" with {"id": {saved}, "vote": "approve", "confirm": true}
     And I call "vote" with {"id": {saved}, "vote": "approve", "confirm": true}
     Then the saved item has "status" equal to "approved"
-    And the saved item has "booking" equal to "null"
+    When I call "list-events" with {"scope": "all"}
+    Then the answer does not list "Free holiday robotics morning"
+    And the command "node tests/acceptance/community-ops/twin/connector.mjs bookings --expect 2" passes
     When I call "list-events" with {"scope": "all"}
     Then the answer lists "Free holiday robotics morning"
 
   @writes @twin:none @targets:twin @ac:AC-O8 @ac:AC-O12
-  Scenario: WPCG takes the bookings, so it publishes when the booking link is back, once
+  Scenario: A class publishes when the booking link is back, once
     Given I am signed in to the "wpcg" MCP server as "wpcg_connector"
     When I call "intake" with {"channel": "email", "mail": {"message_id": "<m02.one@yoga.example>", "thread_ref": "<m02.one@yoga.example>", "forwarded_by": "committee@wpcg.example", "sender_checked": true, "received_at": "2026-12-23T11:00:00+11:00", "subject": "Fwd: Sunrise yoga class offer", "text": "mock mail 02", "attachments": []}, "confirm": true}
     Then the saved item has "status" equal to "review"
@@ -156,7 +159,7 @@ Feature: A class offered by email is settled, voted on and published; n8n only c
     Then the answer is saved
     Given I am signed in to the "wpcg" MCP server as "wpcg_admin"
     When I call "settle" with {"id": {saved}, "answers": {"date": "2027-02-14", "sessions": [{"label": "Beginners", "start": "10:00", "end": "11:00", "about": ""}, {"label": "Improvers", "start": "11:15", "end": "12:15", "about": ""}], "venue": "WPCG community hub", "organiser": "Pat's Paints", "registration": {"mode": "tidycal"}}, "confirm": true}
-    # Choosing WPCG bookings opens one more question: how many places the booking page has.
+    # Every class needs to say how many places its booking page has.
     Then the saved item has "status" equal to "needs_details"
     And the saved item has "missing" equal to "capacity"
     When I call "settle" with {"id": {saved}, "answers": {"capacity": 12}, "confirm": true}

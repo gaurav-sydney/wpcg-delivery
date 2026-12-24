@@ -10,3 +10,24 @@ add_filter( 'pre_wp_mail', static function ( $r, $m ) { fx_note( 'mail', array( 
 // A no-theme page: the post's own words, or a 404, which is what a visitor's status depends on.
 add_filter( 'template_include', static function () { return getenv( 'WPCG_RUN' ) . '/page.php'; } );
 if ( ! is_file( getenv( 'WPCG_RUN' ) . '/page.php' ) ) { file_put_contents( getenv( 'WPCG_RUN' ) . '/page.php', '<?php if ( is_404() ) { echo "not found"; } else { while ( have_posts() ) { the_post(); echo "<h1>"; the_title(); echo "</h1>"; echo get_the_content(); } }' ); }
+// TidyCal behind its booking step (contract v3), as a file: what each page says, whether it is open, who has booked. A test
+// says how it behaves in tidycal-is.json: {"times": "right"|"wrong", "refuse": "list:2"} refuses that action for that session.
+function fx_tidycal( $set = null ) {
+	$f = getenv( 'WPCG_RUN' ) . '/tidycal.json';
+	if ( null !== $set ) { file_put_contents( $f, json_encode( $set ), LOCK_EX ); }
+	return is_file( $f ) ? json_decode( file_get_contents( $f ), true ) : array();
+}
+add_filter( 'pre_http_request', static function ( $r, $a, $url ) {
+	if ( 'https://connector.example.test/book' !== $url ) { return $r; }
+	$is = array( 'times' => 'right', 'refuse' => '' ); $f = getenv( 'WPCG_RUN' ) . '/tidycal-is.json'; if ( is_file( $f ) ) { $is = json_decode( file_get_contents( $f ), true ) + $is; }
+	$b = json_decode( $a['body'], true ); $id = $b['unique_id']; $do = $b['action'] ?? 'prepare'; $all = fx_tidycal();
+	fx_note( 'booking', array( 'id' => $id, 'action' => $do, 'title' => $b['title'], 'key' => ! empty( $a['headers']['X-WPCG-Key'] ) ) );
+	$say = static function ( $code, $body ) { return array( 'response' => array( 'code' => $code ), 'headers' => array(), 'cookies' => array(), 'body' => wp_json_encode( $body ) ); };
+	if ( $is['refuse'] && preg_match( '/^' . strtok( $is['refuse'], ':' ) . '$/', $do ) && preg_match( '/-' . substr( strrchr( $is['refuse'], ':' ), 1 ) . '$/', $id ) ) { return $say( 502, array( 'error' => 'tidycal', 'status' => 500 ) ); }
+	$had = isset( $all[ $id ] ); if ( ! $had && 'prepare' !== $do ) { return $say( 404, array( 'error' => 'not_found' ) ); }
+	$p = $all[ $id ] ?? array( 'state' => 'private', 'bookings' => 0 );
+	if ( 'prepare' === $do ) { $p = array( 'title' => $b['title'], 'places' => $b['max_participants'], 'at' => $b['starts_at'] ) + $p; }
+	if ( 'list' === $do ) { $p['state'] = 'listed'; } if ( 'withdraw' === $do ) { $p['state'] = 'withdrawn'; }
+	$all[ $id ] = $p; fx_tidycal( $all );
+	return $say( 200, array( 'booking_id' => crc32( $id ), 'booking_url' => 'https://book.example.test/' . $id, 'reused' => $had, 'state' => $p['state'], 'bookings' => $p['bookings'] ) + ( 'withdraw' === $do ? array() : array( 'class_slot' => 'right' === $is['times'], 'other_slots' => 'right' === $is['times'] ? 0 : 900 ) ) );
+}, 10, 3 );
