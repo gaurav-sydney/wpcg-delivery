@@ -6,7 +6,7 @@ first, then the skill [`skills/wpcg-lane/SKILL.md`](skills/wpcg-lane/SKILL.md).
 
 | File | What it holds |
 |---|---|
-| [memory/MEMORY.md](memory/MEMORY.md) | What already does which job, and doors that lead outside the site. Ask it before building: skill `fractedge-delivery-memory` |
+| [memory/MEMORY.md](memory/MEMORY.md) | What already does which job, and doors that lead outside the site. Ask it before building: [the skill](../vendor/factory/delivery-memory/SKILL.md), pinned in `VENDOR.lock`; what is ours is the `memory:` block of `../business.yaml` |
 | [runbooks/DEPLOY.md](runbooks/DEPLOY.md) | Exact steps: deploy to staging, verify, roll back, restore a backup, deploy to prod |
 | [environments.yaml](environments.yaml) | Sites, hosts, WordPress paths, backup and state paths, deploy units, bindings. `deploy/wpdeploy.py` reads it |
 | [secrets.md](secrets.md) | Every secret: name, used by, where it lives. Never a value |

@@ -53,6 +53,14 @@
         "branch": "claude/acceptance-kit-admin-mcp-tenants",
         "commit": "8505b7b1393d047b4fe6f9555598089e5483abb8"
       }
+    },
+    {
+      "src": "factory/chat-skills/fractedge-delivery-memory",
+      "dest": "vendor/factory/delivery-memory/",
+      "vendored_from": {
+        "branch": "main",
+        "commit": "743470318f5eb50e70f5eae6410bc27560555262"
+      }
     }
   ],
   "skipped": []

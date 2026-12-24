@@ -33,7 +33,7 @@ jobs:
             python3 -m pytest -q $(find . -path '*/tests' -type d | tr '\n' ' ') || true
           fi
       - name: The delivery memory is valid, lean, current and holds nothing private
-        run: python3 .claude/skills/fractedge-delivery-memory/scripts/memory.py check
+        run: python3 vendor/factory/delivery-memory/scripts/memory.py check
       - uses: shivammathur/setup-php@v2
         with:
           php-version: "8.2"
