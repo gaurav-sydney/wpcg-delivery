@@ -42,7 +42,7 @@ foreach ( $mails as $n => $m ) {
 }
 $keys = static function ( $type, $a ) { return array_column( wpcg_offer_blocking( $type, $a ), 'key' ); };
 $one  = wpcg_offer_read( $mails['01']['mail'] );
-check( 'AC-O2 the choice of dates and the hub block the vote, the draft flyer does not', $keys( 'class', $one['answers'] ), array( 'date', 'venue', 'registration' ) );
+check( 'AC-O2 the choice of dates, the hub and the places block the vote, the draft flyer does not', $keys( 'class', $one['answers'] ), array( 'date', 'venue', 'registration', 'capacity' ) );
 $fwd         = $mails['02']['mail'];
 $fwd['text'] = "Can we look at this one?\n\n---------- Forwarded message ---------\nFrom: Asha Example <asha@yoga.example>\nDate: Wed, 23 Dec 2026 at 09:00\nSubject: Sunrise yoga class offer\nTo: WPCG <committee@wpcg.example>\n\n" . $fwd['text'] . "\n\nOn Tue, 22 Dec 2026 at 10:00, WPCG wrote:\n> Saturday 2 January 2027, 1:00 to 2:00 pm";
 $two         = wpcg_offer_read( $fwd );
@@ -56,24 +56,27 @@ check( 'AC-O1 a mail straight to the group: the committee can see who to answer'
 $a          = $one['answers'];
 $a['date']  = array( 'value' => '2027-01-23' );
 $a['venue'] = array( 'value' => 'WPCG community hub' );
+$a['capacity'] = array( 'value' => 12 );
 check( 'AC-V2 their number is not shown until it is ticked', array( $keys( 'class', $a ), strpos( wpcg_offer_fields( 'class', $one['title'], $a )['description'], '0491' ) ), array( array( 'registration' ), false ) );
 $a['registration']['value']['show'] = true;
 check( 'AC-O2 settled: nothing blocks', $keys( 'class', $a ), array() );
 $f = wpcg_offer_fields( 'class', $one['title'], $a );
 check( 'AC-O11 the class runs from the first start to the last end', array( $f['start'], $f['end'] ), array( '2027-01-23T09:30', '2027-01-23T11:30' ) );
 check( 'AC-O11 both sessions and how to register are in the text', 1 === preg_match( '/9:30 am to 10:15 am, Kindergarten.*10:30 am to 11:30 am, Years 3 to 6.*text 0491 570 156 with/s', $f['description'] ), true );
-check( "AC-O7 they take the registrations: no booking asked for", wpcg_offer_wants( 'class', $a ), array() );
+check( 'AC-T5 the ticked number stands beside the booking link, not in its place', 1 === preg_match( '/Book online\.\s+You can also text 0491 570 156 to register/', $f['description'] ), true );
 
 $b = $two['answers'];
-check( 'AC-O8 WPCG takes the bookings: a link is wanted', wpcg_offer_wants( 'class', $b ), array( 'booking_link' ) );
+check( 'AC-T1 every class wants a booking page, whoever takes the registrations', array( wpcg_offer_wants( 'class' ), wpcg_offer_schedulable( 'class' ) ), array( array( 'booking_link' ), true ) );
+$all = array_keys( wpcg_offer_config()['types'] );
+check( 'AC-T2 no other kind does', array_values( array_filter( $all, 'wpcg_offer_schedulable' ) ), array( 'class' ) );
+check( 'AC-T2 every kind says which it is', array_filter( wpcg_offer_config()['types'], static function ( $t ) { return ! is_bool( $t['schedulable'] ?? null ); } ), array() );
 $ask = wpcg_offer_bookings( 12, 'Sunrise yoga', $b );
 check( 'AC-O8 one booking per session, in the connector\'s own words', $ask, array( array( 'unique_id' => 'wpcg-12-1', 'request_id' => 'wpcg-12-1', 'title' => 'Sunrise yoga', 'provider_name' => 'Bay Yoga', 'class_date' => '2027-02-07', 'start_time' => '07:00', 'duration_minutes' => 60, 'max_participants' => 15, 'starts_at' => '2027-02-06T20:00:00Z', 'ends_at' => '2027-02-06T21:00:00Z', 'description' => '<p>Sunday 7 February 2027, 7:00 am to 8:00 am, Peninsula Park.</p>' ) ) );
 check( "AC-O10 the organiser's address never goes to the connector", strpos( json_encode( $ask ), '@' ), false );
-check( 'AC-O8 staging shares one test page', array_unique( array_column( wpcg_offer_bookings( 13, 'x', $a + array( 'capacity' => array( 'value' => 9 ) ), 'stg-', 'stg-offer-1' ), 'unique_id' ) ), array( 'stg-offer-1' ) );
+check( 'AC-O8 staging has its two test pages and never a third', array( array_column( wpcg_offer_bookings( 13, 'x', $a, 'stg-', array( 'stg-offer-1', 'stg-offer-2' ) ), 'unique_id' ), array_column( wpcg_offer_bookings( 13, 'x', $a, 'stg-', array( 'stg-offer-1' ) ), 'unique_id' ) ), array( array( 'stg-offer-1', 'stg-offer-2' ), array( 'stg-offer-1', '' ) ) );
 unset( $b['capacity'] );
 check( 'AC-O5 a booking page needs a number of places: asked, not guessed', in_array( 'capacity', $keys( 'class', $b ), true ), true );
-$b['registration'] = array( 'value' => array( 'mode' => 'none' ) );
-check( 'AC-O5 without a booking page the number is not asked', in_array( 'capacity', $keys( 'class', $b ), true ), false );
+check( 'AC-O5 an event has no booking page, so no number is asked', in_array( 'capacity', $keys( 'whats_on', $b ), true ), false );
 
 foreach ( array( 'https://tidycal.com/x' => true, 'https://book.club.example/x' => true, 'http://tidycal.com/x' => false, 'https://tidycal.com.evil.example/x' => false, 'https://evil.example/tidycal.com' => false, 'https://tidycal.com@evil.example/x' => false, '' => false ) as $u => $want ) {
 	check( "AC-O8 a booking address is TidyCal's or our own: {$u}", wpcg_offer_booking_url_ok( $u, array( 'book.club.example' ) ), $want );
@@ -95,14 +98,37 @@ $w['sessions']['value'][0]['about'] = 'ask robin@robotics.example';
 $f                                  = wpcg_offer_fields( 'class', 'Robots, ring 0491 570 006', $w );
 check( 'AC-V2 no other field can carry one', wpcg_offer_contacts( implode( ' ', $f ), array( '0491 570 156' ) ), array() );
 check( 'AC-V3 a text number needs the tick, WPCG bookings do not', array( wpcg_offer_answer_ok( 'registration', array( 'mode' => 'text', 'to' => '0491 570 156' ), '2026-12-24' ), wpcg_offer_answer_ok( 'registration', array( 'mode' => 'text', 'to' => '0491 570 156', 'show' => true ), '2026-12-24' ), wpcg_offer_answer_ok( 'registration', array( 'mode' => 'tidycal' ), '2026-12-24' ) ), array( false, true, true ) );
-check( 'AC-V3 the same class can be switched to WPCG bookings, and then asks for places', $keys( 'class', array( 'registration' => array( 'value' => array( 'mode' => 'tidycal' ) ) ) + $a ), array( 'capacity' ) );
+check( 'AC-V3 the same class can be switched to the booking page only', $keys( 'class', array( 'registration' => array( 'value' => array( 'mode' => 'tidycal' ) ) ) + $a ), array() );
 $again = wpcg_offer_unsettle( 'class', $a );
-check( 'AC-V6 changing a settled offer opens its details again with what was said', array( $keys( 'class', $again ), $again['date']['value'], isset( $again['registration']['value']['show'] ) ), array( array( 'date', 'sessions', 'venue', 'description', 'registration' ), '2027-01-23', false ) );
-$ask = wpcg_offer_bookings( 12, 'Sunrise yoga', $two['answers'], 'wpcg-', '', 'Australia/Sydney' )[0];
+check( 'AC-V6 changing a settled offer opens its details again with what was said', array( $keys( 'class', $again ), $again['date']['value'], isset( $again['registration']['value']['show'] ) ), array( array( 'date', 'sessions', 'venue', 'description', 'registration', 'capacity' ), '2027-01-23', false ) );
+$ask = wpcg_offer_bookings( 12, 'Sunrise yoga', $two['answers'], 'wpcg-', array(), 'Australia/Sydney' )[0];
 check( 'AC-V8 the booking carries its exact time and says it in words', array( $ask['starts_at'], $ask['ends_at'], 1 === preg_match( '/Sunday 7 February 2027, 7:00 am to 8:00 am/', $ask['description'] ) ), array( '2027-02-06T20:00:00Z', '2027-02-06T21:00:00Z', true ) );
 foreach ( array( array( array( 'class_slot' => true, 'other_slots' => 0 ), 'right' ), array( array( 'class_slot' => true, 'other_slots' => 40 ), 'wrong' ), array( array( 'class_slot' => false, 'other_slots' => 0 ), 'wrong' ), array( array(), 'unknown' ) ) as $c ) {
 	check( 'AC-V8 the page is ' . $c[1] . ' for ' . json_encode( $c[0] ), wpcg_offer_times( $c[0] ), $c[1] );
 }
+
+// F-114 (#64): the website and TidyCal in step.
+$mine = wpcg_offer_bookings( 12, 'Robots', $a );
+$had  = array( 'state' => 'withdrawn', 'slots' => array( array( 'ask' => $mine[0], 'ref' => '7', 'url' => 'https://tidycal.com/a', 'state' => 'withdrawn', 'bookings' => 3, 'asked' => 'x' ), array( 'ask' => $mine[1], 'ref' => '8', 'url' => 'https://tidycal.com/b', 'state' => 'listed' ) ) );
+$next = wpcg_offer_round( $had, array( $mine[0] ) );
+check( 'AC-T4 going again uses the pages it already has', array( $next['state'], $next['slots'][0]['url'], $next['slots'][0]['bookings'], $next['slots'][0]['times'] ), array( 'waiting', 'https://tidycal.com/a', 3, '' ) );
+check( 'AC-T4 a page no longer needed is kept in mind until it is closed', array_column( $next['spare'], 'url' ), array( 'https://tidycal.com/b' ) );
+foreach ( array( array( 'list', 200, array( 'state' => 'listed' ), true ), array( 'list', 200, array(), false ), array( 'withdraw', 200, array( 'state' => 'withdrawn' ), true ), array( 'withdraw', 200, array( 'state' => 'private' ), false ), array( 'withdraw', 404, array(), true ), array( 'look', 404, array(), false ), array( 'list', 502, array( 'state' => 'private' ), false ), array( 'prepare', 200, array(), true ) ) as $c ) {
+	check( "AC-T1 {$c[0]} answered {$c[1]} " . json_encode( $c[2] ), wpcg_offer_done( $c[0], $c[1], $c[2] + array( 'booking_url' => 'https://tidycal.com/x' ), array() ), $c[3] );
+}
+$f = array( 'start' => '2027-01-23T09:30', 'end' => '2027-01-23T11:30' );
+check( 'AC-T3 the website still says what was approved', wpcg_offer_drift( 'Robots', $f, $a, 'Robots', '2027-01-23 09:30:00', '2027-01-23 11:30:00' ), array() );
+check( 'AC-T3 a new name on the website is only a new name', wpcg_offer_drift( 'Robots', $f, $a, 'Robots &amp; more', '2027-01-23 09:30:00', '2027-01-23 11:30:00' ), array( 'title' => 'Robots & more' ) );
+$d = wpcg_offer_drift( 'Robots', $f, $a, 'Robots', '2027-01-30 09:30:00', '2027-01-30 11:30:00' );
+check( 'AC-T3 a new day goes back to the committee, sessions as they were', array( $d['answers']['date'], $d['answers']['sessions'] ), array( array( 'value' => '2027-01-30', 'confirmed' => false ), array( 'confirmed' => false ) + $a['sessions'] ) );
+$one_s                         = $a;
+$one_s['sessions']['value']    = array_slice( $a['sessions']['value'], 0, 1 );
+$d                             = wpcg_offer_drift( 'Robots', array( 'start' => '2027-01-23T09:30', 'end' => '2027-01-23T10:15' ), $one_s, 'Robots', '2027-01-23 10:00:00', '2027-01-23 11:00:00' );
+check( 'AC-T3 one session follows the new time', array( $d['answers']['sessions']['value'][0]['start'], $d['answers']['sessions']['value'][0]['end'] ), array( '10:00', '11:00' ) );
+$html = wpcg_offer_links( '<p>About.</p><p>Book online.</p>', $next['slots'] );
+check( 'AC-T5 the links take the place of the words, once however often it is done', array( substr_count( $html, 'tidycal.com/a' ), strpos( $html, 'Book online' ), wpcg_offer_links( $html, $next['slots'] ) === $html ), array( 1, false, true ) );
+$app = wpcg_offer_from_fields( array( 'title' => 'Tai chi', 'start' => '2027-03-06T08:00', 'end' => '2027-03-06T09:00', 'venue' => 'Peninsula Park', 'description' => 'Slow moves.', 'organiser' => 'Lee', 'places' => '20', 'link' => '' ) );
+check( 'AC-T1 a class sent in the app gets its page too', array( array_column( wpcg_offer_bookings( 9, 'Tai chi', $app ), 'max_participants' ), $app['date']['value'] ), array( array( 20 ), '2027-03-06' ) );
 
 // F-112 (#60): closed unless opened, off staging.
 check( 'AC-L1 live opens only the committee and the mail door', array_map( static function ( $d ) { return wpcg_appr_door_open( $d, false, array() ); }, array( 'email', 'form', 'members', 'views', 'announce' ) ), array( true, false, false, false, false ) );
