@@ -1,0 +1,49 @@
+#!/bin/sh
+# Private WordPress copy for event-photo tests: WordPress + SQLite + the approvals engine at a pinned commit + the
+# event-photos plugin from this working tree + test stubs (tests/wp-private-copy/stub.php). Nothing here touches
+# staging or live. Sources come from GitHub only.
+#   sh tools/wp_private_copy.sh            # set up (once), refresh plugins, seed, serve, run the tests, stop
+# Env: WORK (default /tmp/wpcg-private-copy), PORT (8099), ENGINE_REF (approvals engine commit), KEEP=1 keeps serving.
+set -eu
+REPO=$(cd "$(dirname "$0")/.." && pwd)
+WORK=${WORK:-/tmp/wpcg-private-copy}
+PORT=${PORT:-8099}
+ENGINE_REF=${ENGINE_REF:-9d14b2878c5409efc054fdd9d43f32e3de7afafd}   # engine 0.6.0, offer a class branch (#64)
+WPV=6.7.1; SQLITE=v2.1.16; WPCLI=2.11.0
+mkdir -p "$WORK"; cd "$WORK"
+WP="php $WORK/wp-cli.phar --allow-root --path=$WORK/wp --quiet"
+if [ ! -f wp/wp-config.php ]; then
+  git clone -q --depth 1 --branch "$WPV" https://github.com/WordPress/WordPress.git wp 2>/dev/null
+  git clone -q --depth 1 --branch "$SQLITE" https://github.com/WordPress/sqlite-database-integration.git wp/wp-content/plugins/sqlite-database-integration 2>/dev/null
+  rm -rf wp/wp-content/plugins/sqlite-database-integration/.git
+  curl -fsSL -o wp-cli.phar "https://github.com/wp-cli/wp-cli/releases/download/v$WPCLI/wp-cli-$WPCLI.phar"
+  P="$WORK/wp/wp-content/plugins/sqlite-database-integration"
+  sed -e "s#{SQLITE_IMPLEMENTATION_FOLDER_PATH}#$P#" -e "s#{SQLITE_PLUGIN}#sqlite-database-integration/load.php#" "$P/db.copy" > wp/wp-content/db.php
+  cat > wp/wp-config.php <<'CFG'
+<?php
+define('DB_NAME','wp'); define('DB_USER',''); define('DB_PASSWORD',''); define('DB_HOST','');
+define('DB_DIR', __DIR__ . '/wp-content/database/'); define('DB_FILE','wp.sqlite');
+$table_prefix = 'wp_';
+define('WP_DEBUG', true); define('WP_DEBUG_LOG', true); define('WP_DEBUG_DISPLAY', false);
+define('WP_ENVIRONMENT_TYPE','local'); define('DISABLE_WP_CRON', true);
+if ( ! defined('ABSPATH') ) define('ABSPATH', __DIR__ . '/');
+require_once ABSPATH . 'wp-settings.php';
+CFG
+  $WP core install --url="http://127.0.0.1:$PORT" --title="WPCG private copy" --admin_user=admin --admin_password=private-copy-only --admin_email=admin@example.invalid --skip-email
+  $WP rewrite structure '/%postname%/'
+  printf '%s\n' '<?php $f = __DIR__ . parse_url($_SERVER["REQUEST_URI"], PHP_URL_PATH); if ($f !== __DIR__ . "/" && is_file($f)) return false; $_SERVER["SCRIPT_NAME"] = "/index.php"; require __DIR__ . "/index.php";' > wp/router.php
+fi
+# Plugins fresh every run: engine at its pinned commit, event photos from this tree, test stubs.
+M=wp/wp-content/mu-plugins; rm -rf "$M"; mkdir -p "$M"
+git -C "$REPO" cat-file -e "$ENGINE_REF^{commit}" 2>/dev/null || git -C "$REPO" fetch -q origin "$ENGINE_REF" || git -C "$REPO" fetch -q origin wpcg/52-offers-staging
+git -C "$REPO" archive "$ENGINE_REF" experiments/approvals/wordpress/mu-plugins | tar -x -C "$WORK" && cp -r "$WORK/experiments/approvals/wordpress/mu-plugins/." "$M/"
+cp -r "$REPO/capabilities/content/interest-to-publish/wordpress/mu-plugins/." "$M/"
+cp "$REPO/tests/wp-private-copy/stub.php" "$M/zz-private-copy-stub.php"
+$WP eval-file "$REPO/tests/wp-private-copy/seed.php" > seed.json
+$WP eval 'wpcg_appr_key("photos", true); delete_option("pc_drive_calls"); delete_option("pc_mail");'
+php -S "127.0.0.1:$PORT" -t wp wp/router.php > server.log 2>&1 &
+SRV=$!
+trap 'kill $SRV 2>/dev/null || true' EXIT
+sleep 1
+BASE="http://127.0.0.1:$PORT" WORK="$WORK" WPCLI="$WP" SEED="$WORK/seed.json" node "$REPO/tests/acceptance/event-photos-wp/run.mjs"
+if [ "${KEEP:-}" = 1 ]; then echo "serving $BASE (Ctrl-C to stop)"; wait $SRV; fi
