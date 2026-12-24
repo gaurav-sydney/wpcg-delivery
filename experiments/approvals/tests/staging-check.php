@@ -5,7 +5,7 @@
  * each step, in ~/offers/snaps.json, for tests/screens.mjs)
  *
  * Invented organisers only (design/community-ops/mock/mail). While it runs, two test accounts sit on the committee so a
- * vote needs two people, and no alert goes out (for seven minutes at most); the committee is put back at the end, and everything it made is removed.
+ * vote needs two people, and no alert goes out (two minutes at a time, so it ends by itself); the committee is put back at the end, and everything it made is removed.
  * Booking pages: a stand-in for TidyCal, or with "real-booking" the staging booking step and its two private test pages, where
  * only one thing is made up: once told to, that a page's hours have been set, because only a person can set them in TidyCal.
  */
@@ -21,7 +21,7 @@ $run  = 'check-' . wp_generate_password( 8, false );
 $one  = get_user_by( 'login', 'fx-test-wpcg-admin' );
 $two  = get_user_by( 'login', 'fx-test-wpcg-assistant' );
 $out  = get_user_by( 'login', 'fx-test-stranger' );
-$was  = array( 'sponsors' => get_option( 'wpcg_offer_sponsors', array() ) );
+$was  = array( 'sponsors' => get_option( 'wpcg_offer_sponsors', array() ), 'mails' => count( (array) get_option( 'wpcg_appr_mail_queue', array() ) ) );
 $from = (int) $GLOBALS['wpdb']->get_var( 'SELECT COALESCE(MAX(id),0) FROM ' . wpcg_appr_table( 'items' ) );
 $tidy = static function () use ( $was, $one, $two, $from ) {
 	global $wpdb;
@@ -81,7 +81,13 @@ set_exception_handler( static function ( $e ) use ( $tidy ) {
 	$tidy();
 	exit( 1 );
 } );
-update_option( 'wpcg_appr_quiet_until', time() + 400, false );   // no alerts meanwhile; ends by itself
+add_filter( 'pre_option_wpcg_appr_quiet_until', static function () { return time() + 60; } );   // no alerts from here
+$GLOBALS['fx_quiet'] = static function () {                                                     // nor from the site; ends by itself
+	$GLOBALS['wpdb']->query( $GLOBALS['wpdb']->prepare( "REPLACE INTO {$GLOBALS['wpdb']->options} (option_name, option_value, autoload) VALUES ('wpcg_appr_quiet_until', %s, 'no')", (string) ( time() + 110 ) ) );
+	wp_cache_delete( 'wpcg_appr_quiet_until', 'options' );
+	wp_cache_delete( 'notoptions', 'options' );
+};
+$GLOBALS['fx_quiet']();
 update_option( 'wpcg_offer_sponsors', array_merge( (array) $was['sponsors'], array( 'committee@wpcg.example' => $one->ID ) ), false );
 $one->add_role( WPCG_APPR_ROLE );
 $two->add_role( WPCG_APPR_ROLE );
@@ -94,6 +100,7 @@ function ok( $id, $good, $saw = '' ) {
 	echo $good ? 'PASS ' : 'FAIL ', $id, $good || '' === $saw ? '' : ' (saw ' . ( is_string( $saw ) ? $saw : wp_json_encode( $saw ) ) . ')', "\n";
 }
 function post_json( $path, $body, $headers = array() ) {
+	$GLOBALS['fx_quiet']();
 	$r = wp_remote_post( home_url( $path ), array( 'timeout' => 40, 'headers' => array( 'Content-Type' => 'application/json' ) + $headers, 'body' => wp_json_encode( $body ) ) );
 	$b = is_wp_error( $r ) ? array( 'error' => $r->get_error_message() ) : (array) json_decode( (string) wp_remote_retrieve_body( $r ), true );
 	if ( ! empty( $b['id'] ) ) {
@@ -169,7 +176,7 @@ wpcg_appr_vote( $id, $two->ID, 'approve' );
 $i    = wpcg_appr_get( $id );
 $has  = static function () use ( &$id ) { $o = wpcg_offer_row( $id ); return implode( ',', array_map( static function ( $s ) { return $s['state'] ?: 'none'; }, $o['booking']['slots'] ?? array() ) ); };
 // In a process of its own, as in a visit to the site: the page cache's plugin tells the cache once per process.
-$own  = static function ( $code ) { return WP_CLI::runcommand( 'eval ' . escapeshellarg( $code ), array( 'return' => true, 'launch' => true, 'exit_error' => false ) ); };
+$own  = static function ( $code ) { $GLOBALS['fx_quiet'](); return WP_CLI::runcommand( 'eval ' . escapeshellarg( $code ), array( 'return' => true, 'launch' => true, 'exit_error' => false ) ); };
 $see  = static function ( $url ) { $g = wp_remote_get( $url, array( 'timeout' => 40, 'redirection' => 0 ) ); return is_wp_error( $g ) ? array( 0, '', $g->get_error_message() ) : array( (int) wp_remote_retrieve_response_code( $g ), (string) wp_remote_retrieve_body( $g ), (string) wp_remote_retrieve_header( $g, 'x-litespeed-cache' ) ); };
 // The command line hands the page cache its news a moment later; a signed-in tap tells it with the answer.
 $soon = static function ( $url, $want ) use ( $see ) { for ( $t = 0; $t < 8; $t++ ) { $v = $see( $url ); if ( $want === $v[0] ) { break; } sleep( 2 ); } return array_merge( $v, array( ( 2 * $t ) . ' s' ) ); };
@@ -313,4 +320,6 @@ $tidy();
 if ( in_array( 'snaps', $args ?? array(), true ) ) {
 	file_put_contents( getenv( 'HOME' ) . '/offers/snaps.json', wp_json_encode( $GLOBALS['fx_snaps'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) );
 }
+wp_cache_delete( 'wpcg_appr_mail_queue', 'options' );
+ok( 'no mail was tried or queued by this check', count( (array) get_option( 'wpcg_appr_mail_queue', array() ) ) <= $was['mails'] );
 echo "\n{$GLOBALS['pass']} passed, {$GLOBALS['fail']} failed\n";
