@@ -51,6 +51,11 @@ An outside organiser can offer a class, event or article without an account. Bot
   plain PHP. The types come from `capabilities/content/interest-to-publish/entry-points.yaml`; `offers/entry-points.json` is
   generated, not edited. `offers.php` is the WordPress side. Another type plugs in through the engine's filters
   (`wpcg_appr_hold_publish`, `wpcg_appr_public`, `wpcg_appr_publish_<kind>`, `wpcg_appr_api_routes`).
+- Refined for review, 0.4.0 (#59): a phone number or address shows only when the committee ticks it; how people register is
+  set per class; one date can hold several sessions; an offer can be dropped, brought back or changed before it is decided;
+  the app's More tab has an Offers tile for the committee; a class with a booking page waits until that page offers only the
+  class time (option `wpcg_offer_booking.check_times`). `staging/class-button.php` points the home page's button at the form.
+- Off staging every door but the mail one is closed (`wpcg_appr_door`). The live package and its plan: `live/` (#60).
 - Keys: each side makes its own with `wp wpcg-appr key <name>` (or its own tool) and hands over the SHA-256 only
   (`wp wpcg-appr intake-key <name> <sha256>`). No key is in the repo.
 - The staging guard lets exactly the addresses in option `fx_staging_guard_http_to` out; read it, add, write it back.
@@ -61,7 +66,7 @@ Checks: unit as below; `tests/staging-check.php` (on the host, over HTTP, clears
 Put on staging and take off: `staging/deploy.sh --apply`, `--rollback`.
 
 Not here yet: a model reading the mail (#55), flyers and logos (named, not fetched), closing an offer that will never be
-settled, a tile for this screen in the app's More menu.
+settled by itself after a time. Reverting a published class to draft is its own story.
 
 ## Trial defaults for the open questions (Gaurav to decide; plan section 9)
 

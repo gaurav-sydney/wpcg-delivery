@@ -76,6 +76,7 @@ const vote = async () => { await tap("[data-vote=approve]"); await tap("[data-ca
 try {
   role = "visitor"; await page.goto("https://staging.test/app/offers"); await shot("01-sign-in", "Committee sign-in");
   role = "committee"; await page.goto("https://staging.test/app/offers"); await shot("02-what-is-waiting", "Details to settle", "Date, Venue", "Ready to vote", "Clay for beginners");
+  await tap("[data-link-phone]"); await page.waitForSelector("text=First turn on alerts in the app"); await page.goto("https://staging.test/app/offers"); await settle();
   await row("robotics"); await shot("03-email-settle", "Settle before the vote", "Sat 16 Jan", "WPCG community hub is confirmed", "Yours to settle");
   assert.equal(await page.locator("[data-settle]").isDisabled(), true);
   await tap('[data-value="2027-01-23"]'); assert.equal(await page.locator("[data-settle]").innerText(), "Save");

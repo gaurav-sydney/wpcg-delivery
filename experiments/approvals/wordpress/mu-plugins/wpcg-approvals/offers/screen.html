@@ -80,6 +80,7 @@ function listScreen() {
     ${section("Ready to vote", vote.length)}
     ${vote.length ? `<div class="fx-list">${vote.map((d) => line(d, `${d.typeLabel}${VIA[d.source] ? `, ${VIA[d.source][1]}` : ""}`, badge("primary", `${d.approvals}/${d.needed}`))).join("")}</div>` : `<div class="fx-empty fx-empty--inline"><h3 class="fx-empty__title">All caught up</h3></div>`}
     ${decided.length ? section("Decided", decided.length) + `<div class="fx-list">${decided.map((d) => line(d, d.typeLabel, stateBadge(d))).join("")}</div>` : ""}
+    <button type="button" class="of-quiet" data-link-phone>Send alerts to this phone</button>
   </main>${nav()}`;
 }
 
@@ -119,7 +120,7 @@ function askCard(n) {
   else if (n.kind === "sessions") { const l = slots(n); control = l.map((x, i) => `<div class="of-slot">${l.length > 1 ? `<label class="of-lab">Session ${i + 1}, who it's for<input class="of-in" data-slot="${i}.label" value="${esc(x.label)}"></label>` : ""}<div class="of-two"><label class="of-lab">From<input class="of-in" type="time" data-slot="${i}.start" value="${esc(x.start)}"></label><label class="of-lab">To<input class="of-in" type="time" data-slot="${i}.end" value="${esc(x.end)}"></label></div></div>`).join("") + (l.length < 6 ? `<button type="button" class="of-quiet" data-add-slot>Add a session</button>` : "") + (l.length > 1 ? `<button type="button" class="of-quiet" data-cut-slot>Remove the last session</button>` : "") + (n.value ? tick("sessions", l.length > 1 ? "These times are right" : "This time is right") : ""); }
   else if (n.kind === "registration") control = regControl(n);
   else control = input(n.key, "text", "", `aria-label="${esc(n.ask)}"`);
-  return `<section class="fx-card" data-key="${n.key}"><div class="fx-card__head"><div class="fx-card__lead"><h3 class="fx-card__title">${esc(n.ask)}</h3></div>${from}</div>${n.note && ["description", "body", "registration"].includes(n.key) ? `<p class="fx-card__body">${esc(n.note)}.</p>` : ""}${control}</section>`;
+  return `<section class="fx-card" data-key="${n.key}"><div class="fx-card__head"><div class="fx-card__lead"><h3 class="fx-card__title">${esc(n.ask)}</h3></div>${from}</div>${n.note && (["description", "body"].includes(n.key) || (n.key === "registration" && ["text", "email"].includes(reg(n).mode))) ? `<p class="fx-card__body">${esc(n.note)}.</p>` : ""}${control}</section>`;
 }
 
 /** What the open cards hold right now, as settle's answers. */
@@ -243,6 +244,15 @@ app.addEventListener("click", async (e) => {
   if (el.closest("[data-rest]")) {
     for (const n of blocking(state.item)) { if (n.value === null || n.value === undefined) continue; if (n.kind === "date" || (n.key === "venue" && !state.picks.venue)) state.picks[n.key] ??= n.value; else state.picks[`ok_${n.key}`] = true; }
     return stay();
+  }
+  if (el.closest("[data-link-phone]")) {
+    // The app's own alerts subscription on this phone, tied to this account so votes and new offers reach it.
+    try {
+      const sub = await (await navigator.serviceWorker?.getRegistration(BOOT.base))?.pushManager?.getSubscription();
+      if (!sub) throw new Error("First turn on alerts in the app: tap the bell, then come back here");
+      await call("link-push", { endpoint: sub.endpoint }); state.flash = { tone: "ok", text: "Alerts for new offers come to this phone" };
+    } catch (err) { state.flash = { tone: "warn", text: err.message }; }
+    draw(); return scrollTo(0, 0);
   }
   const act = async (route, body, said) => {
     state.busy = true; app.querySelectorAll("button").forEach((b) => { b.disabled = true; });
