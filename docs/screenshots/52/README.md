@@ -1,11 +1,12 @@
-# Offers on WPCG staging (#52, #57, #59)
+# Offers on WPCG staging (#52, #57, #59, #62, #64)
 
-01 to 23: the committee's screen, the website form and the app's More tab at 390 px, drawn in CI on the engine's own data
-for made-up organisers (`experiments/approvals/tests/screens.mjs`). 24: a made-up class published on staging, as a visitor
-sees it.
+01 to 27: the committee's screen, the website form and the app's More tab at 390 px, drawn in CI on the engine's own data
+for made-up organisers (`experiments/approvals/tests/screens.mjs`).
 
-- By email, they take the registrations: 03 settle, 04 tick their number, 05 ready, 09 vote, 10 one vote, 11 live
-- Change before the vote: 06, 07 three sessions, 08 WPCG takes the bookings
-- WPCG takes the bookings: 12 wording, 13 page being made, 14 set its time, 15 live
-- Vague offer: 16, 17; dropped: 18, 19
-- Website form: 20 on the committee's screen, 21 and 22 for the organiser. The app's menu: 23
+- By email, two sessions: 03 settle, 04 tick their number and give the places, 05 ready, 09 vote, 10 one vote, 11 set both
+  booking times, 12 live on the website and TidyCal
+- Change before the vote: 06, 07 three sessions, 08 on the booking page only
+- After it is live: 13 correct the name or places on both, 14 take it off the site, 15 off the site
+- One session: 16 wording, 17 booking page being made, 18 set its time, 19 live
+- Vague offer: 20, 21; dropped: 22, 23
+- Website form: 24 on the committee's screen, 25 and 26 for the organiser. The app's menu: 27
