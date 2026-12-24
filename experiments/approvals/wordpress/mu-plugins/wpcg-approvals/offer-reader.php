@@ -353,7 +353,7 @@ function wpcg_offer_read( array $mail ) {
 	if ( '' !== $run ) {
 		$a['organiser'] = array( 'value' => $run );
 	} elseif ( ! empty( $who['name'] ) && ( $dates || $slots ) ) {
-		$a['organiser'] = array( 'value' => $who['name'], 'confirmed' => false, 'note' => 'A person, not a group. Their name goes on the page' );   // AC-K6
+		$a['organiser'] = array( 'value' => $who['name'], 'confirmed' => false, 'note' => 'A person, not a group. Anyone can see it there' );   // AC-K6
 	}
 
 	if ( preg_match( '/\$\s?\d+(?:\.\d{2})?(?:\s*(?:per|a|each|\/)\s*(?:person|child|adult|session|class|family|ticket|head)?)?/i', $plain, $m ) ) {

@@ -113,7 +113,7 @@ try {
   await tap("[data-sheet=drop]"); await shot("22-drop-sheet", "Drop this offer?", "Nobody is told"); await tap("[data-move=drop]"); await shot("23-dropped", "Dropped: it won't go ahead", "Bring it back"); assert.deepEqual(sent.at(-1), ["move", { id: 44, to: "drop" }]);
   await tap("[data-move=back]"); assert.deepEqual(sent.at(-1), ["move", { id: 44, to: "back" }]); assert.equal(await page.locator("[data-settle]").count(), 1);
   await back(); await row("Clay"); await shot("24-website-offer", "from the website", "Sat 13 Feb", "Sat 20 Feb", "They ask 1 thing");
-  await back(); await row("Tai chi"); await page.locator('[data-key="organiser"]').scrollIntoViewIfNeeded(); await shot("28-a-persons-name", "Who runs it", "Lee Sample is confirmed", "Their name goes on the page", "Another name");
+  await back(); await row("Tai chi"); await page.locator('[data-key="organiser"]').scrollIntoViewIfNeeded(); await shot("28-a-persons-name", "Who runs it", "Show Lee Sample on the page", "Anyone can see it there", "Another name");
   await tap('[data-pick="organiser"]'); broken = "offline"; await tap("[data-settle]"); await shot("29-no-connection", "No connection. Check it, then try again"); assert.equal(await page.locator('[data-pick="organiser"]').getAttribute("aria-checked"), "true", "what was ticked is kept");
   broken = "signedout"; await tap("[data-settle]"); await shot("30-signed-out", "You're signed out", "Sign in"); broken = "";
   await back(); await row("Kite making"); await shot("31-its-day-has-passed", "Day passed", "Its day has passed", "Change the details", "Run by", "They wrote again", "Read it in the group's mailbox"); assert.equal(await page.locator("[data-vote=approve]").count(), 0);

@@ -827,7 +827,7 @@ function wpcg_offer_form_in( WP_REST_Request $q ) {
 			$a['venue'] = array( 'value' => $text( 'venue' ) ) + ( preg_match( '/\b(hub|wpcg)\b/i', $text( 'venue' ) ) ? array( 'confirmed' => false ) : array() );
 		}
 		$a['description'] = array( 'value' => $text( 'description', 2000 ) );
-		$a['organiser']   = '' !== $text( 'organisation' ) ? array( 'value' => $text( 'organisation' ) ) : array( 'value' => $text( 'name' ), 'confirmed' => false, 'note' => 'A person, not a group. Their name goes on the page' );
+		$a['organiser']   = '' !== $text( 'organisation' ) ? array( 'value' => $text( 'organisation' ) ) : array( 'value' => $text( 'name' ), 'confirmed' => false, 'note' => 'A person, not a group. Anyone can see it there' );
 		if ( '' !== $text( 'cost' ) ) {
 			$a['cost'] = array( 'value' => $text( 'cost' ) );
 		}

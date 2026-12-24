@@ -17,6 +17,7 @@
   .of-lab { display: block; margin-top: 10px; font-size: 13px; color: var(--fx-color-ink-2); }
   .fx-appbar a { text-decoration: none; }
   .of-quiet { display: block; width: 100%; min-height: 44px; margin-top: 4px; border: 0; background: none; color: var(--fx-color-ink-2); font: inherit; text-decoration: underline; cursor: pointer; }
+  .of-link { display: inline-block; padding: 10px 0 2px; color: inherit; font-weight: 700; text-decoration: underline; }
   .of-slot + .of-slot { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--fx-color-line); }
 </style>
 </head>
@@ -52,7 +53,7 @@ async function call(route, body, again) {
   if (r.status === 401 || (r.status === 403 && /sign in again/i.test(j.error))) {
     const s = again ? {} : await fetch(API + "session", get).then((x) => x.json()).catch(() => ({}));
     if (s.nonce) { BOOT.nonce = s.nonce; return call(route, body, true); }
-    throw Object.assign(new Error("You're signed out. Sign in, then come back and try again"), { signIn: true });
+    throw Object.assign(new Error("You're signed out. Sign in, then try again here"), { signIn: true });
   }
   throw new Error(j.error || "That didn't work. Try again");
 }
@@ -71,7 +72,7 @@ const blocking = (d) => (d.offer?.open || []).filter((n) => n.blocks);
 const appbar = (title, sub, back) => `<header class="fx-appbar fx-appbar--compact">${back ? `<a href="${back[0]}" class="fx-appbar__back" data-go>${icon("i-back")}${back[1]}</a>` : "<span></span>"}
   <h1 class="fx-appbar__title">${esc(title)}${sub ? `<span class="fx-appbar__sub">${esc(sub)}</span>` : ""}</h1><span></span></header>`;
 const nav = () => `<nav class="fx-nav fx-nav--pill">${[["", "Now", "i-home"], ["events", "Events", "i-calendar"], ["ask", "Ask", "i-chat"], ["more", "More", "i-settings"]].map(([p, l, i]) => `<a class="fx-nav__item" ${p === "more" ? 'aria-current="page"' : ""} href="${BOOT.base}${p}">${icon(i)}<span class="fx-nav__label">${l}</span></a>`).join("")}</nav>`;
-const flash = () => (state.flash ? `<div class="fx-banner fx-banner--${state.flash.tone}" role="status">${icon(state.flash.tone === "ok" ? "i-check" : "i-alert")}<span>${esc(state.flash.text)}${state.flash.signIn ? `<br><a href="${esc(BOOT.login)}" target="_blank" rel="noopener">Sign in</a>` : ""}</span></div>` : "");
+const flash = () => (state.flash ? `<div class="fx-banner fx-banner--${state.flash.tone}" role="status">${icon(state.flash.tone === "ok" ? "i-check" : "i-alert")}<span>${esc(state.flash.text)}${state.flash.signIn ? `<br><a class="of-link" href="${esc(BOOT.login)}" target="_blank" rel="noopener">Sign in</a>` : ""}</span></div>` : "");
 const section = (t, n) => `<div class="fx-section"><h2 class="fx-section__title">${t}</h2>${n === undefined ? "" : `<span class="fx-section__count">${n}</span>`}</div>`;
 const fact = (label, value, trail = "") => `<div class="fx-row"><span class="fx-row__kicker">${esc(label)}</span><span class="fx-row__main"><span class="fx-row__title">${esc(value)}</span></span>${trail ? `<span class="fx-row__trail">${trail}</span>` : ""}</div>`;
 const badge = (tone, text, i) => `<span class="fx-badge fx-badge--${tone}">${i ? icon(i) : ""}${esc(text)}</span>`;
@@ -126,7 +127,7 @@ function askCard(n) {
   let control;
   if (n.options) control = `<div class="fx-options" role="radiogroup" aria-label="${esc(n.ask)}">${n.options.map((o) => `<button type="button" class="fx-option" role="radio" aria-checked="${p === o}" data-pick="${n.key}" data-value="${esc(o)}"><span class="fx-option__key">${p === o ? icon("i-check") : ""}</span><span class="fx-option__title">${esc(n.kind === "date" ? day(o) : o)}</span></button>`).join("")}</div>`;
   else if (n.key === "description" || n.key === "body") control = `<textarea class="of-in" rows="6" data-in="${n.key}" aria-label="${esc(n.ask)}">${esc(val(n.key, n.value || ""))}</textarea>${n.value ? `<div class="fx-options"><button type="button" class="fx-option" role="checkbox" aria-checked="${!!state.picks[`ok_${n.key}`]}" data-ok="${n.key}"><span class="fx-option__key">${state.picks[`ok_${n.key}`] ? icon("i-check") : ""}</span><span class="fx-option__title">Use this wording</span></button></div>` : ""}`;
-  else if (n.value && n.kind === "text") control = `<div class="fx-options"><button type="button" class="fx-option" role="checkbox" aria-checked="${p === n.value}" data-pick="${n.key}" data-value="${esc(n.value)}"><span class="fx-option__key">${p === n.value ? icon("i-check") : ""}</span><span class="fx-option__title">${esc(n.value)} is confirmed</span>${n.note ? `<span class="fx-option__sub">${esc(n.note)}</span>` : ""}</button></div><label class="of-lab">${n.key === "organiser" ? "Another name" : "Somewhere else"}<input class="of-in" data-in="${n.key}" value="${esc(p && p !== n.value ? p : "")}"></label>`;
+  else if (n.value && n.kind === "text") control = `<div class="fx-options"><button type="button" class="fx-option" role="checkbox" aria-checked="${p === n.value}" data-pick="${n.key}" data-value="${esc(n.value)}"><span class="fx-option__key">${p === n.value ? icon("i-check") : ""}</span><span class="fx-option__title">${n.key === "organiser" ? `Show ${esc(n.value)} on the page` : `${esc(n.value)} is confirmed`}</span>${n.note ? `<span class="fx-option__sub">${esc(n.note)}</span>` : ""}</button></div><label class="of-lab">${n.key === "organiser" ? "Another name" : "Somewhere else"}<input class="of-in" data-in="${n.key}" value="${esc(p && p !== n.value ? p : "")}"></label>`;
   else if (n.value && n.kind === "date") control = `<div class="fx-options"><button type="button" class="fx-option" role="checkbox" aria-checked="${p === n.value}" data-pick="${n.key}" data-value="${esc(n.value)}"><span class="fx-option__key">${p === n.value ? icon("i-check") : ""}</span><span class="fx-option__title">${esc(day(n.value))} is confirmed</span></button></div><label class="of-lab">Another day${`<input class="of-in" data-in="date" type="date" min="${BOOT.today}" value="${esc(p && p !== n.value ? p : "")}">`}</label>`;
   else if (n.kind === "date") control = input(n.key, "date", "", `min="${BOOT.today}" aria-label="${esc(n.ask)}"`);
   else if (n.kind === "number") control = input(n.key, "number", n.value || "", `min="1" max="999" inputmode="numeric" aria-label="${esc(n.ask)}"`) + (n.value ? tick(n.key, "This is right") : "");
@@ -172,6 +173,8 @@ function itemScreen() {
     ${d.status === "review" ? `<div class="fx-pips">${Array.from({ length: d.needed }, (_, i) => `<i class="fx-pips__pip" data-state="${i < d.approvals ? "done" : i === d.approvals ? "current" : ""}"></i>`).join("")}</div>` : ""}</article>`;
   if (open.length) body += section("Settle before the vote", open.length) + open.map(askCard).join("") + `<button type="button" class="fx-button fx-button--primary fx-button--block" data-settle ${ready && !state.busy ? "" : "disabled"}>${ready && !allDone(open) ? "Save" : "Send to the vote"}</button>${a.sessions?.confirmed === false && open.length > 1 ? `<button type="button" class="of-quiet" data-rest>The rest is right</button>` : ""}`;
   if (d.status === "dropped") body += `<div class="fx-empty fx-empty--inline"><h3 class="fx-empty__title">Not going ahead</h3><p class="fx-empty__sub">Nothing was published and nobody was told.</p></div><button type="button" class="fx-button fx-button--secondary fx-button--block" data-move="back">Bring it back</button>`;
+  const over = o?.over && !d.link && ["review", "approved"].includes(d.status);
+  if (over) body += passed() + (d.status === "review" ? `<button type="button" class="of-quiet" data-vote="reject">Reject it</button>` : "");
   if (d.status === "taken_down") body += `<div class="fx-empty fx-empty--inline"><h3 class="fx-empty__title">Off the site</h3><p class="fx-empty__sub">${esc(d.takenDown.by)}, ${day(d.takenDown.at.slice(0, 10))}, ${clock(d.takenDown.at.slice(11, 16))}: ${esc(d.takenDown.reason)}</p></div>${o?.over && o.schedulable ? passed() : `<button type="button" class="fx-button fx-button--secondary fx-button--block" data-move="put_back">Put it back</button>${o ? `<button type="button" class="of-quiet" data-sheet="change">Change the details</button>` : ""}`}`;
   if (o) {
     const s = a.sessions?.value || [];
@@ -193,9 +196,7 @@ function itemScreen() {
     body += section("Details") + `<div class="fx-list">${d.fields.map((f) => fact(f.label, f.value)).join("")}</div>`;
     if (d.fileUrl) body += `<a class="fx-button fx-button--secondary fx-button--block" href="${esc(d.fileUrl)}" target="_blank" rel="noopener">Open the file</a>`;
   }
-  const over = o?.over && !d.link;
-  if (d.status === "review" && over) body += passed() + `<button type="button" class="of-quiet" data-vote="reject">Reject it</button>`;
-  else if (d.status === "approved" && over) body += passed();
+  if (over) { /* said above, with the way on */ }
   else if (d.status === "review") body += `<div class="fx-actions"><button type="button" class="fx-button fx-button--secondary" data-vote="reject">Reject</button><button type="button" class="fx-button fx-button--primary" data-vote="approve">Approve</button></div>${d.myVote ? `<p class="fx-card__foot">You voted to ${esc(d.myVote)}. You can change it until it's decided.</p>` : ""}${o ? `<button type="button" class="of-quiet" data-sheet="change">Change the details</button>` : ""}`;
   else if (d.status === "needs_details") body += `<button type="button" class="of-quiet" data-sheet="drop">This isn't going ahead</button>`;
   else if (d.link) body += (o?.booking?.urls || []).length ? `<div class="fx-list">${fact("On", "Website and TidyCal", o.booking.failed ? badge("warn", "Out of step") : badge("ok", "Together", "i-check"))}${o.booking.booked === null ? "" : fact("Booked", people(o.booking.booked))}</div><a class="fx-button fx-button--primary fx-button--block" href="${esc(d.link)}">See it live</a>` : `<a class="fx-button fx-button--primary fx-button--block" href="${esc(d.link)}">See it live</a>`;
