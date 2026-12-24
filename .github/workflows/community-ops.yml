@@ -42,6 +42,18 @@ jobs:
           else
             echo "::warning::no plugin yet: design-first, the core is built after the twin run"
           fi
+  wordpress:
+    # The approvals engine on a real, throwaway WordPress and MariaDB (#62, #63): no staging, no keys, about a minute.
+    runs-on: ubuntu-24.04
+    needs: design
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: {php-version: "8.2", extensions: mysqli, coverage: none}
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends mariadb-server-core mariadb-client-core
+      - run: bash experiments/approvals/tests/wp/run.sh take-down scheduled
   twin:
     runs-on: ubuntu-24.04  # Playwright 1.55 has no Chromium build for ubuntu 26.04 yet
     needs: design
