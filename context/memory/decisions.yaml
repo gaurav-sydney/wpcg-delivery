@@ -8,6 +8,11 @@
   decided: The live chatbot answers from the index without model calls; it writes only a form a visitor sends with consent
   who: Gaurav
   when: 12 Dec 2026
+- id: d.class-schedulable
+  source: Gaurav, main chat, 24 Dec 2026, 12:17 Sydney
+  decided: Class is a schedulable kind
+  who: Gaurav
+  when: 24 Dec 2026
 - id: d.committee-step
   source: specs/community-operations/L1.md D-C3 in PR 1
   decided: Anything published in WPCG's name from a submission passes the committee first
@@ -66,6 +71,11 @@
   decided: A new feature never changes the look of pages it does not touch
   who: Gaurav
   when: 13 Dec 2026
+- id: d.not-schedulable
+  source: Gaurav, main chat, 24 Dec 2026, 12:17 Sydney
+  decided: 'Listings, deals and events are not schedulable: website only'
+  who: Gaurav
+  when: 24 Dec 2026
 - id: d.old-form-stays
   source: issue 61
   decided: The Google Form stays the live door until issue 61 decides whether one form serves all types
@@ -86,6 +96,12 @@
   decided: Every agent change is previewed, saved only with confirm and logged; removing means the bin, never delete
   who: Gaurav
   when: 22 Dec 2026
+- id: d.schedulable-to-tidycal
+  source: Gaurav, main chat, 24 Dec 2026, 12:16 Sydney
+  decided: A schedulable kind is published on the website and TidyCal together and the two stay in sync, whichever way people
+    register
+  who: Gaurav
+  when: 24 Dec 2026
 - id: d.settle-first
   source: design/community-ops/domain.yaml R-S5
   decided: What an offer leaves open is listed, never guessed, and holds the vote until the committee settles it

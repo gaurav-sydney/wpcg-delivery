@@ -59,6 +59,12 @@
   result: partial
   when: '2026-12-23'
   proof: CI run 51464352065, job staging
+- id: ev.take-down
+  source: commit 4e6cfdc
+  proves: Off the site and back, 37 of 37 on a real throwaway WordPress; events calendar and page cache not covered
+  result: partial
+  when: 24 Dec 2026
+  proof: experiments/approvals/tests/wp/run.sh take-down scheduled; CI run 51482131364
 - id: ev.tiers
   source: PR 12 body
   proves: Listing tiers and premium page

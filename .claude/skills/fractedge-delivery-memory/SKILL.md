@@ -11,6 +11,11 @@ A delivery's memory holds what its code can't tell you: which doors people use a
 which job, limits, decisions, the latest proof, and where sources disagree. It lives in the delivery repo at
 `context/memory/`. The tool is `scripts/memory.py` beside this file; run it from the repo's root.
 
+**Where it earns its cost** (measured 24 Dec 2026, `references/cost-test.md`): when planning, and when picking up an area
+nobody has touched lately. On a small build whose issue and tests already point at the code it was not cheaper. So the
+question in step 2 is asked for every story while it is refined to Ready; the full read and close is for work that opens
+or changes a door, a capability, a limit or a decision.
+
 ## Start of a story
 1. **Read** `context/memory/MEMORY.md` only (about 1,000 tokens). No other context file yet.
 2. **Ask** what already does this job: `memory.py find <the job, in a person's words>`. It answers from the facts, then
@@ -36,13 +41,20 @@ Failing test first, then green (fractedge-daily-scrum). Keep scratch notes, if a
      lessons:      []      # reusable only: would another delivery want it?
    retire: []              # ids this story made untrue
    ```
-   A fact with an id that exists replaces it: update, don't append. No emails, phones, names, keys or host addresses.
+   Quote dates. A fact with an id that exists replaces it: update, don't append. No emails, phones, names, keys or host addresses.
 2. `memory.py close .work/<issue>/closeout.yaml` checks it, merges it, rebuilds the index and deletes `.work/<issue>/`.
    Commit the memory in the same PR as the code. If it says NOT CLOSED, nothing changed: fix the closeout.
 3. **Purge:** end the session. The next story starts in a fresh one from step 1; never carry this conversation into it.
+   One measured exception: a small follow-up in the same files, straight after, while the session is still small. Restarting
+   for that cost more than carrying on. Close once, after the last of them, and never stretch it to a different area.
 
 ## When sources disagree
 Tests and snapshots win for what works now, then code, then decisions, then help articles. Write the conflict as a finding.
+
+## What a finding becomes
+One of three issue types, each with a template in the factory: **delivery** (do the job with the lane's current stack),
+**experiment** (one question, a budget, a verdict; its code never goes live), **tech debt** (what runs works but costs more
+than it should). An experiment that shows today's way is less efficient files a tech-debt issue; a delivery issue replaces it.
 
 ## Setting it up in a new delivery
 Copy this folder to the repo's `.claude/skills/`. Fill the YAML files (the models at the top of `memory.py` are the format):
@@ -50,4 +62,6 @@ doors from a crawl or the chatbot's site index (`memory.py links`), evidence fro
 the rest by hand, once. Cap it: about 25 capabilities, 25 doors, 20 decisions. Then `index` and `check`; put `check` in CI.
 
 ## Changelog
+- after the test (24 Dec 2026): `find` always gives the best decision and conflict a line; the "where it earns its cost" and
+  "what a finding becomes" sections. The measured runs used the version without these.
 - v1 (24 Dec 2026): created from Gaurav's ask after a form was built beside one that existed.

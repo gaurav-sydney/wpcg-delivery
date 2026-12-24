@@ -50,6 +50,12 @@
     issue 61'
   action: extend the existing form or point its button; do not build another. Issues 59 and 61
   issue_type: delivery
+- id: offers.live-members-items
+  source: offers.php wpcg_offer_list(), 24 Dec 2026
+  conflict: Anything published can be taken off, but /app/offers lists live items only when they came by email or the website
+  wins: 'code: open /app/offers/<id>'
+  action: list live items whoever sent them
+  issue_type: delivery
 - id: prd.behind
   source: platform PRD v1.1, 21 Dec 2026
   conflict: The platform PRD in Drive says no app or push exists and names Brevo; the app and push run on live, and the

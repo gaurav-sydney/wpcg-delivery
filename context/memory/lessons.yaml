@@ -1,1 +1,9 @@
-[]
+- id: l.ac-ids
+  source: issues 62 and 63
+  lesson: Check that a new criteria letter is unused; the AC-T ids were taken and no builder noticed
+  applies_to: any lane with AC ids
+- id: l.throwaway-wordpress
+  source: experiments/approvals/tests/wp
+  lesson: WordPress from the Ubuntu archive plus MariaDB copied per run gives real page, vote and screen checks in about
+    3 seconds with no staging
+  applies_to: any WordPress lane

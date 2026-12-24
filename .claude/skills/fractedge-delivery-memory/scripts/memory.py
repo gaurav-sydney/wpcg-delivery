@@ -190,9 +190,11 @@ def find(root: Path, words: str) -> str:
             if n:
                 scored.append((n, kind, {k: v for k, v in d.items() if k != "source"}))
     scored.sort(key=lambda s: (-s[0], s[1], s[2]["id"]))
-    warned = next((s for s in scored if s[1] == "findings" and s[2].get("status") != "fixed"), None)
-    if warned and warned not in scored[:FIND_FACTS]:      # a known conflict on this job always gets a line
-        scored.insert(FIND_FACTS - 1, warned)
+    for kind in ("decisions", "findings"):      # the best decision and the best known conflict always get a line
+        best = next((s for s in scored if s[1] == kind and s[2].get("status") not in ("fixed", "superseded")), None)
+        if best and best not in scored[:FIND_FACTS]:
+            scored.remove(best)
+            scored.insert(FIND_FACTS - (2 if kind == "decisions" else 1), best)
     out = ["Facts:"] + [f"- [{k}] " + "; ".join(f"{a}: {', '.join(b) if isinstance(b, list) else b}" for a, b in d.items())
                         for _, k, d in scored[:FIND_FACTS]] if scored else ["Facts: none. Nothing recorded does this job."]
     code = code_hits(root, want)[:FIND_CODE]

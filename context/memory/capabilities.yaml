@@ -190,6 +190,18 @@
   acs:
   - AC-W1..W8
   - AC-O1..O12
+- id: offers.take-down
+  source: issues 62 and 63, 24 Dec 2026
+  job: Take something published or scheduled off the site, back to draft, and put it back
+  does: '"Take it off the site" with a reason at /app/offers/<id>; put back keeps address, words and day, no new vote. One
+    function, wpcg_appr_move(), any type'
+  runs_on: WordPress mu-plugin wpcg-approvals (core.php), route move
+  state: draft
+  code:
+  - experiments/approvals/wordpress/mu-plugins/wpcg-approvals/core.php
+  ref: branch wpcg/62-take-down, issues 62 and 63
+  acs:
+  - AC-B1 to AC-B10
 - id: pnc.brand
   source: PR 8; pnc. site served 24 Dec 2026
   job: P&C website and app

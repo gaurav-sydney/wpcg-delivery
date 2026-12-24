@@ -80,6 +80,7 @@ function listScreen() {
     ${section("Ready to vote", vote.length)}
     ${vote.length ? `<div class="fx-list">${vote.map((d) => line(d, `${d.typeLabel}${VIA[d.source] ? `, ${VIA[d.source][1]}` : ""}`, badge("primary", `${d.approvals}/${d.needed}`))).join("")}</div>` : `<div class="fx-empty fx-empty--inline"><h3 class="fx-empty__title">All caught up</h3></div>`}
     ${decided.length ? section("Decided", decided.length) + `<div class="fx-list">${decided.map((d) => line(d, d.typeLabel, stateBadge(d))).join("")}</div>` : ""}
+    <button type="button" class="of-quiet" data-link-phone>Send alerts to this phone</button>
   </main>${nav()}`;
 }
 
@@ -88,6 +89,8 @@ function stateBadge(d) {
   if (d.status === "review") return badge("primary", `${d.approvals}/${d.needed}`);
   if (d.status === "dropped") return badge("neutral", "Dropped");
   if (d.status === "rejected") return badge("neutral", "Not used");
+  if (d.status === "taken_down") return badge("neutral", "Off the site");
+  if (d.scheduled) return badge("info", "Scheduled", "i-clock");
   return d.link ? badge("ok", "Live", "i-check") : badge("warn", d.offer?.booking?.state === "waiting" ? (d.offer.booking.times?.length ? "Booking time" : "Booking link") : "Approved", "i-clock");
 }
 
@@ -119,7 +122,7 @@ function askCard(n) {
   else if (n.kind === "sessions") { const l = slots(n); control = l.map((x, i) => `<div class="of-slot">${l.length > 1 ? `<label class="of-lab">Session ${i + 1}, who it's for<input class="of-in" data-slot="${i}.label" value="${esc(x.label)}"></label>` : ""}<div class="of-two"><label class="of-lab">From<input class="of-in" type="time" data-slot="${i}.start" value="${esc(x.start)}"></label><label class="of-lab">To<input class="of-in" type="time" data-slot="${i}.end" value="${esc(x.end)}"></label></div></div>`).join("") + (l.length < 6 ? `<button type="button" class="of-quiet" data-add-slot>Add a session</button>` : "") + (l.length > 1 ? `<button type="button" class="of-quiet" data-cut-slot>Remove the last session</button>` : "") + (n.value ? tick("sessions", l.length > 1 ? "These times are right" : "This time is right") : ""); }
   else if (n.kind === "registration") control = regControl(n);
   else control = input(n.key, "text", "", `aria-label="${esc(n.ask)}"`);
-  return `<section class="fx-card" data-key="${n.key}"><div class="fx-card__head"><div class="fx-card__lead"><h3 class="fx-card__title">${esc(n.ask)}</h3></div>${from}</div>${n.note && ["description", "body", "registration"].includes(n.key) ? `<p class="fx-card__body">${esc(n.note)}.</p>` : ""}${control}</section>`;
+  return `<section class="fx-card" data-key="${n.key}"><div class="fx-card__head"><div class="fx-card__lead"><h3 class="fx-card__title">${esc(n.ask)}</h3></div>${from}</div>${n.note && (["description", "body"].includes(n.key) || (n.key === "registration" && ["text", "email"].includes(reg(n).mode))) ? `<p class="fx-card__body">${esc(n.note)}.</p>` : ""}${control}</section>`;
 }
 
 /** What the open cards hold right now, as settle's answers. */
@@ -159,6 +162,7 @@ function itemScreen() {
     ${d.status === "review" ? `<div class="fx-pips">${Array.from({ length: d.needed }, (_, i) => `<i class="fx-pips__pip" data-state="${i < d.approvals ? "done" : i === d.approvals ? "current" : ""}"></i>`).join("")}</div>` : ""}</article>`;
   if (open.length) body += section("Settle before the vote", open.length) + open.map(askCard).join("") + `<button type="button" class="fx-button fx-button--primary fx-button--block" data-settle ${ready && !state.busy ? "" : "disabled"}>${ready && !allDone(open) ? "Save" : "Send to the vote"}</button>${a.sessions?.confirmed === false && open.length > 1 ? `<button type="button" class="of-quiet" data-rest>The rest is right</button>` : ""}`;
   if (d.status === "dropped") body += `<div class="fx-empty fx-empty--inline"><h3 class="fx-empty__title">Not going ahead</h3><p class="fx-empty__sub">Nothing was published and nobody was told.</p></div><button type="button" class="fx-button fx-button--secondary fx-button--block" data-move="back">Bring it back</button>`;
+  if (d.status === "taken_down") body += `<div class="fx-empty fx-empty--inline"><h3 class="fx-empty__title">Off the site</h3><p class="fx-empty__sub">${esc(d.takenDown.by)}, ${day(d.takenDown.at.slice(0, 10))}, ${clock(d.takenDown.at.slice(11, 16))}: ${esc(d.takenDown.reason)}</p></div><button type="button" class="fx-button fx-button--secondary fx-button--block" data-move="put_back">Put it back</button>`;
   if (o) {
     const s = a.sessions?.value || [];
     if (s.length > 1) body += section("Sessions", s.length) + `<div class="fx-list">${s.map((x) => `<div class="fx-row"><span class="fx-row__main"><span class="fx-row__title">${esc(x.label)}</span><span class="fx-row__sub">${esc(clock(x.start))} to ${esc(clock(x.end))}</span></span></div>`).join("")}</div>`;
@@ -181,8 +185,10 @@ function itemScreen() {
   if (d.status === "review") body += `<div class="fx-actions"><button type="button" class="fx-button fx-button--secondary" data-vote="reject">Reject</button><button type="button" class="fx-button fx-button--primary" data-vote="approve">Approve</button></div>${d.myVote ? `<p class="fx-card__foot">You voted to ${esc(d.myVote)}. You can change it until it's decided.</p>` : ""}${o ? `<button type="button" class="of-quiet" data-sheet="change">Change the details</button>` : ""}`;
   else if (d.status === "needs_details") body += `<button type="button" class="of-quiet" data-sheet="drop">This isn't going ahead</button>`;
   else if (d.link) body += (o?.booking?.urls || []).length ? `<div class="fx-list">${fact("Booking", "Link attached", o.booking.unchecked ? badge("warn", "Check its times") : badge("ok", "TidyCal", "i-check"))}</div><a class="fx-button fx-button--primary fx-button--block" href="${esc(d.link)}">See it live</a>` : `<a class="fx-button fx-button--primary fx-button--block" href="${esc(d.link)}">See it live</a>`;
+  else if (d.scheduled) body += `<div class="fx-empty fx-empty--inline"><h3 class="fx-empty__title">Scheduled</h3><p class="fx-empty__sub">It goes live on ${day(d.scheduled)}.</p></div>`;
   else if (o?.booking?.times?.length) body += section("Set the booking time") + `<p class="fx-card__body">It's approved, but TidyCal offers its usual hours. In TidyCal open the booking type, then Availability, Set custom hours, Specific dates. Offer only this:</p><div class="fx-list">${o.booking.times.map((t) => `<a class="fx-row fx-row--nav" href="${esc(t.url)}" target="_blank" rel="noopener"><span class="fx-row__main"><span class="fx-row__title">${esc(day(t.day))}, ${esc(clock(t.start))}</span><span class="fx-row__sub">${esc(t.title)}</span></span><span class="fx-row__trail">${t.right ? badge("ok", "Right", "i-check") : badge("warn", "To set")}</span></a>`).join("")}</div><button type="button" class="fx-button fx-button--primary fx-button--block" data-rebook>Check again</button>`;
   else if (o?.booking?.state === "waiting") body += o.booking.failed || state.polls > 15 ? `<div class="fx-empty fx-empty--inline"><h3 class="fx-empty__title">No booking link yet</h3><p class="fx-empty__sub">It's approved, and goes live when the link is back.</p></div><button type="button" class="fx-button fx-button--secondary fx-button--block" data-rebook>Try again</button>` : `<div class="fx-empty fx-empty--inline"><h3 class="fx-empty__title">Making the booking page</h3><p class="fx-empty__sub">It goes live when the link is back.</p></div>`;
+  if (d.status === "approved" && (d.link || d.scheduled)) body += `<button type="button" class="of-quiet" data-sheet="take_down">Take it off the site</button>`;
   return `${appbar(d.test ? "Offer (test)" : "Offer", "", [url(), "Offers"])}<main class="fx-content">${body}</main>${nav()}
     <div class="fx-sheet" id="vote" data-state="closed" aria-hidden="true"><div class="fx-sheet__scrim"></div><div class="fx-sheet__panel" role="dialog" aria-label="Vote"><div class="fx-sheet__handle"></div><div id="vote-body"></div></div></div>`;
 }
@@ -224,6 +230,7 @@ app.addEventListener("input", (e) => {
   if (slot) { const [i, f] = slot.split("."); state.picks.slots[i][f] = e.target.value; state.picks.ok_sessions = true; const t = app.querySelector('[data-ok="sessions"]'); if (t) t.setAttribute("aria-checked", "true"); return button(); }
   if (!k) return;
   state.picks[k] = e.target.value;
+  if (k === "reason") { app.querySelector('[data-move="take_down"]').disabled = !e.target.value.trim(); return; }
   if (k === "r_mode") { delete state.picks.r_to; delete state.picks.ok_r_show; return stay(); }
   if (k === "r_to") { delete state.picks.ok_r_show; const t = app.querySelector('[data-ok="r_show"]'); if (t) { t.setAttribute("aria-checked", "false"); t.querySelector(".fx-option__key").innerHTML = ""; t.querySelector(".fx-option__title").textContent = showWords({ to: e.target.value }); } }
   button();
@@ -244,6 +251,15 @@ app.addEventListener("click", async (e) => {
     for (const n of blocking(state.item)) { if (n.value === null || n.value === undefined) continue; if (n.kind === "date" || (n.key === "venue" && !state.picks.venue)) state.picks[n.key] ??= n.value; else state.picks[`ok_${n.key}`] = true; }
     return stay();
   }
+  if (el.closest("[data-link-phone]")) {
+    // The app's own alerts subscription on this phone, tied to this account so votes and new offers reach it.
+    try {
+      const sub = await (await navigator.serviceWorker?.getRegistration(BOOT.base))?.pushManager?.getSubscription();
+      if (!sub) throw new Error("First turn on alerts in the app: tap the bell, then come back here");
+      await call("link-push", { endpoint: sub.endpoint }); state.flash = { tone: "ok", text: "Alerts for new offers come to this phone" };
+    } catch (err) { state.flash = { tone: "warn", text: err.message }; }
+    draw(); return scrollTo(0, 0);
+  }
   const act = async (route, body, said) => {
     state.busy = true; app.querySelectorAll("button").forEach((b) => { b.disabled = true; });
     try { state.item = (await call(route, body)).item; state.picks = {}; state.polls = 0; if (route === "vote") state.item = (await call(`offer?id=${state.item.id}`)).item; state.flash = said(state.item); }
@@ -256,8 +272,9 @@ app.addEventListener("click", async (e) => {
   const s = el.closest("[data-sheet]");
   if (s?.dataset.sheet === "drop") return sheet("Drop this offer?", "It leaves the list. Nobody is told, and you can bring it back.", ['data-move="drop"', "Drop it"], "danger");
   if (s?.dataset.sheet === "change") return sheet("Change the details?", "Votes so far are cleared, and it goes to the vote again once settled.", ['data-move="change"', "Change"]);
+  if (s?.dataset.sheet === "take_down") return sheet("Take it off the site?", `Its page goes back to draft, and you can put it back. No message goes out; a member who sent it sees that it is off, not why.<label class="of-lab">Reason<textarea class="of-in" rows="3" maxlength="500" data-in="reason">${esc(val("reason"))}</textarea></label>`, [`data-move="take_down" ${val("reason").trim() ? "" : "disabled"}`, "Take it off"], "danger");
   const mv = el.closest("[data-move]");
-  if (mv) return act("move", { id: state.item.id, to: mv.dataset.move }, () => ({ tone: "info", text: { drop: "Dropped: it won't go ahead", back: "It's back", change: "Open again: check each detail" }[mv.dataset.move] }));
+  if (mv) return act("move", { id: state.item.id, to: mv.dataset.move, ...(mv.dataset.move === "take_down" ? { reason: val("reason") } : {}) }, (i) => ({ tone: "info", text: { drop: "Dropped: it won't go ahead", back: "It's back", change: "Open again: check each detail", take_down: "It's off the site", put_back: i.scheduled ? `Back on for ${day(i.scheduled)}` : "It's live again" }[mv.dataset.move] }));
   const v = el.closest("[data-vote]");
   if (v) {
     const yes = v.dataset.vote === "approve"; const how = state.item.offer?.answers?.registration?.value; const books = how?.mode === "tidycal"; const shown = how?.show ? ` ${esc(how.to)} will be on the public page.` : "";
