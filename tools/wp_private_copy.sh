@@ -51,7 +51,7 @@ $WP eval-file "$REPO/tests/wp-private-copy/seed.php" > seed.json
 $WP option update siteurl "http://127.0.0.1:$PORT"; $WP option update home "http://127.0.0.1:$PORT"
 mkdir -p "$WORK/private"   # the private store, outside the web root (the default, three folders up, is / here)
 $WP eval "wpcg_appr_key('photos', true); update_option('wpcg_photos_private_root', '$WORK/private/event-photos'); update_option('wpcg_photos_n8n_url', 'http://drive.private-copy.invalid/webhook/wpcg-staging-photo-store'); delete_option('pc_drive_calls'); delete_option('pc_mail');"
-php -S "127.0.0.1:$PORT" -t wp wp/router.php > server.log 2>&1 &
+php -d upload_max_filesize=12M -d post_max_size=130M -d memory_limit=512M -S "127.0.0.1:$PORT" -t wp wp/router.php > server.log 2>&1 &
 SRV=$!
 trap 'kill $SRV 2>/dev/null || true' EXIT
 sleep 1
