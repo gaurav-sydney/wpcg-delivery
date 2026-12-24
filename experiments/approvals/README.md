@@ -45,6 +45,7 @@ An outside organiser can offer a class, event or article without an account. Bot
 | Website | page `/offer-a-class/`, shortcode `[wpcg_offer_form]` |
 | Settle and vote | `/app/offers` on the app's address, committee accounts only. Open details (two dates, is the hub free, wording to check) are settled before a vote counts |
 | Booking | only when WPCG takes the bookings: the server asks n8n for one private booking page per session, and publishes when the links are back |
+| Take off | anything published or scheduled: "Take it off the site" at `/app/offers/<id>` with a reason makes its page a draft; "Put it back" needs no new vote and keeps its day (F-113) |
 | Record | wpDataTables view "WPCG offers from outside", view only |
 
 - `offer-rules.php` (what a type needs, what is open) and `offer-reader.php` (reads a mail by rules, guesses nothing) are

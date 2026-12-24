@@ -57,6 +57,8 @@ jobs:
           cd vendor/factory/acceptance-kit && npm ci
           npx playwright@1.55.0 install --with-deps chromium
           echo "CHROME=$(node -e "import('playwright-core').then(p=>console.log(p.chromium.executablePath()))")" >> "$GITHUB_ENV"
+      - name: A database for the engine's checks on a real, throwaway WordPress (#62, #63)
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends mariadb-server-core mariadb-client-core php-mysql && bash experiments/approvals/tests/wp/run.sh
       - name: Acceptance suite on the contract twin (AC-Y5)
         run: |
           node tests/acceptance/community-ops/twin/twin.mjs &
