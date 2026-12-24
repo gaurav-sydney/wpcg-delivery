@@ -3301,7 +3301,8 @@ function missing(e) {
 }
 async function photosScreen(id, role) {
   let data;
-  try { data = await api.event(id); } catch (e) { return missing(e); }
+  // #71: with no connection the screen keeps what it last showed, so the photos picked and the message stay.
+  try { data = await api.event(id); state.seen = { id, data }; } catch (e) { if (e.code === "network" && state.seen && state.seen.id === id) data = state.seen.data; else return missing(e); }
   const ev = data.event;
   const signedIn = role !== "visitor";
   document.title = `Event photos · ${ev.title}`;   // #79
