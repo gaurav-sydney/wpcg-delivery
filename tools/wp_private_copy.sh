@@ -3,7 +3,8 @@
 # event-photos plugin from this working tree + test stubs (tests/wp-private-copy/stub.php). Nothing here touches
 # staging or live. Sources come from GitHub only.
 #   sh tools/wp_private_copy.sh            # set up (once), refresh plugins, seed, serve, run the tests, stop
-# Env: WORK (default /tmp/wpcg-private-copy), PORT (8099), ENGINE_REF (approvals engine commit), KEEP=1 keeps serving.
+# Env: WORK (default /tmp/wpcg-private-copy), PORT (8099), ENGINE_REF (approvals engine commit), KEEP=1 keeps serving,
+#      SCREENS=1 also clicks the screens in Chromium (needs CHROME and vendor/factory/acceptance-kit's node_modules).
 set -eu
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 WORK=${WORK:-/tmp/wpcg-private-copy}
@@ -45,5 +46,9 @@ php -S "127.0.0.1:$PORT" -t wp wp/router.php > server.log 2>&1 &
 SRV=$!
 trap 'kill $SRV 2>/dev/null || true' EXIT
 sleep 1
-BASE="http://127.0.0.1:$PORT" WORK="$WORK" WPCLI="$WP" SEED="$WORK/seed.json" node "$REPO/tests/acceptance/event-photos-wp/run.mjs"
+export BASE="http://127.0.0.1:$PORT" WORK="$WORK" WPCLI="$WP" SEED="$WORK/seed.json"
+STATUS=0
+node "$REPO/tests/acceptance/event-photos-wp/run.mjs" || STATUS=1
+if [ "${SCREENS:-}" = 1 ]; then node "$REPO/tests/acceptance/event-photos-wp/screens.mjs" || STATUS=1; fi
 if [ "${KEEP:-}" = 1 ]; then echo "serving $BASE (Ctrl-C to stop)"; wait $SRV; fi
+exit $STATUS

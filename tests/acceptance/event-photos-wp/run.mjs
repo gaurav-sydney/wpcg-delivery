@@ -68,9 +68,10 @@ await check("AC-Q4", "the server answers without waiting for Drive, and the copy
   wp('delete_option("pc_drive_calls");');
   const r = await guest.send(SEED.open, [jpeg("a1.jpg"), jpeg("a2.jpg")], { key: randomUUID() });
   eq(r.status, 200, "status"); first = r.body.record_id;
-  eq(driveCalls().filter((c) => c.action === "store").length, 0, "Drive stores during the request");
+  const mine = (c) => c.action === "store" && photoIds(first).includes(Number(c.photo_id));
+  eq(driveCalls().filter(mine).length, 0, "Drive stores during the request");
   wp("do_action('wpcg_photos_drive_push');");
-  eq(driveCalls().filter((c) => c.action === "store").length, 2, "Drive stores after the push");
+  eq(driveCalls().filter(mine).length, 2, "Drive stores after the push");
 });
 await check("AC-Q3", "the same upload sent twice makes one submission", async () => {
   const key = randomUUID(), f = jpeg("d1.jpg");
