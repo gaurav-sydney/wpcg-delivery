@@ -48,7 +48,7 @@ export async function screen(name, id) {
     close: () => window.close() };
 }
 let failed = 0, n = 0; const bad = [];
-export const ok = (id, good, saw) => { n++; failed += good ? 0 : 1; if (!good) bad.push(`${id} (saw ${JSON.stringify(saw ?? "").slice(0, 160)})`); console.log(`${good ? "PASS" : "FAIL"} ${id}${good || saw === undefined ? "" : `  (saw ${typeof saw === "string" ? saw.slice(0, 300) : JSON.stringify(saw).slice(0, 300)})`}`); };
+export const ok = (id, good, saw) => { n++; failed += good ? 0 : 1; if (!good) bad.push(`${id} (saw ${JSON.stringify(saw ?? "").slice(0, 90)})`); console.log(`${good ? "PASS" : "FAIL"} ${id}${good || saw === undefined ? "" : `  (saw ${typeof saw === "string" ? saw.slice(0, 300) : JSON.stringify(saw).slice(0, 300)})`}`); };
 /** A step that breaks fails its criterion and lets the next criteria run. */
 export const step = async (id, fn) => { try { await fn(); } catch (e) { ok(`${id} stopped`, false, e.message); } };
 export const done = () => { console.log(`\n${n - failed} passed, ${failed} failed${bad.length ? `: ${bad.join("; ")}` : ""}`); process.exit(failed ? 1 : 0); };

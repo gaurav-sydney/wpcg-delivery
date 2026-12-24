@@ -9,7 +9,7 @@ const hourly = () => php(`do_action("wpcg_appr_hourly");`);
 const age = (id, h) => { sql(`update wp_wpcg_appr_log set created_at=created_at - interval ${h} hour where item_id=${id}`); sql(`update wp_wpcg_appr_items set created_at=created_at - interval ${h} hour, decided_at=decided_at - interval ${h} hour where id=${id}`); };
 const since = (n) => mails().slice(n);
 // A mail through the engine's own door, forwarded by ana's mailbox.
-const mail = (id, thread, text, subject = "Kites") => JSON.parse(php(`update_option("wpcg_offer_sponsors", array("ana@example.test"=>${seed.users.ana})); $r=wpcg_offer_mail_in(json_decode(base64_decode("${Buffer.from(JSON.stringify({ message_id: id, thread_ref: thread, forwarded_by: "ana@example.test", sender_checked: true, subject, text, from: '"Kit Sample" <kit@kites.example>', received_at: new Date().toISOString() })).toString("base64")}"),true)); echo wp_json_encode(is_wp_error($r)?array("error"=>$r->get_error_code()):array("id"=>(int)$r["item"]["id"],"status"=>$r["item"]["status"]));`));
+const mail = (id, thread, text, subject = "Kites", from = '"Kit Sample" <kit@kites.example>') => JSON.parse(php(`update_option("wpcg_offer_sponsors", array("ana@example.test"=>${seed.users.ana})); $r=wpcg_offer_mail_in(json_decode(base64_decode("${Buffer.from(JSON.stringify({ message_id: id, thread_ref: thread, forwarded_by: "ana@example.test", sender_checked: true, subject, text, from, received_at: new Date().toISOString() })).toString("base64")}"),true)); echo wp_json_encode(is_wp_error($r)?array("error"=>$r->get_error_code()):array("id"=>(int)$r["item"]["id"],"status"=>$r["item"]["status"]));`));
 let kites;
 
 await step("AC-K8", async () => {
@@ -44,7 +44,7 @@ await step("AC-K3", async () => {
   ok("AC-K3 the wait for a vote counts from when it could be voted on", !since(n).some((m) => /Reminder/.test(m.subject) && /[Kk]ite/.test(m.subject)), since(n).map((m) => m.subject));
   age(kites.id, 60); n = mails().length; hourly(); hourly();
   ok("AC-K3 then one reminder, once", since(n).filter((m) => /Reminder/.test(m.subject) && m.to === "ana@example.test" && /[Kk]ite/.test(m.subject + m.message)).length === 1, since(n).map((m) => m.subject));
-  const v = mail("<v1@x>", "<v1@x>", "Hello, I used to teach watercolour and would like to run a class for older residents some time.\n\nPat", "Watercolour"); age(v.id, 60); n = mails().length; hourly(); hourly();
+  const v = mail("<v1@x>", "<v1@x>", "Hello, I used to teach watercolour and would like to run a class for older residents some time.\n\nPat", "Watercolour", "Pat <pat@seniors.example>"); age(v.id, 60); n = mails().length; hourly(); hourly();
   ok("AC-K3 an offer nobody settled gets one too", since(n).filter((m) => /Still to settle/.test(m.subject) && m.to === "ana@example.test").length === 1, since(n).map((m) => m.subject));
   fs.writeFileSync(`${RUN}/tidycal-is.json`, JSON.stringify({ times: "wrong" })); await vote(seed.clay); age(seed.clay, 60); const p = pushes().length; hourly(); hourly(); fs.writeFileSync(`${RUN}/tidycal-is.json`, "{}");
   ok("AC-K3 and a class still waiting for its booking time", pushes().slice(p).filter((x) => /Still needs its booking time/.test(x.title)).length === 1, pushes().slice(p));
