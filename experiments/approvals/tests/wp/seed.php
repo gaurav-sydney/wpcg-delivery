@@ -27,7 +27,7 @@ $out['waiting'] = $offer( 'Still voting' );
 $out['robots']  = $offer( 'Robot morning', 'text', '0491 570 156', true );
 $out['clay']    = $offer( 'Clay bowls' );
 $out['turned']  = $offer( 'Not for us' );             $both( $out['turned'], 'reject' );
-// An event is not schedulable: the member's own form, and no booking page (AC-T2).
+// An event is not schedulable: the member's own form, and no booking page (AC-J2).
 add_filter( 'wpcg_appr_types', $open = static function ( $t ) { foreach ( array( 'whats_on', 'class' ) as $k ) { $t[ $k ]['who'] = 'signed_in'; } return $t; } );
 $out['event']   = (int) wpcg_appr_submit( $u['ana'], 'whats_on', array( 'title' => 'Harbour picnic', 'start' => wp_date( 'Y-m-d', time() + 20 * DAY_IN_SECONDS ) . 'T12:00', 'end' => wp_date( 'Y-m-d', time() + 20 * DAY_IN_SECONDS ) . 'T14:00', 'venue' => 'The green', 'description' => 'Bring a rug.', 'organiser' => 'WPCG' ), array( 'source' => 'form' ) )['id'];
 $out['member']  = (int) wpcg_appr_submit( $u['ana'], 'class', array( 'title' => 'Tai chi', 'start' => wp_date( 'Y-m-d', time() + 21 * DAY_IN_SECONDS ) . 'T08:00', 'end' => wp_date( 'Y-m-d', time() + 21 * DAY_IN_SECONDS ) . 'T09:00', 'venue' => 'The green', 'description' => 'Slow moves.', 'organiser' => 'Lee', 'places' => '20' ), array( 'source' => 'form' ) )['id'];

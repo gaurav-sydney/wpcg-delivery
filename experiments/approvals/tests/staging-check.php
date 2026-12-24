@@ -192,17 +192,17 @@ $own  = static function ( $code ) { $GLOBALS['fx_quiet'](); return WP_CLI::runco
 $see  = static function ( $url ) { $g = wp_remote_get( $url, array( 'timeout' => 40, 'redirection' => 0 ) ); return is_wp_error( $g ) ? array( 0, '', $g->get_error_message() ) : array( (int) wp_remote_retrieve_response_code( $g ), (string) wp_remote_retrieve_body( $g ), (string) wp_remote_retrieve_header( $g, 'x-litespeed-cache' ) ); };
 // The command line hands the page cache its news a moment later; a signed-in tap tells it with the answer.
 $soon = static function ( $url, $want ) use ( $see ) { for ( $t = 0; $t < 8; $t++ ) { $v = $see( $url ); if ( $want === $v[0] ) { break; } sleep( 2 ); } return array_merge( $v, array( ( 2 * $t ) . ' s' ) ); };
-ok( 'AC-T1 approved, and on neither until its booking pages are ready', 'approved' === $i['status'] && 'pending' === get_post_status( (int) $i['post_id'] ) && 'waiting' === wpcg_offer_row( $id )['booking']['state'] );
+ok( 'AC-J1 approved, and on neither until its booking pages are ready', 'approved' === $i['status'] && 'pending' === get_post_status( (int) $i['post_id'] ) && 'waiting' === wpcg_offer_row( $id )['booking']['state'] );
 wpcg_offer_book( $id );
 $b = wpcg_offer_row( $id )['booking'];
-ok( 'AC-T1 two sessions, two pages, both still offering other times: held', 2 === count( array_unique( array_column( $b['slots'], 'url' ) ) ) && array( 'wrong', 'wrong' ) === array_column( $b['slots'], 'times' ) && 'pending' === get_post_status( (int) $i['post_id'] ), $b );
+ok( 'AC-J1 two sessions, two pages, both still offering other times: held', 2 === count( array_unique( array_column( $b['slots'], 'url' ) ) ) && array( 'wrong', 'wrong' ) === array_column( $b['slots'], 'times' ) && 'pending' === get_post_status( (int) $i['post_id'] ), $b );
 $snap( '04-times', $id );
 $GLOBALS['fx_hours'] = true;                       // as if a committee member had set both pages' hours
-ok( 'AC-T1 both right: both opened, and the class published with them', true === wpcg_offer_book( $id ) && 'listed,listed' === $has() && 'publish' === get_post_status( (int) $i['post_id'] ), array( $has(), wpcg_offer_row( $id )['booking']['error'] ?? '' ) );
+ok( 'AC-J1 both right: both opened, and the class published with them', true === wpcg_offer_book( $id ) && 'listed,listed' === $has() && 'publish' === get_post_status( (int) $i['post_id'] ), array( $has(), wpcg_offer_row( $id )['booking']['error'] ?? '' ) );
 $i    = wpcg_appr_get( $id );
 $post = get_post( (int) $i['post_id'] );
 $snap( '04-live', $id );
-ok( 'AC-T5 the page links to both, beside the ticked number', 2 === count( array_filter( array_column( wpcg_offer_row( $id )['booking']['slots'], 'url' ), static function ( $u ) use ( $post ) { return false !== strpos( $post->post_content, $u ); } ) ) && false !== strpos( $post->post_content, 'You can also text 0491 570 156' ) );
+ok( 'AC-J5 the page links to both, beside the ticked number', 2 === count( array_filter( array_column( wpcg_offer_row( $id )['booking']['slots'], 'url' ), static function ( $u ) use ( $post ) { return false !== strpos( $post->post_content, $u ); } ) ) && false !== strpos( $post->post_content, 'You can also text 0491 570 156' ) );
 ok( 'AC-O11 the page has both sessions and how to register', false !== strpos( $post->post_content, 'Kindergarten to Year 2' ) && false !== strpos( $post->post_content, 'Years 3 to 6' ) && false !== strpos( $post->post_content, '0491 570 156' ) );
 ok( 'AC-O11 the event runs 9:30 to 11:30 in Sydney', array( '2027-01-23 09:30:00', '2027-01-23 11:30:00', '2027-01-22 22:30:00' ) === array( get_post_meta( $post->ID, '_EventStartDate', true ), get_post_meta( $post->ID, '_EventEndDate', true ), get_post_meta( $post->ID, '_EventStartDateUTC', true ) ) );
 $got  = wp_remote_get( get_permalink( $post ), array( 'timeout' => 40 ) );
@@ -216,28 +216,28 @@ $own( "wpcg_appr_move( {$id}, 'take_down', {$one->ID}, 'The hub is not free that
 clean_post_cache( $post->ID );
 wpcg_offer_sync( $id );
 $v = $soon( $at, 404 );
-ok( 'AC-T4 taken off the site: both booking pages closed', 'taken_down' === wpcg_appr_get( $id )['status'] && 'withdrawn,withdrawn' === $has(), $has() );
+ok( 'AC-J4 taken off the site: both booking pages closed', 'taken_down' === wpcg_appr_get( $id )['status'] && 'withdrawn,withdrawn' === $has(), $has() );
 ok( 'AC-B1 a visitor no longer finds the class, cached or not', 404 === $v[0] && false === strpos( $v[1], 'Years 3 to 6' ), array( $v[0], $v[2], $v[3] ) );
 echo 'page cache followed after ', $v[3], "\n";
 $list = $see( add_query_arg( 'x', $run, home_url( '/events/' ) ) );
 ok( 'AC-B1 nor in the events list', false === strpos( $list[1], $at ), $list[0] );
 $snap( '04-off', $id );
 $x = wpcg_appr_move( $id, 'put_back', $one->ID );
-ok( 'AC-T4 put back: not public before its booking pages are looked at', 'approved' === $x['status'] && 'publish' !== get_post_status( $post->ID ) );
+ok( 'AC-J4 put back: not public before its booking pages are looked at', 'approved' === $x['status'] && 'publish' !== get_post_status( $post->ID ) );
 wpcg_offer_again( $id );
 $own( "do_action( 'litespeed_purge_post', {$post->ID} );" );
 $v = $soon( $at, 200 );
-ok( 'AC-T4 then both are back, at the same address', 'listed,listed' === $has() && 200 === $v[0] && false !== strpos( $v[1], 'Years 3 to 6' ), array( $has(), $v[0], $v[2] ) );
+ok( 'AC-J4 then both are back, at the same address', 'listed,listed' === $has() && 200 === $v[0] && false !== strpos( $v[1], 'Years 3 to 6' ), array( $has(), $v[0], $v[2] ) );
 $x = wpcg_offer_amend( $id, array( 'title' => 'Robotics mornings for families', 'capacity' => 14 ), $one->ID );
-ok( 'AC-T3 a new name and places are on both', ! is_wp_error( $x ) && 'Robotics mornings for families' === $x['title'] && '[TEST] Robotics mornings for families' === get_post( $post->ID )->post_title && array( 14, 14 ) === array_map( static function ( $s ) { return $s['ask']['max_participants']; }, wpcg_offer_row( $id )['booking']['slots'] ) && 'listed,listed' === $has(), is_wp_error( $x ) ? $x->get_error_message() : $x['title'] );
+ok( 'AC-J3 a new name and places are on both', ! is_wp_error( $x ) && 'Robotics mornings for families' === $x['title'] && '[TEST] Robotics mornings for families' === get_post( $post->ID )->post_title && array( 14, 14 ) === array_map( static function ( $s ) { return $s['ask']['max_participants']; }, wpcg_offer_row( $id )['booking']['slots'] ) && 'listed,listed' === $has(), is_wp_error( $x ) ? $x->get_error_message() : $x['title'] );
 wpcg_offer_count( $id );
 $n = array_column( wpcg_offer_row( $id )['booking']['slots'], 'bookings' );
-ok( 'AC-T6 how many have booked: a number TidyCal gave, or none shown', array( 0, 0 ) === $n || ( $real && array() === $n && null === wpcg_offer_booked( wpcg_offer_row( $id ) ) ), $n );
+ok( 'AC-J6 how many have booked: a number TidyCal gave, or none shown', array( 0, 0 ) === $n || ( $real && array() === $n && null === wpcg_offer_booked( wpcg_offer_row( $id ) ) ), $n );
 echo 'bookings said by the booking step: ', $n ? implode( ', ', $n ) : 'not given', "\n";
 tribe_update_event( $post->ID, array( 'EventStartDate' => '2027-01-30', 'EventStartHour' => '09', 'EventStartMinute' => '30', 'EventEndDate' => '2027-01-30', 'EventEndHour' => '11', 'EventEndMinute' => '30' ) );
 wpcg_offer_sync( $id );
 $x = wpcg_appr_get( $id );
-ok( 'AC-T3 a new day set in The Events Calendar: off both, and back to the committee with it', 'needs_details' === $x['status'] && 'draft' === get_post_status( $post->ID ) && 'withdrawn,withdrawn' === $has() && '2027-01-30' === wpcg_offer_row( $id )['answers']['date']['value'], array( $x['status'], get_post_status( $post->ID ), $has(), wpcg_offer_row( $id )['answers']['date'] ) );
+ok( 'AC-J3 a new day set in The Events Calendar: off both, and back to the committee with it', 'needs_details' === $x['status'] && 'draft' === get_post_status( $post->ID ) && 'withdrawn,withdrawn' === $has() && '2027-01-30' === wpcg_offer_row( $id )['answers']['date']['value'], array( $x['status'], get_post_status( $post->ID ), $has(), wpcg_offer_row( $id )['answers']['date'] ) );
 $GLOBALS['fx_hours'] = false;
 $GLOBALS['wpdb']->delete( wpcg_notice_table(), array( 'item_id' => $post->ID ) );   // what staging's own 15-minute look may have written meanwhile
 $n = wpcg_appr_hush( $post->ID, true );
@@ -259,8 +259,8 @@ $own( "wpcg_appr_move( {$id}, 'take_down', {$one->ID}, 'Rain' );" );
 $b = $soon( $at, 404 );
 $own( "wpcg_appr_move( {$id}, 'put_back', {$one->ID} );" );
 $c = $soon( $at, 200 );
-ok( 'AC-T2 an event goes public, comes off and goes back at once', array( 200, 404, 200 ) === array( $a[0], $b[0], $c[0] ) && false === strpos( $b[1], 'Bring a rug' ), array( $a[0], $b[0], $b[2], $c[0] ) );
-ok( 'AC-T2 with no booking call', $calls === $GLOBALS['fx_calls'] && ! wpcg_offer_row( $id ), $GLOBALS['fx_calls'] - $calls );
+ok( 'AC-J2 an event goes public, comes off and goes back at once', array( 200, 404, 200 ) === array( $a[0], $b[0], $c[0] ) && false === strpos( $b[1], 'Bring a rug' ), array( $a[0], $b[0], $b[2], $c[0] ) );
+ok( 'AC-J2 with no booking call', $calls === $GLOBALS['fx_calls'] && ! wpcg_offer_row( $id ), $GLOBALS['fx_calls'] - $calls );
 
 // WPCG takes the bookings: nothing is public until the link is back.
 list( , $r ) = $in( $as_mail( '02' ) );
@@ -285,7 +285,7 @@ $snap( '06-booked', $id );
 ok( 'AC-O8 asking again changes nothing', false === wpcg_offer_book( $id ) );
 wp_trash_post( (int) $i['post_id'] );
 wpcg_offer_sync( $id );
-ok( 'AC-T4 binned in WordPress: its booking page is closed too', 'withdrawn' === $has(), $has() );
+ok( 'AC-J4 binned in WordPress: its booking page is closed too', 'withdrawn' === $has(), $has() );
 echo 'booking page host: ', wp_parse_url( $b['slots'][0]['url'], PHP_URL_HOST ), '; calls made: ', $GLOBALS['fx_calls'], $real ? ' to the staging booking step' : ' to the stand-in', "\n";
 
 // A mail that says it is approved is only an offer. A guest post needs no code of its own.
@@ -308,7 +308,7 @@ ok( 'AC-W4 a filled trap field stores nothing', 201 === $send( array( 'company_f
 list( $code, $r ) = $send( array( 'email' => 'nope', 'date' => '2020-01-01' ) );
 ok( 'AC-W1 wrong answers are named', 422 === $code && isset( $r['fields']['email'], $r['fields']['date'] ), $r );
 list( $code, $r ) = $send( array( 'start2' => '13:00', 'end2' => '12:00' ) );
-ok( 'AC-T1 a class needs its number of places', isset( $send( array( 'places' => '' ) )[1]['fields']['places'] ) );
+ok( 'AC-J1 a class needs its number of places', isset( $send( array( 'places' => '' ) )[1]['fields']['places'] ) );
 ok( 'AC-V4 a second session is checked too', 422 === $code && isset( $r['fields']['end2'] ), $r );
 list( $code ) = $send( array( 'label' => 'Beginners', 'label2' => 'Improvers', 'start2' => '13:00', 'end2' => '14:00', 'reg_mode' => 'email', 'reg_to' => 'sam@clay.example' ) );
 $id = (int) $GLOBALS['wpdb']->get_var( $GLOBALS['wpdb']->prepare( 'SELECT id FROM ' . wpcg_appr_table( 'items' ) . ' WHERE title = %s', $form['title'] ) ); // phpcs:ignore

@@ -149,7 +149,7 @@ function wpcg_offer_answer_ok( $kind, $v, $today ) {
 	return false;
 }
 
-/** Whether this kind happens at a set time people book: then it is on the website and the scheduler together (AC-T2). */
+/** Whether this kind happens at a set time people book: then it is on the website and the scheduler together (AC-J2). */
 function wpcg_offer_schedulable( $type ) {
 	return ! empty( wpcg_offer_config()['types'][ $type ]['schedulable'] );
 }
@@ -206,7 +206,7 @@ function wpcg_offer_clock( $t ) {
 	return ( $h % 12 ?: 12 ) . ':' . substr( $t, 3, 2 ) . ( $h < 12 ? ' am' : ' pm' );
 }
 
-/** The line that tells people how to join. $also: there is a booking page, and this is the other way (AC-T5). */
+/** The line that tells people how to join. $also: there is a booking page, and this is the other way (AC-J5). */
 function wpcg_offer_join( array $answers, $also = false ) {
 	$r = $answers['registration']['value'] ?? null;
 	if ( ! $r || ( in_array( $r['mode'], array( 'text', 'email' ), true ) && empty( $r['show'] ) ) ) {

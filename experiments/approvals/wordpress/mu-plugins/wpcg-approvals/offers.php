@@ -359,7 +359,7 @@ function wpcg_offer_settle( $id, array $answers, $user_id ) {
 
 /**
  * A committee member moves an offer aside or back (AC-V5, AC-V6). $to: 'drop' an offer still being settled, 'back' brings
- * a dropped one back, 'change' opens a settled one again, also one that is live (AC-T3): its votes go, its page goes back
+ * a dropped one back, 'change' opens a settled one again, also one that is live (AC-J3): its votes go, its page goes back
  * to draft, and with it its booking pages (wpcg_offer_sync).
  */
 function wpcg_offer_move( $id, $to, $user_id ) {

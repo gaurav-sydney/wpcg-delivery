@@ -103,7 +103,7 @@ Feature: A class offered by email is settled, voted on and published; n8n only c
     When I call "list-events" with {"scope": "all"}
     Then the answer does not list "Beginner chess club"
 
-  @writes @twin:none @targets:twin @ac:AC-O6 @ac:AC-O7 @ac:AC-T2
+  @writes @twin:none @targets:twin @ac:AC-O6 @ac:AC-O7 @ac:AC-J2
   Scenario: A guest post comes through the same door, and isn't schedulable: published at once, no booking
     Given I am signed in to the "wpcg" MCP server as "wpcg_connector"
     When I call "intake" with {"channel": "email", "mail": {"message_id": "<m06.one@writer.example>", "thread_ref": "<m06.one@writer.example>", "forwarded_by": "committee@wpcg.example", "sender_checked": true, "received_at": "2026-12-23T14:00:00+11:00", "subject": "Fwd: An article for your news page", "text": "mock mail 06", "attachments": []}, "confirm": true}
@@ -119,7 +119,7 @@ Feature: A class offered by email is settled, voted on and published; n8n only c
     When I call "list-posts" with {"status": "publish"}
     Then the answer lists "Five birds to spot on the foreshore"
 
-  @writes @twin:none @targets:twin @ac:AC-O8 @ac:AC-T1 @ac:AC-T5
+  @writes @twin:none @targets:twin @ac:AC-O8 @ac:AC-J1 @ac:AC-J5
   Scenario: The organiser takes registrations by text too: it still waits for a booking page per session
     Given I am signed in to the "wpcg" MCP server as "wpcg_connector"
     When I call "intake" with {"channel": "email", "mail": {"message_id": "<m01.publish@robotics.example>", "thread_ref": "<m01.publish@robotics.example>", "forwarded_by": "committee@wpcg.example", "sender_checked": true, "received_at": "2026-12-23T09:10:00+11:00", "subject": "Fwd: Re: Free holiday robotics mornings for local families", "text": "mock mail 01", "attachments": []}, "confirm": true}

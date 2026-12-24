@@ -250,7 +250,7 @@ function wpcg_offer_of_page( $post_id ) {
 	return $item && (int) $item['post_id'] === (int) $post_id && wpcg_offer_schedulable( $item['type'] ) ? $item : null;
 }
 
-// Its page can't go public on its own, from wp-admin or anywhere: it waits as pending, and both go up together (AC-T4).
+// Its page can't go public on its own, from wp-admin or anywhere: it waits as pending, and both go up together (AC-J4).
 add_filter( 'wp_insert_post_data', static function ( $data, $arr ) {
 	$id = (int) ( $arr['ID'] ?? 0 );
 	if ( ! $id || ! in_array( $data['post_status'], array( 'publish', 'future' ), true ) || wpcg_offer_publishing() === $id || 'publish' === get_post_status( $id ) ) {
@@ -368,7 +368,7 @@ function wpcg_offer_sync( $id ) {
 	} );
 }
 
-/* ---------- A live class's name or places (AC-T3) ---------- */
+/* ---------- A live class's name or places (AC-J3) ---------- */
 
 /** A committee member corrects the name or the number of places of a live class: on both, or on neither. */
 function wpcg_offer_amend( $id, array $to, $user_id ) {
@@ -435,7 +435,7 @@ function wpcg_offer_amend_now( array $item, array $o, $title, $places, $user_id 
 	return '';
 }
 
-/** Looks at every page again, so the committee sees how many have booked before it changes anything (AC-T6). */
+/** Looks at every page again, so the committee sees how many have booked before it changes anything (AC-J6). */
 function wpcg_offer_count( $id ) {
 	return wpcg_offer_locked( 'item' . (int) $id, static function () use ( $id ) {
 		$item = wpcg_appr_get( $id );

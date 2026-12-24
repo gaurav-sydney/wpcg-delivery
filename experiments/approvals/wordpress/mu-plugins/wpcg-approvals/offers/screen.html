@@ -269,7 +269,7 @@ app.addEventListener("click", async (e) => {
   const sheet = (title, text, yes, tone = "primary") => { document.getElementById("vote-body").innerHTML = `<h3 class="fx-sheet__title">${title}</h3><p class="fx-card__body">${text}</p><div class="fx-actions"><button type="button" class="fx-button fx-button--secondary" data-sheet-close>Back</button><button type="button" class="fx-button fx-button--${tone}" ${yes[0]}>${yes[1]}</button></div>`; window.FXKit.openSheet("vote"); };
   const s = el.closest("[data-sheet]");
   if (s?.dataset.sheet === "drop") return sheet("Drop this offer?", "It leaves the list. Nobody is told, and you can bring it back.", ['data-move="drop"', "Drop it"], "danger");
-  // Before a live class changes: how many have booked, asked for now (AC-T6). Their bookings are never touched.
+  // Before a live class changes: how many have booked, asked for now (AC-J6). Their bookings are never touched.
   const booked = async () => {
     const b = state.item.offer?.booking; if (!b || !state.item.link) return "";
     s.disabled = true; try { state.item = (await call("booked", { id: state.item.id })).item; } catch { /* said below */ } s.disabled = false;
