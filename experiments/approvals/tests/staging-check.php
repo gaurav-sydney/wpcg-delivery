@@ -280,7 +280,7 @@ ok( 'AC-V8 a page that offers other times holds the class back, and says so', 'w
 $snap( '05b-times', $id );
 $GLOBALS['fx_hours'] = true;
 $x = wpcg_offer_book( $id );
-ok( 'AC-O8 its time set, the class is published with its link', ( true === $x || 'attached' === wpcg_offer_row( $id )['booking']['state'] ) && 'publish' === get_post_status( (int) $i['post_id'] ) && false !== strpos( get_post( (int) $i['post_id'] )->post_content, $b['slots'][0]['url'] ) && false === strpos( get_post( (int) $i['post_id'] )->post_content, 'Book online' ), array( is_wp_error( $x ) ? $x->get_error_message() : $x, wpcg_offer_row( $id )['booking']['error'] ?? '', get_post_status( (int) $i['post_id'] ) ) );
+ok( 'AC-O8 its time set, the class is published with its link', ( true === $x || 'attached' === wpcg_offer_row( $id )['booking']['state'] ) && 'publish' === get_post_status( (int) $i['post_id'] ) && false !== strpos( get_post( (int) $i['post_id'] )->post_content, '"' . esc_url( wpcg_offer_row( $id )['booking']['slots'][0]['url'] ) . '"' ) && false === strpos( get_post( (int) $i['post_id'] )->post_content, 'Book online' ), array( is_wp_error( $x ) ? $x->get_error_message() : $x, wpcg_offer_row( $id )['booking']['error'] ?? '', get_post_status( (int) $i['post_id'] ) ) );
 $snap( '06-booked', $id );
 ok( 'AC-O8 asking again changes nothing', false === wpcg_offer_book( $id ) );
 wp_trash_post( (int) $i['post_id'] );
