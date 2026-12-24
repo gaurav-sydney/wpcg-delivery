@@ -56,9 +56,12 @@ await check("AC-Q1", "a photo over 10 MB is refused by name before sending", asy
   ok(await g.getByText("IMG_9999.heic (over 10 MB)").isVisible(), "no refusal message");
 });
 await g.setInputFiles("#picker", [big]); await g.waitForTimeout(2500);
-await check("AC-Q23", "the send bar comes last, so it covers nothing under it", async () => {
+await check("AC-Q23", "the send bar sits under the terms and covers nothing under it", async () => {
   await g.locator("[data-terms]").click(); await g.waitForTimeout(300);
-  ok(await g.evaluate(() => document.querySelector("main.fx-content").lastElementChild.classList.contains("fx-actionbar")), "bar is not last");
+  await g.locator("#uploads .fx-section__title").waitFor({ timeout: 15000 });
+  const bar = await g.locator(".fx-actionbar").boundingBox(), head = await g.locator("#uploads .fx-section__title").boundingBox();
+  ok(bar && head && bar.y + bar.height <= head.y + 1, `bar ends ${bar && bar.y + bar.height}, heading starts ${head && head.y}`);
+  ok(await g.locator("[data-send]").isEnabled(), "send is not ready");
 });
 await shot(g, "03-guest-picked");
 await check("AC-Q11", "the terms are WordPress's text, marked Draft until set", async () => {
@@ -68,11 +71,13 @@ await check("AC-Q11", "the terms are WordPress's text, marked Draft until set", 
 });
 await check("AC-Q2", "with no connection the photos stay picked and the page says so", async () => {
   await g.locator("[data-send]").click(); await g.waitForTimeout(500);
-  await gctx.setOffline(true); await g.locator("[data-confirm]").click(); await g.waitForTimeout(4500);
-  ok(await g.getByText("No connection. Your photos are still here").isVisible(), "no message");
-  ok(await g.getByText("1 of 10").isVisible(), "photos not kept");
-  await shot(g, "05-guest-no-connection");
-  await gctx.setOffline(false);
+  await gctx.setOffline(true);
+  try {
+    await g.locator("[data-confirm]").click(); await g.waitForTimeout(4500);
+    ok(await g.getByText("No connection. Your photos are still here").isVisible(), "no message");
+    ok(await g.getByText("1 of 10").isVisible(), "photos not kept");
+    await shot(g, "05-guest-no-connection");
+  } finally { await gctx.setOffline(false); }
 });
 await check("AC-Q1", "the photo is made smaller on the phone: the stored original is 2560 px at most", async () => {
   await g.locator("[data-send]").click(); await g.waitForTimeout(500); await g.locator("[data-confirm]").click();
@@ -90,7 +95,7 @@ await login(c, "committee1"); await open(c, `/app/photos/e/${SEED.open}`);
 await check("AC-Q17", "the committee opens a QR code for the event's photo page", async () => {
   await c.getByText("QR code for this event").click(); await c.waitForTimeout(500);
   ok(await c.locator("#qr [data-qr-code] svg").count() === 1, "no QR svg");
-  ok(await c.locator("#qr").getByText(`/app/photos/e/${SEED.open}`).isVisible(), "no address under it");
+  ok((await c.locator("#qr p.fx-card__body").textContent()).endsWith(`/app/photos/e/${SEED.open}`), "no address under it");
   await shot(c, "07-committee-qr");
 });
 await open(c, `/app/photos/e/${SEED.open}/gallery`);

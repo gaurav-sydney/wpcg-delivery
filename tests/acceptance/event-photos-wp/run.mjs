@@ -120,7 +120,7 @@ await check("AC-Q8", "the committee puts a removed photo back", async () => {
   ok((await visitor.json(`/app/api/photos/gallery?event_id=${SEED.open}`)).body.items.some((p) => p.id === published[0]), "back in the gallery");
 });
 await check("AC-Q9", "a signed-in person asks for a photo to come down; the committee is told", async () => {
-  wp('delete_option("pc_mail");');
+  wp(`delete_option("pc_mail"); delete_transient("wpcg_photos_asks_${SEED.other}");`);   // five asks a day: start the day afresh
   eq((await visitor.post("/app/api/photos/report", { photo_id: published[1], reason: "That is me" })).status, 403, "visitor");
   const r = await other.post("/app/api/photos/report", { photo_id: published[1], reason: "That is me" });
   eq(r.status, 200, "status");

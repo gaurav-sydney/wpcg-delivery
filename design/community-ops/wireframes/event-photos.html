@@ -299,16 +299,16 @@ async function photosScreen(id, role) {
       <div class="fx-tiles"><button class="fx-tile" data-hue="1" data-pick><span class="fx-tile__icon">${icon("i-camera")}</span><span class="fx-tile__label">Choose photos</span><span class="fx-tile__count">up to 10 MB each</span></button></div>
       ${n ? thumbs(state.picked.map((p) => ({ title: p.title, thumb: p.preview }))) + `<button class="fx-button fx-button--ghost fx-button--sm" data-clear>${icon("i-x")}Clear</button>` : ""}
       <div class="fx-options" role="group"><button class="fx-option" role="checkbox" aria-checked="${state.terms}" data-terms><span class="fx-option__key">${state.terms ? icon("i-check") : ""}</span><span class="fx-option__title">I agree to the photo terms</span><span class="fx-option__sub" data-sheet-open="terms">Read the terms</span></button></div>`;
-    const ready = n > 0 && state.terms;
-    state.bar = `<div class="fx-actionbar" data-state="${ready ? "ready" : "locked"}">${ready ? "" : `<p class="fx-actionbar__note">${n ? "Tick the terms to send" : "Choose photos first"}</p>`}
+    const ready = n > 0 && state.terms;   // the send bar sits right under the terms, the action of this moment (#79: margin 0, so nothing slides under it)
+    state.bar = `<div class="fx-actionbar" style="margin-bottom:0" data-state="${ready ? "ready" : "locked"}">${ready ? "" : `<p class="fx-actionbar__note">${n ? "Tick the terms to send" : "Choose photos first"}</p>`}
       <div class="fx-actionbar__row"><button class="fx-button fx-button--primary" data-send ${ready ? "" : "disabled"}>${icon("i-send")}Send ${n || ""} to the committee</button></div></div>`;
   }
+  body += state.bar || ""; state.bar = null;
   if (signedIn) body += `<div id="uploads" data-slot="uploads"><div class="fx-skeleton"><div class="fx-skeleton__line"></div><div class="fx-skeleton__line fx-skeleton__line--mid"></div></div></div>`;   // filled after first paint
   if (data.photos.length && data.photos_open) {
     body += `<div class="fx-section"><h2 class="fx-section__title">Gallery</h2><span class="fx-section__count">${data.photos.length}</span><button class="fx-section__action" data-go="gallery">See all</button></div>${thumbs(data.photos.slice(0, 3))}`;
   }
   if (role === "wpcg_admin" || role === "administrator") body += `<button class="fx-button fx-button--secondary fx-button--block" data-qr>QR code for this event</button>`;
-  body += state.bar || ""; state.bar = null;   // the send bar comes last, at the thumb (kit frame), so nothing sits under it
   const t = state.terms_text || { text: "WPCG's photo terms are being written.", draft: true };
   const termsHtml = t.text.split("\n").map((l) => `<p class="fx-card__body">${esc(l)}</p>`).join("");
   return `${appbar(signedIn ? "Add photos" : ev.title, signedIn ? ev.title : "Event photos", WP && ev.link ? ev.link : "events", WP && ev.link ? "Event" : "Events")}<main class="fx-content">${body}</main>${nav("events")}
@@ -438,7 +438,7 @@ document.getElementById("picker").addEventListener("change", async (e) => {
   for (const raw of files) {
     if (state.picked.length >= LIMITS.max) { refused.push(`${raw.name} (${LIMITS.max} at most)`); continue; }
     const f = await shrink(raw);
-    const type = f.type || (/\.heic$/i.test(f.name) ? "image/heic" : "");
+    const type = /\.hei[cf]$/i.test(f.name) ? "image/heic" : f.type;   // phones often give HEIC no type, or a generic one
     if (!LIMITS.types.includes(type)) { refused.push(`${raw.name} (not a photo)`); continue; }
     if (f.size > LIMITS.bytes) { refused.push(`${raw.name} (over 10 MB)`); continue; }
     const url = await read(f);
@@ -490,13 +490,13 @@ app.addEventListener("click", async (e) => {
     const reasons = ["Someone in it asked", "It shows a child", "Not from this event", "Other"];
     FXKit.closeSheet("viewer");
     document.getElementById("down-body").innerHTML = `<h3 class="fx-sheet__title">${committee ? "Take this photo down?" : "Ask for this photo to come down"}</h3>
-      <div class="fx-options" role="radiogroup">${reasons.map((x, i) => `<button class="fx-option" role="radio" aria-checked="${i === 0}" data-reason="${esc(x)}"><span class="fx-option__key">${i === 0 ? icon("i-check") : ""}</span><span class="fx-option__title">${esc(x)}</span></button>`).join("")}</div>
+      <div role="radiogroup" aria-label="Why">${[0, 2].map((k) => `<div class="fx-options">${reasons.slice(k, k + 2).map((x, j) => `<button class="fx-option" role="radio" aria-checked="${k + j === 0}" data-reason="${esc(x)}"><span class="fx-option__key">${k + j === 0 ? icon("i-check") : ""}</span><span class="fx-option__title">${esc(x)}</span></button>`).join("")}</div>`).join("")}</div>
       <p class="fx-card__body">${committee ? "It leaves the gallery now. The original stays private, so it can go back." : "The committee is told and decides. It stays up until they do."}</p>
       <div class="fx-actions"><button class="fx-button fx-button--secondary" data-sheet-close>Back</button><button class="fx-button ${committee ? "fx-button--danger" : "fx-button--primary"}" data-down-send="${committee ? "remove-photo" : "report-photo"}" data-id="${dn.dataset.down}">${committee ? "Take down" : "Ask"}</button></div>`;
     return FXKit.openSheet("down");
   }
   const rs = el.closest("[data-reason]");
-  if (rs) { rs.parentElement.querySelectorAll("[data-reason]").forEach((b) => { const on = b === rs; b.setAttribute("aria-checked", String(on)); b.querySelector(".fx-option__key").innerHTML = on ? icon("i-check") : ""; }); return; }
+  if (rs) { rs.closest("[role=radiogroup]").querySelectorAll("[data-reason]").forEach((b) => { const on = b === rs; b.setAttribute("aria-checked", String(on)); b.querySelector(".fx-option__key").innerHTML = on ? icon("i-check") : ""; }); return; }
   const ds = el.closest("[data-down-send]");
   if (ds) {
     const reason = (document.querySelector('#down [data-reason][aria-checked="true"]') || {}).dataset?.reason || "Other";
