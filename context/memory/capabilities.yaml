@@ -67,16 +67,16 @@
   - capabilities/agentic-web/community-assistant/plugin/fx-agentic-wpcg/includes/class-fx-agentic-wpcg-forms.php
   - capabilities/agentic-web/community-assistant/plugin/fx-agentic-wpcg/includes/class-fx-agentic-wpcg-leads.php
 - id: class.booking
-  source: connectors.yaml and PR 58, 24 Dec 2026
-  job: Take bookings for a class
-  does: After approval the server asks n8n for one TidyCal booking page per session (find by slug, else create), and publishes
-    when the link is back
+  source: offer-schedule.php and F-114, commit 33f3554, 24 Dec 2026
+  job: Take bookings for a class, on the website and TidyCal together
+  does: After approval each session gets one TidyCal page through n8n; the website page and the booking pages open together or
+    not at all, and close together when it comes off the site. Looked at on every change and hourly
   runs_on: n8n workflow wpcg-offer-a-class-provision, called by offers.php
   state: staging
   code:
-  - experiments/approvals/wordpress/mu-plugins/wpcg-approvals/offers.php
+  - experiments/approvals/wordpress/mu-plugins/wpcg-approvals/offer-schedule.php
   - capabilities/content/interest-to-publish/integrations/n8n/connectors.yaml
-  ref: PR 58, issue 54
+  ref: PR 58, issues 54 and 64
   acs:
   - AC-W5
   - AC-O8
