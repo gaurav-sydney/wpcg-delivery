@@ -59,7 +59,13 @@ add_filter( 'pre_http_request', static function ( $r, $a, $url ) use ( $real, $f
 		return $r;
 	}
 	++$GLOBALS['fx_calls'];
-	if ( $real ) {
+	if ( $real ) {                                 // TidyCal answers only so many questions a minute, and each call asks it a few
+		static $at = array();
+		$at = array_values( array_filter( $at, static function ( $t ) { return $t > time() - 62; } ) );
+		if ( count( $at ) >= 8 ) {
+			sleep( max( 1, $at[0] + 62 - time() ) );
+		}
+		$at[] = time();
 		return $r;
 	}
 	$b  = json_decode( $a['body'], true );

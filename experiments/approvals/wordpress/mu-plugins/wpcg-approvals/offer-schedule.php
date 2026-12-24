@@ -33,7 +33,7 @@ function wpcg_offer_call( array $ask, $action ) {
 	$code = is_wp_error( $res ) ? 0 : (int) wp_remote_retrieve_response_code( $res );
 	$body = is_wp_error( $res ) ? array() : (array) json_decode( (string) wp_remote_retrieve_body( $res ), true );
 	$ok   = wpcg_offer_done( $action, $code, $body, (array) ( $set['hosts'] ?? array() ) );
-	$why  = $ok ? '' : ( is_wp_error( $res ) ? $res->get_error_message() : 'HTTP ' . $code . ' ' . ( 200 === $code ? 'without the answer we need' : sanitize_text_field( is_scalar( $body['error'] ?? null ) ? (string) $body['error'] : '' ) ) );
+	$why  = $ok ? '' : ( is_wp_error( $res ) ? $res->get_error_message() : 'HTTP ' . $code . ' ' . ( 200 === $code ? 'without the answer we need' : sanitize_text_field( implode( ' ', array_filter( array( $body['error'] ?? '', $body['status'] ?? '' ), 'is_scalar' ) ) ) ) );
 	return array( 'ok' => $ok, 'code' => $code, 'body' => $body, 'why' => $ok ? '' : trim( $action . ': ' . $why ) );
 }
 
