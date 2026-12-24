@@ -87,9 +87,6 @@ function wpcg_offer_open( $type, array $answers ) {
 		if ( ( wpcg_offer_settled( $a ) && '' === $hold ) || ( ! empty( $need['only_if_given'] ) && ! $a ) ) {
 			continue;
 		}
-		if ( isset( $need['only_when'] ) && ( $answers[ $need['only_when']['answer'] ]['value']['mode'] ?? null ) !== $need['only_when']['mode'] ) {
-			continue;
-		}
 		$out[] = array(
 			'key'     => $key,
 			'ask'     => $need['ask'],
@@ -152,15 +149,14 @@ function wpcg_offer_answer_ok( $kind, $v, $today ) {
 	return false;
 }
 
-/** What approval waits for, from the type's waits_for rows: for example array( 'booking_link' ). */
-function wpcg_offer_wants( $type, array $answers ) {
-	$out = array();
-	foreach ( wpcg_offer_config()['types'][ $type ]['waits_for'] ?? array() as $want => $w ) {
-		if ( ( $answers[ $w['answer'] ]['value']['mode'] ?? null ) === $w['mode'] ) {
-			$out[] = $want;
-		}
-	}
-	return $out;
+/** Whether this kind happens at a set time people book: then it is on the website and the scheduler together (AC-T2). */
+function wpcg_offer_schedulable( $type ) {
+	return ! empty( wpcg_offer_config()['types'][ $type ]['schedulable'] );
+}
+
+/** What approval waits for before anything is published. */
+function wpcg_offer_wants( $type ) {
+	return wpcg_offer_schedulable( $type ) ? array( 'booking_link' ) : array();
 }
 
 /** What the connector says of a page's open times: 'right' (the class time and no other), 'wrong' or 'unknown'. */
@@ -173,9 +169,9 @@ function wpcg_offer_times( array $answer ) {
 
 /**
  * One booking per session, as the booking connector asks for it. Never the organiser's email or phone.
- * $fixed: a test id every booking shares, so staging makes one page however often it is walked.
+ * $fixed: staging's test pages, used in order however often it is walked; a session past the last one gets no id.
  */
-function wpcg_offer_bookings( $item_id, $title, array $answers, $prefix = 'wpcg-', $fixed = '', $zone = 'Australia/Sydney' ) {
+function wpcg_offer_bookings( $item_id, $title, array $answers, $prefix = 'wpcg-', array $fixed = array(), $zone = 'Australia/Sydney' ) {
 	$mins = static function ( $t ) { return (int) substr( $t, 0, 2 ) * 60 + (int) substr( $t, 3 ); };
 	$many = count( $answers['sessions']['value'] ) > 1;
 	$utc  = static function ( $t ) use ( $answers, $zone ) { return ( new DateTimeImmutable( $answers['date']['value'] . ' ' . $t, new DateTimeZone( $zone ) ) )->setTimezone( new DateTimeZone( 'UTC' ) )->format( 'Y-m-d\TH:i:s\Z' ); };
@@ -183,14 +179,14 @@ function wpcg_offer_bookings( $item_id, $title, array $answers, $prefix = 'wpcg-
 	$out  = array();
 	foreach ( $answers['sessions']['value'] as $i => $s ) {
 		$out[] = array(
-			'unique_id'        => $fixed ? $fixed : $prefix . $item_id . '-' . ( $i + 1 ),
+			'unique_id'        => $fixed ? (string) ( $fixed[ $i ] ?? '' ) : $prefix . $item_id . '-' . ( $i + 1 ),
 			'request_id'       => $prefix . $item_id . '-' . ( $i + 1 ),
 			'title'            => $many && ! empty( $s['label'] ) ? $title . ': ' . $s['label'] : $title,
 			'provider_name'    => (string) $answers['organiser']['value'],
 			'class_date'       => $answers['date']['value'],
 			'start_time'       => $s['start'],
 			'duration_minutes' => $mins( $s['end'] ) - $mins( $s['start'] ),
-			'max_participants' => (int) $answers['capacity']['value'],
+			'max_participants' => (int) ( $answers['capacity']['value'] ?? 0 ),
 			'starts_at'        => $utc( $s['start'] ),
 			'ends_at'          => $utc( $s['end'] ),
 			'description'      => '<p>' . $day . ', ' . wpcg_offer_clock( $s['start'] ) . ' to ' . wpcg_offer_clock( $s['end'] ) . ', ' . htmlspecialchars( wpcg_offer_scrub( $answers['venue']['value'] ?? '' ), ENT_QUOTES ) . '.</p>',
@@ -210,13 +206,17 @@ function wpcg_offer_clock( $t ) {
 	return ( $h % 12 ?: 12 ) . ':' . substr( $t, 3, 2 ) . ( $h < 12 ? ' am' : ' pm' );
 }
 
-/** The line that tells people how to join. */
-function wpcg_offer_join( array $answers ) {
+/** The line that tells people how to join. $also: there is a booking page, and this is the other way (AC-T5). */
+function wpcg_offer_join( array $answers, $also = false ) {
 	$r = $answers['registration']['value'] ?? null;
 	if ( ! $r || ( in_array( $r['mode'], array( 'text', 'email' ), true ) && empty( $r['show'] ) ) ) {
 		return '';
 	}
 	$r['note'] = wpcg_offer_scrub( $r['note'] ?? '' );
+	if ( $also ) {
+		$with = empty( $r['note'] ) ? '.' : ', with: ' . lcfirst( rtrim( $r['note'], '. ' ) ) . '.';
+		return array( 'text' => 'You can also text ' . $r['to'] . ' to register' . $with, 'email' => 'You can also email ' . $r['to'] . ' to register.', 'link' => 'You can also register at ' . $r['to'] )[ $r['mode'] ] ?? '';
+	}
 	switch ( $r['mode'] ) {
 		case 'text':
 			return 'To register, text ' . $r['to'] . ( empty( $r['note'] ) ? '.' : ' with: ' . lcfirst( rtrim( $r['note'], '. ' ) ) . '.' );
@@ -225,7 +225,7 @@ function wpcg_offer_join( array $answers ) {
 		case 'link':
 			return 'Register at ' . $r['to'];
 		case 'tidycal':
-			return 'Book online.';           // the booking links take its place when the page is published
+			return '';                       // only a schedulable kind has a booking page
 	}
 	return 'Just turn up.';
 }
@@ -249,8 +249,9 @@ function wpcg_offer_fields( $type, $title, array $answers ) {
 		}
 		$lines[] = implode( "\n", $rows );
 	}
-	// "Book online" only where approval really waits for a booking page.
-	$lines[] = 'tidycal' === ( $answers['registration']['value']['mode'] ?? '' ) && ! wpcg_offer_wants( $type, $answers ) ? '' : wpcg_offer_join( $answers );
+	$books   = wpcg_offer_schedulable( $type );
+	$lines[] = $books ? 'Book online.' : '';                 // the booking links take its place when the page is published
+	$lines[] = wpcg_offer_join( $answers, $books );
 	return array(
 		'title'       => $title,
 		'start'       => (string) $span['starts'],
@@ -258,7 +259,82 @@ function wpcg_offer_fields( $type, $title, array $answers ) {
 		'venue'       => $v( 'venue' ),
 		'description' => implode( "\n\n", array_filter( $lines, 'strlen' ) ),
 		'organiser'   => $v( 'organiser' ),
+		'places'      => (string) ( $answers['capacity']['value'] ?? '' ),
 		'cost'        => $v( 'cost' ),
 		'link'        => 'link' === ( $answers['registration']['value']['mode'] ?? '' ) ? $answers['registration']['value']['to'] : '',
+	);
+}
+
+/* ---------- The website and the scheduler in step (F-114) ---------- */
+
+/** Whether an answer of the booking step means the thing asked for is done. Nothing is assumed from a bare 200. */
+function wpcg_offer_done( $action, $code, array $body, array $hosts = array() ) {
+	if ( 'withdraw' === $action ) {
+		return 404 === $code || ( 200 === $code && 'withdrawn' === ( $body['state'] ?? '' ) );
+	}
+	return 200 === $code && wpcg_offer_booking_url_ok( $body['booking_url'] ?? '', $hosts ) && ( 'list' !== $action || 'listed' === ( $body['state'] ?? '' ) );
+}
+
+/** A new round of booking pages for these sessions. Pages made earlier are used again; one no longer needed is kept as a spare until it is closed. */
+function wpcg_offer_round( array $had, array $asks ) {
+	$old = array();
+	foreach ( array_merge( $had['slots'] ?? array(), $had['spare'] ?? array() ) as $s ) {
+		$old[ $s['ask']['unique_id'] ] = $s;
+	}
+	$slots = array();
+	foreach ( $asks as $ask ) {
+		$slots[] = array( 'ask' => $ask, 'times' => '' ) + ( $old[ $ask['unique_id'] ] ?? array( 'ref' => '', 'url' => '', 'state' => '' ) );
+		unset( $old[ $ask['unique_id'] ] );
+	}
+	return array( 'state' => 'waiting', 'tries' => 0, 'slots' => $slots, 'spare' => array_values( array_filter( $old, static function ( $s ) { return 'listed' === ( $s['state'] ?? '' ); } ) ) );
+}
+
+/**
+ * What someone changed on the website's own page of a class: array(), or a new 'title', or new 'answers' when its day or
+ * time moved. A moved day or time is for the committee to settle again, so it comes back unconfirmed.
+ */
+function wpcg_offer_drift( $title, array $fields, array $answers, $page_title, $page_start, $page_end ) {
+	$out  = array();
+	$now  = trim( html_entity_decode( preg_replace( '/^\[TEST\] /', '', (string) $page_title ), ENT_QUOTES ) );
+	$from = str_replace( ' ', 'T', substr( (string) $page_start, 0, 16 ) );
+	$to   = str_replace( ' ', 'T', substr( (string) $page_end, 0, 16 ) );
+	if ( '' !== $now && $now !== trim( html_entity_decode( (string) $title, ENT_QUOTES ) ) ) {
+		$out['title'] = $now;
+	}
+	if ( strlen( $from ) < 16 || strlen( $to ) < 16 || ( $from === ( $fields['start'] ?? '' ) && $to === ( $fields['end'] ?? '' ) ) ) {
+		return $out;
+	}
+	$answers['date'] = array( 'value' => substr( $from, 0, 10 ), 'confirmed' => false );
+	if ( 1 === count( $answers['sessions']['value'] ) && substr( $from, 11 ) < substr( $to, 11 ) ) {
+		$answers['sessions']['value'][0] = array( 'start' => substr( $from, 11 ), 'end' => substr( $to, 11 ) ) + $answers['sessions']['value'][0];
+	}
+	$answers['sessions']['confirmed'] = false;
+	return $out + array( 'answers' => $answers );
+}
+
+/** The page's words with its booking links in one marked place, however often they are put there. */
+function wpcg_offer_links( $content, array $slots ) {
+	$many  = count( $slots ) > 1;
+	$links = '';
+	foreach ( $slots as $s ) {
+		$links .= '<p><a href="' . htmlspecialchars( $s['url'], ENT_QUOTES ) . '">' . htmlspecialchars( $many ? 'Book ' . wpcg_offer_clock( $s['ask']['start_time'] ) . ', ' . $s['ask']['title'] : 'Book a place', ENT_QUOTES ) . '</a></p>';
+	}
+	$links = '<div class="wpcg-book">' . $links . '</div>';
+	$had   = preg_replace( '#<div class="wpcg-book">.*?</div>#s', '<p>Book online.</p>', (string) $content, 1 );
+	return false === strpos( $had, '<p>Book online.</p>' ) ? $had . $links : preg_replace_callback( '#<p>Book online\.</p>#', static function () use ( $links ) { return $links; }, $had, 1 );
+}
+
+/** A schedulable item a member sent in the app, as answers, so it is booked like one that came from outside. */
+function wpcg_offer_from_fields( array $f ) {
+	$day = substr( (string) $f['start'], 0, 10 );
+	$one = array( 'label' => (string) $f['title'], 'start' => substr( (string) $f['start'], 11, 5 ), 'end' => substr( (string) $f['end'], 0, 10 ) === $day ? substr( (string) $f['end'], 11, 5 ) : '23:59', 'about' => '' );
+	return array(
+		'date'         => array( 'value' => $day ),
+		'sessions'     => array( 'value' => array( $one ) ),
+		'venue'        => array( 'value' => (string) $f['venue'] ),
+		'description'  => array( 'value' => (string) $f['description'] ),
+		'organiser'    => array( 'value' => (string) $f['organiser'] ),
+		'capacity'     => array( 'value' => (int) ( $f['places'] ?? 0 ) ),
+		'registration' => array( 'value' => empty( $f['link'] ) ? array( 'mode' => 'tidycal', 'to' => '' ) : array( 'mode' => 'link', 'to' => (string) $f['link'] ) ),
 	);
 }

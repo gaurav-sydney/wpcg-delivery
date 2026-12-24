@@ -46,10 +46,6 @@
   "capacity": {
    "ask": "How many places",
    "kind": "number",
-   "only_when": {
-    "answer": "registration",
-    "mode": "tidycal"
-   },
    "owner": "organiser"
   },
   "date": {
@@ -107,14 +103,8 @@
     "flyer"
    ],
    "publish": "event",
+   "schedulable": true,
    "terms": false,
-   "waits_for": {
-    "booking_link": {
-     "answer": "registration",
-     "connector": "class-booking",
-     "mode": "tidycal"
-    }
-   },
    "who": "members"
   },
   "deal": {
@@ -122,6 +112,7 @@
    "label": "Member deal",
    "media": "optional",
    "publish": "offer",
+   "schedulable": false,
    "terms": false,
    "who": "members"
   },
@@ -130,6 +121,7 @@
    "label": "Volunteer role",
    "media": "none",
    "publish": "role",
+   "schedulable": false,
    "terms": false,
    "who": "members"
   },
@@ -152,6 +144,7 @@
    },
    "media": "private",
    "publish": "gallery",
+   "schedulable": false,
    "terms": true,
    "who": "signed_in",
    "window": {
@@ -167,6 +160,7 @@
     "body"
    ],
    "publish": "post",
+   "schedulable": false,
    "terms": false,
    "who": "members"
   },
@@ -175,6 +169,7 @@
    "label": "Business listing",
    "media": "optional",
    "publish": "listing",
+   "schedulable": false,
    "terms": false,
    "who": "members"
   },
@@ -183,6 +178,7 @@
    "label": "Committee proposal",
    "media": "optional",
    "publish": "none",
+   "schedulable": false,
    "terms": false,
    "who": "committee"
   },
@@ -199,6 +195,7 @@
     "flyer"
    ],
    "publish": "event",
+   "schedulable": false,
    "terms": false,
    "who": "members"
   }

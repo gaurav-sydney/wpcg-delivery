@@ -35,6 +35,7 @@ await step("AC-B3", async () => {
 await step("AC-B4", async () => {
   const before = votes(seed.class), text = postOf(seed.posts.class).content, s = await screen("ben", seed.class);
   await s.tap("Put it back"); if (s.has("Put it back on the site")) await s.tap("Put it back on the site"); backDoor = s.sent.at(-1);
+  php(`wpcg_offer_again(${seed.class});`);   // it goes back with its booking page, right after the answer (F-114)
   const v = await visit(live.class), p = postOf(seed.posts.class);
   ok("AC-B4 the same page is back at the same address", p.status === "publish" && v.status === 200 && v.url === live.class && p.content === text, { p, status: v.status });
   ok("AC-B4 no new vote was needed or made", votes(seed.class) === before);
@@ -47,6 +48,7 @@ await step("AC-B5", async () => {
   php(`wpcg_offer_book(${seed.booked}); do_action("wpcg_appr_hourly");`);
   ok("AC-B5 the booking step and the hourly job leave it off", postOf(seed.posts.booked).status === "draft");
   const s = await screen("ana", seed.booked); await s.tap("Put it back"); if (s.has("Put it back on the site")) await s.tap("Put it back on the site"); s.close();
+  php(`wpcg_offer_again(${seed.booked});`);
   ok("AC-B5 back with its one booking link, nothing added", postOf(seed.posts.booked).status === "publish" && postOf(seed.posts.booked).content === text);
 });
 await step("AC-B6", async () => {

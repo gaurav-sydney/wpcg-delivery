@@ -35,19 +35,20 @@ const down = async () => { await page.evaluate(() => { const c = document.queryS
 await fetch(`${BASE}/__reset`, { method: "POST" });
 try {
   await page.goto(`${BASE}/app/offers?as=wpcg_admin`); await settle();
-  await demo("Robotics: two dates");                 await shot("01-email-becomes-an-offer", "New offer by email", "Free holiday robotics morning", "2 open", "Date, Venue");
+  await demo("Robotics: two dates");                 await shot("01-email-becomes-an-offer", "New offer by email", "Free holiday robotics morning", "3 open", "Date, Venue");
   await openOffer("robotics");                       await shot("02-what-is-open", "Settle before the vote", "Sat 16 Jan", "Sat 23 Jan", "is confirmed", "Yours to settle");
-  await down();                                      await shot("03-what-the-email-gave", "From the email", "Kindergarten to Year 2", "They ask 3 things", "Text 0491 570 156");
-  await tap("[data-value='2027-01-23']"); await tap("[data-answer=venue]");
+  await down();                                      await shot("03-what-the-email-gave", "From the email", "Kindergarten to Year 2", "They ask 3 things", "Booking page, or text 0491 570 156");
+  await tap("[data-value='2027-01-23']"); await tap("[data-answer=venue]"); await phone.locator("[data-number=capacity]").fill("12"); await phone.locator("[data-number=capacity]").blur(); await settle();
                                                      await shot("04-settled", "Send to the vote");
   await tap("[data-settle]");                        await shot("05-ready-to-vote", "Settled: ready to vote", "Sat 23 Jan, 9:30 am to 11:30 am");
-  await approve(3);                                  await shot("06-approved-and-live", "Approved: it's live", "See it live", "Draft, not shown");
+  await approve(3);                                  await shot("06-approved-making-its-pages", "waiting for the booking link", "Making the booking page", "Draft, not shown");
+  await demo("TidyCal link comes back");             await shot("06b-live-on-both", "it's live", "See it live");
   await tap("[data-go^='e/']");                      await shot("07-class-page", "Saturday 23 January", "Years 3 to 6", "Text to register");
-  await demo("Yoga: wants WPCG"); await openOffer("Sunrise yoga"); await shot("08-nothing-open", "WPCG takes bookings", "Approve");
+  await demo("Yoga: wants WPCG"); await openOffer("Sunrise yoga"); await shot("08-nothing-open", "Booking page", "Approve");
   await approve(3);                                  await shot("09-waiting-for-the-link", "waiting for the booking link", "Making the booking page");
   await demo("TidyCal link comes back");             await shot("10-link-is-back", "it's live", "See it live");
   await tap("[data-go^='e/']");                      await shot("11-class-page-with-booking", "Book a place", "$10");
-  await demo("Painting: vague"); await openOffer("Watercolour"); await shot("12-vague-offer", "5 open", "Waiting on organiser");
+  await demo("Painting: vague"); await openOffer("Watercolour"); await shot("12-vague-offer", "6 open", "Waiting on organiser");
   await demo("Advert");                              await shot("13-advert-left-out", "Not an offer: left out");
   await page.setViewportSize({ width: 390, height: 844 });
   for (const p of ["offers?as=wpcg_admin", "e/9404"]) {

@@ -62,7 +62,7 @@ $a['registration']['value']['show'] = true;
 check( 'AC-O2 settled: nothing blocks', $keys( 'class', $a ), array() );
 $f = wpcg_offer_fields( 'class', $one['title'], $a );
 check( 'AC-O11 the class runs from the first start to the last end', array( $f['start'], $f['end'] ), array( '2027-01-23T09:30', '2027-01-23T11:30' ) );
-check( 'AC-O11 both sessions and how to register are in the text', 1 === preg_match( '/9:30 am to 10:15 am, Kindergarten.*10:30 am to 11:30 am, Years 3 to 6.*text 0491 570 156 with/s', $f['description'] ), true );
+check( 'AC-O11 both sessions and how to register are in the text', 1 === preg_match( '/9:30 am to 10:15 am, Kindergarten.*10:30 am to 11:30 am, Years 3 to 6.*text 0491 570 156 to register, with/s', $f['description'] ), true );
 check( 'AC-T5 the ticked number stands beside the booking link, not in its place', 1 === preg_match( '/Book online\.\s+You can also text 0491 570 156 to register/', $f['description'] ), true );
 
 $b = $two['answers'];
@@ -120,7 +120,7 @@ $f = array( 'start' => '2027-01-23T09:30', 'end' => '2027-01-23T11:30' );
 check( 'AC-T3 the website still says what was approved', wpcg_offer_drift( 'Robots', $f, $a, 'Robots', '2027-01-23 09:30:00', '2027-01-23 11:30:00' ), array() );
 check( 'AC-T3 a new name on the website is only a new name', wpcg_offer_drift( 'Robots', $f, $a, 'Robots &amp; more', '2027-01-23 09:30:00', '2027-01-23 11:30:00' ), array( 'title' => 'Robots & more' ) );
 $d = wpcg_offer_drift( 'Robots', $f, $a, 'Robots', '2027-01-30 09:30:00', '2027-01-30 11:30:00' );
-check( 'AC-T3 a new day goes back to the committee, sessions as they were', array( $d['answers']['date'], $d['answers']['sessions'] ), array( array( 'value' => '2027-01-30', 'confirmed' => false ), array( 'confirmed' => false ) + $a['sessions'] ) );
+check( 'AC-T3 a new day goes back to the committee, sessions as they were', array( $d['answers']['date'], $d['answers']['sessions'] ), array( array( 'value' => '2027-01-30', 'confirmed' => false ), $a['sessions'] + array( 'confirmed' => false ) ) );
 $one_s                         = $a;
 $one_s['sessions']['value']    = array_slice( $a['sessions']['value'], 0, 1 );
 $d                             = wpcg_offer_drift( 'Robots', array( 'start' => '2027-01-23T09:30', 'end' => '2027-01-23T10:15' ), $one_s, 'Robots', '2027-01-23 10:00:00', '2027-01-23 11:00:00' );

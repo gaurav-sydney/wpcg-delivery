@@ -452,10 +452,7 @@ function wpcg_appr_move( $id, $to, $user_id, $reason = '' ) {
 	if ( ! $item['post_id'] || ! in_array( get_post_status( (int) $item['post_id'] ), $page, true ) || ! $wpdb->update( wpcg_appr_table( 'items' ), array( 'status' => $status ), array( 'id' => (int) $id, 'status' => $from ) ) ) {
 		return new WP_Error( 'moved', $down ? 'This is not on the site.' : 'This has moved on. Open it again.', array( 'status' => 409 ) );
 	}
-	// Only the page's status changes: without this, WordPress would also filter its words by what this member may write.
-	kses_remove_filters();
-	$done = wp_update_post( array( 'ID' => (int) $item['post_id'], 'post_status' => $new_page ), true );
-	kses_init();
+	$done = wpcg_appr_page_status( (int) $item['post_id'], $new_page );
 	if ( is_wp_error( $done ) ) {
 		$wpdb->update( wpcg_appr_table( 'items' ), array( 'status' => $from ), array( 'id' => (int) $id ) );
 		return new WP_Error( 'page', 'The page could not be changed. Try again.', array( 'status' => 500 ) );
@@ -465,6 +462,14 @@ function wpcg_appr_move( $id, $to, $user_id, $reason = '' ) {
 	}
 	wpcg_appr_log( $id, $down ? 'taken down' : 'put back', $reason, $user_id );
 	return wpcg_appr_get( $id );
+}
+
+/** Changes a page's status and nothing else: WordPress would also filter its words by what the person asking may write. */
+function wpcg_appr_page_status( $post_id, $status ) {
+	kses_remove_filters();
+	$done = wp_update_post( array( 'ID' => (int) $post_id, 'post_status' => $status ), true );
+	kses_init();
+	return $done;
 }
 
 /** Who took an item off the site, when and why, from the activity log. */

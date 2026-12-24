@@ -54,7 +54,8 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const icon = (id) => `<svg class="fx-icon" aria-hidden="true"><use href="#${id}"/></svg>`;
 const day = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).replace(",", "");
 const clock = (t) => { const [h, m] = t.split(":").map(Number); return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`; };
-const HOW = { text: (r) => `Text ${r.to}`, email: (r) => `Email ${r.to}`, link: () => "Organiser's own link", tidycal: () => "WPCG takes bookings", none: () => "Just turn up" };
+const HOW = { text: (r) => `Text ${r.to}`, email: (r) => `Email ${r.to}`, link: () => "Organiser's own link", tidycal: () => "Booking page", none: () => "Just turn up" };
+const how = (r, books) => (!books ? HOW[r.mode](r) : ["tidycal", "none"].includes(r.mode) ? "Booking page" : `Booking page, or ${HOW[r.mode](r).replace(/^./, (c) => c.toLowerCase())}`);
 const VIA = { email: ["i-mail", "by email"], website: ["i-globe", "from the website"] };
 const words = (s) => String(s ?? "").replace(/^\[TEST\] /, "");
 const blocking = (d) => (d.offer?.open || []).filter((n) => n.blocks);
@@ -67,6 +68,7 @@ const section = (t, n) => `<div class="fx-section"><h2 class="fx-section__title"
 const fact = (label, value, trail = "") => `<div class="fx-row"><span class="fx-row__kicker">${esc(label)}</span><span class="fx-row__main"><span class="fx-row__title">${esc(value)}</span></span>${trail ? `<span class="fx-row__trail">${trail}</span>` : ""}</div>`;
 const badge = (tone, text, i) => `<span class="fx-badge fx-badge--${tone}">${i ? icon(i) : ""}${esc(text)}</span>`;
 const empty = (t, s, a = "") => `<div class="fx-empty fx-empty--empty"><h3 class="fx-empty__title">${esc(t)}</h3><p class="fx-empty__sub">${esc(s)}</p>${a}</div>`;
+const people = (n) => `${n} ${n === 1 ? "person" : "people"}`;
 const url = (id) => `${BOOT.base}offers${id ? `/${id}` : ""}`;
 
 /* ---------- The list ---------- */
@@ -91,7 +93,7 @@ function stateBadge(d) {
   if (d.status === "rejected") return badge("neutral", "Not used");
   if (d.status === "taken_down") return badge("neutral", "Off the site");
   if (d.scheduled) return badge("info", "Scheduled", "i-clock");
-  return d.link ? badge("ok", "Live", "i-check") : badge("warn", d.offer?.booking?.state === "waiting" ? (d.offer.booking.times?.length ? "Booking time" : "Booking link") : "Approved", "i-clock");
+  return d.link ? badge("ok", "Live", "i-check") : badge("warn", d.offer?.booking?.state === "waiting" ? (d.offer.booking.times?.length ? "Booking time" : "Booking page") : d.offer?.booking ? "Off the site" : "Approved", "i-clock");
 }
 
 /* ---------- One item: settle, then vote ---------- */
@@ -99,14 +101,14 @@ const val = (k, d = "") => (state.picks[k] === undefined ? d : state.picks[k]);
 const input = (k, type, value, extra = "") => `<input class="of-in" data-in="${k}" type="${type}" value="${esc(val(k, value))}" ${extra}>`;
 
 const tick = (k, title, sub = "") => `<div class="fx-options"><button type="button" class="fx-option" role="checkbox" aria-checked="${!!state.picks[`ok_${k}`]}" data-ok="${k}"><span class="fx-option__key">${state.picks[`ok_${k}`] ? icon("i-check") : ""}</span><span class="fx-option__title">${esc(title)}</span>${sub ? `<span class="fx-option__sub">${esc(sub)}</span>` : ""}</button></div>`;
-const MODES = [["none", "Just turn up"], ["text", "Text the organiser"], ["email", "Email the organiser"], ["link", "Organiser's own link"], ["tidycal", "WPCG takes the bookings"]];
+const MODES = [["tidycal", "On the booking page only"], ["text", "Also by text to the organiser"], ["email", "Also by email to the organiser"], ["link", "Also on the organiser's own link"]];
 const slots = (n) => (state.picks.slots ??= (n.value?.length ? n.value : [{}]).map((x) => ({ ...x })));
-const reg = (n) => { const m = val("r_mode", n.value?.mode || ""); return { mode: m, to: val("r_to", n.value?.mode === m ? n.value?.to || "" : "") }; };
+const reg = (n) => { const m = val("r_mode", n.value?.mode === "none" ? "tidycal" : n.value?.mode || ""); return { mode: m, to: val("r_to", n.value?.mode === m ? n.value?.to || "" : "") }; };
 const showWords = (r) => (r.to ? `Show ${r.to} on the class page` : "Show it on the class page");
 
 function regControl(n) {
-  const r = reg(n); const contact = ["text", "email"].includes(r.mode); const places = state.item.offer.answers.capacity?.value;
-  return `<select class="of-in" data-in="r_mode" aria-label="${esc(n.ask)}"><option value="">Choose…</option>${MODES.map(([v, l]) => `<option value="${v}" ${r.mode === v ? "selected" : ""}>${l}</option>`).join("")}</select>${contact || r.mode === "link" ? input("r_to", "text", r.to, `placeholder="${{ text: "Mobile number", email: "Email address", link: "Web address" }[r.mode]}" aria-label="Where to register"`) : ""}${contact ? tick("r_show", showWords(r), "Anyone can see it there. Nothing else of theirs is shown.") : ""}${r.mode === "tidycal" && !places ? `<label class="of-lab">How many places${input("r_places", "number", "", `min="1" max="999" inputmode="numeric"`)}</label>` : ""}${!contact && n.value?.mode && r.mode === n.value.mode && state.picks.r_mode === undefined ? tick("registration", "This is right") : ""}`;
+  const r = reg(n); const contact = ["text", "email"].includes(r.mode);
+  return `<select class="of-in" data-in="r_mode" aria-label="${esc(n.ask)}"><option value="">Choose…</option>${MODES.map(([v, l]) => `<option value="${v}" ${r.mode === v ? "selected" : ""}>${l}</option>`).join("")}</select>${contact || r.mode === "link" ? input("r_to", "text", r.to, `placeholder="${{ text: "Mobile number", email: "Email address", link: "Web address" }[r.mode]}" aria-label="Where to register"`) : ""}${contact ? tick("r_show", showWords(r), "Anyone can see it there. Nothing else of theirs is shown.") : ""}${!contact && n.value?.mode && r.mode === n.value.mode && state.picks.r_mode === undefined ? tick("registration", "This is right") : ""}`;
 }
 
 function askCard(n) {
@@ -133,11 +135,7 @@ function answersOf(open) {
     if (n.kind === "sessions") { const l = slots(n); if (l.every((x) => x.start && x.end) && (!n.value || p.ok_sessions)) out[n.key] = l; }
     else if (n.kind === "registration") {
       const r = reg(n); const contact = ["text", "email"].includes(r.mode); const kept = n.value?.mode === r.mode && p.r_mode === undefined;
-      const places = state.item.offer.answers.capacity?.value || Number(p.r_places) || 0;
-      if (contact ? r.to && p.ok_r_show : r.mode === "link" ? r.to && (!kept || p.ok_registration || p.r_to) : r.mode && (!kept || p.ok_registration) && (r.mode !== "tidycal" || places)) {
-        out[n.key] = contact ? { ...r, show: true } : r;
-        if (r.mode === "tidycal" && !state.item.offer.answers.capacity?.value) out.capacity = places;
-      }
+      if (contact ? r.to && p.ok_r_show : r.mode === "link" ? r.to && (!kept || p.ok_registration || p.r_to) : r.mode && (!kept || p.ok_registration)) out[n.key] = contact ? { ...r, show: true } : r;
     }
     else if (n.kind === "number") { if (p[n.key] || p[`ok_${n.key}`]) out[n.key] = Number(p[n.key] || n.value); }
     else if ((n.key === "description" || n.key === "body") && n.value) { if (p[`ok_${n.key}`]) out[n.key] = p[n.key] ?? n.value; }
@@ -146,11 +144,10 @@ function answersOf(open) {
   return out;
 }
 
-/** What is on the cards now: what is open, plus how people register when they tapped Change. Places ride with it. */
+/** What is on the cards now: what is open, plus how people register when they tapped Change. */
 function opened(d) {
   const l = blocking(d); const r = d.offer?.answers?.registration;
-  const all = state.picks.change_reg && r && !l.some((n) => n.key === "registration") ? [...l, { key: "registration", ask: "How people register", kind: "registration", owner: "wpcg", value: r.value }] : l;
-  return all.some((n) => n.key === "registration") ? all.filter((n) => n.key !== "capacity" || n.value) : all;
+  return state.picks.change_reg && r && !l.some((n) => n.key === "registration") ? [...l, { key: "registration", ask: "How people register", kind: "registration", owner: "wpcg", value: r.value }] : l;
 }
 
 const allDone = (open) => { const out = answersOf(open); return open.every((n) => out[n.key] !== undefined); };
@@ -169,7 +166,7 @@ function itemScreen() {
     const isOpen = (k) => open.some((n) => n.key === k);
     const facts = [o.starts ? fact("When", `${day(o.starts.slice(0, 10))}, ${clock(o.starts.slice(11))} to ${clock(o.ends.slice(11))}`) : s.length === 1 && !isOpen("sessions") ? fact("Time", `${clock(s[0].start)} to ${clock(s[0].end)}`) : "",
       !isOpen("venue") && a.venue ? fact("Where", a.venue.value) : "", a.cost ? fact("Cost", a.cost.value) : "", a.capacity?.value ? fact("Places", a.capacity.value) : "",
-      a.registration?.value ? fact("Join", HOW[a.registration.value.mode](a.registration.value), d.status === "needs_details" && !isOpen("registration") ? `<button type="button" class="fx-button fx-button--ghost" data-change-reg>Change</button>` : ["text", "email"].includes(a.registration.value.mode) && !a.registration.value.show ? badge("neutral", "Not shown") : "") : "",
+      a.registration?.value ? fact("Join", how(a.registration.value, o.schedulable), d.status === "needs_details" && !isOpen("registration") ? `<button type="button" class="fx-button fx-button--ghost" data-change-reg>Change</button>` : ["text", "email"].includes(a.registration.value.mode) ? badge(a.registration.value.show ? "info" : "neutral", a.registration.value.show ? "Shown" : "Not shown") : "") : "",
       a.flyer ? (a.flyer.confirmed === false ? fact("Flyer", "Draft, not shown", badge("neutral", "Final to come")) : fact("Flyer", "Final")) : ""].join("");
     if (facts) body += section(d.source === "email" ? "From the email" : "From the form") + `<div class="fx-list">${facts}</div>`;
     const by = o.offered_by || {};
@@ -184,11 +181,12 @@ function itemScreen() {
   }
   if (d.status === "review") body += `<div class="fx-actions"><button type="button" class="fx-button fx-button--secondary" data-vote="reject">Reject</button><button type="button" class="fx-button fx-button--primary" data-vote="approve">Approve</button></div>${d.myVote ? `<p class="fx-card__foot">You voted to ${esc(d.myVote)}. You can change it until it's decided.</p>` : ""}${o ? `<button type="button" class="of-quiet" data-sheet="change">Change the details</button>` : ""}`;
   else if (d.status === "needs_details") body += `<button type="button" class="of-quiet" data-sheet="drop">This isn't going ahead</button>`;
-  else if (d.link) body += (o?.booking?.urls || []).length ? `<div class="fx-list">${fact("Booking", "Link attached", o.booking.unchecked ? badge("warn", "Check its times") : badge("ok", "TidyCal", "i-check"))}</div><a class="fx-button fx-button--primary fx-button--block" href="${esc(d.link)}">See it live</a>` : `<a class="fx-button fx-button--primary fx-button--block" href="${esc(d.link)}">See it live</a>`;
+  else if (d.link) body += (o?.booking?.urls || []).length ? `<div class="fx-list">${fact("On", "Website and TidyCal", o.booking.failed ? badge("warn", "Out of step") : badge("ok", "Together", "i-check"))}${o.booking.booked === null ? "" : fact("Booked", people(o.booking.booked))}</div><a class="fx-button fx-button--primary fx-button--block" href="${esc(d.link)}">See it live</a>` : `<a class="fx-button fx-button--primary fx-button--block" href="${esc(d.link)}">See it live</a>`;
   else if (d.scheduled) body += `<div class="fx-empty fx-empty--inline"><h3 class="fx-empty__title">Scheduled</h3><p class="fx-empty__sub">It goes live on ${day(d.scheduled)}.</p></div>`;
-  else if (o?.booking?.times?.length) body += section("Set the booking time") + `<p class="fx-card__body">It's approved, but TidyCal offers its usual hours. In TidyCal open the booking type, then Availability, Set custom hours, Specific dates. Offer only this:</p><div class="fx-list">${o.booking.times.map((t) => `<a class="fx-row fx-row--nav" href="${esc(t.url)}" target="_blank" rel="noopener"><span class="fx-row__main"><span class="fx-row__title">${esc(day(t.day))}, ${esc(clock(t.start))}</span><span class="fx-row__sub">${esc(t.title)}</span></span><span class="fx-row__trail">${t.right ? badge("ok", "Right", "i-check") : badge("warn", "To set")}</span></a>`).join("")}</div><button type="button" class="fx-button fx-button--primary fx-button--block" data-rebook>Check again</button>`;
-  else if (o?.booking?.state === "waiting") body += o.booking.failed || state.polls > 15 ? `<div class="fx-empty fx-empty--inline"><h3 class="fx-empty__title">No booking link yet</h3><p class="fx-empty__sub">It's approved, and goes live when the link is back.</p></div><button type="button" class="fx-button fx-button--secondary fx-button--block" data-rebook>Try again</button>` : `<div class="fx-empty fx-empty--inline"><h3 class="fx-empty__title">Making the booking page</h3><p class="fx-empty__sub">It goes live when the link is back.</p></div>`;
-  if (d.status === "approved" && (d.link || d.scheduled)) body += `<button type="button" class="of-quiet" data-sheet="take_down">Take it off the site</button>`;
+  else if (o?.booking?.times?.length) body += section("Set the booking time") + `<p class="fx-card__body">It's approved, and goes on the website and TidyCal together once this is set. In TidyCal open the booking type, then Availability, Set custom hours, Specific dates. Offer only this:</p><div class="fx-list">${o.booking.times.map((t) => `<a class="fx-row fx-row--nav" href="${esc(t.url)}" target="_blank" rel="noopener"><span class="fx-row__main"><span class="fx-row__title">${esc(day(t.day))}, ${esc(clock(t.start))}</span><span class="fx-row__sub">${esc(t.title)}</span></span><span class="fx-row__trail">${t.right ? badge("ok", "Right", "i-check") : badge("warn", "To set")}</span></a>`).join("")}</div><button type="button" class="fx-button fx-button--primary fx-button--block" data-rebook>Check again</button>`;
+  else if (o?.booking?.state === "waiting") body += o.booking.failed || state.polls > 15 ? `<div class="fx-empty fx-empty--inline"><h3 class="fx-empty__title">No booking page yet</h3><p class="fx-empty__sub">It's approved, and on neither the website nor TidyCal until both are ready.</p></div><button type="button" class="fx-button fx-button--secondary fx-button--block" data-rebook>Try again</button>` : `<div class="fx-empty fx-empty--inline"><h3 class="fx-empty__title">Making the booking page</h3><p class="fx-empty__sub">It goes on the website and TidyCal together.</p></div>`;
+  else if (d.status === "approved" && o?.booking) body += `<div class="fx-empty fx-empty--inline"><h3 class="fx-empty__title">Off the website and TidyCal</h3><p class="fx-empty__sub">Its page was taken off in WordPress.</p></div><button type="button" class="fx-button fx-button--secondary fx-button--block" data-move="again">Put it back on both</button>`;
+  if (d.status === "approved" && (d.link || d.scheduled)) body += `<button type="button" class="of-quiet" data-sheet="take_down">Take it off the site</button>${d.link && o?.booking ? `<button type="button" class="of-quiet" data-sheet="amend">Correct the name or places</button><button type="button" class="of-quiet" data-sheet="change">Change anything else</button>` : ""}`;
   return `${appbar(d.test ? "Offer (test)" : "Offer", "", [url(), "Offers"])}<main class="fx-content">${body}</main>${nav()}
     <div class="fx-sheet" id="vote" data-state="closed" aria-hidden="true"><div class="fx-sheet__scrim"></div><div class="fx-sheet__panel" role="dialog" aria-label="Vote"><div class="fx-sheet__handle"></div><div id="vote-body"></div></div></div>`;
 }
@@ -206,7 +204,7 @@ function poll() {
   clearTimeout(timer);
   const b = state.item?.offer?.booking;
   if (!b || b.state !== "waiting" || b.times?.length || state.polls > 15) return;
-  timer = setTimeout(async () => { state.polls += 1; try { state.item = (await call(`offer?id=${state.item.id}`)).item; if (state.item.link) state.flash = { tone: "ok", text: "Booking link is back: it's live" }; } catch { /* next look */ } draw(); }, 3000);
+  timer = setTimeout(async () => { state.polls += 1; try { state.item = (await call(`offer?id=${state.item.id}`)).item; if (state.item.link) state.flash = { tone: "ok", text: "It's live on the website and TidyCal" }; } catch { /* next look */ } draw(); }, 3000);
 }
 
 async function open(path, push = true) {
@@ -267,23 +265,33 @@ app.addEventListener("click", async (e) => {
     state.busy = false; draw(); scrollTo(0, 0);
   };
   if (el.closest("[data-settle]")) return act("settle", { id: state.item.id, answers: answersOf(opened(state.item)) }, (i) => ({ tone: "ok", text: i.status === "review" ? "Settled: ready to vote" : "Saved" }));
-  if (el.closest("[data-rebook]")) return act("rebook", { id: state.item.id }, (i) => (i.link ? { tone: "ok", text: "Booking link is back: it's live" } : i.offer?.booking?.times?.length ? { tone: "warn", text: "The page still offers other times" } : { tone: "warn", text: "Still no booking link" }));
+  if (el.closest("[data-rebook]")) return act("rebook", { id: state.item.id }, (i) => (i.link ? { tone: "ok", text: "It's live on the website and TidyCal" } : i.offer?.booking?.times?.length ? { tone: "warn", text: "TidyCal still offers other times" } : { tone: "warn", text: "Still no booking page" }));
   const sheet = (title, text, yes, tone = "primary") => { document.getElementById("vote-body").innerHTML = `<h3 class="fx-sheet__title">${title}</h3><p class="fx-card__body">${text}</p><div class="fx-actions"><button type="button" class="fx-button fx-button--secondary" data-sheet-close>Back</button><button type="button" class="fx-button fx-button--${tone}" ${yes[0]}>${yes[1]}</button></div>`; window.FXKit.openSheet("vote"); };
   const s = el.closest("[data-sheet]");
   if (s?.dataset.sheet === "drop") return sheet("Drop this offer?", "It leaves the list. Nobody is told, and you can bring it back.", ['data-move="drop"', "Drop it"], "danger");
+  // Before a live class changes: how many have booked, asked for now (AC-T6). Their bookings are never touched.
+  const booked = async () => {
+    const b = state.item.offer?.booking; if (!b || !state.item.link) return "";
+    s.disabled = true; try { state.item = (await call("booked", { id: state.item.id })).item; } catch { /* said below */ } s.disabled = false;
+    const n = state.item.offer.booking.booked;
+    return `<p class="fx-card__body"><strong>${n === null ? "Look in TidyCal for who has booked." : n ? `${people(n)} booked.` : "Nobody has booked yet."}</strong>${n === 0 ? "" : " Their bookings stay in TidyCal and nobody writes to them, so let them know."}</p>`;
+  };
+  if (s?.dataset.sheet === "amend") return sheet("Correct the name or places", `It changes on the website and TidyCal together.<label class="of-lab">Name<input class="of-in" data-in="a_title" maxlength="200" value="${esc(val("a_title", words(state.item.title)))}"></label><label class="of-lab">Places<input class="of-in" data-in="a_places" type="number" min="1" max="999" inputmode="numeric" value="${esc(val("a_places", state.item.offer.answers.capacity?.value))}"></label>`, ["data-amend", "Save on both"]);
+  if (el.closest("[data-amend]")) return act("amend", { id: state.item.id, title: val("a_title", words(state.item.title)), capacity: Number(val("a_places", state.item.offer.answers.capacity?.value)) }, () => ({ tone: "ok", text: "Changed on the website and TidyCal" }));
+  if (s?.dataset.sheet === "change" && state.item.link) { const who = await booked(); return sheet("Change this class?", `It comes off the website and TidyCal now, and goes to the vote again once settled.</p>${who}<p hidden>`, ['data-move="change"', "Change"]); }
   if (s?.dataset.sheet === "change") return sheet("Change the details?", "Votes so far are cleared, and it goes to the vote again once settled.", ['data-move="change"', "Change"]);
-  if (s?.dataset.sheet === "take_down") return sheet("Take it off the site?", `Its page goes back to draft, and you can put it back. No message goes out; a member who sent it sees that it is off, not why.<label class="of-lab">Reason<textarea class="of-in" rows="3" maxlength="500" data-in="reason">${esc(val("reason"))}</textarea></label>`, [`data-move="take_down" ${val("reason").trim() ? "" : "disabled"}`, "Take it off"], "danger");
+  if (s?.dataset.sheet === "take_down") { const who = await booked(); return sheet("Take it off the site?", `${who ? `It comes off the website and TidyCal, and you can put it back.</p>${who}<p class="fx-card__body">` : "Its page goes back to draft, and you can put it back."} No message goes out; a member who sent it sees that it is off, not why.<label class="of-lab">Reason<textarea class="of-in" rows="3" maxlength="500" data-in="reason">${esc(val("reason"))}</textarea></label>`, [`data-move="take_down" ${val("reason").trim() ? "" : "disabled"}`, "Take it off"], "danger"); }
   const mv = el.closest("[data-move]");
-  if (mv) return act("move", { id: state.item.id, to: mv.dataset.move, ...(mv.dataset.move === "take_down" ? { reason: val("reason") } : {}) }, (i) => ({ tone: "info", text: { drop: "Dropped: it won't go ahead", back: "It's back", change: "Open again: check each detail", take_down: "It's off the site", put_back: i.scheduled ? `Back on for ${day(i.scheduled)}` : "It's live again" }[mv.dataset.move] }));
+  if (mv) return act("move", { id: state.item.id, to: mv.dataset.move, ...(mv.dataset.move === "take_down" ? { reason: val("reason") } : {}) }, (i) => ({ tone: "info", text: { drop: "Dropped: it won't go ahead", back: "It's back", change: "Open again: check each detail", take_down: "It's off the site", again: "Putting it back on both", put_back: i.scheduled ? `Back on for ${day(i.scheduled)}` : i.link ? "It's live again" : "Putting it back on the website and TidyCal" }[mv.dataset.move] }));
   const v = el.closest("[data-vote]");
   if (v) {
-    const yes = v.dataset.vote === "approve"; const how = state.item.offer?.answers?.registration?.value; const books = how?.mode === "tidycal"; const shown = how?.show ? ` ${esc(how.to)} will be on the public page.` : "";
-    document.getElementById("vote-body").innerHTML = `<h3 class="fx-sheet__title">${yes ? "Approve this?" : "Reject this?"}</h3><p class="fx-card__body">${yes ? `It's published when more than half of the committee approves${books ? ", once its booking page is ready" : ""}.${shown}` : "Rejected items stay private."}</p>
+    const yes = v.dataset.vote === "approve"; const join = state.item.offer?.answers?.registration?.value; const books = state.item.offer?.schedulable; const shown = join?.show ? ` ${esc(join.to)} will be on the public page.` : "";
+    document.getElementById("vote-body").innerHTML = `<h3 class="fx-sheet__title">${yes ? "Approve this?" : "Reject this?"}</h3><p class="fx-card__body">${yes ? `${books ? "It goes on the website and TidyCal together" : "It's published"} when more than half of the committee approves.${shown}` : "Rejected items stay private."}</p>
       <div class="fx-actions"><button type="button" class="fx-button fx-button--secondary" data-sheet-close>Back</button><button type="button" class="fx-button ${yes ? "fx-button--primary" : "fx-button--danger"}" data-cast="${v.dataset.vote}">${yes ? "Approve" : "Reject"}</button></div>`;
     return window.FXKit.openSheet("vote");
   }
   const c = el.closest("[data-cast]");
-  if (c) return act("vote", { id: state.item.id, vote: c.dataset.cast }, (i) => (i.status === "approved" ? { tone: "ok", text: i.link ? "Approved: it's live" : i.offer?.booking?.times?.length ? "Approved: set its booking time" : i.offer?.booking ? "Approved: waiting for the booking link" : "Approved" } : i.status === "rejected" ? { tone: "info", text: "Rejected: it stays private" } : { tone: "info", text: `Vote saved: ${i.approvals} of ${i.needed}` }));
+  if (c) return act("vote", { id: state.item.id, vote: c.dataset.cast }, (i) => (i.status === "approved" ? { tone: "ok", text: i.link ? "Approved: it's live" : i.offer?.booking?.times?.length ? "Approved: set its booking time" : i.offer?.booking ? "Approved: making its booking page" : "Approved" } : i.status === "rejected" ? { tone: "info", text: "Rejected: it stays private" } : { tone: "info", text: `Vote saved: ${i.approvals} of ${i.needed}` }));
 });
 </script>
 <script>/*KITJS*/</script>
