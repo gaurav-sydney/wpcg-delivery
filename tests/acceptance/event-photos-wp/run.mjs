@@ -91,7 +91,7 @@ await check("AC-Q6", "private thumbnails are never kept by a shared cache", asyn
 });
 await check("AC-Q21", "the small thumbnail is made at upload", async () => {
   const pid = photoIds(first)[0];
-  eq(wp(`global $wpdb; $k = $wpdb->get_var("SELECT store_key FROM {$wpdb->prefix}wpcg_photos WHERE id = ${pid}"); echo file_exists(wpcg_photos_store()->root() . "/thumbs/" . preg_replace("/\\\\.[a-z]+$/", "", $k) . "-480.jpg") ? "yes" : "no";`), "yes", "thumb on disk");
+  eq(wp(`global $wpdb; $k = $wpdb->get_var("SELECT store_key FROM {$wpdb->prefix}wpcg_photos WHERE id = ${pid}"); echo file_exists(wpcg_photos_store()->root() . "/thumbs/" . $k . "-480.jpg") ? "yes" : "no";`), "yes", "thumb on disk");
 });
 
 // Approve the first upload, as the committee.

@@ -102,7 +102,7 @@ function wpcg_photos_api( $route ) {
 			if ( ! $ev ) {
 				wpcg_photos_json( array( 'code' => 'not_found', 'message' => 'No such event.' ), 404 );
 			}
-			wpcg_photos_json( array( 'event' => $ev, 'photos_open' => $ev['open'], 'photos' => wpcg_photos_rows( "event_id = %d AND status = 'published'", array( $ev['id'] ) ) ) );
+			wpcg_photos_json( array( 'event' => $ev, 'photos_open' => $ev['open'], 'terms' => wpcg_photos_terms(), 'photos' => wpcg_photos_rows( "event_id = %d AND status = 'published'", array( $ev['id'] ) ) ) );
 		case 'check':      // the preview (contract: submit-photos without confirm); stores nothing
 			if ( 'POST' !== $method ) {
 				break;
@@ -127,7 +127,8 @@ function wpcg_photos_api( $route ) {
 					$files[] = array( 'name' => (string) $name, 'type' => (string) $in['type'][ $i ], 'size' => (int) $in['size'][ $i ], 'tmp_name' => (string) $in['tmp_name'][ $i ] );
 				}
 			}
-			$item = wpcg_photos_submit( $uid, (int) ( $_POST['event_id'] ?? 0 ), $files, 'true' === ( $_POST['accept_terms'] ?? '' ) ); // phpcs:ignore
+			$key  = (string) ( $_SERVER['HTTP_X_WPCG_UPLOAD_KEY'] ?? ( $_POST['upload_key'] ?? '' ) ); // phpcs:ignore
+			$item = wpcg_photos_submit( $uid, (int) ( $_POST['event_id'] ?? 0 ), $files, 'true' === ( $_POST['accept_terms'] ?? '' ), $key ); // phpcs:ignore
 			if ( is_wp_error( $item ) ) {
 				wpcg_photos_fail( $item );
 			}
@@ -165,6 +166,19 @@ function wpcg_photos_api( $route ) {
 			}
 			wpcg_photos_reconcile();
 			wpcg_photos_json( array( 'saved' => true, 'record_id' => (int) $item['id'], 'item' => wpcg_photos_item_out( wpcg_appr_get( (int) $item['id'] ) ) ) );
+		case 'remove':     // P3 #73: committee takes one photo off the gallery, with a reason
+		case 'restore':    // ... or puts it back
+		case 'report':     // anyone signed in asks for it to come down
+			if ( 'POST' !== $method ) {
+				break;
+			}
+			$b   = json_decode( (string) file_get_contents( 'php://input', false, null, 0, 65536 ), true ) ?: array();
+			$pid = (int) ( $b['photo_id'] ?? 0 );
+			$out = 'report' === $parts[0] ? wpcg_photos_report( $pid, $uid, (string) ( $b['reason'] ?? '' ) ) : wpcg_photos_move( $pid, $parts[0], $uid, (string) ( $b['reason'] ?? '' ) );
+			if ( is_wp_error( $out ) ) {
+				wpcg_photos_fail( $out );
+			}
+			wpcg_photos_json( array( 'saved' => true, 'photo_id' => $pid, 'status' => is_array( $out ) ? $out['status'] : 'asked' ) );
 		case 'test-login': // staging only: a one-time link from `wp wpcg-photos test-login`, for the test guest only
 			if ( ! function_exists( 'wpcg_appr_staging' ) || ! wpcg_appr_staging() ) {
 				break;
@@ -190,7 +204,7 @@ function wpcg_photos_api( $route ) {
 			}
 			status_header( 200 );
 			header( 'Content-Type: image/jpeg' );
-			header( 'Cache-Control: private, max-age=300' );
+			header( 'Cache-Control: private, no-store, max-age=0' );   // never kept by a shared cache (AC-Q6)
 			header( 'X-Content-Type-Options: nosniff' );
 			readfile( $file ); // phpcs:ignore
 			exit;

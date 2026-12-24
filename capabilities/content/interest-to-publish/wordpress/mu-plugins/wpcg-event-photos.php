@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'WPCG_PHOTOS_VERSION', '0.2.0' );
+define( 'WPCG_PHOTOS_VERSION', '0.3.0' );
 define( 'WPCG_PHOTOS_DIR', __DIR__ . '/wpcg-event-photos/' );
 
 require_once WPCG_PHOTOS_DIR . 'core.php';

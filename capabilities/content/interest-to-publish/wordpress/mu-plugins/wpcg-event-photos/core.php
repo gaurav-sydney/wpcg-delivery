@@ -105,6 +105,29 @@ function wpcg_photos_event( $id ) {
 	);
 }
 
+/* ---------- Photo terms (P4 #74) ---------- */
+
+/** The proposal shown until WPCG sets its own terms (option wpcg_photos_terms = array( version, text )). */
+const WPCG_PHOTOS_TERMS_DRAFT = array(
+	'version' => 'photos-terms-draft-1',
+	'text'    => "By sending photos to WPCG you confirm that:\n1. You took the photos, or have the right to share them.\n2. People who can be recognised in them are happy to appear. For any child who can be recognised, you are their parent or guardian and you agree.\n3. The WPCG committee may choose not to use them. Approved photos may appear in the event gallery on the WPCG website and app, and in WPCG's own posts about the event.\n4. WPCG keeps the original privately and shows a smaller copy. WPCG does not sell photos or give them to others.\n5. You can ask for a photo to be taken down at any time from the gallery, and the committee will remove it.",
+);
+
+/** The terms in force: array( version, text, draft ). Draft is true until WPCG sets its own. */
+function wpcg_photos_terms() {
+	$t = get_option( 'wpcg_photos_terms', array() );
+	if ( is_array( $t ) && ! empty( $t['version'] ) && ! empty( $t['text'] ) ) {
+		return array( 'version' => (string) $t['version'], 'text' => (string) $t['text'], 'draft' => false );
+	}
+	return WPCG_PHOTOS_TERMS_DRAFT + array( 'draft' => true );
+}
+
+/** The live site: production and not staging. Live takes no uploads until real terms are set. */
+function wpcg_photos_is_live() {
+	$staging = function_exists( 'wpcg_appr_staging' ) && wpcg_appr_staging();
+	return (bool) apply_filters( 'wpcg_photos_is_live', 'production' === wp_get_environment_type() && ! $staging );
+}
+
 /** R-S3: event photos accept any signed-in user. */
 function wpcg_photos_can_send( $user_id ) {
 	return (int) $user_id > 0;
@@ -120,6 +143,9 @@ function wpcg_photos_check( $user_id, $event_id, array $photos, $terms ) {
 	}
 	if ( true !== $terms ) {
 		return new WP_Error( 'terms_required', 'Tick the photo terms first.', array( 'status' => 400 ) );
+	}
+	if ( wpcg_photos_terms()['draft'] && wpcg_photos_is_live() ) {
+		return new WP_Error( 'terms_not_set', 'Photos open once WPCG has set its photo terms.', array( 'status' => 503 ) );
 	}
 	if ( count( $photos ) < 1 || count( $photos ) > WPCG_PHOTOS_MAX ) {
 		return new WP_Error( 'invalid_input', 'Send 1 to ' . WPCG_PHOTOS_MAX . ' photos.', array( 'status' => 400 ) );
@@ -141,8 +167,16 @@ function wpcg_photos_check( $user_id, $event_id, array $photos, $terms ) {
  * engine's log line and its "received" and "for your vote" mails. $files: list of {name, type, size, tmp_name}.
  * Returns the engine item or WP_Error.
  */
-function wpcg_photos_submit( $user_id, $event_id, array $files, $terms ) {
+function wpcg_photos_submit( $user_id, $event_id, array $files, $terms, $upload_key = '' ) {
 	global $wpdb;
+	// P1 #71 (AC-Q3): a phone that retries after the server already took the upload gets the same submission back.
+	$claim = preg_match( '/^[A-Za-z0-9-]{8,64}$/', (string) $upload_key ) ? 'wpcg_photos_up_' . md5( (int) $user_id . '|' . $upload_key ) : '';
+	if ( $claim && ( $seen = (int) get_transient( $claim ) ) && function_exists( 'wpcg_appr_get' ) ) {
+		$it = wpcg_appr_get( $seen );
+		if ( $it && (int) $it['submitter_id'] === (int) $user_id ) {
+			return $it;
+		}
+	}
 	$meta = array_map( static fn( $f ) => array( 'title' => $f['name'], 'type' => $f['type'], 'size' => $f['size'] ), $files );
 	$ok   = wpcg_photos_check( $user_id, $event_id, $meta, $terms );
 	if ( is_wp_error( $ok ) ) {
@@ -160,25 +194,31 @@ function wpcg_photos_submit( $user_id, $event_id, array $files, $terms ) {
 	wpcg_appr_install();
 	$ev    = wpcg_photos_event( $event_id );
 	$n     = count( $files );
-	$title = $ev['title'] . ': ' . $n . ' photo' . ( 1 === $n ? '' : 's' );
-	$f     = array( 'title' => $title, 'event' => $ev['title'], 'event_id' => $ev['id'], 'photos' => (string) $n, 'terms' => 'ticked ' . current_time( 'mysql' ) );
+	$test  = function_exists( 'wpcg_appr_staging' ) && wpcg_appr_staging();
+	$name  = $test ? preg_replace( '/^\[TEST\]\s*/', '', $ev['title'] ) : $ev['title'];   // the engine adds its own [TEST] (P9 #79)
+	$title = $name . ': ' . $n . ' photo' . ( 1 === $n ? '' : 's' );
+	$t     = wpcg_photos_terms();
+	$f     = array( 'title' => $title, 'event' => $ev['title'], 'event_id' => $ev['id'], 'photos' => (string) $n, 'terms' => 'ticked ' . current_time( 'mysql' ), 'terms_version' => $t['version'], 'terms_at' => current_time( 'mysql' ) );
 	$row   = array(
 		'type'         => 'event_photo',
 		'status'       => 'review',
 		'title'        => mb_substr( $title, 0, 255 ),
-		'summary'      => mb_substr( $n . ' photo' . ( 1 === $n ? '' : 's' ) . ' for ' . $ev['title'], 0, 255 ),
+		'summary'      => mb_substr( $n . ' photo' . ( 1 === $n ? '' : 's' ) . ' for ' . $name, 0, 255 ),
 		'fields'       => wp_json_encode( $f, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ),
 		'submitter_id' => (int) $user_id,
 		'plan'         => ( function_exists( 'wpcg_appr_member_plan' ) && wpcg_appr_member_plan( $user_id ) ) ? wpcg_appr_member_plan( $user_id )['label'] : 'Free account',
 		'file_id'      => 0,
 		'source'       => 'form',
-		'is_test'      => function_exists( 'wpcg_appr_staging' ) && wpcg_appr_staging() ? 1 : 0,
+		'is_test'      => $test ? 1 : 0,
 		'created_at'   => current_time( 'mysql' ),
 	);
 	if ( ! $wpdb->insert( wpcg_appr_table( 'items' ), $row ) ) {
 		return new WP_Error( 'db', 'Could not save the upload.', array( 'status' => 500 ) );
 	}
 	$item_id = (int) $wpdb->insert_id;
+	if ( $claim ) {
+		set_transient( $claim, $item_id, DAY_IN_SECONDS );
+	}
 	foreach ( $files as $file ) {
 		$key = wpcg_photos_store()->put( $item_id, $file['tmp_name'], $file['name'] );
 		if ( is_wp_error( $key ) ) {
@@ -195,12 +235,14 @@ function wpcg_photos_submit( $user_id, $event_id, array $files, $terms ) {
 				'size'        => (int) $file['size'],
 				'store_key'   => $key,
 				'status'      => 'private',
-				'uploaded_by' => (int) $user_id,
-				'created_at'  => current_time( 'mysql' ),
+				'uploaded_by'  => (int) $user_id,
+				'drive_status' => 'queued',      // the Drive copy is made after the answer (P1 #71, AC-Q4)
+				'created_at'   => current_time( 'mysql' ),
 			)
 		);
-		wpcg_photos_drive_store( (int) $wpdb->insert_id );   // the Drive copy (pending folder); queued if n8n can't take it now
+		wpcg_photos_store()->preview( $key, '' );   // the small thumbnail now, so Your uploads shows it at once (AC-Q21)
 	}
+	wpcg_photos_drive_later();
 	wpcg_appr_log( $item_id, 'submitted', "event_photo via app: {$n} photos for event {$ev['id']}, private store " . wpcg_photos_store()->name(), $user_id );
 	wpcg_appr_notify_submitted( wpcg_appr_get( $item_id ) );
 	return wpcg_appr_get( $item_id );
@@ -275,10 +317,8 @@ function wpcg_photos_reconcile() {
 		$done += wpcg_photos_settle_item( (int) $it['id'], $it['status'] );
 		wpcg_appr_log( (int) $it['id'], 'photos', 'backstop: ' . ( 'approved' === $it['status'] ? 'gallery: published web copies' : 'kept private (rejected; Drive original left in pending)' ), 0 );
 	}
-	// Drive copies that n8n could not take at upload time (not published yet, down): retry them.
-	foreach ( $wpdb->get_col( 'SELECT id FROM ' . wpcg_photos_table() . " WHERE drive_status IN ('queued','failed') ORDER BY id LIMIT 20" ) as $pid ) { // phpcs:ignore
-		wpcg_photos_drive_store( (int) $pid );
-	}
+	// Drive copies not made yet (queued at upload, or n8n was down): make them.
+	wpcg_photos_drive_push();
 	foreach ( $wpdb->get_col( 'SELECT id FROM ' . wpcg_photos_table() . " WHERE status = 'published' AND drive_status = 'pending' ORDER BY id LIMIT 20" ) as $pid ) { // phpcs:ignore
 		wpcg_photos_drive_approve( (int) $pid );
 	}
@@ -346,6 +386,36 @@ function wpcg_photos_publish_copy( array $p ) {
 	return (int) $att;
 }
 
+/** Makes the Drive copies still queued (pending folder). Runs after the answer, from cron, and in the reconcile. */
+function wpcg_photos_drive_push() {
+	global $wpdb;
+	foreach ( $wpdb->get_col( 'SELECT id FROM ' . wpcg_photos_table() . " WHERE drive_status IN ('queued','failed') ORDER BY id LIMIT 20" ) as $pid ) { // phpcs:ignore
+		wpcg_photos_drive_store( (int) $pid );
+	}
+}
+add_action( 'wpcg_photos_drive_push', 'wpcg_photos_drive_push' );
+
+/**
+ * Asks for the Drive copies to be made once the guest has their answer: on PHP-FPM or LiteSpeed the request finishes
+ * first and the copies follow in the same process; elsewhere a cron run within the minute does it (and the 5-minute
+ * reconcile catches anything left).
+ */
+function wpcg_photos_drive_later() {
+	if ( ! wp_next_scheduled( 'wpcg_photos_drive_push' ) ) {
+		wp_schedule_single_event( time(), 'wpcg_photos_drive_push' );
+	}
+	if ( function_exists( 'fastcgi_finish_request' ) || function_exists( 'litespeed_finish_request' ) ) {
+		add_action(
+			'shutdown',
+			static function () {
+				function_exists( 'fastcgi_finish_request' ) ? fastcgi_finish_request() : litespeed_finish_request();
+				wpcg_photos_drive_push();
+			},
+			99
+		);
+	}
+}
+
 // Run the reconcile after any approvals vote (the engine's own screen included), and every 5 minutes as a backstop.
 add_action(
 	'shutdown',
@@ -371,3 +441,83 @@ add_action(
 		}
 	}
 );
+
+/* ---------- Taking a photo down (P3 #73) ---------- */
+
+/**
+ * A committee member takes one published photo off the gallery ($to 'remove', reason needed) or puts it back
+ * ($to 'restore'). The web copy is deleted on removal and made again from the private original on restore; the
+ * original never moves, so a removal can always be undone. Logged on the upload's own record. Returns the row or WP_Error.
+ */
+function wpcg_photos_move( $photo_id, $to, $user_id, $reason = '' ) {
+	global $wpdb;
+	if ( ! function_exists( 'wpcg_appr_is_committee' ) || ! wpcg_appr_is_committee( $user_id ) ) {
+		return new WP_Error( 'forbidden', 'Only committee members can do this.', array( 'status' => 403 ) );
+	}
+	$p = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . wpcg_photos_table() . ' WHERE id = %d', (int) $photo_id ), ARRAY_A ); // phpcs:ignore
+	if ( ! $p ) {
+		return new WP_Error( 'not_found', 'No such photo.', array( 'status' => 404 ) );
+	}
+	$down   = 'remove' === $to;
+	$reason = mb_substr( trim( sanitize_textarea_field( (string) $reason ) ), 0, 500 );
+	if ( $down && '' === $reason ) {
+		return new WP_Error( 'invalid_input', 'Say why the photo is coming down.', array( 'status' => 422 ) );
+	}
+	$from = $down ? 'published' : 'removed';
+	// Claim first, so two taps landing together can't do it twice.
+	if ( ! $wpdb->update( wpcg_photos_table(), array( 'status' => $down ? 'removing' : 'restoring' ), array( 'id' => (int) $p['id'], 'status' => $from ) ) ) {
+		return new WP_Error( 'moved', $down ? 'This photo is not in the gallery.' : 'This photo is not taken down.', array( 'status' => 409 ) );
+	}
+	if ( $down ) {
+		if ( $p['attachment_id'] ) {
+			wp_delete_attachment( (int) $p['attachment_id'], true );   // the web copy and its sizes; the original stays private
+		}
+		$wpdb->update( wpcg_photos_table(), array( 'status' => 'removed', 'attachment_id' => 0 ), array( 'id' => (int) $p['id'] ) );
+		wpcg_appr_log( (int) $p['item_id'], 'photo taken down', 'photo ' . (int) $p['id'] . ': ' . $reason, (int) $user_id );
+	} else {
+		$att = wpcg_photos_publish_copy( $p );
+		if ( is_wp_error( $att ) ) {
+			$wpdb->update( wpcg_photos_table(), array( 'status' => 'removed' ), array( 'id' => (int) $p['id'] ) );
+			return $att;
+		}
+		$wpdb->update( wpcg_photos_table(), array( 'status' => 'published', 'attachment_id' => $att ), array( 'id' => (int) $p['id'] ) );
+		wpcg_appr_log( (int) $p['item_id'], 'photo put back', 'photo ' . (int) $p['id'], (int) $user_id );
+	}
+	return $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . wpcg_photos_table() . ' WHERE id = %d', (int) $p['id'] ), ARRAY_A ); // phpcs:ignore
+}
+
+/**
+ * Anyone signed in asks for a published photo to be taken down (AC-Q9). The committee is mailed and the request is
+ * logged; nothing changes until a committee member removes it. Five asks a day per person.
+ */
+function wpcg_photos_report( $photo_id, $user_id, $reason ) {
+	global $wpdb;
+	if ( ! $user_id ) {
+		return new WP_Error( 'forbidden', 'Sign in to ask for a photo to come down.', array( 'status' => 401 ) );
+	}
+	$p = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . wpcg_photos_table() . " WHERE id = %d AND status = 'published'", (int) $photo_id ), ARRAY_A ); // phpcs:ignore
+	if ( ! $p ) {
+		return new WP_Error( 'not_found', 'No such photo in the gallery.', array( 'status' => 404 ) );
+	}
+	$reason = mb_substr( trim( sanitize_textarea_field( (string) $reason ) ), 0, 500 );
+	if ( '' === $reason ) {
+		return new WP_Error( 'invalid_input', 'Say why it should come down.', array( 'status' => 422 ) );
+	}
+	$count = 'wpcg_photos_asks_' . (int) $user_id;
+	if ( (int) get_transient( $count ) >= 5 ) {
+		return new WP_Error( 'too_many', 'You have asked five times today. The committee will reply.', array( 'status' => 429 ) );
+	}
+	set_transient( $count, (int) get_transient( $count ) + 1, DAY_IN_SECONDS );
+	$u = get_userdata( (int) $user_id );
+	wpcg_appr_log( (int) $p['item_id'], 'takedown asked', 'photo ' . (int) $p['id'] . ': ' . $reason, (int) $user_id );
+	$ev   = wpcg_photos_event( (int) $p['event_id'] );
+	$name = $ev ? $ev['title'] : 'an event';
+	$body = "Someone asked for a photo to be taken down from the gallery for {$name}.\n\nAsked by: " . ( $u ? $u->display_name : 'a signed-in user' ) . "\nWhy: {$reason}\n\nOpen the gallery to look at it and remove it: " . home_url( '/app/photos/e/' . (int) $p['event_id'] . '/gallery?photo=' . (int) $p['id'] ) . "\n";
+	foreach ( wpcg_appr_committee_ids() as $cid ) {
+		$c = get_userdata( $cid );
+		if ( $c && $c->user_email ) {
+			wp_mail( $c->user_email, 'Asked to take down a photo: ' . $name, $body );
+		}
+	}
+	return true;
+}
