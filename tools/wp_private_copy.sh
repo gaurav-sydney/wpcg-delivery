@@ -41,7 +41,8 @@ git -C "$REPO" archive "$ENGINE_REF" experiments/approvals/wordpress/mu-plugins 
 cp -r "$REPO/capabilities/content/interest-to-publish/wordpress/mu-plugins/." "$M/"
 cp "$REPO/tests/wp-private-copy/stub.php" "$M/zz-private-copy-stub.php"
 $WP eval-file "$REPO/tests/wp-private-copy/seed.php" > seed.json
-$WP eval 'wpcg_appr_key("photos", true); delete_option("pc_drive_calls"); delete_option("pc_mail");'
+mkdir -p "$WORK/private"   # the private store, outside the web root (the default, three folders up, is / here)
+$WP eval "wpcg_appr_key('photos', true); update_option('wpcg_photos_private_root', '$WORK/private/event-photos'); delete_option('pc_drive_calls'); delete_option('pc_mail');"
 php -S "127.0.0.1:$PORT" -t wp wp/router.php > server.log 2>&1 &
 SRV=$!
 trap 'kill $SRV 2>/dev/null || true' EXIT

@@ -67,7 +67,7 @@ await check("AC-M3", "a closed event is refused", async () => { eq((await guest.
 await check("AC-Q4", "the server answers without waiting for Drive, and the copy is made afterwards", async () => {
   wp('delete_option("pc_drive_calls");');
   const r = await guest.send(SEED.open, [jpeg("a1.jpg"), jpeg("a2.jpg")], { key: randomUUID() });
-  eq(r.status, 200, "status"); first = r.body.record_id;
+  eq(r.status, 200, `status (${JSON.stringify(r.body).slice(0, 200)})`); first = r.body.record_id;
   const mine = (c) => c.action === "store" && photoIds(first).includes(Number(c.photo_id));
   eq(driveCalls().filter(mine).length, 0, "Drive stores during the request");
   wp("do_action('wpcg_photos_drive_push');");
@@ -96,6 +96,7 @@ await check("AC-Q21", "the small thumbnail is made at upload", async () => {
 });
 
 // Approve the first upload, as the committee.
+if (!first) { for (const r of results) console.log(r.join(" | ")); console.log("\nno upload to go on with"); process.exit(1); }
 const vote = await committee.post("/app/api/photos/vote", { id: first, vote: "approve" });
 const published = photoIds(first);
 
