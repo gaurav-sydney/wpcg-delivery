@@ -12,6 +12,7 @@
 .wof-pick label:has(input:checked){background:#2e3975;border-color:#2e3975;color:#fff}
 .wof-pick input{margin-right:7px;accent-color:#fff}
 .wof-err{color:#a3352a;font-size:15px;margin-top:4px}
+.wof .wof-more{min-height:44px;margin:4px 0 12px;background:none;color:#2e3975;text-decoration:underline;font-weight:600}
 .wof button{width:100%;min-height:52px;border:0;border-radius:12px;background:#2e3975;color:#fff;font:inherit;font-weight:700;cursor:pointer}
 .wof button:disabled{opacity:.6}
 .wof-done{padding:28px 20px;border-radius:14px;background:#e2f0e7;text-align:center}
@@ -31,6 +32,8 @@
     <label>About it<small>We use this wording if it's published.</small><textarea name="description" rows="4" maxlength="2000"></textarea></label>
     <div class="wof-two"><label>Date<input type="date" name="date" min="__TODAY__"></label><label>Or this date<input type="date" name="date2" min="__TODAY__"></label></div>
     <div class="wof-two"><label>From<input type="time" name="start"></label><label>To<input type="time" name="end"></label></div>
+    <button type="button" class="wof-more" data-more>Add a second session</button>
+    <div data-second hidden><label>Who the first session is for<input name="label" maxlength="80" placeholder="Beginners"></label><label>Who the second is for<input name="label2" maxlength="80" placeholder="Improvers"></label><div class="wof-two"><label>Second from<input type="time" name="start2"></label><label>Second to<input type="time" name="end2"></label></div></div>
     <fieldset><legend>Where?</legend>
       <div class="wof-pick"><label><input type="radio" name="venue_kind" value="own" checked>I have a place</label><label><input type="radio" name="venue_kind" value="hub">Ask for the WPCG hub</label></div>
       <label data-venue>Address or name of the place<input name="venue" maxlength="200"></label>
@@ -48,7 +51,7 @@
   <div class="wof-two"><label>Email<input type="email" name="email" autocomplete="email" maxlength="120" required></label><label>Phone<input type="tel" name="phone" autocomplete="tel" maxlength="30"></label></div>
   <label>Anything to ask us?<input name="question" maxlength="300"></label>
   <div class="wof-trap" aria-hidden="true"><label>Company fax<input name="company_fax" tabindex="-1" autocomplete="off"></label></div>
-  <p><small>Your contact details go to the committee only.</small></p>
+  <p><small>Your contact details go to the committee only. A number or address people register with is shown only if the committee agrees.</small></p>
   <p class="wof-err" role="alert" hidden></p>
   <button type="submit">Send to the committee</button>
 </form>
@@ -65,9 +68,10 @@
     $("[data-regto]").hidden = !ask; $("[data-regto] span").textContent = ask || "";
   }
   f.addEventListener("change", shape); shape();
+  $("[data-more]").addEventListener("click", function () { $("[data-second]").hidden = false; this.hidden = true; f.elements.label.focus(); });
   f.addEventListener("submit", function (e) {
     e.preventDefault();
-    var b = $("button"), err = $("[role=alert]"), data = {};
+    var b = $("button[type=submit]"), err = $("[role=alert]"), data = {};
     new FormData(f).forEach(function (v, k) { data[k] = v; });
     f.querySelectorAll(".wof-field-err").forEach(function (x) { x.remove(); });
     b.disabled = true; b.textContent = "Sending…"; err.hidden = true;

@@ -21,6 +21,7 @@ $item = static function ( $id, $r, $answers, array $more = array(), $booking = n
 $site = 'https://staging.example/event/';
 $rob  = $read( '01' );
 $ok   = array_merge( $rob['answers'], array( 'date' => array( 'value' => '2027-01-23' ), 'venue' => array( 'value' => 'WPCG community hub' ) ) );
+$ok['registration']['value']['show'] = true;
 $yoga = $read( '02' );
 $said = array_merge( $yoga['answers'], array( 'description' => array( 'value' => 'A gentle sunrise yoga class, good for beginners. Bring a mat.' ) ) );
 $clay = array( 'type' => 'class', 'title' => 'Clay for beginners', 'offered_by' => array( 'name' => 'Sam Example', 'organisation' => 'Bay Clay', 'reply_to' => 'sam@clay.example' ), 'questions' => array( 'Does the hub have a sink?' ),
@@ -28,11 +29,14 @@ $clay = array( 'type' => 'class', 'title' => 'Clay for beginners', 'offered_by' 
 		'description' => array( 'value' => 'Make a small bowl by hand. No experience needed and everything is provided.' ), 'organiser' => array( 'value' => 'Bay Clay' ), 'cost' => array( 'value' => '$15 a person' ), 'capacity' => array( 'value' => 12 ), 'registration' => array( 'value' => array( 'mode' => 'tidycal', 'to' => '' ) ) ) );
 $pat  = $read( '03' );
 $page = 'https://tidycal.com/wpcg-staging-example';
+$time = array( array( 'title' => 'Sunrise yoga class', 'day' => '2027-02-07', 'start' => '07:00', 'url' => $page, 'right' => false ) );
+$own  = $clay;
+$own['answers']['registration'] = array( 'value' => array( 'mode' => 'tidycal' ) );
 $out  = array(
-	'robotics'  => array( 'settle' => $item( 41, $rob, $rob['answers'] ), 'review' => $item( 41, $rob, $ok, array( 'status' => 'review' ) ), 'voted' => $item( 41, $rob, $ok, array( 'status' => 'review', 'approvals' => 1, 'myVote' => 'approve' ) ), 'live' => $item( 41, $rob, $ok, array( 'status' => 'approved', 'approvals' => 2, 'myVote' => 'approve', 'link' => $site . 'robotics/' ) ) ),
-	'yoga'      => array( 'settle' => $item( 42, $yoga, $yoga['answers'] ), 'review' => $item( 42, $yoga, $said, array( 'status' => 'review', 'approvals' => 1 ) ), 'waiting' => $item( 42, $yoga, $said, array( 'status' => 'approved', 'approvals' => 2 ), array( 'state' => 'waiting', 'tries' => 0, 'failed' => false, 'urls' => array() ) ), 'live' => $item( 42, $yoga, $said, array( 'status' => 'approved', 'approvals' => 2, 'link' => $site . 'yoga/' ), array( 'state' => 'attached', 'tries' => 1, 'failed' => false, 'urls' => array( $page ) ) ) ),
+	'robotics'  => array( 'settle' => $item( 41, $rob, $rob['answers'] ), 'review' => $item( 41, $rob, $ok, array( 'status' => 'review' ) ), 'voted' => $item( 41, $rob, $ok, array( 'status' => 'review', 'approvals' => 1, 'myVote' => 'approve' ) ), 'live' => $item( 41, $rob, $ok, array( 'status' => 'approved', 'approvals' => 2, 'myVote' => 'approve', 'link' => $site . 'robotics/' ) ), 'change' => $item( 41, $rob, wpcg_offer_unsettle( 'class', $ok ) ) ),
+	'yoga'      => array( 'settle' => $item( 42, $yoga, $yoga['answers'] ), 'review' => $item( 42, $yoga, $said, array( 'status' => 'review', 'approvals' => 1 ) ), 'waiting' => $item( 42, $yoga, $said, array( 'status' => 'approved', 'approvals' => 2 ), array( 'state' => 'waiting', 'tries' => 0, 'failed' => false, 'urls' => array() ) ), 'times' => $item( 42, $yoga, $said, array( 'status' => 'approved', 'approvals' => 2 ), array( 'state' => 'waiting', 'tries' => 1, 'failed' => false, 'times' => $time, 'urls' => array( $page ) ) ), 'live' => $item( 42, $yoga, $said, array( 'status' => 'approved', 'approvals' => 2, 'link' => $site . 'yoga/' ), array( 'state' => 'attached', 'tries' => 1, 'failed' => false, 'urls' => array( $page ) ) ) ),
 	'clay'      => array( 'settle' => $item( 46, $clay, $clay['answers'], array(), null, 'website' ) ),
-	'pat'       => array( 'settle' => $item( 44, $pat, $pat['answers'] ) ),
+	'pat'       => array( 'settle' => $item( 44, $pat, $pat['answers'] ), 'dropped' => $item( 44, $pat, $pat['answers'], array( 'status' => 'dropped' ) ) ),
 	'guestpost' => array( 'review' => $item( 45, $read( '06' ), $read( '06' )['answers'], array( 'status' => 'review' ) ) ),
 );
 if ( 'hash' === ( $argv[1] ?? '' ) ) {

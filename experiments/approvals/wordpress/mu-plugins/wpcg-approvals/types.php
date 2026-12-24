@@ -366,6 +366,23 @@ function wpcg_appr_make_draft( array $item, array $f, $file_id ) {
  * The Events Calendar finds an event's page through its own tables, which it fills when a request ends well. Fill them
  * now, so the page is there the moment the committee is told it is live (without it the address answers 404).
  */
+/**
+ * Where the 'announce' door is closed, the app must not alert residents' phones about this event: its rows in the app's
+ * notice list are written first, as cancelled, so the app's own 15-minute sync finds them there and sends nothing (AC-L2).
+ */
+function wpcg_appr_hush( $post_id, $force = false ) {
+	if ( ( ! $force && wpcg_appr_door( 'announce' ) ) || 'tribe_events' !== get_post_type( $post_id ) || ! function_exists( 'wpcg_notice_event_rows' ) || ! function_exists( 'wpcg_notice_add' ) ) {
+		return 0;
+	}
+	wpcg_notice_install();
+	$e = wpcg_notice_event( $post_id );
+	$n = wpcg_notice_add( array( 'notice_key' => 'event_new:' . (int) $post_id, 'kind' => 'event_new', 'item_id' => (int) $post_id, 'title' => 'New event: ' . $e['title'], 'message' => 'Not announced: trial', 'link' => $e['url'], 'send_at' => current_time( 'mysql' ) ), 'cancelled' );
+	foreach ( wpcg_notice_event_rows( $e ) as $row ) {
+		$n += wpcg_notice_add( $row, 'cancelled' );
+	}
+	return $n;
+}
+
 function wpcg_appr_sync_event( $post_id ) {
 	$updates = '\TEC\Events\Custom_Tables\V1\Updates\Events';
 	if ( 'tribe_events' !== get_post_type( $post_id ) || ! function_exists( 'tribe' ) || ! class_exists( $updates ) ) {
@@ -412,6 +429,7 @@ function wpcg_appr_on_approve( array $item ) {
 		return 'decision recorded';
 	}
 	$post_id = (int) $item['post_id'];
+	wpcg_appr_hush( $post_id );
 	$when    = $f['publish_on'] ?? '';
 	if ( $when && strtotime( $when . ' 08:00:00' ) > current_time( 'timestamp' ) ) {
 		$local = $when . ' 08:00:00';
