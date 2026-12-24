@@ -30,9 +30,10 @@ Every run passed the same 37 checks (26 for story 1). Three of the finished buil
 been shown. Nobody rebuilt anything that existed: every run extended the engine's existing move route. Rework was close to nil: two of the four memory runs
 had their closeout refused once by the checker and fixed it.
 
-- **Bigger than chance?** Story 1: the gap (31,100) is well over the spread between runs of the same side (2,500 and 5,000).
-  Story 2: the gap (8,200) is only a little over it (5,000 and 2,300).
-- **Steps go the other way:** memory took about 2 more tool calls on story 1 and 4 more on story 2.
+- **Seen in both runs, not proven.** Two runs a side are too few to say how likely chance is. Story 1: memory read 103,500 and
+  101,000, fresh read 135,800 and 130,800. Story 2: memory 73,900 and 78,900, fresh 83,400 and 85,700. Each memory run read
+  less than each fresh run of the same story; on story 2 the closest pair is only 4,500 apart.
+- **Steps go the other way:** memory took 18 and 16 tool calls against 16 and 14 on story 1, and 13 and 14 against 9 and 10 on story 2.
 
 ## Cost, estimated
 The harness gives one total per run. Fresh, cached and output tokens and dollars were **not available**, so this is an

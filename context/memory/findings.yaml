@@ -18,11 +18,11 @@
   action: use each capability's own deploy.sh; install deploy/ci/deploy.yml
 - id: footer.dead-links
   source: staging and live footers, 24 Dec 2026
-  conflict: 'About 17 footer links are # on every page, live and staging, among them all of Get Involved, Terms, FAQs and
+  conflict: '17 footer links are # on every page, live and staging, among them all of Get Involved, Terms, FAQs and
     the social icons'
   wins: the pages as served
-  action: point each at its page or hide it; nobody can enquire about sponsoring from the site at all
-  issue_type: delivery
+  action: 'issue 66: point each at its page or hide it; nobody can enquire about sponsoring from the site at all'
+  issue_type: tech-debt
 - id: intake.docs-stale
   source: environment/SYSTEMS.yaml, journeys.yaml, connectors.yaml, 24 Dec 2026
   conflict: SYSTEMS.yaml and journeys.yaml say offers come through Deftform, a sheet and Slack; the site uses a Google Form,
