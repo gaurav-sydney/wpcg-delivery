@@ -83,7 +83,7 @@ for name, row in types.items():
             findings.append(f"{name}: need {need} is not in the catalogue")
         if need not in readable:
             findings.append(f"{name}: need {need} is not something the reader can answer")
-    # AC-T2 (#64): every type says whether it is schedulable, and one that is can be given a page: when, for how many
+    # AC-J2 (#64): every type says whether it is schedulable, and one that is can be given a page: when, for how many
     if not isinstance(row.get("schedulable"), bool):
         findings.append(f"{name}: schedulable must be true or false")
     elif row["schedulable"] and not {"date", "sessions", "organiser", "capacity"} <= set(row.get("needs", [])):

@@ -44,30 +44,33 @@ An outside organiser can offer a class, event or article without an account. Bot
 | Email | n8n posts the labelled mail to `/wp-json/wpcg-offers/v1/intake` with its own key (submit only). The committee mailbox that forwards it sponsors the offer |
 | Website | page `/offer-a-class/`, shortcode `[wpcg_offer_form]` |
 | Settle and vote | `/app/offers` on the app's address, committee accounts only. Open details (two dates, is the hub free, wording to check) are settled before a vote counts |
-| Booking | only when WPCG takes the bookings: the server asks n8n for one private booking page per session, and publishes when the links are back |
+| Booking | every class, and only classes (`schedulable` in `entry-points.yaml`): one TidyCal page per session, made private; when each offers only its own time, the pages are opened and the class published together, or neither is (F-114, `offer-schedule.php`) |
+| Stay in step | a new name or number of places goes to both; a new day or time takes it off both and back to the committee; a class that leaves the website by any route has its pages closed, tried again until done. No page or booking is ever deleted |
 | Take off | anything published or scheduled: "Take it off the site" at `/app/offers/<id>` with a reason makes its page a draft; "Put it back" needs no new vote and keeps its day (F-113) |
 | Record | wpDataTables view "WPCG offers from outside", view only |
 
 - `offer-rules.php` (what a type needs, what is open) and `offer-reader.php` (reads a mail by rules, guesses nothing) are
   plain PHP. The types come from `capabilities/content/interest-to-publish/entry-points.yaml`; `offers/entry-points.json` is
-  generated, not edited. `offers.php` is the WordPress side. Another type plugs in through the engine's filters
+  generated, not edited. `offers.php` is the WordPress side and `offer-schedule.php` the booking pages. Another type plugs in through the engine's filters
   (`wpcg_appr_hold_publish`, `wpcg_appr_public`, `wpcg_appr_publish_<kind>`, `wpcg_appr_api_routes`).
 - Refined for review, 0.4.0 (#59): a phone number or address shows only when the committee ticks it; how people register is
   set per class; one date can hold several sessions; an offer can be dropped, brought back or changed before it is decided;
-  the app's More tab has an Offers tile for the committee; a class with a booking page waits until that page offers only the
-  class time (option `wpcg_offer_booking.check_times`). `staging/class-button.php` points the home page's button at the form.
+  the app's More tab has an Offers tile for the committee. `staging/class-button.php` points the home page's button at the form.
 - Off staging every door but the mail one is closed (`wpcg_appr_door`). The live package and its plan: `live/` (#60).
+- The booking step (option `wpcg_offer_booking`: `url`, `hosts`, `prefix`, `contract` 3, and on staging `fixed_ids`, its two test
+  pages) does one thing a call: look, prepare, list or withdraw. TidyCal can't be told a page's hours, so a committee member
+  sets them there; the class waits until they are right.
 - Keys: each side makes its own with `wp wpcg-appr key <name>` (or its own tool) and hands over the SHA-256 only
   (`wp wpcg-appr intake-key <name> <sha256>`). No key is in the repo.
 - The staging guard lets exactly the addresses in option `fx_staging_guard_http_to` out; read it, add, write it back.
 - Organisers' contact details stay in the engine's table for the committee and never reach the published page or the log.
 
-Checks: unit as below; `tests/staging-check.php` (on the host, over HTTP, clears up after itself); `tests/screens.mjs`
+Checks: unit as below; `tests/wp/run.sh take-down scheduled together` (a throwaway WordPress, in CI); `tests/staging-check.php` (on the host, over HTTP, clears up after itself); `tests/screens.mjs`
 (the screens in Chrome at 390 px on the engine's own data, in CI). Screenshots: `docs/screenshots/52/`.
 Put on staging and take off: `staging/deploy.sh --apply`, `--rollback`.
 
-Not here yet: a model reading the mail (#55), flyers and logos (named, not fetched), closing an offer that will never be
-settled by itself after a time. Reverting a published class to draft is its own story.
+Not here yet: a model reading the mail (#55), flyers and logos (named, not fetched), an offer that is never settled closing by
+itself, and telling people who booked that a class moved.
 
 ## Trial defaults for the open questions (Gaurav to decide; plan section 9)
 

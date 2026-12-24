@@ -359,7 +359,7 @@ function wpcg_offer_settle( $id, array $answers, $user_id ) {
 
 /**
  * A committee member moves an offer aside or back (AC-V5, AC-V6). $to: 'drop' an offer still being settled, 'back' brings
- * a dropped one back, 'change' opens a settled one again, also one that is live (AC-T3): its votes go, its page goes back
+ * a dropped one back, 'change' opens a settled one again, also one that is live (AC-J3): its votes go, its page goes back
  * to draft, and with it its booking pages (wpcg_offer_sync).
  */
 function wpcg_offer_move( $id, $to, $user_id ) {
@@ -471,7 +471,7 @@ function wpcg_offer_detail( array $item, $viewer ) {
 			'questions'  => $o['questions'],
 			'updates'    => $o['updates'],
 			'schedulable' => wpcg_offer_schedulable( $item['type'] ),
-			'booking'    => ! empty( $o['booking']['slots'] ) ? array( 'state' => $o['booking']['state'], 'tries' => $o['booking']['tries'] ?? 0, 'failed' => ! empty( $o['booking']['error'] ), 'times' => 'waiting' === $o['booking']['state'] && ! empty( $o['booking']['times_asked'] ) ? array_map( static function ( $s ) { return array( 'title' => $s['ask']['title'], 'day' => $s['ask']['class_date'], 'start' => $s['ask']['start_time'], 'url' => $s['url'], 'right' => 'right' === ( $s['times'] ?? '' ) ); }, $o['booking']['slots'] ) : array(), 'booked' => wpcg_offer_booked( $o ), 'urls' => array_values( array_filter( array_column( $o['booking']['slots'], 'url' ) ) ) ) : null,
+			'booking'    => ! empty( $o['booking']['slots'] ) ? array( 'state' => $o['booking']['state'], 'tries' => $o['booking']['tries'] ?? 0, 'failed' => ! empty( $o['booking']['error'] ), 'times' => 'waiting' === $o['booking']['state'] && ! empty( $o['booking']['times_asked'] ) ? array_map( static function ( $s ) { return array( 'title' => $s['ask']['title'], 'day' => $s['ask']['class_date'], 'start' => $s['ask']['start_time'], 'end' => gmdate( 'H:i', strtotime( '1970-01-01 ' . $s['ask']['start_time'] . ' UTC' ) + 60 * (int) $s['ask']['duration_minutes'] ), 'url' => $s['url'], 'right' => 'right' === ( $s['times'] ?? '' ) ); }, $o['booking']['slots'] ) : array(), 'booked' => wpcg_offer_booked( $o ), 'urls' => array_values( array_filter( array_column( $o['booking']['slots'], 'url' ) ) ) ) : null,
 		) + wpcg_offer_span( $o['answers'] ),
 	);
 }

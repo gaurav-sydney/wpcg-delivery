@@ -33,7 +33,7 @@ function wpcg_offer_call( array $ask, $action ) {
 	$code = is_wp_error( $res ) ? 0 : (int) wp_remote_retrieve_response_code( $res );
 	$body = is_wp_error( $res ) ? array() : (array) json_decode( (string) wp_remote_retrieve_body( $res ), true );
 	$ok   = wpcg_offer_done( $action, $code, $body, (array) ( $set['hosts'] ?? array() ) );
-	$why  = $ok ? '' : ( is_wp_error( $res ) ? $res->get_error_message() : 'HTTP ' . $code . ' ' . ( 200 === $code ? 'without the answer we need' : sanitize_text_field( is_scalar( $body['error'] ?? null ) ? (string) $body['error'] : '' ) ) );
+	$why  = $ok ? '' : ( is_wp_error( $res ) ? $res->get_error_message() : 'HTTP ' . $code . ' ' . ( 200 === $code ? 'without the answer we need' : sanitize_text_field( implode( ' ', array_filter( array( $body['error'] ?? '', $body['status'] ?? '' ), 'is_scalar' ) ) ) ) );
 	return array( 'ok' => $ok, 'code' => $code, 'body' => $body, 'why' => $ok ? '' : trim( $action . ': ' . $why ) );
 }
 
@@ -133,7 +133,14 @@ function wpcg_offer_later( $what, $id, $wait = 60 ) {
 	register_shutdown_function( static function () use ( $what, $id ) {
 		ignore_user_abort( true );
 		function_exists( 'litespeed_finish_request' ) ? litespeed_finish_request() : ( function_exists( 'fastcgi_finish_request' ) ? fastcgi_finish_request() : null );
+		// The answer has gone, so the page cache can't be told by a header: its plugin keeps the news for the next page served.
+		add_filter( 'litespeed_delay_purge', '__return_true' );
+		$told = false;
+		add_action( 'litespeed_purged', static function () use ( &$told ) { $told = true; } );
 		$what( (int) $id );
+		if ( $told ) {
+			wp_remote_get( add_query_arg( 'fresh', time(), home_url( '/' ) ), array( 'timeout' => 15 ) );
+		}
 	} );
 }
 
@@ -243,7 +250,7 @@ function wpcg_offer_of_page( $post_id ) {
 	return $item && (int) $item['post_id'] === (int) $post_id && wpcg_offer_schedulable( $item['type'] ) ? $item : null;
 }
 
-// Its page can't go public on its own, from wp-admin or anywhere: it waits as pending, and both go up together (AC-T4).
+// Its page can't go public on its own, from wp-admin or anywhere: it waits as pending, and both go up together (AC-J4).
 add_filter( 'wp_insert_post_data', static function ( $data, $arr ) {
 	$id = (int) ( $arr['ID'] ?? 0 );
 	if ( ! $id || ! in_array( $data['post_status'], array( 'publish', 'future' ), true ) || wpcg_offer_publishing() === $id || 'publish' === get_post_status( $id ) ) {
@@ -361,7 +368,7 @@ function wpcg_offer_sync( $id ) {
 	} );
 }
 
-/* ---------- A live class's name or places (AC-T3) ---------- */
+/* ---------- A live class's name or places (AC-J3) ---------- */
 
 /** A committee member corrects the name or the number of places of a live class: on both, or on neither. */
 function wpcg_offer_amend( $id, array $to, $user_id ) {
@@ -428,7 +435,7 @@ function wpcg_offer_amend_now( array $item, array $o, $title, $places, $user_id 
 	return '';
 }
 
-/** Looks at every page again, so the committee sees how many have booked before it changes anything (AC-T6). */
+/** Looks at every page again, so the committee sees how many have booked before it changes anything (AC-J6). */
 function wpcg_offer_count( $id ) {
 	return wpcg_offer_locked( 'item' . (int) $id, static function () use ( $id ) {
 		$item = wpcg_appr_get( $id );

@@ -95,7 +95,7 @@ try {
   await tap("[data-settle]"); { const a = sent.at(-1)[1].answers; assert.equal(a.sessions.length, 3); assert.deepEqual([a.registration, a.capacity, a.date], [{ mode: "tidycal", to: "" }, 14, "2027-01-23"]); }
   await tap("[data-vote=approve]"); await shot("09-vote", "Approve this?", "website and TidyCal together", "more than half of the committee", "0491 570 156 will be on the public page");
   await tap("[data-cast=approve]"); await shot("10-one-vote", "Vote saved: 1 of 2"); assert.deepEqual(sent.at(-1), ["vote", { id: 41, vote: "approve" }]);
-  await vote(); await bottom(); await shot("11-set-both-times", "Set the booking time", "Sat 23 Jan, 9:30 am", "Sat 23 Jan, 10:30 am", "Right", "To set");
+  await vote(); await bottom(); await shot("11-set-both-times", "Set the booking time", "Sat 23 Jan, 9:30 am", "Sat 23 Jan, 10:30 am to 11:30 am", "Right", "To set");
   await tap("[data-rebook]"); await bottom(); await shot("12-live-on-both", "Website and TidyCal", "Together", "0 people", "Correct the name or places");
   await tap("[data-sheet=amend]"); await page.locator("[data-in=a_places]").fill("16"); await shot("13-correct-the-places", "It changes on the website and TidyCal together"); await tap("[data-amend]"); assert.deepEqual(sent.at(-1), ["amend", { id: 41, title: "Free holiday robotics mornings for local families", capacity: 16 }]);
   await tap("[data-sheet=take_down]"); assert.equal(await page.locator('[data-move="take_down"]').isDisabled(), true); await page.locator("[data-in=reason]").fill("The hub is not free that morning"); await shot("14-take-it-off", "5 people booked", "Their bookings stay in TidyCal", "Reason");

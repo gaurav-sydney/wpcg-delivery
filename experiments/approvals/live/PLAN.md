@@ -12,7 +12,7 @@ older general form, and stays that way.
 
 | Added | What it does | Taken off by |
 |---|---|---|
-| `mu-plugins/wpcg-approvals.php` and its folder, 0.4.0 | settling, voting, publishing, the Offers screen at `/app/offers` | `deploy.sh --rollback` or `--remove` |
+| `mu-plugins/wpcg-approvals.php` and its folder, 0.6.0 | settling, voting, publishing, the booking pages, taking a page off the site, the Offers screen at `/app/offers` | `deploy.sh --rollback` or `--remove` |
 | five tables, `wpcg_appr_*` | offers, votes, log | `--remove` |
 | settings, `wpcg_appr_*` and `wpcg_offer_*` | who may forward, key fingerprints | `--remove` |
 | one role, on one account | the committee is Gaurav alone, so his vote decides | `--remove` |
@@ -37,17 +37,22 @@ Settling and voting alerts go to that one account.
    six addresses, and puts itself back if one is wrong.
 4. The live n8n step makes its key and gives its fingerprint: `wp wpcg-appr intake-key n8n <fingerprint>`. The mailbox that
    may forward goes on the list: `wp wpcg-appr sponsor <address> --of=<id>`.
-5. Only if the class uses WPCG bookings: the live booking address goes in `wpcg_offer_booking`, with `check_times` on.
+5. The live booking step gets the fingerprint the deploy printed. Its address goes in `wpcg_offer_booking`: `url`, `hosts`,
+   `prefix`, `contract` 3, and no `fixed_ids` (those are staging's two test pages). Without it no class can go out, because a
+   class is on the website and TidyCal together (F-114).
 6. Gaurav labels the one conversation. It waits as an offer.
-7. He settles it, votes, and the class is public.
+7. He settles it and votes. TidyCal gets one private page per session.
+8. He sets each page's hours in TidyCal to its session, then presses Check again. Both go public together.
 
 ## What to know before saying yes
 
 - **Publishing is public.** The workflow is only seen by the committee, but the class appears on the website, its events
   page, the app and what the site's assistant can answer.
-- **It can't publish early.** The date, the venue, the times and how people register each have to be settled first.
+- **It can't publish early.** The date, the venue, the times, the places and how people register each have to be settled first,
+  and every session's booking page has to offer its own time and no other.
 - **Contact details.** A phone number or address shows only if he ticks it for that class. The organiser's name and other
   details stay on the committee's screen.
 - **The database copy** holds members' data, so it stays on the hosting account, readable by that account only.
 - **Rollback** puts the files back and leaves the data. **Remove** also drops the engine's own tables. Neither unpublishes
-  a class: that is the revert step (its own story), or the ordinary event editor.
+  a class or closes its booking pages, so first take each class off with "Take it off the site" on its Offers screen: that
+  closes both. Bookings already made stay in TidyCal, and nobody is written to.
