@@ -162,6 +162,12 @@ function wpcg_offer_book( $id ) {
 			return false;
 		}
 		$save = static function () use ( $id, $item, &$o ) { wpcg_offer_save( $id, $item['type'], 'approved', $o ); };
+		if ( wpcg_offer_over( $item ) ) {                // its day went by while it waited: nothing to open, and no more tries (AC-K4)
+			wpcg_offer_close( $id, $o );
+			$o['booking']['error'] = 'its day has passed';
+			$save();
+			return false;
+		}
 		++$o['booking']['tries'];
 		$wait = false;
 		$fail = wpcg_offer_close( $id, $o );             // a page left open by an earlier round closes first
@@ -207,7 +213,7 @@ function wpcg_offer_book( $id ) {
 		$o['booking']['state'] = 'attached';
 		unset( $o['booking']['error'], $o['booking']['times_asked'] );
 		$save();
-		wpcg_offer_tell( $item, 'Live on the website and TidyCal: ', 'See it: ' . get_permalink( (int) $item['post_id'] ) );
+		wpcg_offer_tell( $item, 'Live on the website and TidyCal: ', 'See it: ' . get_permalink( (int) $item['post_id'] ) . ( in_array( $item['source'], array( 'email', 'website' ), true ) ? "\n\n" . wpcg_appr_not_told() : '' ) );
 		return true;
 	} );
 }

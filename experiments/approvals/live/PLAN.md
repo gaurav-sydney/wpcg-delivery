@@ -12,7 +12,7 @@ older general form, and stays that way.
 
 | Added | What it does | Taken off by |
 |---|---|---|
-| `mu-plugins/wpcg-approvals.php` and its folder, 0.6.0 | settling, voting, publishing, the booking pages, taking a page off the site, the Offers screen at `/app/offers` | `deploy.sh --rollback` or `--remove` |
+| `mu-plugins/wpcg-approvals.php` and its folder, 0.7.0 | settling, voting, publishing, the booking pages, taking a page off the site, the Offers screen at `/app/offers` | `deploy.sh --rollback` or `--remove` |
 | five tables, `wpcg_appr_*` | offers, votes, log | `--remove` |
 | settings, `wpcg_appr_*` and `wpcg_offer_*` | who may forward, key fingerprints | `--remove` |
 | one role, on one account | the committee is Gaurav alone, so his vote decides | `--remove` |

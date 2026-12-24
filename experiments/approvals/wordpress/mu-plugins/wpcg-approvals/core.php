@@ -24,6 +24,7 @@ function wpcg_appr_settings() {
 		'per_member_per_day'    => 10,    // submissions a member can send in a day
 		'file_max_mb'           => 5,
 		'from_name'             => 'WPCG',
+		'reply_to'              => '',    // an address someone reads; until there is one, no mail asks for a reply (AC-K11)
 	);
 	$saved = get_option( 'wpcg_appr_settings', array() );
 	return array_merge( $defaults, is_array( $saved ) ? $saved : array() );
@@ -391,6 +392,11 @@ function wpcg_appr_vote( $item_id, $user_id, $vote, $note = '' ) {
 	if ( 'review' !== $item['status'] ) {
 		return new WP_Error( 'decided', 'This item is already decided.', array( 'status' => 409 ) );
 	}
+	// A type can say why an item can't be approved any more, such as a day that has passed (AC-K4). Rejecting stays open.
+	$stop = 'approve' === $vote ? (string) apply_filters( 'wpcg_appr_stop', '', $item, 'approve' ) : '';
+	if ( '' !== $stop ) {
+		return new WP_Error( 'stop', $stop, array( 'status' => 409 ) );
+	}
 	$now = current_time( 'mysql' );
 	$wpdb->query( $wpdb->prepare( 'INSERT INTO ' . wpcg_appr_table( 'votes' ) . ' (item_id, user_id, vote, note, created_at, updated_at) VALUES (%d,%d,%s,%s,%s,%s) ON DUPLICATE KEY UPDATE vote = VALUES(vote), note = VALUES(note), updated_at = VALUES(updated_at)', (int) $item_id, (int) $user_id, $vote, mb_substr( sanitize_textarea_field( $note ), 0, 500 ), $now, $now ) ); // phpcs:ignore
 	wpcg_appr_log( $item_id, 'vote', $vote . ( $note ? ': ' . $note : '' ), $user_id );
@@ -446,6 +452,10 @@ function wpcg_appr_move( $id, $to, $user_id, $reason = '' ) {
 	$reason = $down ? mb_substr( trim( sanitize_textarea_field( $reason ) ), 0, 500 ) : '';
 	if ( $down && '' === $reason ) {
 		return new WP_Error( 'reason', 'Say why it is coming off the site.', array( 'status' => 422 ) );
+	}
+	$stop = $down ? '' : (string) apply_filters( 'wpcg_appr_stop', '', $item, 'put_back' );
+	if ( '' !== $stop ) {
+		return new WP_Error( 'stop', $stop, array( 'status' => 409 ) );
 	}
 	list( $from, $status, $page, $new_page ) = $down ? array( 'approved', 'taken_down', array( 'publish', 'future' ), 'draft' ) : array( 'taken_down', 'approved', array( 'draft' ), 'publish' );
 	// The claim comes first, as in wpcg_appr_check(), so two taps landing together can't do it twice.
@@ -551,13 +561,19 @@ add_action(
 		}
 		$hours = (int) wpcg_appr_settings()['reminder_hours'];
 		$cut   = gmdate( 'Y-m-d H:i:s', current_time( 'timestamp' ) - $hours * HOUR_IN_SECONDS );
-		$rows  = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . wpcg_appr_table( 'items' ) . " WHERE status = 'review' AND reminded_at IS NULL AND created_at < %s LIMIT 20", $cut ), ARRAY_A ); // phpcs:ignore
+		$rows  = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . wpcg_appr_table( 'items' ) . " WHERE status = 'review' AND reminded_at IS NULL AND " . wpcg_appr_since( "'submitted','ready'" ) . ' < %s LIMIT 20', $cut ), ARRAY_A ); // phpcs:ignore
 		foreach ( (array) $rows as $item ) {
 			$wpdb->update( wpcg_appr_table( 'items' ), array( 'reminded_at' => current_time( 'mysql' ) ), array( 'id' => (int) $item['id'] ) );
 			wpcg_appr_notify_reminder( $item );
 		}
 	}
 );
+
+/** SQL: when an item last did one of these things, or came in. A wait counts from there, not from the day it came in (AC-K3). */
+function wpcg_appr_since( $actions ) {
+	$i = wpcg_appr_table( 'items' );
+	return "COALESCE((SELECT MAX(l.created_at) FROM " . wpcg_appr_table( 'log' ) . " l WHERE l.item_id = {$i}.id AND l.action IN ({$actions})), {$i}.created_at)";
+}
 
 /** The host says it will never take mail from this site (staging's temporary address), so trying again only repeats it. */
 function wpcg_appr_mail_refused_for_good( $error ) {

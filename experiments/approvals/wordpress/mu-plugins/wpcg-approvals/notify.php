@@ -39,6 +39,10 @@ function wpcg_appr_mail( $user_id, $subject, $lines ) {
 	$name    = wpcg_appr_settings()['from_name'] . ( wpcg_appr_staging() ? ' (staging test)' : '' );
 	$body    = implode( "\n", array_merge( array( 'Hi ' . ( $u->first_name ?: $u->display_name ) . ',', '' ), $lines, array( '', 'Wentworth Point Community Group' ) ) );
 	$headers = array( 'From: ' . $name . ' <' . $from . '>', 'Content-Type: text/plain; charset=UTF-8', 'X-WPCG-Approvals: 1' );
+	$back    = (string) wpcg_appr_settings()['reply_to'];
+	if ( is_email( $back ) ) {
+		$headers[] = 'Reply-To: ' . $back;
+	}
 	$why     = '';
 	$hear    = static function ( $e ) use ( &$why ) {
 		$why = is_wp_error( $e ) ? $e->get_error_message() : '';
@@ -158,7 +162,9 @@ function wpcg_appr_notify_submitted( array $item ) {
 function wpcg_appr_notify_decided( array $item ) {
 	$p    = wpcg_appr_public( $item );
 	$test = $p['test'] ? '[TEST] ' : '';
-	if ( 'approved' === $item['status'] ) {
+	if ( in_array( $item['source'], array( 'email', 'website' ), true ) ) {
+		$s = ! $item['submitter_id'] || wpcg_appr_notify_forwarder( $item, $p );
+	} elseif ( 'approved' === $item['status'] ) {
 		$lines = array( "Good news: the committee approved \"{$p['title']}\"." );
 		if ( $p['link'] ) {
 			$lines[] = 'It is live now: ' . $p['link'];
@@ -167,12 +173,34 @@ function wpcg_appr_notify_decided( array $item ) {
 		}
 		$s = ! $item['submitter_id'] || wpcg_appr_mail( $item['submitter_id'], 'Approved: ' . $p['title'], $lines );
 	} else {
-		$s = ! $item['submitter_id'] || wpcg_appr_mail( $item['submitter_id'], 'About your ' . strtolower( $p['typeLabel'] ) . ': ' . $p['title'], array( "Thank you for sending \"{$p['title']}\". The committee decided not to publish it this time.", 'If you would like to talk about it, reply to this email or use the contact page.' ) );
+		$s = ! $item['submitter_id'] || wpcg_appr_mail( $item['submitter_id'], 'About your ' . strtolower( $p['typeLabel'] ) . ': ' . $p['title'], array( "Thank you for sending \"{$p['title']}\". The committee decided not to publish it this time.", is_email( wpcg_appr_settings()['reply_to'] ) ? 'If you would like to talk about it, reply to this email.' : 'If you would like to talk about it, use the contact page on the WPCG website.' ) );
 	}
 	$word  = 'approved' === $item['status'] ? 'Approved' : 'Not accepted';
 	$phone = wpcg_appr_push_users( wpcg_appr_committee_ids(), $word . ': ' . $test . $p['title'], $p['approvals'] . ' approve, ' . $p['rejections'] . ' reject', wpcg_appr_item_path( $item ), 'wpcg-appr-' . $p['id'] );
 	$phone += wpcg_appr_push_users( array( (int) $item['submitter_id'] ), $word . ': ' . $p['title'], 'approved' === $item['status'] ? 'The committee approved it.' : 'The committee decided not to publish it this time.', 'submit', 'wpcg-appr-mine-' . $p['id'] );
 	wpcg_appr_log( $item['id'], 'notified', 'decision: submitter mail ' . ( $s ? 'sent' : ( empty( $GLOBALS['wpcg_appr_mail_refused'] ) ? 'queued to retry' : 'refused by the host' ) ) . ", phones {$phone}", 0 );
+}
+
+/**
+ * The committee member whose mailbox brought an offer in hears what was decided. It isn't theirs, so they aren't thanked
+ * for it, and they are told that the site has written to nobody outside (AC-K11).
+ */
+function wpcg_appr_notify_forwarder( array $item, array $p ) {
+	$yes  = 'approved' === $item['status'];
+	$next = $p['link'] ? 'It is live now: ' . $p['link'] : 'It goes live once its booking page is ready. Open it in the app: ' . wpcg_appr_app_url( wpcg_appr_item_path( $item ) );
+	return wpcg_appr_mail( $item['submitter_id'], ( $yes ? 'Approved: ' : 'Not going ahead: ' ) . ( $p['test'] ? '[TEST] ' : '' ) . $p['title'], array_filter( array( 'The committee ' . ( $yes ? 'approved' : 'decided not to publish' ) . " \"{$p['title']}\", which came in by email.", $yes ? $next : '', wpcg_appr_not_told() ) ) );
+}
+
+function wpcg_appr_not_told() {
+	return "The organiser hasn't been told. Write to them from the group's mailbox.";
+}
+
+/** One test alert to the phone that was just linked, so a person sees that alerts work (AC-K9). True when it was taken. */
+function wpcg_appr_push_hello( $endpoint_hash ) {
+	global $wpdb;
+	$sub   = function_exists( 'wpcg_notice_push_one' ) ? $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . wpcg_notice_push_table() . ' WHERE endpoint_hash = %s', $endpoint_hash ), ARRAY_A ) : null; // phpcs:ignore
+	$vapid = $sub ? wpcg_notice_vapid() : null;
+	return $vapid && wpcg_notice_push_one( $sub, wp_json_encode( array( 'title' => 'Alerts work on this phone', 'body' => 'New offers and votes will come here.', 'url' => wp_parse_url( wpcg_appr_app_url( 'offers' ), PHP_URL_PATH ), 'tag' => 'wpcg-appr-hello' ) ), $vapid );
 }
 
 function wpcg_appr_notify_reminder( array $item ) {

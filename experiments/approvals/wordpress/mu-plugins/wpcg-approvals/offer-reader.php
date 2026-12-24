@@ -14,34 +14,98 @@ function wpcg_reader_months() {
 	return 'jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?';
 }
 
-/** The new words of a mail: without the forwarding header, quoted history and the mail footer. Also who wrote it. */
-function wpcg_reader_body( $text ) {
-	$text = str_replace( array( "\r\n", "\r", "\xc2\xa0" ), array( "\n", "\n", ' ' ), (string) $text );
-	$from = array();
-	$out  = array();
-	$head = false;
-	foreach ( explode( "\n", $text ) as $line ) {
-		if ( preg_match( '/^[\s>]*-{2,}\s*(forwarded|original) message/i', $line ) || preg_match( '/^\s*begin forwarded message/i', $line ) ) {
-			$head = true;
-			$out  = array();       // what the forwarder wrote above is theirs, not the organiser's
+/**
+ * The new words of a mail, one paragraph or item a line: without the forwarding header, the older conversation, the
+ * signature or a legal footer, and with lines a mail app broke put back together (AC-K1). Also who wrote it.
+ * $subject says whether an older mail below is what was forwarded, or only what is being answered.
+ */
+function wpcg_reader_body( $text, $subject = '' ) {
+	$lines = explode( "\n", str_replace( array( "\r\n", "\r", "\xc2\xa0" ), array( "\n", "\n", ' ' ), (string) $text ) );
+	$fwd   = 1 === preg_match( '/^\s*(re\s*:\s*)*fwd?\s*:/i', (string) $subject );
+	$from  = array();
+	$out   = array();
+	$head  = false;            // inside a forwarding header
+	$seen  = false;            // the forwarded mail has begun, so another header below it is older still
+	$marks = false;            // it was forwarded with a ">" on every line
+	$start = static function () use ( &$head, &$seen, &$out ) {
+		$head = true;
+		$seen = true;
+		$out  = array();       // what the forwarder wrote above is theirs, not the organiser's
+	};
+	foreach ( $lines as $n => $line ) {
+		if ( $marks ) {
+			$line = preg_replace( '/^\s*>\s?/', '', $line );
+		}
+		$said = '' !== trim( implode( '', $out ) );
+		if ( ! $seen && preg_match( '/^[\s>]*-{2,}\s*forwarded message|^\s*begin forwarded message/i', $line ) ) {
+			$start();
+			$marks = 1 === preg_match( '/^\s*>/', implode( '', array_slice( array_filter( array_map( 'trim', array_slice( $lines, $n + 1 ) ), 'strlen' ), 0, 1 ) ) );
 			continue;
 		}
-		if ( $head && preg_match( '/^[\s>*]*(from|date|sent|subject|to|cc|reply-to)\s*:\**\s*(.*)$/i', $line, $m ) ) {
+		if ( preg_match( '/^[\s>]*-{2,}\s*original message/i', $line ) || ( ! $head && wpcg_reader_header( $lines, $n, $marks ) ) ) {
+			if ( $seen || ( $said && ! $fwd ) ) {
+				break;                                   // the older conversation
+			}
+			$start();
+			if ( preg_match( '/original message/i', $line ) ) {
+				continue;
+			}
+		}
+		if ( $head && preg_match( '/^[\s>*]*(from|date|sent|subject|to|cc|bcc|reply-to|importance|attachments?)\s*:\**\s*(.*)$/i', $line, $m ) ) {
 			if ( 'from' === strtolower( $m[1] ) && preg_match( '/^\s*"?([^"<]*?)"?\s*<?([^\s<>]+@[^\s<>]+)>?/', $m[2], $f ) ) {
-				$from = array( 'name' => trim( $f[1], " *" ), 'reply_to' => $f[2] );
+				$from = array( 'name' => trim( $f[1], " *" ), 'reply_to' => trim( $f[2], '[]' ) );
 			}
 			continue;
 		}
-		if ( $head && '' === trim( $line ) && ! $out ) {
-			continue;
+		if ( $head && ( '' === trim( $line ) || preg_match( '/^\s*[^:]*<?[\w.+-]+@[\w.-]+>?[,;]?\s*$/', $line ) ) ) {
+			continue;                                    // a gap, or a long list of addresses going on
 		}
 		$head = false;
-		if ( $out && ( preg_match( '/^\s*On .{6,120} wrote:\s*$/i', $line ) || preg_match( '/^\s*>/', $line ) ) ) {
-			break;                 // the earlier conversation: already read when it arrived
+		if ( $said && ( preg_match( '/^\s*On .{6,200}?wrote:\s*$/i', rtrim( implode( ' ', array_slice( $lines, $n, 3 ) ) ) ) || preg_match( '/^\s*On .{6,200}?wrote:\s*$/i', rtrim( implode( ' ', array_slice( $lines, $n, 2 ) ) ) ) || preg_match( '/^\s*On .{6,200}?wrote:\s*$/i', $line ) || ( ! $marks && preg_match( '/^\s*>/', $line ) ) ) ) {
+			break;                                       // the older conversation: already read when it arrived
+		}
+		if ( $said && preg_match( '/^--\s?$|^\W*(this (e-?mail|message)\b.*\b(confidential|privileged|intended|attachments?)\b|(confidentiality|privacy) (notice|note)\b|disclaimer\b|the (information|contents?) (contained )?(in|of) this (e-?mail|message))/i', $line ) ) {
+			break;                                       // the signature block, or the legal footer
+		}
+		if ( preg_match( '/^\s*(_{8,}|sent from (my|outlook|mail for)\b.*|get outlook for\b.*)$/i', $line ) ) {
+			continue;
 		}
 		$out[] = rtrim( $line );
 	}
-	return array( trim( implode( "\n", $out ) ), $from );
+	return array( trim( implode( "\n", wpcg_reader_unwrap( $out ) ) ), $from );
+}
+
+/** Whether an older mail's header starts here with no mark before it, as Outlook writes one: "From:", then "Sent:" or "To:". */
+function wpcg_reader_header( array $lines, $n, $marks ) {
+	$at = static function ( $i ) use ( $lines, $marks ) { return $marks ? preg_replace( '/^\s*>\s?/', '', $lines[ $i ] ?? '' ) : (string) ( $lines[ $i ] ?? '' ); };
+	return 1 === preg_match( '/^[\s*]*From:\**\s+\S/i', $at( $n ) ) && 1 === preg_match( '/^[\s*]*(Sent|Date|To):\**\s+\S/im', $at( $n + 1 ) . "\n" . $at( $n + 2 ) );
+}
+
+/**
+ * Lines a mail app broke at its width (72 to 78 letters), put back together. A line was broken only if the next word would
+ * not have fitted, so lists, labels and short lines stay as they are. A mail with longer lines was never broken.
+ */
+function wpcg_reader_unwrap( array $lines ) {
+	$plain = array_filter( $lines, static function ( $l ) { return ! preg_match( '#https?://#', $l ); } );
+	$long  = static function ( $l ) { return mb_strlen( str_replace( '*', '', $l ) ); };      // *bold* marks don't count
+	$width = $plain ? max( array_map( $long, $plain ) ) : 0;
+	if ( $width < 55 || $width > 80 ) {
+		return $lines;
+	}
+	$out  = array();
+	$last = '';                // the line as it came, before anything was put back
+	foreach ( $lines as $l ) {
+		$word = strtok( trim( $l ), ' ' );
+		$new  = '' === trim( $l ) || '' === trim( $last ) || preg_match( '/^\s*([-*•]\s|\d+[.)]\s|\**[A-Z][\w ]{1,20}:)/u', $l ) || ( preg_match( '/[.!?:]$/', $last ) && preg_match( '/^\s*\d{1,2}([:.]\d{2}|\s*[ap]m)/i', $l ) );
+		$on   = $long( $last ) > $width - 14 && preg_match( '/[^.!?:;]$/', $last ) && preg_match( '/^\s*[a-z(]/', $l );  // mid-sentence
+		if ( ! $new && ( $on || $long( $last ) + 1 + $long( (string) $word ) > $width ) ) {
+			$out[ count( $out ) - 1 ] .= ' ' . trim( $l );
+		} else {
+			$out[] = $l;
+		}
+		$last = $l;
+	}
+	return $out;
 }
 
 /** Dates the mail names, YYYY-MM-DD in order of mention. A date without a year is the next one after the mail arrived. */
@@ -158,7 +222,7 @@ function wpcg_reader_label( $text, $names, $stop = '' ) {
 
 /** One mail in, a reading out. $mail: mail.received/1. */
 function wpcg_offer_read( array $mail ) {
-	list( $text, $from ) = wpcg_reader_body( $mail['text'] ?? '' );
+	list( $text, $from ) = wpcg_reader_body( $mail['text'] ?? '', $mail['subject'] ?? '' );
 	// Written straight to the group's mailbox: the mail's own From says who offers it.
 	if ( ! $from && preg_match( '/^\s*"?([^"<]*?)"?\s*<?([^\s<>]+@[^\s<>]+)>?\s*$/', (string) ( $mail['from'] ?? '' ), $f ) ) {
 		$from = array( 'name' => trim( $f[1] ), 'reply_to' => $f[2] );
@@ -184,7 +248,7 @@ function wpcg_offer_read( array $mail ) {
 
 	// Sign-off: the name, and the organisation under it.
 	$who = $from;
-	$bye = '(?:(?:kind|best|warm|many)\s+)?(?:regards|wishes|thanks|thank you|cheers|sincerely|best)';
+	$bye = '(?:(?:kind|best|warm|many)\s+)?(?:regards|wishes|thanks|thank you|cheers|sincerely|best)(?: (?:so much|very much|again|in advance|a lot))?';
 	if ( preg_match_all( '/\n[ \t]*' . $bye . '[ ,.!]*\n\s*([^\n]{2,60})(?:\n[ \t]*([^\n]{2,60}))?/i', "\n" . $text, $all, PREG_SET_ORDER )
 		|| preg_match_all( '/\n[ \t]*' . $bye . ',\s*([A-Z][^\n,.]{1,40})[ ,.]*(?:\n[ \t]*([^\n]{2,60}))?\s*$/', "\n" . preg_replace_callback( '/\n[ \t]*' . $bye . ',/i', static function ( $x ) { return strtolower( $x[0] ); }, $text ), $all, PREG_SET_ORDER ) ) {
 		$m           = end( $all );
@@ -205,7 +269,7 @@ function wpcg_offer_read( array $mail ) {
 	$who = array_filter( array( 'name' => mb_substr( $who['name'] ?? '', 0, 80 ), 'organisation' => mb_substr( $who['organisation'] ?? '', 0, 80 ), 'reply_to' => $who['reply_to'] ?? '' ), 'strlen' );
 
 	// A title: labelled, else the subject, else what they say they'd teach.
-	$title = wpcg_reader_label( $text, 'title|class name|event name|headline' );
+	$title = wpcg_reader_label( $text, 'title|class name|event name|headline|what' );
 	if ( '' === $title ) {
 		$title = preg_match( '/^(hello|hi|hey|question|enquiry|inquiry|offer|(a )?(class|event) (offer|idea|proposal))?[\s!.?]*$/i', $subject ) ? '' : preg_replace( '/^(approved|proposal|offer|request)\s*:\s*|\s+(offer|proposal|enquiry|idea)$|,\s*please .*$/i', '', $subject );
 	}
@@ -289,7 +353,7 @@ function wpcg_offer_read( array $mail ) {
 	if ( '' !== $run ) {
 		$a['organiser'] = array( 'value' => $run );
 	} elseif ( ! empty( $who['name'] ) && ( $dates || $slots ) ) {
-		$a['organiser'] = array( 'value' => $who['name'] );
+		$a['organiser'] = array( 'value' => $who['name'], 'confirmed' => false, 'note' => 'A person, not a group. Their name goes on the page' );   // AC-K6
 	}
 
 	if ( preg_match( '/\$\s?\d+(?:\.\d{2})?(?:\s*(?:per|a|each|\/)\s*(?:person|child|adult|session|class|family|ticket|head)?)?/i', $plain, $m ) ) {
@@ -301,7 +365,7 @@ function wpcg_offer_read( array $mail ) {
 		$a['capacity'] = array( 'value' => (int) ( $m[1] ?: $m[2] ) );
 	}
 
-	$phone = '(\+?\d[\d ]{7,14}\d)';
+	$phone = '(\+?\(?\d[\d ().-]{7,16}\d)';
 	$reg   = wpcg_reader_label( $plain, 'registrations?|bookings?|to register|to book|rsvp' ) ?: $plain;
 	if ( preg_match( '/\b(could|can|would|will)\s+(you|wpcg|the (?:group|committee))\b[^.?\n]{0,30}\b(take|handle|manage|do)\b[^.?\n]{0,20}\b(bookings?|registrations?)/i', $plain ) ) {
 		$a['registration'] = array( 'value' => array( 'mode' => 'tidycal', 'note' => 'WPCG takes the bookings' ) );

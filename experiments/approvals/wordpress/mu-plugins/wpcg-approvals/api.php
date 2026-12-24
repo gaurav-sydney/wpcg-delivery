@@ -223,7 +223,7 @@ function wpcg_appr_route( $route ) {
 				wpcg_appr_json( array( 'error' => 'Turn on alerts for this phone first.' ), 404 );
 			}
 			$wpdb->replace( wpcg_appr_table( 'push' ), array( 'endpoint_hash' => $hash, 'user_id' => $uid, 'linked_at' => current_time( 'mysql' ) ) );
-			wpcg_appr_json( array( 'ok' => true ) );
+			wpcg_appr_json( array( 'ok' => true, 'sent' => (bool) wpcg_appr_push_hello( $hash ) ) );
 		case 'agent':
 			if ( 'POST' !== $method ) {
 				break;
