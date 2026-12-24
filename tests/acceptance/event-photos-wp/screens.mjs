@@ -81,7 +81,8 @@ await check("AC-Q2", "with no connection the photos stay picked and the page say
 });
 await check("AC-Q1", "the photo is made smaller on the phone: the stored original is 2560 px at most", async () => {
   await g.locator("[data-send]").click(); await g.waitForTimeout(500); await g.locator("[data-confirm]").click();
-  await g.getByText("Sent for review").waitFor({ timeout: 30000 });
+  try { await g.getByText("Sent for review").waitFor({ timeout: 30000 }); }
+  catch (e) { await shot(g, "06-guest-not-sent"); throw new Error(`not sent; page says: ${(await g.locator(".fx-banner, #confirm [data-confirm]").allTextContents()).join(" / ")}`); }
   await shot(g, "06-guest-sent");
   const dim = wp(`global $wpdb; $k = $wpdb->get_var("SELECT store_key FROM {$wpdb->prefix}wpcg_photos ORDER BY id DESC LIMIT 1"); $s = getimagesize(wpcg_photos_store()->path($k)); echo max($s[0], $s[1]);`);
   ok(Number(dim) <= 2560 && Number(dim) > 0, `longest side ${dim}`);
