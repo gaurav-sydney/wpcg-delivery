@@ -2,7 +2,7 @@
 @cap:offers-on-staging @tier:lean
 Feature: An offer by email or website form reaches the committee, and is published once it is settled and approved
 
-  @kind:unit @readonly @targets:twin @ac:AC-O3 @ac:AC-O4 @ac:AC-O5 @ac:AC-W7 @ac:AC-V2 @ac:AC-V3 @ac:AC-V6 @ac:AC-V8 @ac:AC-L1 @ac:AC-J2 @ac:AC-J5
+  @kind:unit @readonly @targets:twin @ac:AC-O3 @ac:AC-O4 @ac:AC-O5 @ac:AC-W7 @ac:AC-V2 @ac:AC-V3 @ac:AC-V6 @ac:AC-V8 @ac:AC-L1 @ac:AC-J2 @ac:AC-J5 @ac:AC-K1 @ac:AC-K4 @ac:AC-K6
   Scenario: The engine's rules and mail reader pass their checks without WordPress
     Then the command "php experiments/approvals/tests/unit.php" passes
 
@@ -25,3 +25,7 @@ Feature: An offer by email or website form reaches the committee, and is publish
   @kind:integration @readonly @targets:twin @ac:AC-J1 @ac:AC-J2 @ac:AC-J3 @ac:AC-J4 @ac:AC-J5 @ac:AC-J6
   Scenario: On a real throwaway WordPress, a class is on the website and TidyCal together, or on neither, whatever changes
     Then the command "bash experiments/approvals/tests/wp/run.sh together" passes
+
+  @kind:integration @readonly @targets:twin @ac:AC-K2 @ac:AC-K3 @ac:AC-K4 @ac:AC-K5 @ac:AC-K6 @ac:AC-K7 @ac:AC-K8 @ac:AC-K9 @ac:AC-K10 @ac:AC-K11
+  Scenario: On a real throwaway WordPress, what goes wrong in daily use is seen, said plainly and can be put right
+    Then the command "bash experiments/approvals/tests/wp/run.sh production" passes

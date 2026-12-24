@@ -134,3 +134,44 @@ check( 'AC-J1 a class sent in the app gets its page too', array( array_column( w
 check( 'AC-L1 live opens only the committee and the mail door', array_map( static function ( $d ) { return wpcg_appr_door_open( $d, false, array() ); }, array( 'email', 'form', 'members', 'views', 'announce' ) ), array( true, false, false, false, false ) );
 check( 'AC-L1 a setting opens one door', array( wpcg_appr_door_open( 'form', false, array( 'form' ) ), wpcg_appr_door_open( 'members', false, array( 'form' ) ) ), array( true, false ) );
 check( 'AC-L1 staging has them all', wpcg_appr_door_open( 'members', true, array() ), true );
+
+// F-115 (#80): the same words read the same, whatever the mail app did to them (AC-K1).
+$m    = $mails['01']['mail'];
+$wrap = static function ( $t ) { return implode( "\n", array_map( static function ( $l ) { return wordwrap( $l, 72, "\n" ); }, explode( "\n", $t ) ) ); };
+$sort = static function ( $r ) { unset( $r['offered_by']['reply_to'] ); return $r; };
+$old  = "Hi Robin, would Saturday 9 January 10 am to 11 am work? Max 40 people. My number is 0491 570 006.";
+$foot = "\n\n-- \nRobin Sample | Founder\nM: 0491 570 156\n\nThis email and any attachments are confidential and may be privileged. If you are not the intended recipient, please delete it and tell the sender straight away.\n\nSent from my iPhone";
+$sent = static function ( $day, $who ) { return "From: {$who}\nSent: {$day} 9:14 PM\nTo: Committee WPCG <committee@wpcg.example>\nSubject: RE: Free holiday robotics\n\n"; };
+$rule = "\n\n" . str_repeat( '_', 32 ) . "\n";
+$ways = array(
+	'long lines broken'            => $wrap( $m['text'] ),
+	'forwarded in Gmail'           => "FYI\n\n---------- Forwarded message ---------\nFrom: Robin Sample <robin@robotics.example>\nDate: Tue, 22 Dec 2026 at 9:14 pm\nSubject: Re: Free holiday robotics\nTo: Committee <committee@wpcg.example>\n\n\n" . $wrap( $m['text'] ) . "\n\nOn Tue, 22 Dec 2026 at 7:41 pm, Committee WPCG <committee@wpcg.example>\nwrote:\n\n> {$old}\n",
+	'forwarded in Outlook'         => "Worth a look?" . $rule . $sent( 'Tuesday, 22 December 2026', 'Robin Sample <robin@robotics.example>' ) . $m['text'] . $rule . $sent( 'Tuesday, 22 December 2026', 'Committee <committee@wpcg.example>' ) . $old,
+	'forwarded on a phone'         => "Begin forwarded message:\n\n> From: Robin Sample <robin@robotics.example>\n> Date: 22 December 2026 at 9:14:00 pm AEDT\n> To: committee@wpcg.example\n> Subject: Free holiday robotics\n>\n" . preg_replace( '/^/m', '> ', $m['text'] ),
+	'a signature and legal footer' => $wrap( $m['text'] ) . $foot,
+	'bold labels'                  => preg_replace( '/^(Date|Venue|Registration):/m', '*$1:*', $wrap( $m['text'] ) ),
+	'windows line ends'            => str_replace( "\n", "\r\n", $wrap( $m['text'] ) ),
+);
+foreach ( $ways as $way => $text ) {
+	check( "AC-K1 {$way}: the same offer", $sort( wpcg_offer_read( array( 'text' => $text ) + $m ) ), $sort( $one ) );
+}
+$re = wpcg_offer_read( array( 'subject' => 'RE: Free holiday robotics', 'text' => $m['text'] . "\n\n-----Original Message-----\n" . $sent( 'Tuesday, 22 December 2026', 'Committee <committee@wpcg.example>' ) . $old ) + $m );
+check( 'AC-K1 a reply from Outlook: the new words, not the ones it answers', array( $re['answers']['date'], $re['answers']['capacity'] ?? null ), array( $one['answers']['date'], null ) );
+foreach ( array( '(0491) 570-156', '+61 491 570 156', '0491.570.156' ) as $n ) {
+	check( "AC-K1 a number written {$n}", wpcg_offer_read( array( 'text' => str_replace( '0491 570 156', $n, $m['text'] ) ) + $m )['answers']['registration']['value']['to'] ?? null, $n );
+}
+$plain = wpcg_offer_read( array( 'subject' => 'Tai chi class', 'text' => "Hi,\n\nI would like to run a tai chi class at Peninsula Park on Saturday 6 March 2027, 8:00 to 9:00 am. Slow and easy moves for all ages.\n\nThanks,\nLee Sample" . $foot ) + $m );
+check( 'AC-K1 a legal footer is never the description', strpos( json_encode( $plain ), 'confidential' ), false );
+
+// AC-K4 (#82): a day that has passed is asked for again.
+$gone = wpcg_offer_dated( $a, '2027-01-24' );
+check( 'AC-K4 a settled day that has passed is open again, and says so', array( $keys( 'class', $gone ), wpcg_offer_open( 'class', $gone )[0]['note'] ), array( array( 'date' ), 'Sat 23 Jan has passed' ) );
+check( 'AC-K4 a day still to come stays settled', wpcg_offer_dated( $a, '2027-01-23' ), $a );
+check( 'AC-K4 of two days, the one that passed is not offered', wpcg_offer_dated( $one['answers'], '2027-01-20' )['date']['options'], array( '2027-01-23' ) );
+check( 'AC-K4 both passed: a new day is asked for', array( wpcg_offer_dated( $one['answers'], '2027-02-01' )['date']['options'] ?? null, $keys( 'class', wpcg_offer_dated( $one['answers'], '2027-02-01' ) )[0] ), array( null, 'date' ) );
+
+// AC-K6 (#83): a person's own name is public only once the committee has seen and confirmed it.
+check( 'AC-K6 no group named: their own name waits for the committee', array( $plain['answers']['organiser']['value'], in_array( 'organiser', $keys( 'class', $plain['answers'] ), true ) ), array( 'Lee Sample', true ) );
+check( 'AC-K6 a group\'s name needs no tick', in_array( 'organiser', $keys( 'class', $one['answers'] ), true ), false );
+// AC-K7 (#83): one person's details taken out of any text, and nothing else.
+check( 'AC-K7 their name, number and address go, the rest stays', wpcg_offer_without( 'Lee Sample runs it. Text 0491 570 156 or lee@taichi.example. Bring water.', array( 'Lee Sample', 'lee@taichi.example', '0491 570 156' ) ), 'runs it. Text or. Bring water.' );

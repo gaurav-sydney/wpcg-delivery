@@ -30,17 +30,19 @@ const visible = (e) => { for (let n = e; n && n.nodeType === 1; n = n.parentElem
 const clean = (s) => s.replace(/\s+/g, " ").trim();
 /** The committee's screen in a browser: what it says, its buttons by their words, and every request it sends. */
 export async function screen(name, id) {
-  const cookie = await signIn(name), sent = []; let going = 0;
+  const cookie = await signIn(name), sent = []; let going = 0, broken = "";
   const html = await (await fetch(`${SITE}/app/offers${id ? `/${id}` : ""}`, { headers: { cookie } })).text();
   const { window } = new JSDOM(html, { url: `${SITE}/app/offers${id ? `/${id}` : ""}`, runScripts: "dangerously", pretendToBeVisual: true, beforeParse(w) {
     w.scrollTo = () => {}; w.matchMedia ??= () => ({ matches: false, addEventListener() {}, addListener() {} });
-    w.fetch = async (u, o = {}) => { going++; try { if (o.method === "POST") sent.push({ route: String(u).split("/approvals/")[1], body: JSON.parse(o.body) }); return await fetch(new URL(u, SITE), { method: o.method, body: o.body, headers: { ...o.headers, cookie } }); } finally { setTimeout(() => going--, 30); } };
+    w.fetch = async (u, o = {}) => { going++; try { if (broken === "offline") throw new TypeError("Failed to fetch"); if (o.method === "POST") sent.push({ route: String(u).split("/approvals/")[1], body: JSON.parse(o.body) }); const h = { ...o.headers, cookie: broken === "signedout" ? "" : cookie }; if (broken === "nonce" && o.method === "POST") { h["X-WPCG-Nonce"] = "old"; broken = ""; } return await fetch(new URL(u, SITE), { method: o.method, body: o.body, headers: h }); } finally { setTimeout(() => going--, 30); } };
   } });
   const doc = window.document;
   const quiet = async () => { await new Promise((r) => setTimeout(r, 40)); while (going) await new Promise((r) => setTimeout(r, 20)); };
   const button = (words) => [...doc.querySelectorAll("button, a")].find((b) => clean(b.textContent) === words && visible(b));
   return { sent, says: () => clean([...doc.querySelectorAll("#app *")].filter((e) => visible(e) && !["SCRIPT", "STYLE"].includes(e.tagName)).map((e) => [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.data).join(" ")).join(" ")),
     has: (words) => !!button(words), can: (words) => !!button(words) && !button(words).disabled,
+    /** What goes wrong from now on: "nonce" (the next request's proof is a day old), "offline" or "signedout". */
+    break: (how) => { broken = how; }, tapLast: async (words) => { const b = [...doc.querySelectorAll("button, a")].filter((x) => clean(x.textContent) === words && visible(x)).at(-1); if (!b) throw new Error(`no button "${words}"`); b.click(); await quiet(); },
     tap: async (words) => { const b = button(words); if (!b) throw new Error(`no button "${words}" on the screen`); b.click(); await quiet(); },
     fill: async (words, text) => { const f = [...doc.querySelectorAll("textarea, input")].find((e) => visible(e) && new RegExp(words, "i").test([e.getAttribute("aria-label"), e.placeholder, e.closest("label")?.textContent, e.id && doc.querySelector(`label[for="${e.id}"]`)?.textContent].join(" "))); if (!f) throw new Error(`no field "${words}"`); f.value = text; f.dispatchEvent(new window.Event("input", { bubbles: true })); f.dispatchEvent(new window.Event("change", { bubbles: true })); await quiet(); },
     close: () => window.close() };
