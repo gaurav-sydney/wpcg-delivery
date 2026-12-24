@@ -67,7 +67,7 @@ check( 'AC-G6 another path on the same host is not', fx_staging_guard_http_allow
 check( 'AC-G6 a longer path is not', fx_staging_guard_http_allowed( 'https://connector.example.test/webhook/staging-booking/x' ), false );
 check( 'AC-G6 a query is not', fx_staging_guard_http_allowed( 'https://connector.example.test/webhook/staging-booking?a=1' ), false );
 check( 'AC-G6 plain http is not', fx_staging_guard_http_allowed( 'http://connector.example.test/webhook/staging-booking' ), false );
-check( 'AC-G6 the automation host stays on the blocked list', fx_staging_guard_blocked_host( 'fractedge.apps.n8nitro.com' ), true );
+check( 'AC-G6 any other address on an automation host stays blocked', fx_staging_guard_blocked_host( 'flows.n8n.cloud' ), true );
 
 // AC-N4 a mail the host will never take is not tried again; a busy host's refusal is.
 check( 'AC-N4 temporary domain is final', wpcg_appr_mail_refused_for_good( '550 Sending email from a temporary domain is not allowed. Connect your own domain to send email.' ), true );
