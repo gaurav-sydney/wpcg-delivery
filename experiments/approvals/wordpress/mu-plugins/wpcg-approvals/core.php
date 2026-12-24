@@ -429,8 +429,9 @@ function wpcg_appr_check( $item_id ) {
 }
 
 /**
- * A committee member takes something published off the site, or puts it back (F-113). $to: 'take_down' needs a reason and
- * makes the page a draft; 'put_back' publishes the same page again. Votes and answers stay. Returns the item or WP_Error.
+ * A committee member takes something published, or waiting for its day, off the site, or puts it back (F-113). $to:
+ * 'take_down' needs a reason and makes the page a draft; 'put_back' publishes the same page again, and a page keeps its
+ * date, so WordPress schedules it when its day is still to come. Votes and answers stay. Returns the item or WP_Error.
  */
 function wpcg_appr_move( $id, $to, $user_id, $reason = '' ) {
 	global $wpdb;
@@ -446,9 +447,9 @@ function wpcg_appr_move( $id, $to, $user_id, $reason = '' ) {
 	if ( $down && '' === $reason ) {
 		return new WP_Error( 'reason', 'Say why it is coming off the site.', array( 'status' => 422 ) );
 	}
-	list( $from, $status, $page, $new_page ) = $down ? array( 'approved', 'taken_down', 'publish', 'draft' ) : array( 'taken_down', 'approved', 'draft', 'publish' );
+	list( $from, $status, $page, $new_page ) = $down ? array( 'approved', 'taken_down', array( 'publish', 'future' ), 'draft' ) : array( 'taken_down', 'approved', array( 'draft' ), 'publish' );
 	// The claim comes first, as in wpcg_appr_check(), so two taps landing together can't do it twice.
-	if ( ! $item['post_id'] || $page !== get_post_status( (int) $item['post_id'] ) || ! $wpdb->update( wpcg_appr_table( 'items' ), array( 'status' => $status ), array( 'id' => (int) $id, 'status' => $from ) ) ) {
+	if ( ! $item['post_id'] || ! in_array( get_post_status( (int) $item['post_id'] ), $page, true ) || ! $wpdb->update( wpcg_appr_table( 'items' ), array( 'status' => $status ), array( 'id' => (int) $id, 'status' => $from ) ) ) {
 		return new WP_Error( 'moved', $down ? 'This is not on the site.' : 'This has moved on. Open it again.', array( 'status' => 409 ) );
 	}
 	// Only the page's status changes: without this, WordPress would also filter its words by what this member may write.
@@ -517,10 +518,11 @@ function wpcg_appr_public( array $item, $viewer = 0 ) {
 		'needed'     => wpcg_appr_threshold( $n ),
 		'myVote'     => $mine ? (string) $mine : '',
 		'link'       => $item['post_id'] && 'publish' === get_post_status( (int) $item['post_id'] ) ? (string) get_permalink( (int) $item['post_id'] ) : '',
+		'scheduled'  => 'approved' === $item['status'] && $item['post_id'] && 'future' === get_post_status( (int) $item['post_id'] ) ? (string) get_post_time( 'Y-m-d', false, (int) $item['post_id'] ) : '',
 	);
-	if ( 'taken_down' === $item['status'] ) {
-		// Only the committee is told; to anyone else it stays approved, with no link.
-		$out = $viewer && wpcg_appr_is_committee( $viewer ) ? $out + array( 'takenDown' => wpcg_appr_taken_down( $item['id'] ) ) : array( 'status' => 'approved' ) + $out;
+	// The member who sent it sees that it is off the site; who did it and why is the committee's.
+	if ( 'taken_down' === $item['status'] && $viewer && wpcg_appr_is_committee( $viewer ) ) {
+		$out['takenDown'] = wpcg_appr_taken_down( $item['id'] );
 	}
 	return apply_filters( 'wpcg_appr_public', $out, $item, $viewer );
 }

@@ -578,10 +578,12 @@ function wpcg_offer_list( $viewer ) {
 	$get  = static function ( $where, $order, $n ) use ( $wpdb, $t, $viewer ) {
 		return array_map( static function ( $r ) use ( $viewer ) { return wpcg_offer_detail( $r, $viewer ); }, (array) $wpdb->get_results( "SELECT * FROM {$t} WHERE {$where} ORDER BY {$order} LIMIT {$n}", ARRAY_A ) ); // phpcs:ignore
 	};
+	// What is off the site or waiting for its day is listed whoever sent it, and first.
+	$held = "(status = 'taken_down' OR (status = 'approved' AND EXISTS (SELECT 1 FROM {$wpdb->posts} p WHERE p.ID = post_id AND p.post_status = 'future')))";
 	return array(
 		'settle'  => $get( "status = 'needs_details'", 'id DESC', 50 ),
 		'vote'    => $get( "status = 'review'", 'id DESC', 50 ),
-		'decided' => array_merge( $get( "status = 'taken_down'", 'decided_at DESC', 50 ), $get( "status IN ('approved','rejected','dropped') AND source IN ('email','website')", 'decided_at DESC', 10 ) ),
+		'decided' => array_merge( $get( $held, 'decided_at DESC', 50 ), $get( "status IN ('approved','rejected','dropped') AND source IN ('email','website') AND NOT {$held}", 'decided_at DESC', 10 ) ),
 	);
 }
 
