@@ -28,6 +28,18 @@ A guest at an event scans a QR code, signs in free, picks photos on a phone on a
 | G8 | The back link goes nowhere (#) | #78 | No |
 | G9 | Staging findings: [TEST] twice in mail subjects, slow first thumbnails, tab title, send bar overlap | #79 | No |
 
+## Status on 24 Dec (draft PR #92, not deployed)
+Fixed and tested on a private WordPress copy (16 API checks and 12 screen checks, green in CI on the approvals engine
+0.6.0 and on staging's 0.2.0): G1, G2, G3, G6, G7, G8, G9, and G4's code (terms from settings, version recorded, live
+refuses uploads until terms are set). Still open: G4's text and G5's rule, both for the owner and committee.
+Screenshots: docs/screenshots/71/.
+
+Before this reaches staging: the photo workflow address must be set on the server (constant WPCG_PHOTOS_N8N_URL in
+wp-config.php, or option wpcg_photos_n8n_url), since it is no longer in the code.
+
+Not in the screens yet: putting a removed photo back (it works through the API, and committee members can do it there),
+and the take-down tools in the design contract and twin (they run in WordPress only for now).
+
 ## Proposed photo terms (draft, for the owner and committee to change)
 Version: photos-terms-draft-1.
 
