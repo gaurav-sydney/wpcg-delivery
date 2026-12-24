@@ -581,7 +581,7 @@ function wpcg_offer_list( $viewer ) {
 	return array(
 		'settle'  => $get( "status = 'needs_details'", 'id DESC', 50 ),
 		'vote'    => $get( "status = 'review'", 'id DESC', 50 ),
-		'decided' => $get( "status IN ('approved','rejected','dropped') AND source IN ('email','website')", 'decided_at DESC', 10 ),
+		'decided' => array_merge( $get( "status = 'taken_down'", 'decided_at DESC', 50 ), $get( "status IN ('approved','rejected','dropped') AND source IN ('email','website')", 'decided_at DESC', 10 ) ),
 	);
 }
 
@@ -618,7 +618,9 @@ add_filter( 'wpcg_appr_api_routes', static function ( $routes ) {
 				wpcg_appr_json( array( 'error' => 'Not found.' ), 404 );
 			}
 			$b = wpcg_appr_body();
-			$answer( wpcg_offer_move( (int) ( $b['id'] ?? 0 ), (string) ( $b['to'] ?? '' ), $uid ), $uid );
+			$id = (int) ( $b['id'] ?? 0 );
+			$to = (string) ( $b['to'] ?? '' );
+			$answer( in_array( $to, array( 'take_down', 'put_back' ), true ) ? wpcg_appr_move( $id, $to, $uid, (string) ( $b['reason'] ?? '' ) ) : wpcg_offer_move( $id, $to, $uid ), $uid );
 		},
 		'menu'   => static function ( $method, $uid ) {
 			wpcg_appr_json( array( 'tiles' => $uid && wpcg_appr_is_committee( $uid ) ? array_values( (array) apply_filters( 'wpcg_appr_menu', wpcg_offer_menu(), $uid ) ) : array() ) );

@@ -428,6 +428,52 @@ function wpcg_appr_check( $item_id ) {
 	return $item;
 }
 
+/**
+ * A committee member takes something published off the site, or puts it back (F-113). $to: 'take_down' needs a reason and
+ * makes the page a draft; 'put_back' publishes the same page again. Votes and answers stay. Returns the item or WP_Error.
+ */
+function wpcg_appr_move( $id, $to, $user_id, $reason = '' ) {
+	global $wpdb;
+	if ( ! wpcg_appr_is_committee( $user_id ) ) {
+		return new WP_Error( 'committee', 'Only committee members can do this.', array( 'status' => 403 ) );
+	}
+	$item = wpcg_appr_get( $id );
+	if ( ! $item ) {
+		return new WP_Error( 'item', 'No such item.', array( 'status' => 404 ) );
+	}
+	$down   = 'take_down' === $to;
+	$reason = $down ? mb_substr( trim( sanitize_textarea_field( $reason ) ), 0, 500 ) : '';
+	if ( $down && '' === $reason ) {
+		return new WP_Error( 'reason', 'Say why it is coming off the site.', array( 'status' => 422 ) );
+	}
+	list( $from, $status, $page, $new_page ) = $down ? array( 'approved', 'taken_down', 'publish', 'draft' ) : array( 'taken_down', 'approved', 'draft', 'publish' );
+	// The claim comes first, as in wpcg_appr_check(), so two taps landing together can't do it twice.
+	if ( ! $item['post_id'] || $page !== get_post_status( (int) $item['post_id'] ) || ! $wpdb->update( wpcg_appr_table( 'items' ), array( 'status' => $status ), array( 'id' => (int) $id, 'status' => $from ) ) ) {
+		return new WP_Error( 'moved', $down ? 'This is not on the site.' : 'This has moved on. Open it again.', array( 'status' => 409 ) );
+	}
+	// Only the page's status changes: without this, WordPress would also filter its words by what this member may write.
+	kses_remove_filters();
+	$done = wp_update_post( array( 'ID' => (int) $item['post_id'], 'post_status' => $new_page ), true );
+	kses_init();
+	if ( is_wp_error( $done ) ) {
+		$wpdb->update( wpcg_appr_table( 'items' ), array( 'status' => $from ), array( 'id' => (int) $id ) );
+		return new WP_Error( 'page', 'The page could not be changed. Try again.', array( 'status' => 500 ) );
+	}
+	if ( ! $down ) {
+		wpcg_appr_sync_event( (int) $item['post_id'] );
+	}
+	wpcg_appr_log( $id, $down ? 'taken down' : 'put back', $reason, $user_id );
+	return wpcg_appr_get( $id );
+}
+
+/** Who took an item off the site, when and why, from the activity log. */
+function wpcg_appr_taken_down( $item_id ) {
+	global $wpdb;
+	$l = $wpdb->get_row( $wpdb->prepare( 'SELECT user_id, detail, created_at FROM ' . wpcg_appr_table( 'log' ) . " WHERE item_id = %d AND action = 'taken down' ORDER BY id DESC LIMIT 1", (int) $item_id ), ARRAY_A ); // phpcs:ignore
+	$u = $l ? get_userdata( (int) $l['user_id'] ) : null;
+	return array( 'by' => $u ? $u->display_name : '', 'at' => (string) ( $l['created_at'] ?? '' ), 'reason' => (string) ( $l['detail'] ?? '' ) );
+}
+
 /** The item as the app shows it. $for_committee adds votes so far and the viewer's own vote. */
 function wpcg_appr_public( array $item, $viewer = 0 ) {
 	$def           = wpcg_appr_types()[ $item['type'] ] ?? array( 'label' => $item['type'], 'fields' => array() );
@@ -472,6 +518,10 @@ function wpcg_appr_public( array $item, $viewer = 0 ) {
 		'myVote'     => $mine ? (string) $mine : '',
 		'link'       => $item['post_id'] && 'publish' === get_post_status( (int) $item['post_id'] ) ? (string) get_permalink( (int) $item['post_id'] ) : '',
 	);
+	if ( 'taken_down' === $item['status'] ) {
+		// Only the committee is told; to anyone else it stays approved, with no link.
+		$out = $viewer && wpcg_appr_is_committee( $viewer ) ? $out + array( 'takenDown' => wpcg_appr_taken_down( $item['id'] ) ) : array( 'status' => 'approved' ) + $out;
+	}
 	return apply_filters( 'wpcg_appr_public', $out, $item, $viewer );
 }
 
