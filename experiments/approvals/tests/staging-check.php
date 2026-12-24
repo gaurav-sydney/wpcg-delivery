@@ -25,6 +25,9 @@ $was  = array( 'sponsors' => get_option( 'wpcg_offer_sponsors', array() ), 'mail
 $from = (int) $GLOBALS['wpdb']->get_var( 'SELECT COALESCE(MAX(id),0) FROM ' . wpcg_appr_table( 'items' ) );
 $tidy = static function () use ( $was, $one, $two, $from ) {
 	global $wpdb;
+	foreach ( $wpdb->get_col( $wpdb->prepare( 'SELECT detail FROM ' . wpcg_appr_table( 'log' ) . " WHERE item_id > %d AND action = 'booking' AND detail NOT LIKE '%%: HTTP 200%%' ORDER BY id", $from ) ) as $l ) { // phpcs:ignore
+		echo 'booking step said: ', $l, "\n";
+	}
 	foreach ( array( $one, $two ) as $u ) {
 		$u->remove_role( WPCG_APPR_ROLE );
 	}
