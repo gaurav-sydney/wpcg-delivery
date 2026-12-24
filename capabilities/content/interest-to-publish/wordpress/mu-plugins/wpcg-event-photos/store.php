@@ -7,7 +7,7 @@
  *   and is what the web copy is made from on approval.
  * - Google Drive, through n8n (WPCG Google account): every original is also sent to Drive's private "pending" folder,
  *   and moved to "approved" on approval. A rejected original stays in "pending" (deleting needs Gaurav's word).
- *   The webhook key lives only in WordPress (option wpcg_photos_n8n_key); the URL in option wpcg_photos_n8n_url.
+ *   The webhook key lives only in WordPress (the engine's named key 'photos'); the address in private configuration.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -106,7 +106,12 @@ function wpcg_photos_store() {
 /* ---------- Google Drive through n8n ---------- */
 
 function wpcg_photos_n8n( array $body ) {
-	$url = (string) get_option( 'wpcg_photos_n8n_url', 'https://fractedge.apps.n8nitro.com/webhook/wpcg-staging-photo-store' );
+	// The workflow address is private configuration (constant WPCG_PHOTOS_N8N_URL in wp-config.php, or option
+	// wpcg_photos_n8n_url set on the server), never in this public repo. Without it, copies wait as queued.
+	$url = defined( 'WPCG_PHOTOS_N8N_URL' ) ? (string) WPCG_PHOTOS_N8N_URL : (string) get_option( 'wpcg_photos_n8n_url', '' );
+	if ( ! $url ) {
+		return new WP_Error( 'drive', 'no workflow address set' );
+	}
 	// The engine's named key (wp wpcg-appr key photos) wins; the plugin's own option is the fallback.
 	$key = function_exists( 'wpcg_appr_key' ) ? wpcg_appr_key( 'photos' ) : '';
 	$key = $key ? $key : (string) get_option( 'wpcg_photos_n8n_key', '' );

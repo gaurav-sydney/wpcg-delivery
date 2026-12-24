@@ -27,7 +27,7 @@ const huge = path.join(dir, "IMG_9999.heic"); fs.writeFileSync(huge, Buffer.allo
 const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined });
 const ctx = async () => { const c = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 }); await c.grantPermissions(["clipboard-read", "clipboard-write"], { origin: BASE }); return c; };
 const login = async (page, user) => {
-  await page.goto(BASE + "/wp-login.php"); await page.fill("#user_login", user); await page.fill("#user_pass", "private-copy-only");
+  await page.goto(BASE + "/wp-login.php?redirect_to=" + encodeURIComponent(BASE + "/app/photos/committee")); await page.fill("#user_login", user); await page.fill("#user_pass", "private-copy-only");
   await Promise.all([page.waitForNavigation(), page.click("#wp-submit")]);
 };
 const open = async (page, p) => { await page.goto(BASE + p); await page.waitForLoadState("networkidle"); await page.waitForTimeout(300); };

@@ -32,8 +32,15 @@ require_once ABSPATH . 'wp-settings.php';
 CFG
   $WP core install --url="http://127.0.0.1:$PORT" --title="WPCG private copy" --admin_user=admin --admin_password=private-copy-only --admin_email=admin@example.invalid --skip-email
   $WP rewrite structure '/%postname%/'
-  printf '%s\n' '<?php $f = __DIR__ . parse_url($_SERVER["REQUEST_URI"], PHP_URL_PATH); if ($f !== __DIR__ . "/" && is_file($f)) return false; $_SERVER["SCRIPT_NAME"] = "/index.php"; require __DIR__ . "/index.php";' > wp/router.php
 fi
+# Router for PHP's own server: real files as they are, a folder's index.php (wp-admin/), everything else to WordPress.
+cat > wp/router.php <<'ROUTER'
+<?php
+$p = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH); $f = __DIR__ . $p;
+if ($p !== '/' && is_file($f)) return false;
+if ($p !== '/' && is_dir($f) && is_file(rtrim($f, '/') . '/index.php')) { $_SERVER['SCRIPT_NAME'] = rtrim($p, '/') . '/index.php'; chdir(rtrim($f, '/')); require rtrim($f, '/') . '/index.php'; return; }
+$_SERVER['SCRIPT_NAME'] = '/index.php'; require __DIR__ . '/index.php';
+ROUTER
 # Plugins fresh every run: engine at its pinned commit, event photos from this tree, test stubs.
 M=wp/wp-content/mu-plugins; rm -rf "$M"; mkdir -p "$M"
 git -C "$REPO" cat-file -e "$ENGINE_REF^{commit}" 2>/dev/null || git -C "$REPO" fetch -q origin "$ENGINE_REF" || git -C "$REPO" fetch -q origin wpcg/52-offers-staging
@@ -41,8 +48,9 @@ git -C "$REPO" archive "$ENGINE_REF" experiments/approvals/wordpress/mu-plugins 
 cp -r "$REPO/capabilities/content/interest-to-publish/wordpress/mu-plugins/." "$M/"
 cp "$REPO/tests/wp-private-copy/stub.php" "$M/zz-private-copy-stub.php"
 $WP eval-file "$REPO/tests/wp-private-copy/seed.php" > seed.json
+$WP option update siteurl "http://127.0.0.1:$PORT"; $WP option update home "http://127.0.0.1:$PORT"
 mkdir -p "$WORK/private"   # the private store, outside the web root (the default, three folders up, is / here)
-$WP eval "wpcg_appr_key('photos', true); update_option('wpcg_photos_private_root', '$WORK/private/event-photos'); delete_option('pc_drive_calls'); delete_option('pc_mail');"
+$WP eval "wpcg_appr_key('photos', true); update_option('wpcg_photos_private_root', '$WORK/private/event-photos'); update_option('wpcg_photos_n8n_url', 'http://drive.private-copy.invalid/webhook/wpcg-staging-photo-store'); delete_option('pc_drive_calls'); delete_option('pc_mail');"
 php -S "127.0.0.1:$PORT" -t wp wp/router.php > server.log 2>&1 &
 SRV=$!
 trap 'kill $SRV 2>/dev/null || true' EXIT
