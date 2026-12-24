@@ -18,7 +18,7 @@
   limits:
   - 'carries data only: no status, approval or wording'
   - the staging flows built on 24 Dec check a key; each side makes its own and hands over only the hash
-  - don't take that as given for an older flow, the live offer-a-class one included; ask the owner before building on it
+  - this rule was set on 24 Dec; ask the owner how an earlier flow is called before building on it
 - id: profilepress-stripe
   source: PR 12 and PR 1 (D-M4)
   what: ProfilePress with Stripe
