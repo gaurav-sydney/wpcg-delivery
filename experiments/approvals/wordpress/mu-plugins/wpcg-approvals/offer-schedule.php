@@ -34,7 +34,7 @@ function wpcg_offer_call( array $ask, $action ) {
 	$body = is_wp_error( $res ) ? array() : (array) json_decode( (string) wp_remote_retrieve_body( $res ), true );
 	$ok   = wpcg_offer_done( $action, $code, $body, (array) ( $set['hosts'] ?? array() ) );
 	$why  = $ok ? '' : ( is_wp_error( $res ) ? $res->get_error_message() : 'HTTP ' . $code . ' ' . ( 200 === $code ? 'without the answer we need' : sanitize_text_field( is_scalar( $body['error'] ?? null ) ? (string) $body['error'] : '' ) ) );
-	return array( 'ok' => $ok, 'code' => $code, 'body' => $body, 'why' => trim( $action . ': ' . $why ) );
+	return array( 'ok' => $ok, 'code' => $code, 'body' => $body, 'why' => $ok ? '' : trim( $action . ': ' . $why ) );
 }
 
 /** One call for one session's page, with what it answered kept on the page's row and in the log. Returns '' or why not. */
