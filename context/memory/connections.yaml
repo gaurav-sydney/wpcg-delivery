@@ -17,7 +17,8 @@
   used_by: class.booking, offers.intake, directory.listing-changes, newsletter.flow
   limits:
   - 'carries data only: no status, approval or wording'
-  - each side makes its own key and hands over only the hash
+  - the staging flows built on 24 Dec check a key; each side makes its own and hands over only the hash
+  - don't take that as given for an older flow, the live offer-a-class one included; ask the owner before building on it
 - id: profilepress-stripe
   source: PR 12 and PR 1 (D-M4)
   what: ProfilePress with Stripe
