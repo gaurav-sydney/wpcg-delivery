@@ -50,8 +50,10 @@ Settling and voting alerts go to that one account.
   page, the app and what the site's assistant can answer.
 - **It can't publish early.** The date, the venue, the times, the places and how people register each have to be settled first,
   and every session's booking page has to offer its own time and no other.
-- **Contact details.** A phone number or address shows only if he ticks it for that class. The organiser's name and other
-  details stay on the committee's screen.
+- **Contact details.** A phone number or address shows only if he ticks it for that class. The organiser's other
+  details stay on the committee's screen. "Run by" is public: the group's name, or a person's own name once he confirms it.
+- **A phone alert is tested when it is linked.** An alert arrives at once, or the screen says it didn't. Mail from the live site to a
+  committee member hasn't been seen arriving yet: look for the first one, in spam too.
 - **The database copy** holds members' data, so it stays on the hosting account, readable by that account only.
 - **Rollback** puts the files back and leaves the data. **Remove** also drops the engine's own tables. Neither unpublishes
   a class or closes its booking pages, so first take each class off with "Take it off the site" on its Offers screen: that
