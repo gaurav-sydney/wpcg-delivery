@@ -1,0 +1,73 @@
+- id: ev.admin-mcp-staging
+  source: commit cc8852b
+  proves: 'Admin tools for both tenants on the staging host: 37 passed, 3 not run, 7 skipped; version 0.1.2, before 0.1.3'
+  result: partial
+  when: '2026-12-22'
+  proof: tests/acceptance/community-ops/evidence/runs/staging-host.json
+- id: ev.assistant-unit
+  source: commit 9eddf74
+  proves: Chatbot answers, search and join cards on fixtures; tests that need a staging index skip
+  result: pass
+  when: '2026-12-23'
+  proof: CI run 51464352037, step Community assistant unit tests
+- id: ev.deploy-ci
+  source: commit d35b61f
+  proves: Merge to main deploys to staging
+  result: fail
+  when: '2026-12-22'
+  proof: Actions run 51050575437, step Generate flows from specs
+- id: ev.flows
+  source: capability.yaml files
+  proves: Listing, newsletter and Windmill flows against real services
+  result: untested
+  when: '2026-12-24'
+  proof: none; capability.yaml says UNAVAILABLE
+- id: ev.live-served
+  source: public pages, 24 Dec 2026
+  proves: Live home, join, contact, /app/ and the pnc. site answer; the app itself was not clicked through
+  result: partial
+  when: '2026-12-24'
+  proof: page read, no snapshot
+- id: ev.offers-rules
+  source: run in this worktree, commit 9eddf74
+  proves: Vote rule, mail guard, offer rules and mail reader, without WordPress
+  result: pass
+  when: '2026-12-24'
+  proof: php experiments/approvals/tests/unit.php
+- id: ev.offers-staging
+  source: staging /events/ and PR 58 body
+  proves: 'Both offer doors through to a published, bookable class on staging: published test classes seen; the 37-check
+    run is only reported'
+  result: partial
+  when: '2026-12-24'
+  proof: docs/screenshots/52/17-staging-published-class.png
+- id: ev.pnc-donation
+  source: commit 780f017
+  proves: 'Donation on P&C surfaces and on none of WPCG''s: 17 of 17 and 20 of 20 checks on staging'
+  result: pass
+  when: '2026-12-22'
+  proof: capabilities/engagement/pnc-donation/evidence/20261222-surfaces-35.md
+- id: ev.rollback
+  source: commit f7c19ad
+  proves: Assistant plugin deploy, verify and rollback by script on staging
+  result: pass
+  when: '2026-12-22'
+  proof: context/evidence/20261222-ci-and-staging-rehearsal.md
+- id: ev.staging-visitor
+  source: job log, commit 9eddf74
+  proves: 'A visitor is kept out of admin routes on staging: 5 passed, 3 not run'
+  result: partial
+  when: '2026-12-23'
+  proof: CI run 51464352065, job staging
+- id: ev.tiers
+  source: PR 12 body
+  proves: Listing tiers and premium page
+  result: untested
+  when: '2026-12-21'
+  proof: PR 12 reports 42 checks; no run file on this branch
+- id: ev.twin
+  source: job log, commit 9eddf74
+  proves: 'Community ops, offers and event photos behave to contract on mock data: 77 passed, 0 failed, 6 skipped'
+  result: pass
+  when: '2026-12-23'
+  proof: CI run 51464352065, job twin

@@ -1,0 +1,250 @@
+- id: admin.mcp
+  source: specs/community-ops/L1.md and PR 25
+  job: Let an agent manage posts, events, listings and deals
+  does: 'One contract gives abilities, an MCP server per tenant and the Manage screen: preview, then confirm, with a change
+    log. Change contract.yaml first, then compile'
+  runs_on: WordPress plugin wpcg-community-ops, /wp-json/wpcg/mcp and the pnc twin
+  state: staging
+  code:
+  - capabilities/community-ops/tenant-admin-mcp/plugin/wpcg-community-ops/
+  - design/community-ops/contract.yaml
+  acs:
+  - AC-T1..T5
+  - AC-P1..P6
+  - AC-G1..G6
+- id: app.alerts
+  source: experiments/pwa/app/README.md (alerts, commit f9f1ed0)
+  job: Send alerts to phones
+  does: One notice table feeds push and the in-app list, with quiet hours and one row per key; a P&C phone gets P&C alerts
+    only. Add a notice there, no second push service
+  runs_on: wpcg-app notify.php and WP-Cron
+  state: live
+  code:
+  - experiments/pwa/app/wordpress/mu-plugins/wpcg-app/notify.php
+- id: app.pwa
+  source: experiments/pwa/app/README.md; /app/ served on live 24 Dec 2026
+  job: WPCG phone app
+  does: 'Installable app: now, events, find, deals, news, ask, alerts. Reads an index filtered every 15 minutes; brand and
+    site addresses are in pack/*.json'
+  runs_on: mu-plugin wpcg-app on WordPress at /app/ and the app. subdomain
+  state: live
+  code:
+  - experiments/pwa/app/wordpress/mu-plugins/wpcg-app.php
+  - experiments/pwa/app/web/src/screens/*.tsx
+  - experiments/pwa/app/pack/wpcg.json
+- id: approvals.engine
+  source: experiments/approvals/README.md, 24 Dec 2026
+  job: Committee votes on anything submitted
+  does: 'The one submit, vote and publish engine: 7 types, more than half of the whole committee decides, publishes or schedules,
+    logs. Extend it through the wpcg_appr_* filters; do not write another'
+  runs_on: WordPress mu-plugin, tables of its own, routes /app/api/approvals/
+  state: staging
+  code:
+  - experiments/approvals/wordpress/mu-plugins/wpcg-approvals/core.php
+  - experiments/approvals/wordpress/mu-plugins/wpcg-approvals/types.php
+  - experiments/approvals/wordpress/mu-plugins/wpcg-approvals/api.php
+  ref: PR 6 and PR 58; not on main
+  acs:
+  - AC-R1..R4
+  - AC-S1..S7
+- id: assistant.chat
+  source: specs/FEATURES.md in PR 1 (F-80); widget seen on staging 24 Dec 2026
+  job: Answer visitors (Ask WPCG chatbot)
+  does: Read-only answers from the site index, with cards; no AI key needed. Shared parts are edited in shared/agent-widget,
+    then built
+  runs_on: WordPress plugin fx-agentic-wpcg, browser side
+  state: live
+  code:
+  - capabilities/agentic-web/community-assistant/plugin/fx-agentic-wpcg/assistant/site-answer.js
+  - shared/agent-widget/components.js
+- id: assistant.forms
+  source: specs/FEATURES.md in PR 1 (F-87) and the class headers
+  job: Forms inside the chatbot (contribute, list a business, enquiry)
+  does: One definitions() array draws and checks each form; each answer is one email, nothing is stored and no vote starts
+  runs_on: fx-agentic-wpcg REST /form, /lead, /subscribe
+  state: live
+  code:
+  - capabilities/agentic-web/community-assistant/plugin/fx-agentic-wpcg/includes/class-fx-agentic-wpcg-forms.php
+  - capabilities/agentic-web/community-assistant/plugin/fx-agentic-wpcg/includes/class-fx-agentic-wpcg-leads.php
+- id: class.booking
+  source: connectors.yaml and PR 58, 24 Dec 2026
+  job: Take bookings for a class
+  does: After approval the server asks n8n for one TidyCal booking page per session (find by slug, else create), and publishes
+    when the link is back
+  runs_on: n8n workflow wpcg-offer-a-class-provision, called by offers.php
+  state: staging
+  code:
+  - experiments/approvals/wordpress/mu-plugins/wpcg-approvals/offers.php
+  - capabilities/content/interest-to-publish/integrations/n8n/connectors.yaml
+  ref: PR 58, issue 54
+  acs:
+  - AC-W5
+  - AC-O8
+- id: committee.hub
+  source: specs/FEATURES.md in PR 1 (F-41)
+  job: Committee tools in one place
+  does: Page of link groups behind log-in; fixed links, no logic
+  runs_on: WordPress page /member-portal/
+  state: live
+- id: content.agent-api
+  source: specs/FEATURES.md in PR 1 (F-81, F-86), 12 Dec 2026
+  job: Post routine news and events to live
+  does: Scoped REST routes a content agent uses on live. Its source is in no branch of this repo
+  runs_on: WordPress plugin wpcg-muse-api
+  state: live
+  ref: code on the server only
+- id: deals.offers
+  source: specs/FEATURES.md in PR 1 (F-26, F-30) and design/community-ops/domain.yaml
+  job: Publish local deals
+  does: Deal is the post type wpcg_partner_offer with end date; shown on home and /local-deals/. Agents use save-deal and
+    end-deal on staging
+  runs_on: WordPress custom post type
+  state: live
+  code:
+  - capabilities/community-ops/tenant-admin-mcp/plugin/wpcg-community-ops/src/Adapters/Wp/Wp.php
+- id: directory.listing
+  source: specs/FEATURES.md in PR 1 (F-20, D-D3)
+  job: Business directory
+  does: Listings are at_biz_dir posts with categories, locations, map and search. No public street address for a service-area
+    business
+  runs_on: Directorist on WordPress
+  state: live
+- id: directory.listing-changes
+  source: capability.yaml files (REFINED, UNAVAILABLE), 24 Dec 2026
+  job: Add, update, renew or invoice a listing
+  does: Processes name ports; n8n workflows wpcg-directory-* do the Directorist calls. The invoice target is still a placeholder
+  runs_on: Windmill process and n8n workflows, not shown running
+  state: draft
+  code:
+  - capabilities/directory/*/process.yaml
+  - capabilities/directory/business-listing/integrations/n8n/*.workflow.json
+  - bindings/hermes-workspace.yaml
+- id: directory.tiers
+  source: PR 12 and PR 7 bodies
+  job: Featured and premium business pages
+  does: Listing tier state machine, premium paid by a ProfilePress plan and reverting on expiry, premium page template,
+    on-page SEO score
+  runs_on: WordPress plugins wpcg-listing-tiers and wpcg-premium-listing, REST wpcg/v1
+  state: staging
+  code:
+  - capabilities/directory/listing-tiers/
+  - capabilities/directory/premium-listing/
+  ref: PR 12 on PR 7; branch wpcg/listing-tiers
+- id: event.photos
+  source: specs/community-ops/EPIC-39-interest-to-publish.md, 24 Dec 2026
+  job: Guests send event photos by QR code
+  does: Designed as one more entry point of the approvals engine (signed-in users, private until approved, gallery); clickable
+    on mock data only
+  runs_on: contract twin; nothing on a site yet
+  state: planned
+  code:
+  - design/community-ops/journeys/event-photo-*.flow.yaml
+  ref: PR 50, issues 39 to 48
+  acs:
+  - AC-M1..M10
+- id: events.calendar
+  source: specs/FEATURES.md in PR 1 (F-50) and /events/, 24 Dec 2026
+  job: Show events and classes
+  does: Events and classes are both tribe_events posts; listing, event pages and calendar feeds come from the plugin
+  runs_on: The Events Calendar on WordPress
+  state: live
+- id: membership
+  source: specs/FEATURES.md in PR 1 (F-40, F-42); /join-wpcg/ 24 Dec 2026
+  job: Join, pay, sign up and log in
+  does: Two plans (General Member, Local Business), checkout and accounts; whether someone is a paid member is read from
+    the ProfilePress subscription
+  runs_on: ProfilePress with Stripe on WordPress
+  state: live
+- id: newsletter.flow
+  source: capability.yaml files, 24 Dec 2026
+  job: Monthly newsletter and social posts
+  does: Newsletter bindings (Google Workspace, SendFox) and a RobinReach flow that only makes drafts after a review; a person
+    publishes
+  runs_on: n8n and Activepieces, not checked now
+  state: draft
+  code:
+  - capabilities/communications/newsletter/
+  - capabilities/content/social-publishing/
+- id: offer-a-class.first-path
+  source: connectors.yaml "replaces", read 24 Dec 2026
+  job: Offer a class (older n8n and Slack path)
+  does: Sheet register, Slack approve links, TidyCal. Trigger, Slack pages and callback are switched off; only its booking
+    step is reused
+  runs_on: n8n FRA-26 with Google Sheets and Slack
+  state: retired
+  code:
+  - capabilities/engagement/offer-a-class/process.yaml
+- id: offers.intake
+  source: experiments/approvals/README.md and issue 59, 24 Dec 2026
+  job: Offer a class, event or article
+  does: Email or website form becomes one item; the committee settles open details, votes, and it is published. A new type
+    is a needs row in entry-points.yaml, then regenerate offers/entry-points.json
+  runs_on: WordPress mu-plugin wpcg-approvals; committee screen /app/offers
+  state: staging
+  code:
+  - experiments/approvals/wordpress/mu-plugins/wpcg-approvals/offers.php
+  - experiments/approvals/wordpress/mu-plugins/wpcg-approvals/offer-rules.php
+  - experiments/approvals/wordpress/mu-plugins/wpcg-approvals/offer-reader.php
+  - capabilities/content/interest-to-publish/entry-points.yaml
+  ref: PR 58, on PR 56; not on main
+  acs:
+  - AC-W1..W8
+  - AC-O1..O12
+- id: pnc.brand
+  source: PR 8; pnc. site served 24 Dec 2026
+  job: P&C website and app
+  does: Same WordPress, cut by host to items tagged wpcg_owner=pnc; WPCG pages are untouched. No separate site or multisite
+  runs_on: wpcg-app brand files on the pnc. subdomain
+  state: live
+  code:
+  - experiments/pwa/app/wordpress/mu-plugins/wpcg-app/pnc-site.php
+  - experiments/pwa/app/wordpress/mu-plugins/wpcg-app/brand-cut.php
+  - experiments/pwa/app/pack/pnc.json
+- id: pnc.donation
+  source: capability.yaml and issue 35, 22 Dec 2026
+  job: Donate to the P&C
+  does: Monthly and one-time ProfilePress plans, shown on P&C surfaces only, never on WPCG ones; set-up and undo scripts
+  runs_on: ProfilePress on WordPress
+  state: staging
+  code:
+  - capabilities/engagement/pnc-donation/data/*.php
+  - capabilities/engagement/pnc-donation/config/pnc-donation.yaml
+  acs:
+  - AC-D1..D4
+- id: site.index
+  source: class-fx-agentic-wpcg-index.php header, 24 Dec 2026
+  job: List or search every public page
+  does: 'Builds uploads/fx-agentic-wpcg/site-content.json: page text plus event, listing and offer records, no private data.
+    The chatbot and app read it; reuse it instead of crawling. Rebuild: wp fx-agentic index build --incremental'
+  runs_on: fx-agentic-wpcg, daily and after edits
+  state: live
+  code:
+  - capabilities/agentic-web/community-assistant/plugin/fx-agentic-wpcg/includes/class-fx-agentic-wpcg-index.php
+- id: site.lists
+  source: go-live/live-cleanup/README.md on that branch, 12 Dec 2026
+  job: Partner, newsletter and venue lists
+  does: Rows in three wpDataTables tables with On site and Sort columns, drawn by the shortcodes wpcg_partners, wpcg_newsletters,
+    wpcg_venues. Change a row, not page HTML
+  runs_on: mu-plugin wpcg-lists and wpDataTables
+  state: live
+  code:
+  - go-live/live-cleanup/wp-content/mu-plugins/wpcg-lists.php
+  ref: branch wpcg/live-cleanup, no PR
+- id: staging.guard
+  source: experiments/approvals/README.md, 24 Dec 2026
+  job: Keep staging from reaching real people
+  does: 'Blocks all mail, payment, mail-list and social calls on staging. Let one address out by adding to the options fx_staging_guard_mail_to
+    or fx_staging_guard_http_to: read, add, write back'
+  runs_on: mu-plugin fx-staging-guard 1.2.0
+  state: staging
+  code:
+  - experiments/approvals/staging/fx-staging-guard.php
+- id: windmill.designs
+  source: capability.yaml files (REFINED or MOCKED), 24 Dec 2026
+  job: Volunteer, guest author, sponsor, vendor, onboarding, treasury flows
+  does: Mock-first Windmill designs with fixtures; none is shown running on a site. Read before designing one of these again
+  runs_on: Windmill, designs only
+  state: draft
+  code:
+  - capabilities/*/*/orchestration/windmill/*.flow/flow.yaml
+  - journeys.yaml
