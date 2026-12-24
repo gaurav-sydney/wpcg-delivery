@@ -17,3 +17,7 @@ Feature: An offer by email or website form reaches the committee, and is publish
   @kind:unit @readonly @targets:twin @ac:AC-L3 @ac:AC-L4 @ac:AC-L5
   Scenario: The live deploy only looks unless told, needs the yes to that version, and undoes itself
     Then the command "sh experiments/approvals/tests/live-deploy.sh" passes
+
+  @kind:integration @readonly @targets:twin @ac:AC-B1 @ac:AC-B2 @ac:AC-B3 @ac:AC-B4 @ac:AC-B5 @ac:AC-B6 @ac:AC-B7 @ac:AC-B8 @ac:AC-B9 @ac:AC-B10
+  Scenario: On a real throwaway WordPress, something published is taken off the site with a reason, and put back
+    Then the command "bash experiments/approvals/tests/wp/run.sh take-down scheduled" passes
