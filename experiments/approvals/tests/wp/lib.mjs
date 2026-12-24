@@ -45,8 +45,8 @@ export async function screen(name, id) {
     fill: async (words, text) => { const f = [...doc.querySelectorAll("textarea, input")].find((e) => visible(e) && new RegExp(words, "i").test([e.getAttribute("aria-label"), e.placeholder, e.closest("label")?.textContent, e.id && doc.querySelector(`label[for="${e.id}"]`)?.textContent].join(" "))); if (!f) throw new Error(`no field "${words}"`); f.value = text; f.dispatchEvent(new window.Event("input", { bubbles: true })); f.dispatchEvent(new window.Event("change", { bubbles: true })); await quiet(); },
     close: () => window.close() };
 }
-let failed = 0, n = 0;
-export const ok = (id, good, saw) => { n++; failed += good ? 0 : 1; console.log(`${good ? "PASS" : "FAIL"} ${id}${good || saw === undefined ? "" : `  (saw ${typeof saw === "string" ? saw.slice(0, 300) : JSON.stringify(saw).slice(0, 300)})`}`); };
+let failed = 0, n = 0; const bad = [];
+export const ok = (id, good, saw) => { n++; failed += good ? 0 : 1; if (!good) bad.push(`${id} (saw ${JSON.stringify(saw ?? "").slice(0, 160)})`); console.log(`${good ? "PASS" : "FAIL"} ${id}${good || saw === undefined ? "" : `  (saw ${typeof saw === "string" ? saw.slice(0, 300) : JSON.stringify(saw).slice(0, 300)})`}`); };
 /** A step that breaks fails its criterion and lets the next criteria run. */
 export const step = async (id, fn) => { try { await fn(); } catch (e) { ok(`${id} stopped`, false, e.message); } };
-export const done = () => { console.log(`\n${n - failed} passed, ${failed} failed`); process.exit(failed ? 1 : 0); };
+export const done = () => { console.log(`\n${n - failed} passed, ${failed} failed${bad.length ? `: ${bad.join("; ")}` : ""}`); process.exit(failed ? 1 : 0); };

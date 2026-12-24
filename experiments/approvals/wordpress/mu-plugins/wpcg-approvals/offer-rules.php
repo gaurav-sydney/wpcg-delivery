@@ -213,6 +213,7 @@ function wpcg_offer_join( array $answers, $also = false ) {
 		return '';
 	}
 	$r['note'] = wpcg_offer_scrub( $r['note'] ?? '' );
+	$r['to']   = (string) ( $r['to'] ?? '' );
 	if ( $also ) {
 		$with = empty( $r['note'] ) ? '.' : ', with: ' . lcfirst( rtrim( $r['note'], '. ' ) ) . '.';
 		return array( 'text' => 'You can also text ' . $r['to'] . ' to register' . $with, 'email' => 'You can also email ' . $r['to'] . ' to register.', 'link' => 'You can also register at ' . $r['to'] )[ $r['mode'] ] ?? '';

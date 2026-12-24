@@ -133,7 +133,14 @@ function wpcg_offer_later( $what, $id, $wait = 60 ) {
 	register_shutdown_function( static function () use ( $what, $id ) {
 		ignore_user_abort( true );
 		function_exists( 'litespeed_finish_request' ) ? litespeed_finish_request() : ( function_exists( 'fastcgi_finish_request' ) ? fastcgi_finish_request() : null );
+		// The answer has gone, so the page cache can't be told by a header: its plugin keeps the news for the next page served.
+		add_filter( 'litespeed_delay_purge', '__return_true' );
+		$told = false;
+		add_action( 'litespeed_purged', static function () use ( &$told ) { $told = true; } );
 		$what( (int) $id );
+		if ( $told ) {
+			wp_remote_get( add_query_arg( 'fresh', time(), home_url( '/' ) ), array( 'timeout' => 15 ) );
+		}
 	} );
 }
 
