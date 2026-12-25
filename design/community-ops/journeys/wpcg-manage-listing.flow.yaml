@@ -1,0 +1,14 @@
+# J-WPCG-2: a WPCG admin corrects a business listing and sets its tier. AC-G2.
+schema: fractedge.design.flow/1
+id: wpcg-manage-listing
+tenant: wpcg
+actor: [wpcg_admin, wpcg_assistant]
+surfaces: [personal-assistant, app-manage]
+outcome: the listing shows the corrected details; its tier is as the committee set it
+start: find
+states:
+  find:     {view: list, step: {tool: wpcg/list-listings}, next: open}
+  open:     {view: detail, step: {tool: wpcg/get-listing}, also: [wpcg/tier-get], next: edit}
+  edit:     {view: changes, step: {tool: wpcg/save-listing, confirm: false}, next: saved, exits: {not_found: find}}
+  saved:    {view: saved, step: {tool: wpcg/save-listing, confirm: true}, next: feature, leaf: {event: community.listing.published, alert: business_new, when: first publish}}
+  feature:  {view: changes, step: {tool: wpcg/set-listing-featured, confirm: true}, end: true}

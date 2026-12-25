@@ -1,0 +1,23 @@
+{
+  "about": "A sales newsletter forwarded by mistake.",
+  "mail": {
+    "message_id": "<m05@signs.example>",
+    "thread_ref": "<m05@signs.example>",
+    "forwarded_by": "committee@wpcg.example",
+    "sender_checked": true,
+    "received_at": "2026-12-23T13:00:00+11:00",
+    "subject": "Fwd: 20% off all banners until Friday",
+    "text": "Big Bay Signs end of year sale! 20% off all pull-up banners until Friday. Order online today. Unsubscribe at the bottom of this mail.",
+    "attachments": []
+  },
+  "reading": {
+    "is_offer": false,
+    "type": null,
+    "title": null,
+    "answers": {}
+  },
+  "expect": {
+    "is_offer": false,
+    "type": null
+  }
+}

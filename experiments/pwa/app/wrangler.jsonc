@@ -1,0 +1,35 @@
+{
+  // WPCG PWA experiment (X0). Not in the PRD. NOT DEPLOYED: Gaurav chose Hostinger on 18 Dec 2026 ("i would avoid
+  // two infra overhead for both websites"), so the app runs from wordpress/mu-plugins/ on the WPCG WordPress site.
+  // This file is kept as the template's other hosting binding (a Cloudflare Worker, as HomeBase uses). To use it,
+  // build at the site root (APP_BASE=/) and connect Workers Builds; the KV namespace is created by the first deploy.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "wpcg-app",
+  "main": "worker/src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "build": {
+    "command": "APP_BASE=/ npm run build",
+    "watch_dir": ["web/src", "web/public", "worker/src", "pack"]
+  },
+  "dev": {
+    "ip": "127.0.0.1",
+    "port": 8787
+  },
+  "assets": {
+    "directory": "web/dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"],
+    // /events, /find and the other tabs are drawn by the one page.
+    "not_found_handling": "single-page-application"
+  },
+  "kv_namespaces": [
+    // No id on purpose: the first deploy creates the namespace in the account it deploys to (automatic
+    // provisioning) and keeps it linked; wrangler dev uses a local store.
+    { "binding": "SCREENS" }
+  ],
+  // Every 15 minutes: read the site's public index and rebuild the screens if it changed.
+  "triggers": {
+    "crons": ["*/15 * * * *"]
+  },
+  "observability": { "enabled": true }
+}

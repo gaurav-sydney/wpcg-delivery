@@ -1,0 +1,68 @@
+{
+  "brand": "WPCG app assistant",
+  "networks": [
+    {
+      "name": "wpcg_app_assistant",
+      "front_man": "wpcg_app_guide",
+      "hocon": "./wpcg_app_assistant.network.json",
+      "description": "The WPCG app's agent (experiment, not in the PRD): answers from the community group's own index, asks the WPCG and WPSC live agents with the visitor's consent, and shows answers as cards.",
+      "tags": ["pwa-experiment"],
+      "sample_queries": [
+        "What events are on this month?",
+        "What junior programs does the sports club run?",
+        "Find a local painter",
+        "Show my saved items",
+        "Subscribe me to the community group's newsletter",
+        "Send the sports club an enquiry about training"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://wentworthpointcommunitygroup.com.au",
+    "https://wentworthpointsportsclub.com.au"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls the WPCG and WPSC live agents only after the visitor agrees on a consent card. Their networks run in this browser on the visitor's key, with only the actions each partner's bridge shares with this app."
+  },
+  "theme": {
+    "primary": "#2E3975"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [],
+    "imports": [],
+    "link_updates": { "mode": "browser-local" }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "search_community",
+      "community_records",
+      "show",
+      "save_item",
+      "remove_saved_item",
+      "show_saved_items",
+      "follow_topic",
+      "unfollow_topic",
+      "add_to_calendar",
+      "share_item"
+    ]
+  }
+}

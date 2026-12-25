@@ -1,5 +1,43 @@
 # WPCG Delivery Workspace
 
+**New session? Start at [`context/README.md`](context/README.md)** (context pack: runbooks, environments, secrets
+by name, lane rules and lessons).
+
+## Run the tests
+
+```bash
+pip install -r env/requirements.lock          # python 3.12; also php 8.2 and node 22 on PATH
+python3 ci/run_tests.py list                   # every test root CI runs
+python3 ci/run_tests.py run --all              # run them all; exit 1 if any fails
+python3 ci/run_tests.py check                  # fails if a test file exists that no root would run
+```
+
+CI (`.github/workflows/ci.yml`) runs the same on every PR: `contract` (manifests, test coverage, secret scan), then
+`unit` (one step per kind: pytest, php, node, vitest, scripts, php lint).
+
+## Deploy
+
+Deploys are tags; staging first; prod only with Gaurav's approval. Full steps: [`context/runbooks/DEPLOY.md`](context/runbooks/DEPLOY.md).
+
+```bash
+deploy/release.sh staging                      # tag HEAD deploy/staging/<UTC>-<sha> and push: CI tests, deploys, verifies
+python3 deploy/wpdeploy.py deploy --tag deploy/staging/plan --dry-run   # see the steps without changing anything
+deploy/release.sh prod <commit on main>        # waits for Gaurav in environment wpcg-prod
+```
+
+## Undo
+
+```bash
+python3 deploy/wpdeploy.py rollback --tag <bad deploy tag>   # redeploys the tag before it, then verifies
+gh workflow run deploy.yml -R gaurav-sydney/wpcg-delivery -f tag=<previous deploy tag> -f dry_run=false
+```
+
+Every deploy first backs up the DB and the old plugin on the host (`~/backups/deploys/wpcg-<env>/`); restoring from
+that is in the runbook. Capability data scripts have their own undo (for example
+`capabilities/engagement/pnc-donation/README.md`, "Undo").
+
+## Capabilities
+
 This workspace groups WPCG capability artefacts that were previously split across `features/`, `processes/`, `activepieces/` and `windmill/f/`.
 
 Every capability bundle is conservative about runtime evidence. Source presence or historical evidence does not imply that an integration is currently connected or verified.

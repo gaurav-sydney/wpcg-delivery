@@ -1,0 +1,22 @@
+# J-WPCG-7 (#51): an outside organiser's class offer arrives by email, the committee settles what it left open, votes, and it
+# is published; when WPCG takes the bookings, it waits for the booking link first. AC-O1 to AC-O9.
+schema: fractedge.design.flow/1
+id: offer-by-email
+tenant: wpcg
+actor: [wpcg_connector, wpcg_admin]
+surfaces: [connector, app, personal-assistant]
+outcome: an emailed offer is one submission; nothing open reaches the vote; approved offers are published, with a booking link when one is wanted
+start: received
+states:
+  received:  {view: none, actor: wpcg_connector, step: {tool: wpcg/intake, confirm: true}, next: open, leaf: {event: community.submission.received, alert: none},
+              exits: {not_sponsored: ignored, not_an_offer: ignored, nothing_open: review}}
+  open:      {view: checklist, actor: wpcg_admin, step: {tool: wpcg/get-submission}, next: settling}
+  settling:  {view: form, actor: wpcg_admin, step: {tool: wpcg/settle, confirm: true}, next: review, exits: {still_open: open}}
+  review:    {view: list, actor: wpcg_admin, step: {tool: wpcg/list-pending}, next: voting}
+  voting:    {view: changes, actor: wpcg_admin, step: {tool: wpcg/vote, confirm: true}, next: decided, exits: {rejected: kept_private}}
+  decided:   {view: none, actor: wpcg_connector, step: {job: decision-outbox}, next: published, leaf: {event: community.submission.decided, alert: submitter_mail},
+              exits: {booking_link_wanted: booking}}
+  booking:   {view: none, actor: wpcg_connector, step: {tool: wpcg/attach-booking, confirm: true}, next: published}
+  published: {view: event page, step: {job: offer-publish}, end: true, leaf: {event: community.event.published, alert: event_new}}
+  kept_private: {view: detail, actor: wpcg_admin, end: true}
+  ignored:   {view: none, end: true}

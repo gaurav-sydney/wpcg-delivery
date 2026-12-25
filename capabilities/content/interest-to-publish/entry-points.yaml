@@ -1,0 +1,71 @@
+# Interest-to-publish entry points (#39, F-107). One row per type the approvals engine serves. The engine's own type
+# registry (wpcg-approvals types.php: 'who' and 'publish') is the runtime copy of these rows; verify_entry_points.py
+# checks this file against the contract so a type can't exist in one and not the other.
+#
+# who:     members (signed-in, paid ProfilePress plan) | signed_in (any signed-in user, the free Google sign-in role
+#          included) | committee
+# publish: what approval does: event | post | listing | offer | role | none | gallery
+# media:   none | optional (one picture or file, WordPress media) | private (media port: Drive pending folder on WPCG,
+#          moved to the approved folder on approval; a web-size copy goes to WordPress media for the gallery)
+# terms:   true = a terms box must be ticked (no logic beyond the tick, Gaurav 24 Dec)
+#
+# channels: how an offer can arrive (#51). A type is what is offered; a channel is the door it comes through.
+# needs:    what must be settled before the committee votes, per type; the engine works out what is open from these rows
+#           and the reading, so a new type by email is a row here and no code. blocks: false = shown, but doesn't hold it.
+# schedulable: true = people turn up at a set time, so it goes on the website and on the scheduler (TidyCal) together, one page
+#           per session, and stays in step (#64; Gaurav 24 Dec: "Any schedulable entity goes to tidycal. Not listings, not
+#           deals, not events"). Every type says yes or no; the engine never asks for a type by name.
+schema: fractedge.capability.entry-points/1
+capability: interest-to-publish
+decision_rule: more than half of the whole committee, approve or reject (engine AC-R1, AC-R2)
+channels:
+  app:       {who: "each type's own row", tools: [wpcg/submit, wpcg/submit-photos]}
+  assistant: {who: "each type's own row", tools: [wpcg/submit]}
+  email:                                          # NEW (#51): an outside organiser, brought in by the committee
+    who: sponsored                                # the mail must be forwarded by a mailbox on the site's sponsor list
+    tools: [wpcg/intake]
+    reader: contracts/offer-reading.schema.json   # a port: recorded readings on the twin, one forced model call later
+    types: [class, whats_on, guest_post]
+  website:                                        # NEW (#57): an outside organiser fills in a form on the website
+    who: public                                   # no sign-in; a trap field and an hourly limit per address
+    tools: [wpcg/intake]
+    types: [class, whats_on, guest_post]          # a WPCG venue is always left for the committee to confirm
+scheduler: {connector: class-booking}             # who keeps the pages of schedulable types
+needs_catalogue:                                  # ask = the committee's words; owner = who can answer when nothing was said;
+                                                  # a choice or an unconfirmed answer is WPCG's to settle unless owner_if_unconfirmed says otherwise
+  date:         {ask: Date, kind: date, owner: organiser}
+  sessions:     {ask: Start and end time, kind: sessions, owner: organiser}
+  venue:        {ask: Venue, kind: text, owner: organiser}
+  description:  {ask: What it is about, kind: text, owner: organiser}
+  organiser:    {ask: Who runs it, kind: text, owner: organiser}
+  registration: {ask: How people register, kind: registration, owner: organiser}
+  capacity:     {ask: How many places, kind: number, owner: organiser}   # a booking page needs a limit
+  flyer:        {ask: Final flyer, kind: file, owner: organiser, owner_if_unconfirmed: organiser, blocks: false, only_if_given: true}
+  body:         {ask: The article, kind: text, owner: organiser}
+types:
+  whats_on:    {label: "What's On event", schedulable: false, who: members,   publish: event,   media: optional, terms: false, contract_tool: wpcg/submit, needs: [date, sessions, venue, description, organiser, flyer]}
+  class:                                          # by app as before; by email since #51
+    label: Class or workshop
+    who: members
+    publish: event
+    media: optional
+    terms: false
+    contract_tool: null
+    needs: [date, sessions, venue, description, organiser, registration, capacity, flyer]
+    schedulable: true
+  guest_post:  {label: Guest post, schedulable: false,        who: members,   publish: post,    media: optional, terms: false, contract_tool: wpcg/submit, needs: [body]}
+  listing:     {label: Business listing, schedulable: false,  who: members,   publish: listing, media: optional, terms: false, contract_tool: wpcg/submit}
+  deal:        {label: Member deal, schedulable: false,       who: members,   publish: offer,   media: optional, terms: false, contract_tool: wpcg/submit}
+  eoi:         {label: Volunteer role, schedulable: false,    who: members,   publish: role,    media: none,     terms: false, contract_tool: null}
+  proposal:    {label: Committee proposal, schedulable: false, who: committee, publish: none,   media: optional, terms: false, contract_tool: null}
+  event_photo:                                    # NEW (#39, Memogram MVP): the first entry point added by configuration
+    label: Event photos
+    schedulable: false
+    who: signed_in
+    publish: gallery
+    media: private
+    terms: true
+    contract_tool: wpcg/submit-photos
+    limits: {photos_per_upload: 10, bytes_per_photo: 10485760, types: [image/jpeg, image/png, image/webp, image/heic]}
+    window: {opens: when the event is published, closes_days_after_end: 7}
+    entry: {qr: "/app/e/<event id>/photos", gallery: "/app/e/<event id>/gallery"}

@@ -16,3 +16,14 @@ design_artifacts:
 - wpcg-engagement.yaml
 - journeys.yaml
 config: config/manifest.json
+# What the factory's delivery memory needs to know about this lane (schema: MemorySetup in vendor/factory/delivery-memory).
+memory:
+  environments: [live, staging]
+  entry_points: [page, menu, form, email, app-screen, chat, webhook, admin]
+  pack_max_bytes: 8000
+  private:
+    a host's temporary address: '\w+\.hostingersite\.com|srv\d+'
+  sources:
+  - {id: facts, paths: ["context/memory/*.yaml"], read: facts}
+  - {id: specs, paths: ["specs/**/*.md"], read: sections}
+  - {id: runbooks, paths: ["context/runbooks/*.md", "context/skills/*/SKILL.md"], read: sections}

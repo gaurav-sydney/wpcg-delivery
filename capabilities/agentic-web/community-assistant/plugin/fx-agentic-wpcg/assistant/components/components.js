@@ -42,7 +42,7 @@ export const COMPONENTS = {
     props: { id: { type: "id", required: true } },
   },
   plan_options: {
-    description: "The membership plans side by side, each with its price, what it includes and a Join now button to the site's own checkout. Use when the visitor asks about joining, membership or prices. recommended: the plan id that fits the visitor best, if clear.",
+    description: "The membership plans side by side, each with its price, what it includes and a Join now button to the site's own checkout (a donation plan gets a Donate button). Use when the visitor asks about joining, membership or prices. recommended: the plan id that fits the visitor best, if clear.",
     props: { recommended: { type: "id" } },
   },
   subscribe_form: {
@@ -508,7 +508,9 @@ const RENDERERS = {
         body.appendChild(list);
       }
       // Payment happens on the site's own checkout page, never in chat.
-      const join = link(ctx, p.checkout_url, `Join now — ${p.label || p.name}`, "aw-action aw-primary aw-block");
+      // A donation plan (issue #33) gets a donation button, never "Join now".
+      const donation = p.donation || /\bdonat(e|ion|ions)\b/i.test(`${p.label || ""} ${p.name || ""}`);
+      const join = link(ctx, p.checkout_url, donation ? `Donate: ${p.label || p.name}` : `Join now — ${p.label || p.name}`, "aw-action aw-primary aw-block");
       if (join) {
         body.appendChild(join);
       }

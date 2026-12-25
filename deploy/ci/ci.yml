@@ -1,0 +1,67 @@
+# CI for wpcg-delivery (AC-C1). Runs on every PR and on main; cheapest tier first; every step can fail.
+#   contract  YAML manifests load; every test file in the repo is run by some root (ci/run_tests.py check);
+#             no secret values in the tree (ci/secret_scan.py)
+#   unit      every unit/CLI test root, one step per kind (ci/run_tests.py run --kind <kind>)
+# Browser tests are not here: they run only where a feature needs them (own workflow, after unit).
+# Rules: no step may ignore a failing exit code, and no suite is skipped. A kind with no roots says so and passes; a test
+# file that no runner picks up fails `check`. Run the same thing locally: python3 ci/run_tests.py run --all
+name: CI (wpcg-delivery)
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: env/python-version
+      - run: pip install -r env/requirements.lock
+      - name: Manifests load (business, domain, capability yaml)
+        run: python3 ci/check_manifests.py
+      - name: Every test file is run by CI
+        run: python3 ci/run_tests.py check
+      - name: No secret values in the tree (vendor excluded)
+        run: python3 ci/secret_scan.py .
+  unit:
+    needs: contract
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: env/python-version
+      - run: pip install -r env/requirements.lock
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Test roots
+        run: python3 ci/run_tests.py list
+      - name: PHP lint
+        run: python3 ci/run_tests.py run --kind php-lint
+      - name: Python tests (pytest)
+        run: python3 ci/run_tests.py run --kind pytest
+      - name: PHP unit tests
+        run: python3 ci/run_tests.py run --kind php
+      - name: Contract scripts (tests/verify_*.py)
+        run: python3 ci/run_tests.py run --kind script
+      # Each directory of *.test.mjs files runs as `node --test <files>`: today shared/agent-widget/tests,
+      # capabilities/events/vendor-participation/tests and
+      # capabilities/agentic-web/community-assistant/plugin/fx-agentic-wpcg/assistant/tests (the WPCG Assistant).
+      - name: Node tests (node --test, per test directory)
+        run: python3 ci/run_tests.py run --kind node
+      - name: Vitest evals (each vitest.config.*)
+        run: python3 ci/run_tests.py run --kind vitest

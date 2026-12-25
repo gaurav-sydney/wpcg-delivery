@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "booking.attached/1",
+  "title": "The connector's answer: input of the contract tool wpcg/attach-booking",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "unique_id",
+    "booking_ref",
+    "booking_url"
+  ],
+  "properties": {
+    "id": {
+      "type": "integer",
+      "description": "submission_id of the decision"
+    },
+    "unique_id": {
+      "type": "string",
+      "description": "The session this booking is for, as the decision named it"
+    },
+    "booking_ref": {
+      "type": "string"
+    },
+    "booking_url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "confirm": {
+      "type": "boolean"
+    }
+  }
+}

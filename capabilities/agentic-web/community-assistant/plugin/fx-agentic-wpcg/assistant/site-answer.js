@@ -24,6 +24,7 @@ export class SiteAnswer {
    * Topics answered from records, checked in order. Each has a test on the lower-case question.
    */
   static TOPICS = [
+    { name: "donate", test: /\b(donat\w*|give (monthly|once|a gift|money)|make a (gift|single gift)|p&c)\b/ },
     { name: "contact", test: /\b(contact|phone|call|ring|email|e-mail|get in touch|reach (you|wpcg|the group))\b|\bwho (do|can) i (talk|speak) to\b/ },
     { name: "venues", test: /\b(venues?|where (are|do|is) (the )?(events?|festivals?|markets?)( held| on)?)\b/ },
     { name: "events", test: /\b(events?|what'?s on|whats on|on this (week(end)?|saturday|sunday)|happening|markets?|festivals?|workshops?|meetups?|fundraisers?|celebrations?|diwali|christmas|carols|tickets?|rsvp)\b/ },
@@ -35,6 +36,11 @@ export class SiteAnswer {
     { name: "directory", test: /\b(find|recommend\w*|looking for|need an?|local|nearby|business(es)?|services?|directory|listings?|tradies?|trades?(man|people)?|plumb\w*|paint\w*|electric\w*|clean\w*|restaurants?|cafes?|dentists?|doctors?|gp|gyms?|childcare|tutor\w*|hairdress\w*|barbers?|mechanics?|real estate|accountants?|lawyers?|physio\w*|pharmac\w*|shops?)\b/ },
     { name: "about", test: /\b(about (the )?(group|wpcg|you|community group)|who are you|what is (the )?(wpcg|community group)|what does wpcg do|mission)\b/ },
   ];
+
+  /**
+   * A-1: a Join page card (or a plan) is a donation, not a membership, when its label says so.
+   */
+  static DONATION = /\bdonat(e|ion|ions)\b/i;
 
   /**
    * Kinds of business a visitor may ask for, used to say the directory has none.
@@ -422,10 +428,11 @@ export class SiteAnswer {
   }
 
   /**
-   * The membership options on the Join page: a label line ("GENERAL MEMBER"), a "## $20/year" price,
-   * a sentence on who it is for and the "- " list of what it includes.
+   * The price cards on the Join page: a label line ("GENERAL MEMBER"), a "## $20/year" price,
+   * a sentence on who it is for and the "- " list of what it includes. A card whose label names a donation
+   * (SiteAnswer.DONATION) has donation: true.
    */
-  static memberships(snapshot) {
+  static cards(snapshot) {
     const page = SiteAnswer.page(snapshot, "join-wpcg", "join");
     if (!page) {
       return { page: null, options: [] };
@@ -433,7 +440,7 @@ export class SiteAnswer {
     const lines = page.text.split(/\n+/).map((l) => l.trim()).filter(Boolean);
     const options = [];
     lines.forEach((line, i) => {
-      const price = line.match(/^## (\$\d[\d.,]*\s*(\/\s*\w+|per \w+)?)/i);
+      const price = line.match(/^## (\$\d[\d.,]*\s*(\/\s*\w+|per \w+|one[- ]time)?)/i);
       if (!price || i === 0) {
         return;
       }
@@ -451,9 +458,37 @@ export class SiteAnswer {
           who = next;
         }
       }
-      options.push({ name, price: price[1].replace(/\s+/g, ""), who, perks });
+      const amount = price[1].replace(/\s+/g, "").replace(/(\d)(one)/i, "$1 $2");
+      options.push({ name, price: amount, who, perks, donation: SiteAnswer.DONATION.test(label) });
     });
     return { page, options };
+  }
+
+  /**
+   * The membership options on the Join page (its price cards that are not donations).
+   */
+  static memberships(snapshot) {
+    const { page, options } = SiteAnswer.cards(snapshot);
+    return { page, options: options.filter((o) => !o.donation) };
+  }
+
+  /**
+   * Issue #35: the P&C Donation is the P&C's, so it is answered from the index's donation plans, which only the
+   * P&C app's index has (its brand cut); WPCG's index and Join page no longer offer it. Each option links to its
+   * own checkout.
+   */
+  static donate(q, records, snapshot) {
+    const plans = (records.plans || []).filter((p) => SiteAnswer.DONATION.test(p.name || ""));
+    if (!plans.length) {
+      return null;
+    }
+    const who = snapshot.site || "the P&C";
+    return {
+      lead: `You can give to ${who}, monthly or once (${plans.length} donation option${plans.length > 1 ? "s" : ""}); each opens its secure payment page:`,
+      items: plans.map((p) => ({ text: `${p.name}: ${p.price_label}${p.period ? "/" + p.period : " one-time"}.`, url: p.checkout_url || p.url })),
+      links: [],
+      alone: true,
+    };
   }
 
   static join(q, records, snapshot) {

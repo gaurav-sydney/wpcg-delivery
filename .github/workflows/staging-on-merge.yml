@@ -1,0 +1,20 @@
+# GENERATED from FRACTEDGE-platform factory/ci/automerge (CI-owned merges, Gaurav 22 Dec 2026).
+# Staging runs on every merge to main: tag first (guard 3), then deploy.yml with target staging.
+# Runs because the factory gate merges with FACTORY_BOT_TOKEN (see factory-gate.yml). Production is never dispatched here.
+name: staging-on-merge
+on:
+  push:
+    branches: [main]
+permissions: {contents: write, actions: write}
+concurrency: {group: staging, cancel-in-progress: false}
+jobs:
+  staging:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          tag="deploy/staging/$(date -u +%Y%m%dT%H%M%SZ)"
+          git tag "$tag" "$GITHUB_SHA" && git push origin "$tag"
+          gh workflow run deploy.yml -R "$GITHUB_REPOSITORY" --ref main -f capability=all -f target=staging
+          echo "tagged $tag and dispatched deploy.yml (staging)"

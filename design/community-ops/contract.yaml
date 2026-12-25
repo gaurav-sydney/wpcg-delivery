@@ -1,0 +1,158 @@
+# The screen and tool contract for community operations (issues #16 to #22). The boundary between every surface
+# (MCP assistant, app Manage screen, chatbot) and the domain. Nothing is built outside it (DELIVERY-LAYOUT, R32).
+# Compiled by tools/build_contract.py into the plugin's contract.json and the twin's contract; checked by
+# tools/design_check.py. Each tool is one WordPress ability; the MCP server of its tenant serves it.
+#
+# kinds: list | get | save | trash | end | submit | vote | log | passthrough
+# Every save, trash, end, submit and vote previews without confirm and saves only with confirm: true (R-C4).
+schema: fractedge.design.contract/1
+defaults:
+  page: {type: integer, minimum: 1, default: 1}
+  per_page: {type: integer, minimum: 1, maximum: 50, default: 20}
+  confirm: {type: boolean, default: false, description: "false (default): preview only. true: save the previewed change."}
+errors:
+  wrong_tenant: The tool belongs to another tenant's server.
+  forbidden: The caller's role may not use this tool.
+  not_owned: The item does not belong to this tenant.
+  not_found: No such item.
+  category_not_allowed: The category is not on this tenant's allow list.
+  not_member: Only a signed-in member with a paid plan may submit.
+  not_committee: Only committee members vote.
+  invalid_input: An input is missing or has the wrong form.
+  already_voted: This member has already voted on the item.
+  terms_required: The terms box must be ticked before photos are sent.
+  not_sponsored: The mail was not forwarded by a committee mailbox, or its sender check failed.
+  not_an_offer: The mail offers nothing WPCG can publish.
+  not_waiting: This submission is not waiting for a booking link.
+  photos_closed: Photos can't be sent for this event (not WPCG's, not published, or more than 7 days after it ended).
+
+items:
+  post: {wp_type: post, fields: [id, title, content, excerpt, status, date, categories, tenant, link]}
+  event: {wp_type: tribe_events, fields: [id, title, description, start, end, venue, organiser, status, tenant, link]}
+  listing: {wp_type: at_biz_dir, fields: [id, title, description, address, phone, website, status, category, tier, link]}
+  deal: {wp_type: wpcg_partner_offer, fields: [id, title, business, discount, details, claim, start_date, end_date, status, current, link]}
+  submission: {wp_type: wpcg_appr_item, fields: [id, type, title, status, submitted_by, submitted_at, votes_for, votes_against, threshold]}
+  # One submission with its answers and what is still open (#51). Additive: list-pending and my-submissions keep the short row.
+  submission_detail: {wp_type: wpcg_appr_item, fields: [id, type, title, status, source, submitted_by, offered_by, answers, missing, open, questions, updates, starts, ends, booking, votes_for, votes_against, threshold, link]}
+  change: {wp_type: fx_admin_log, fields: [id, tool, record, title, tenant, user, at, before, after]}
+  # Event photos (#39): an upload is a submission of type event_photo; each photo is one file in the media port
+  # (private Drive folder on WPCG, local folder on the twin) until the committee approves it.
+  photo: {wp_type: wpcg_appr_media, fields: [id, submission_id, event_id, title, url, thumb, status, uploaded_by]}
+  donation: {wp_type: ppress_order, fields: [id, title, plan_id, amount, date, donor, status, tenant]}   # the P&C Donation orders (#35), read only
+
+tools:
+  # ---------------- PNC server (tenant pnc) : posts and events only (#18) ----------------
+  - {server: pnc, name: list-posts, context: content, kind: list, item: post, access: [pnc_admin, pnc_assistant, administrator],
+     input: {status: {type: string, enum: [publish, draft, any], default: any}, search: {type: string}}, guards: [tenant_items_only]}
+  - {server: pnc, name: list-events, context: content, kind: list, item: event, access: [pnc_admin, pnc_assistant, administrator],
+     input: {scope: {type: string, enum: [upcoming, past, all], default: upcoming}}, guards: [tenant_items_only]}
+  - {server: pnc, name: save-post, context: content, kind: save, item: post, access: [pnc_admin, pnc_assistant, administrator],
+     input: {id: {type: integer}, title: {type: string, maxLength: 200}, content: {type: string}, excerpt: {type: string},
+             status: {type: string, enum: [draft, publish], default: draft}, category: {type: string}},
+     required_new: [title, content],
+     guards: [owned_by_tenant, category_allowed], sets: {tenant_tag: pnc, category: pnc-news},
+     emits: {publish: community.post.published}}
+  - {server: pnc, name: save-event, context: content, kind: save, item: event, access: [pnc_admin, pnc_assistant, administrator],
+     input: {id: {type: integer}, title: {type: string, maxLength: 200}, description: {type: string},
+             start: {type: string, format: date-time}, end: {type: string, format: date-time}, venue: {type: string},
+             status: {type: string, enum: [draft, publish], default: draft}},
+     required_new: [title, start],
+     guards: [owned_by_tenant], sets: {tenant_tag: pnc, organiser: pnc},
+     emits: {publish: community.event.published}}
+  - {server: pnc, name: trash-post, context: content, kind: trash, item: post, access: [pnc_admin, pnc_assistant, administrator],
+     input: {id: {type: integer}}, required: [id], guards: [owned_by_tenant], emits: {always: community.item.binned}}
+  - {server: pnc, name: trash-event, context: content, kind: trash, item: event, access: [pnc_admin, pnc_assistant, administrator],
+     input: {id: {type: integer}}, required: [id], guards: [owned_by_tenant], emits: {always: community.item.binned}}
+  - {server: pnc, name: recent-changes, context: tenancy, kind: log, item: change, access: [pnc_admin, pnc_assistant, administrator],
+     input: {limit: {type: integer, minimum: 1, maximum: 50, default: 10}}, guards: [tenant_items_only]}
+  # The P&C Donation (#35): every P&C feature is on every P&C surface; read only, so the P&C reads its donations.
+  - {server: pnc, name: list-donations, context: donations, kind: list, item: donation, access: [pnc_admin, pnc_assistant, administrator],
+     input: {}, guards: [tenant_items_only]}
+
+  # ---------------- WPCG server (tenant wpcg) : admin tools (#19) ----------------
+  - {server: wpcg, name: list-posts, context: content, kind: list, item: post, access: [wpcg_admin, wpcg_assistant, administrator],
+     input: {status: {type: string, enum: [publish, draft, any], default: any}, search: {type: string}}, guards: [tenant_items_only]}
+  - {server: wpcg, name: save-post, context: content, kind: save, item: post, access: [wpcg_admin, wpcg_assistant, administrator],
+     input: {id: {type: integer}, title: {type: string, maxLength: 200}, content: {type: string}, excerpt: {type: string},
+             status: {type: string, enum: [draft, publish], default: draft}, category: {type: string}},
+     required_new: [title, content], guards: [owned_by_tenant], emits: {publish: community.post.published}}
+  - {server: wpcg, name: list-events, context: content, kind: list, item: event, access: [wpcg_admin, wpcg_assistant, administrator],
+     input: {scope: {type: string, enum: [upcoming, past, all], default: upcoming}}, guards: [tenant_items_only]}
+  - {server: wpcg, name: save-event, context: content, kind: save, item: event, access: [wpcg_admin, wpcg_assistant, administrator],
+     input: {id: {type: integer}, title: {type: string, maxLength: 200}, description: {type: string},
+             start: {type: string, format: date-time}, end: {type: string, format: date-time}, venue: {type: string},
+             status: {type: string, enum: [draft, publish], default: draft}},
+     required_new: [title, start], guards: [owned_by_tenant], emits: {publish: community.event.published}}
+  - {server: wpcg, name: list-listings, context: directory, kind: list, item: listing, access: [wpcg_admin, wpcg_assistant, administrator],
+     input: {search: {type: string}, status: {type: string, enum: [publish, pending, draft, any], default: any}}}
+  - {server: wpcg, name: get-listing, context: directory, kind: get, item: listing, access: [wpcg_admin, wpcg_assistant, administrator],
+     input: {id: {type: integer}}, required: [id]}
+  - {server: wpcg, name: save-listing, context: directory, kind: save, item: listing, access: [wpcg_admin, wpcg_assistant, administrator],
+     input: {id: {type: integer}, title: {type: string, maxLength: 200}, description: {type: string}, address: {type: string},
+             phone: {type: string}, website: {type: string, format: uri}, status: {type: string, enum: [draft, pending, publish]}},
+     required: [id], guards: [only_given_fields], emits: {publish: community.listing.published}}
+  - {server: wpcg, name: set-listing-featured, context: directory, kind: save, item: listing, access: [wpcg_admin, wpcg_assistant, administrator],
+     input: {id: {type: integer}, featured: {type: boolean}}, required: [id, featured], delegates: wpcg-listings/featured-set}
+  - {server: wpcg, name: tier-get, context: directory, kind: passthrough, item: listing, access: [wpcg_admin, wpcg_assistant, administrator],
+     input: {id: {type: integer}}, required: [id], delegates: wpcg-listings/tier-get}
+  - {server: wpcg, name: list-deals, context: directory, kind: list, item: deal, access: [wpcg_admin, wpcg_assistant, administrator],
+     input: {scope: {type: string, enum: [current, ended, all], default: current}}}
+  - {server: wpcg, name: save-deal, context: directory, kind: save, item: deal, access: [wpcg_admin, wpcg_assistant, administrator],
+     input: {id: {type: integer}, business: {type: string}, title: {type: string, maxLength: 200}, discount: {type: string},
+             details: {type: string}, claim: {type: string}, start_date: {type: string, format: date}, end_date: {type: string, format: date},
+             status: {type: string, enum: [draft, publish], default: draft}},
+     required_new: [business, title, discount], guards: [owned_by_tenant], emits: {publish: community.deal.published}}
+  - {server: wpcg, name: end-deal, context: directory, kind: end, item: deal, access: [wpcg_admin, wpcg_assistant, administrator],
+     input: {id: {type: integer}}, required: [id], guards: [owned_by_tenant], emits: {always: community.deal.ended}}
+  - {server: wpcg, name: list-pending, context: submissions, kind: list, item: submission, access: [wpcg_admin, administrator],
+     input: {status: {type: string, enum: [review, needs_details], default: review}}, guards: [committee_only]}
+  - {server: wpcg, name: vote, context: submissions, kind: vote, item: submission, access: [wpcg_admin, administrator],
+     input: {id: {type: integer}, vote: {type: string, enum: [approve, reject]}, note: {type: string}}, required: [id, vote],
+     guards: [committee_only], delegates: wpcg_appr_vote, emits: {decided: community.submission.decided}}
+  - {server: wpcg, name: recent-changes, context: tenancy, kind: log, item: change, access: [wpcg_admin, wpcg_assistant, administrator],
+     input: {limit: {type: integer, minimum: 1, maximum: 50, default: 10}}, guards: [tenant_items_only]}
+
+  # ---------------- WPCG server: a member's personal assistant (#20) ----------------
+  - {server: wpcg, name: submit, context: submissions, kind: submit, item: submission, access: [wpcg_user, wpcg_member, wpcg_admin, administrator],
+     input: {type: {type: string, enum: [guest_post, listing, deal, whats_on]}, title: {type: string, maxLength: 200},
+             fields: {type: object, description: "The type's own fields, as the approvals engine names them"}},
+     required: [type, title], guards: [member_only], delegates: wpcg_appr_submit, emits: {always: community.submission.received}}
+  # ---------------- WPCG server: event photos, a new entry point on the same engine (#39, #42 to #45) ----------------
+  # Additive: submit keeps member_only for its four types (AC-S3); this entry point names its own wider eligibility
+  # (any signed-in user, the free ProfilePress Google sign-in role included) and delegates to the same engine.
+  - {server: wpcg, name: submit-photos, context: submissions, kind: submit, item: submission,
+     access: [wpcg_user, wpcg_member, wpcg_admin, administrator],
+     input: {event_id: {type: integer}, title: {type: string, maxLength: 200},
+             photos: {type: array, minItems: 1, maxItems: 10, description: "Each {name, type, size, data}: JPEG, PNG, WebP or HEIC, up to 10 MB"},
+             accept_terms: {type: boolean, description: "The terms box; must be true"}},
+     required: [event_id, photos, accept_terms], guards: [signed_in, terms_accepted, photos_open, photo_limits],
+     sets: {type: event_photo, media: private}, delegates: wpcg_appr_submit, emits: {always: community.submission.received}}
+  - {server: wpcg, name: list-event-photos, context: media, kind: list, item: photo,
+     access: [wpcg_user, wpcg_member, wpcg_admin, administrator],
+     input: {submission_id: {type: integer}}, required: [submission_id], guards: [committee_or_own]}
+  - {server: wpcg, name: list-gallery, context: media, kind: list, item: photo,
+     access: [wpcg_user, wpcg_member, wpcg_admin, wpcg_assistant, administrator],
+     input: {event_id: {type: integer}}, required: [event_id], guards: [published_only]}
+  # ---------------- WPCG server: offers by email and the connector door (#51, F-108, F-109) ----------------
+  # wpcg_connector is the machine role n8n signs in with. It opens these two write tools and nothing else.
+  - {server: wpcg, name: intake, context: submissions, kind: submit, item: submission_detail, access: [wpcg_connector],
+     input: {channel: {type: string, enum: [email]}, mail: {type: object, description: "One mail.received/1 (capabilities/content/interest-to-publish/contracts)"}},
+     required: [channel, mail], guards: [sponsored, one_per_thread], delegates: wpcg_appr_submit, emits: {always: community.submission.received}}
+  - {server: wpcg, name: attach-booking, context: submissions, kind: save, item: submission_detail, access: [wpcg_connector],
+     input: {id: {type: integer}, unique_id: {type: string, maxLength: 40}, booking_ref: {type: string, maxLength: 100}, booking_url: {type: string, format: uri}},
+     required: [id, unique_id, booking_ref, booking_url], guards: [waiting_for_booking], emits: {publish: community.event.published}}
+  - {server: wpcg, name: get-submission, context: submissions, kind: get, item: submission_detail, access: [wpcg_admin, administrator],
+     input: {id: {type: integer}}, required: [id], guards: [committee_only]}
+  - {server: wpcg, name: settle, context: submissions, kind: save, item: submission_detail, access: [wpcg_admin, administrator],
+     input: {id: {type: integer}, answers: {type: object, description: "The open answers by name, e.g. {date: 2027-01-23, venue: WPCG community hub}"}},
+     required: [id, answers], guards: [committee_only, needs_details_only], emits: {ready: community.submission.ready}}
+  - {server: wpcg, name: my-submissions, context: submissions, kind: list, item: submission, access: [wpcg_user, wpcg_member, wpcg_admin, administrator],
+     input: {}, guards: [own_items_only]}
+
+background:        # work no screen shows (screen contract: background work)
+  - {name: app-index-refresh, trigger: "every 15 minutes and on a stale read", owner: wpcg-app (PR 2/8), reads: [post, event, listing, deal, photo]}
+  - {name: gallery-publish, trigger: "community.submission.decided, approved, type event_photo", owner: wpcg-approvals (event_photo publish action), reads: [photo]}
+  - {name: offer-publish, trigger: "community.submission.decided, approved, type class; or attach-booking when a booking link was wanted", owner: wpcg-approvals (event publish action), reads: [submission_detail]}
+  - {name: decision-outbox, trigger: "community.submission.decided", owner: community-ops outbox (posts submission.decided/1 to n8n), reads: [submission_detail]}
+  - {name: notice-sync, trigger: "domain event, then every 15 minutes", owner: wpcg-app notify.php, reads: [post, event, listing, deal]}
+  - {name: approvals-mail, trigger: community.submission.decided, owner: wpcg-approvals (PR 6)}

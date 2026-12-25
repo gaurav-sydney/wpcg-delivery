@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Event photos · WPCG</title>
+<meta name="claude:search" content="A phone-sized clickthrough of a community group app where event guests scan a QR code, sign in, pick photos and send them for committee approval, and approved photos appear in a public event gallery. Demo controls beside the phone switch between visitor, guest and committee member. Like an event photo-sharing app with moderation, on made-up mock data.">
+<!-- Event photos, the first new entry point on interest-to-publish (epic #39). Composed only from the FRACTEDGE app kit
+     (pinned copy in ./kit) with the WPCG brand tokens; no CSS of its own inside the phone frame.
+     Data: served by the contract twin, every read and write goes through the contract's abilities route
+     (/wp-json/wp-abilities/v1/abilities/wpcg-admin/<tool>/run), exactly as the WordPress app will. Opened on its own
+     (the standalone build), a local adapter runs the same rules on the same mock data in the page.
+     Surfaces: F = fixed frame, S = model-filled slot (data-slot), A = agent-chosen card (none in the MVP). -->
+<link rel="stylesheet" href="/wireframes/kit/tokens.css" data-inline>
+<link rel="stylesheet" href="/wireframes/kit/wpcg.css" data-inline>
+<link rel="stylesheet" href="/wireframes/kit/kit.css" data-inline>
+<script src="/wireframes/kit/qrcode.js" data-inline></script>
+<style>
+  /* Demo stage only: lays the phone frame beside the demo controls. Nothing here styles the app. */
+  body { margin: 0; background: #d9dde6; font: 14px/1.4 system-ui, sans-serif; }
+  .stage { display: flex; gap: 24px; align-items: flex-start; padding: 16px; flex-wrap: wrap; }
+  .phone { width: 390px; height: 844px; border-radius: 28px; overflow: hidden; box-shadow: 0 10px 40px rgb(0 0 0 / .25); background: #fff; position: relative; }
+  .phone > .fx-app { height: 100%; }
+  .demo { width: 260px; background: #fff; border-radius: 12px; padding: 12px 14px; color: #333; }
+  .demo h2 { font-size: 13px; margin: 0 0 4px; text-transform: uppercase; letter-spacing: .04em; color: #777; }
+  .demo p { margin: 0 0 10px; color: #777; font-size: 12px; }
+  .demo button { display: block; width: 100%; margin: 4px 0; padding: 8px; border: 1px solid #ccd; border-radius: 8px; background: #f7f8fb; text-align: left; cursor: pointer; font: inherit; }
+  .demo button[aria-pressed="true"] { background: #2e3975; color: #fff; border-color: #2e3975; }
+  .demo hr { border: 0; border-top: 1px solid #eee; margin: 10px 0; }
+  body.wp { background: #fff; } .wp .stage { padding: 0; display: block; } .wp .phone { width: 100%; max-width: 560px; height: 100dvh; margin: 0 auto; border-radius: 0; box-shadow: none; } .wp .demo { display: none; }
+  @media (max-width: 700px) { .stage { padding: 0; } .phone { border-radius: 0; box-shadow: none; width: 100vw; height: 100dvh; } .demo { width: 100%; border-radius: 0; } }
+  @media print { body * { visibility: hidden; } #qr .fx-sheet__panel, #qr .fx-sheet__panel * { visibility: visible; } #qr .fx-sheet__panel { position: fixed; inset: 0; transform: none; } #qr [data-print], #qr [data-sheet-close] { display: none; } }   /* the QR card alone (#77) */
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5.5h16v11H9l-5 4z"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3.5 8h4l1.5-2.5h6L16.5 8h4v11h-17z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17.5l5-4.5 4 3.5 3-2.5 4 3.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4l9 16H3zM12 10v4.5M12 17.5h.01"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3.5l8.5 4.5-8.5 4.5L3.5 8zM3.5 12.5l8.5 4.5 8.5-4.5M3.5 16.5l8.5 4.5 8.5-4.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></symbol>
+</svg>
+
+<div class="stage">
+  <div class="phone"><div class="fx-app" data-brand="wpcg" id="app"></div></div>
+  <aside class="demo" aria-label="Demo controls, not part of the app">
+    <h2>Demo controls</h2>
+    <p>Not part of the app. Mock data only; nothing leaves this page or the twin.</p>
+    <div id="demo-who"></div>
+    <hr>
+    <div id="demo-screens"></div>
+    <hr>
+    <button id="demo-sample" type="button">Pick 3 sample photos</button>
+    <button id="demo-reset" type="button">Start again</button>
+  </aside>
+</div>
+<!--WPCG_PHOTOS_CONFIG-->
+<input type="file" id="picker" class="vh" accept="image/jpeg,image/png,image/webp,image/heic" multiple>
+
+<script>
+"use strict";
+/* ---------- Port: one call shape for every adapter (contract tool name, input, write?) ---------- */
+const CATEGORY = "wpcg-admin";
+const EVENT_ID = 9402;
+const LIMITS = { max: 10, bytes: 10 * 1024 * 1024, types: ["image/jpeg", "image/png", "image/webp", "image/heic"] };
+const PEOPLE = { "twin-nonmember": "Sam (free account)", "twin-member": "Alex (member)", "twin-committee": "Committee" };
+const WRITES = new Set(["submit-photos", "vote"]);
+
+const WP = window.__WP__ || null;                     // served by WordPress (wpcg-event-photos): the real back end
+const SERVED = !WP && /\/app\//.test(location.pathname);   // served by the contract twin
+const session = { role: "visitor", nonce: "", loginUrl: "" };
+// Standalone (a hosted page or a file), the route lives in memory: no pushState, no hash paths.
+const mem = { screen: "photos", event: EVENT_ID, role: "visitor" };
+function routeOf() {
+  if (WP) return { screen: WP.screen, event: WP.event };
+  if (!SERVED) return { screen: mem.screen, event: mem.event };
+  const path = location.pathname.match(/\/app\/(e\/\d+\/(?:photos|gallery)|committee)\/?$/);
+  const hash = location.hash.match(/^#\/(e\/\d+\/(?:photos|gallery)|committee)/);
+  const r = (path && path[1]) || (hash && hash[1]) || `e/${EVENT_ID}/photos`;
+  const m = r.match(/^e\/(\d+)\/(photos|gallery)$/);
+  return m ? { screen: m[2], event: Number(m[1]) } : { screen: "committee", event: EVENT_ID };
+}
+function roleOf() {
+  if (WP) return session.role;
+  if (!SERVED) return mem.role;
+  const q = new URLSearchParams(location.search).get("as") || new URLSearchParams(location.hash.split("?")[1] || "").get("as");
+  return q || "visitor";
+}
+const TwinAdapter = {
+  async call(tool, input, role) {
+    const base = `/wp-json/wp-abilities/v1/abilities/${CATEGORY}/${tool}/run`;
+    let r;
+    if (WRITES.has(tool)) {
+      r = await fetch(`${base}?as=${role}`, { method: "POST", headers: { "content-type": "application/json", "x-twin-as": role }, body: JSON.stringify({ input }) });
+    } else {
+      const q = new URLSearchParams({ as: role });
+      for (const [k, v] of Object.entries(input)) q.set(`input[${k}]`, String(v));
+      r = await fetch(`${base}?${q}`);
+    }
+    const body = await r.json();
+    if (!r.ok) throw Object.assign(new Error(body.message || body.code), { code: body.code });
+    return body;
+  },
+  async event(id) {
+    const r = await fetch(`/app/api/events/${id}`);
+    if (!r.ok) throw Object.assign(new Error("not found"), { code: "not_found" });
+    return r.json();
+  },
+  async reset() { await fetch("/__reset", { method: "POST" }); },
+};
+
+/* The standalone build replaces this with the mock data (design/community-ops/mock/data.json) and the same rules the
+   twin runs, so the page clicks through with no server. Kept small on purpose: the twin is the reference. */
+const MOCK = window.__MOCK__ || null;
+const LocalAdapter = (() => {
+  let db; let next = 30000;
+  const reset = () => { db = JSON.parse(JSON.stringify(MOCK)); };
+  if (MOCK) reset();
+  const now = () => new Date(db.clock);
+  const user = (role) => (db.users.find((u) => u.role === role) || {}).login;
+  const err = (code) => Object.assign(new Error(code), { code });
+  const open = (ev) => ev && ev.status === "publish" && now() <= new Date(new Date(ev.end || ev.start).getTime() + 7 * 864e5);
+  const committee = (role) => role === "wpcg_admin" || role === "administrator";
+  return {
+    async call(tool, input, role) {
+      if (!role || role === "visitor") throw err("rest_not_logged_in");
+      if (tool === "submit-photos") {
+        if (input.accept_terms !== true) throw err("terms_required");
+        const ph = input.photos || [];
+        if (!ph.length || ph.length > LIMITS.max) throw err("invalid_input");
+        for (const p of ph) if (!LIMITS.types.includes(p.type) || !(p.size > 0) || p.size > LIMITS.bytes) throw err("invalid_input");
+        const ev = db.event.find((e) => e.id === input.event_id);
+        if (!open(ev)) throw err("photos_closed");
+        const item = { id: next++, type: "event_photo", title: input.title || `${ev.title}: ${ph.length} photo${ph.length === 1 ? "" : "s"}`, status: "review",
+          submitted_by: user(role), submitted_at: new Date().toISOString(), votes_for: 0, votes_against: 0, threshold: 3 };
+        const changes = [{ field: "photos", from: null, to: ph.length }];
+        if (!input.confirm) return { saved: false, preview: true, changes, item };
+        db.submission.push(item);
+        ph.forEach((p, i) => db.photo.push({ id: next++, submission_id: item.id, event_id: input.event_id, title: p.title, url: p.preview || `/mock/photos/p${(i % 7) + 1}.svg`, thumb: p.preview || `/mock/photos/p${(i % 7) + 1}.svg`, status: "private", uploaded_by: item.submitted_by }));
+        return { saved: true, preview: false, record_id: item.id, changes, item };
+      }
+      if (tool === "my-submissions") return { items: db.submission.filter((s) => s.submitted_by === user(role)) };
+      if (tool === "list-pending") { if (!committee(role)) throw err("forbidden"); return { items: db.submission.filter((s) => s.status === "review") }; }
+      if (tool === "list-event-photos") {
+        const sub = db.submission.find((s) => s.id === input.submission_id);
+        if (!sub) throw err("not_found");
+        if (!committee(role) && sub.submitted_by !== user(role)) throw err("forbidden");
+        return { items: db.photo.filter((p) => p.submission_id === sub.id) };
+      }
+      if (tool === "list-gallery") return { items: db.photo.filter((p) => p.event_id === input.event_id && p.status === "published") };
+      if (tool === "vote") {
+        if (!committee(role)) throw err("forbidden");
+        const s = db.submission.find((x) => x.id === input.id);
+        if (s.status !== "review") throw err("invalid_input");
+        if (!input.confirm) return { saved: false, preview: true, item: s };
+        s[input.vote === "approve" ? "votes_for" : "votes_against"] += 1;
+        if (s.votes_for >= s.threshold) s.status = "approved"; else if (s.votes_against >= s.threshold) s.status = "rejected";
+        if (s.status === "approved") db.photo.filter((p) => p.submission_id === s.id).forEach((p) => { p.status = "published"; });
+        return { saved: true, preview: false, record_id: s.id, item: s };
+      }
+      throw err("invalid_input");
+    },
+    async event(id) {
+      const ev = db.event.find((e) => e.id === id && e.status === "publish" && e.tenant === "wpcg");
+      if (!ev) throw err("not_found");
+      return { event: ev, photos_open: open(ev), photos: db.photo.filter((p) => p.event_id === id && p.status === "published") };
+    },
+    async reset() { reset(); },
+  };
+})();
+/* WordPress adapter: the plugin's routes, same tool names and answers as the contract (design/community-ops). */
+const WpAdapter = {
+  async req(path, opts = {}) {
+    let r;
+    try { r = await fetch(WP.api + path, { credentials: "same-origin", ...opts, headers: { ...(opts.headers || {}), ...(session.nonce ? { "X-WPCG-Nonce": session.nonce } : {}) } }); }
+    catch { throw Object.assign(new Error("network"), { code: "network" }); }
+    const body = await r.json().catch(() => ({}));
+    if (!r.ok) throw Object.assign(new Error(body.message || body.code), { code: body.code });
+    return body;
+  },
+  async call(tool, input) {
+    if (tool === "submit-photos") {
+      if (!input.confirm) return this.req("/check", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ event_id: input.event_id, accept_terms: input.accept_terms, photos: input.photos.map(({ title, type, size }) => ({ title, type, size })) }) });
+      const fd = new FormData();
+      fd.append("event_id", String(input.event_id)); fd.append("accept_terms", input.accept_terms ? "true" : "false");
+      for (const p of input.files || []) fd.append("photos[]", p, p.name);
+      return this.upload(fd, input.key, input.progress);
+    }
+    if (tool === "remove-photo" || tool === "report-photo" || tool === "restore-photo")
+      return this.req(`/${tool.split("-")[0]}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ photo_id: input.photo_id, reason: input.reason }) });
+    if (tool === "my-submissions") return this.req("/mine");
+    if (tool === "list-event-photos") return this.req(`/list?submission_id=${input.submission_id}`);
+    if (tool === "list-gallery") return this.req(`/gallery?event_id=${input.event_id}`);
+    if (tool === "list-pending") return this.req("/pending");
+    if (tool === "vote") return this.req("/vote", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: input.id, vote: input.vote }) });
+    throw Object.assign(new Error("no tool"), { code: "invalid_input" });
+  },
+  async event(id) { return this.req(`/event/${id}`); },
+  async reset() {},
+  /* #71: one multipart send with progress; a dropped connection is tried once more with the same upload key, so the
+     server makes one submission even if the first try reached it. */
+  upload(fd, key, progress) {
+    const once = () => new Promise((resolve, reject) => {
+      const x = new XMLHttpRequest();
+      x.open("POST", WP.api + "/submit"); x.withCredentials = true;
+      if (session.nonce) x.setRequestHeader("X-WPCG-Nonce", session.nonce);
+      x.setRequestHeader("X-WPCG-Upload-Key", key);
+      x.upload.onprogress = (e) => { if (e.lengthComputable && progress) progress(e.loaded / e.total); };
+      x.onerror = x.ontimeout = () => reject(Object.assign(new Error("network"), { code: "network" }));
+      x.onload = () => {
+        let body = {}; try { body = JSON.parse(x.responseText); } catch { /* not JSON */ }
+        if (x.status >= 200 && x.status < 300) return resolve(body);
+        reject(Object.assign(new Error(body.message || body.code || "server"), { code: body.code || (x.status >= 500 ? "server" : "invalid_input") }));
+      };
+      x.timeout = 300000; x.send(fd);
+    });
+    return once().catch((e) => e.code === "network" ? new Promise((r) => setTimeout(r, 1500)).then(once) : Promise.reject(e));
+  },
+};
+const api = WP ? WpAdapter : SERVED ? TwinAdapter : LocalAdapter;
+const asset = (u) => (window.__ASSETS__ && window.__ASSETS__[u]) || u;
+
+/* ---------- State ---------- */
+const state = { picked: [], terms: false, flash: null, sent: null };
+const app = document.getElementById("app");
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const icon = (id) => `<svg class="fx-icon"><use href="#${id}"/></svg>`;
+const day = (iso) => new Date(iso).toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "short", timeZone: "Australia/Sydney" });
+const closesOn = (ev) => day(new Date(new Date(ev.end || ev.start).getTime() + 7 * 864e5).toISOString());
+
+function go(screen, event, role) {
+  const r = role ?? roleOf();
+  if (WP) { location.href = screen === "committee" ? `${WP.pages}/committee` : `${WP.pages}/e/${event}${screen === "gallery" ? "/gallery" : ""}`; return; }
+  if (!SERVED) { Object.assign(mem, { screen, event, role: r }); return render(); }
+  const path = screen === "committee" ? "committee" : `e/${event}/${screen}`;
+  history.pushState(null, "", `/app/${path}${r !== "visitor" ? `?as=${r}` : ""}`);
+  return render();
+}
+window.addEventListener("popstate", render);
+
+/* ---------- Frames (F) ---------- */
+function appbar(title, sub, back, label = "Events") {
+  // #78: in WordPress the way back is a real address (the event's own page, or the app); never "#".
+  const href = back && back.startsWith("/") || /^https?:/.test(back || "") ? back : "#";
+  const go = href === "#" ? ` data-go="${back}"` : "";
+  return `<header class="fx-appbar fx-appbar--compact">${back ? `<a href="${esc(href)}" class="fx-appbar__back"${go}>${icon("i-back")}${esc(label)}</a>` : "<span></span>"}
+    <h1 class="fx-appbar__title">${esc(title)}${sub ? `<span class="fx-appbar__sub">${esc(sub)}</span>` : ""}</h1><span></span></header>`;
+}
+function nav(current) {
+  const tabs = [["now", "Now", "i-home"], ["events", "Events", "i-calendar"], ["ask", "Ask", "i-chat"], ["more", "More", "i-settings"]];
+  return `<nav class="fx-nav fx-nav--pill">${tabs.map(([k, l, i]) => `<a class="fx-nav__item" ${k === current ? 'aria-current="page"' : ""} data-tab="${k}">${icon(i)}<span class="fx-nav__label">${l}</span></a>`).join("")}</nav>`;
+}
+const thumbs = (photos) => `<div class="fx-gallery fx-gallery--grid" data-slot="photos">${photos.map((p, i) =>
+  `<button class="fx-gallery__item" data-photo="${i}"><span class="fx-gallery__thumb"><img alt="${esc(p.title)}" src="${esc(asset(p.thumb))}"></span></button>`).join("")}</div>`;
+const statusBadge = (s) => s === "approved" ? `<span class="fx-badge fx-badge--ok">${icon("i-check")}Live</span>`
+  : s === "rejected" ? `<span class="fx-badge fx-badge--neutral">Not used</span>` : `<span class="fx-badge fx-badge--warn">${icon("i-clock")}Waiting</span>`;
+
+/* ---------- Screens ---------- */
+/** #76: an unknown event, or no connection, still has words and a way back. */
+function missing(e) {
+  const net = e && e.code === "network";
+  return `${appbar("Event photos", "", WP ? "/app/" : "events")}<main class="fx-content"><div class="fx-empty fx-empty--error"><span class="fx-empty__art">${icon("i-alert")}</span><h3 class="fx-empty__title">${net ? "No connection" : "No such event"}</h3>
+    <p class="fx-empty__sub">${net ? "Check your signal and try again." : "The link may be old. Find the event in the events list."}</p></div>
+    ${net ? `<button class="fx-button fx-button--secondary fx-button--block" data-reload>Try again</button>` : ""}</main>${nav("events")}`;
+}
+async function photosScreen(id, role) {
+  let data;
+  // #71: with no connection the screen keeps what it last showed, so the photos picked and the message stay.
+  try { data = await api.event(id); state.seen = { id, data }; } catch (e) { if (e.code === "network" && state.seen && state.seen.id === id) data = state.seen.data; else return missing(e); }
+  const ev = data.event;
+  const signedIn = role !== "visitor";
+  document.title = `Event photos · ${ev.title}`;   // #79
+  state.terms_text = data.terms || null;
+  let body = `<article class="fx-card fx-card--emphasis" data-slot="event"><div class="fx-card__head"><div class="fx-card__lead"><span class="fx-kicker">${esc(day(ev.start))} · ${esc(ev.venue)}</span>
+    <h3 class="fx-card__title">${esc(ev.title)}</h3></div></div>
+    <div class="fx-actions">${data.photos_open ? `<span class="fx-badge fx-badge--ok">Photos open until ${esc(closesOn(ev))}</span>` : `<span class="fx-badge fx-badge--neutral">Photos closed ${esc(closesOn(ev))}</span>`}</div></article>`;
+  if (state.flash) body += `<div class="fx-banner fx-banner--${state.flash.tone}">${icon("i-alert")}${esc(state.flash.text)}</div>`;
+
+  if (data.site_open === false) {   // P10: this site has not switched photos on yet
+    body += `<div class="fx-empty fx-empty--inline"><span class="fx-empty__art">${icon("i-clock")}</span><h3 class="fx-empty__title">Photos open soon</h3><p class="fx-empty__sub">WPCG has not switched on photo uploads here yet.</p></div>`;
+  } else if (!data.photos_open) {
+    body += `<div class="fx-empty fx-empty--inline"><h3 class="fx-empty__title">Photos have closed for this event</h3><p class="fx-empty__sub">See what guests shared.</p></div>
+      <button class="fx-button fx-button--secondary fx-button--block" data-go="gallery">See the gallery (${data.photos.length})</button>`;
+  } else if (!signedIn) {
+    body += `<section class="fx-card"><div class="fx-card__head"><div class="fx-card__lead"><span class="fx-kicker">Free, any WPCG account</span><h3 class="fx-card__title">Sign in to add photos</h3></div>${icon("i-camera")}</div>
+      <div class="fx-actions"><button class="fx-button fx-button--primary fx-button--block" data-signin>Sign in with Google</button></div></section>`;
+  } else if (state.sent) {
+    body += `<div class="fx-empty fx-empty--done"><span class="fx-empty__art">${icon("i-check")}</span><h3 class="fx-empty__title">Sent for review</h3><p class="fx-empty__sub">${state.sent} photo${state.sent === 1 ? "" : "s"} · private until the committee approves</p></div>
+      <button class="fx-button fx-button--secondary fx-button--block" data-again>Add more</button>`;
+  } else {
+    const n = state.picked.length;
+    body += `<div class="fx-section"><h2 class="fx-section__title">Add photos</h2><span class="fx-section__count">${n} of ${LIMITS.max}</span></div>
+      <div class="fx-tiles"><button class="fx-tile" data-hue="1" data-pick><span class="fx-tile__icon">${icon("i-camera")}</span><span class="fx-tile__label">Choose photos</span><span class="fx-tile__count">up to ${Math.round(LIMITS.bytes / 1048576)} MB each</span></button></div>
+      ${n ? thumbs(state.picked.map((p) => ({ title: p.title, thumb: p.preview }))) + `<button class="fx-button fx-button--ghost fx-button--sm" data-clear>${icon("i-x")}Clear</button>` : ""}
+      <div class="fx-options" role="group"><button class="fx-option" role="checkbox" aria-checked="${state.terms}" data-terms><span class="fx-option__key">${state.terms ? icon("i-check") : ""}</span><span class="fx-option__title">I agree to the photo terms</span><span class="fx-option__sub" data-sheet-open="terms">Read the terms</span></button></div>`;
+    const ready = n > 0 && state.terms;   // the send bar sits right under the terms, the action of this moment (#79: margin 0, so nothing slides under it)
+    state.bar = `<div class="fx-actionbar" style="margin-bottom:0" data-state="${ready ? "ready" : "locked"}">${ready ? "" : `<p class="fx-actionbar__note">${n ? "Tick the terms to send" : "Choose photos first"}</p>`}
+      <div class="fx-actionbar__row"><button class="fx-button fx-button--primary" data-send ${ready ? "" : "disabled"}>${icon("i-send")}Send ${n || ""} to the committee</button></div></div>`;
+  }
+  body += state.bar || ""; state.bar = null;
+  if (signedIn) body += `<div id="uploads" data-slot="uploads"><div class="fx-skeleton"><div class="fx-skeleton__line"></div><div class="fx-skeleton__line fx-skeleton__line--mid"></div></div></div>`;   // filled after first paint
+  if (data.photos.length && data.photos_open) {
+    body += `<div class="fx-section"><h2 class="fx-section__title">Gallery</h2><span class="fx-section__count">${data.photos.length}</span><button class="fx-section__action" data-go="gallery">See all</button></div>${thumbs(data.photos.slice(0, 3))}`;
+  }
+  if (role === "wpcg_admin" || role === "administrator") body += `<button class="fx-button fx-button--secondary fx-button--block" data-qr>QR code for this event</button>`;
+  const t = state.terms_text || { text: "WPCG's photo terms are being written.", draft: true };
+  const termsHtml = t.text.split("\n").map((l) => `<p class="fx-card__body">${esc(l)}</p>`).join("");
+  return `${appbar(signedIn ? "Add photos" : ev.title, signedIn ? ev.title : "Event photos", WP && ev.link ? ev.link : "events", WP && ev.link ? "Event" : "Events")}<main class="fx-content">${body}</main>${nav("events")}
+    <div class="fx-sheet" id="terms" data-state="closed" aria-hidden="true"><div class="fx-sheet__scrim"></div><div class="fx-sheet__panel" role="dialog" aria-label="Photo terms"><div class="fx-sheet__handle"></div>
+      <h3 class="fx-sheet__title">Photo terms ${t.draft ? `<span class="fx-badge fx-badge--warn">Draft</span>` : ""}</h3>${termsHtml}
+      <button class="fx-button fx-button--secondary fx-button--block" data-sheet-close>Close</button></div></div>
+    <div class="fx-sheet" id="qr" data-state="closed" aria-hidden="true"><div class="fx-sheet__scrim"></div><div class="fx-sheet__panel" role="dialog" aria-label="QR code"><div class="fx-sheet__handle"></div><div id="qr-body"></div></div></div>
+    <div class="fx-sheet" id="confirm" data-state="closed" aria-hidden="true"><div class="fx-sheet__scrim"></div><div class="fx-sheet__panel" role="dialog" aria-label="Send photos"><div class="fx-sheet__handle"></div><div id="confirm-body"></div></div></div>`;
+}
+
+async function myUploads(role) {
+  let mine = [];
+  try { mine = (await api.call("my-submissions", {}, role)).items.filter((s) => s.type === "event_photo"); } catch { return ""; }
+  if (!mine.length) return "";
+  const firsts = await Promise.all(mine.map((s) => api.call("list-event-photos", { submission_id: s.id }, role).then((r) => r.items[0], () => null)));
+  const rows = [];
+  for (const [i, s] of mine.entries()) {
+    const first = firsts[i];
+    rows.unshift(`<div class="fx-row fx-row--thumb" data-slot="upload"><span class="fx-row__lead"><span class="fx-row__thumb">${first ? `<img alt="" src="${esc(asset(first.thumb))}">` : icon("i-image")}</span></span>
+      <span class="fx-row__main"><span class="fx-row__title">${esc(s.title.split(":").pop().trim())}</span><span class="fx-row__sub">${esc(day(s.submitted_at))}</span></span><span class="fx-row__trail">${statusBadge(s.status)}</span></div>`);
+  }
+  return `<div class="fx-section"><h2 class="fx-section__title">Your uploads</h2><span class="fx-section__count">${mine.length}</span></div>${rows.join("")}`;
+}
+
+async function galleryScreen(id, role) {
+  let data;
+  try { data = await api.event(id); } catch (e) { return missing(e); }
+  const ev = data.event; const ph = data.photos;
+  document.title = `Event photos · ${ev.title} gallery`;
+  const guests = new Set(ph.map((p) => p.uploaded_by)).size;
+  window.__gallery = ph;
+  const body = `${state.flash ? `<div class="fx-banner fx-banner--${state.flash.tone}">${icon("i-alert")}${esc(state.flash.text)}</div>` : ""}<div class="fx-stats"><div class="fx-stat fx-stat--info"><span class="fx-stat__value">${ph.length}</span><span class="fx-stat__label">photos</span></div>
+      <div class="fx-stat"><span class="fx-stat__value">${guests}</span><span class="fx-stat__label">guests</span></div>
+      <div class="fx-stat ${data.photos_open ? "fx-stat--ok" : ""}"><span class="fx-stat__value">${data.photos_open ? "Open" : "Closed"}</span><span class="fx-stat__label">${data.photos_open ? "until " : ""}${esc(closesOn(ev))}</span></div></div>
+    ${ph.length ? thumbs(ph) : `<div class="fx-empty fx-empty--empty"><span class="fx-empty__art">${icon("i-image")}</span><h3 class="fx-empty__title">No photos yet</h3><p class="fx-empty__sub">Approved photos show here.</p></div>`}
+    ${data.photos_open ? `<button class="fx-button fx-button--primary fx-button--block" data-go="photos">${icon("i-camera")}Add yours</button>` : ""}
+    <div class="fx-sheet" id="viewer" data-state="closed" aria-hidden="true"><div class="fx-sheet__scrim"></div><div class="fx-sheet__panel" role="dialog" aria-label="Photo"><div class="fx-sheet__handle"></div><div id="viewer-body"></div></div></div>
+    <div class="fx-sheet" id="down" data-state="closed" aria-hidden="true"><div class="fx-sheet__scrim"></div><div class="fx-sheet__panel" role="dialog" aria-label="Take down"><div class="fx-sheet__handle"></div><div id="down-body"></div></div></div>`;
+  return `${state.flash ? "" : ""}${appbar(ev.title, "Gallery", WP ? `${WP.pages}/e/${ev.id}` : "photos", "Photos")}<main class="fx-content">${body}</main>${nav("events")}`;
+}
+
+async function committeeScreen(role) {
+  if (role !== "wpcg_admin" && role !== "administrator") {
+    return `${appbar("Committee votes", "", null)}<main class="fx-content"><div class="fx-empty fx-empty--empty"><h3 class="fx-empty__title">Committee only</h3><p class="fx-empty__sub">Sign in as a committee member.</p></div></main>${nav("more")}`;
+  }
+  const pending = (await api.call("list-pending", {}, role)).items;
+  const photoItems = pending.filter((s) => s.type === "event_photo");
+  const others = pending.filter((s) => s.type !== "event_photo");
+  let cards = "";
+  for (const s of photoItems) {
+    const ph = (await api.call("list-event-photos", { submission_id: s.id }, role)).items;
+    const evTitle = s.title.split(":")[0];
+    cards += `<article class="fx-card" data-slot="vote" data-id="${s.id}"><div class="fx-card__head"><div class="fx-card__lead"><span class="fx-kicker">${esc(evTitle)}</span>
+      <h3 class="fx-card__title">${ph.length} photo${ph.length === 1 ? "" : "s"} · ${esc(s.submitter ? `${s.submitter} (${(s.plan || "free account").toLowerCase()})` : PEOPLE[s.submitted_by] || s.submitted_by)}</h3></div><span class="fx-card__value">${s.votes_for}<small>/${s.threshold}</small></span></div>
+      ${thumbs(ph)}
+      ${session.rule ? `<p class="fx-card__body">${icon("i-alert")} Check: ${esc(session.rule)}</p>` : ""}
+      <div class="fx-pips">${Array.from({ length: s.threshold }, (_, i) => `<i class="fx-pips__pip" data-state="${i < s.votes_for ? "done" : i === s.votes_for ? "current" : ""}"></i>`).join("")}</div>
+      <div class="fx-actions"><button class="fx-button fx-button--secondary" data-vote="reject" data-id="${s.id}" data-n="${ph.length}">Reject</button><button class="fx-button fx-button--primary" data-vote="approve" data-id="${s.id}" data-n="${ph.length}">Approve</button></div></article>`;
+  }
+  const labels = { guest_post: "Guest post", whats_on: "What's On", deal: "Deal", listing: "Listing", class: "Class", eoi: "Volunteer", proposal: "Proposal" };
+  const other = others.map((s) => `<button class="fx-row fx-row--nav"><span class="fx-row__main"><span class="fx-row__title">${esc(s.title)}</span><span class="fx-row__sub">${esc(labels[s.type] || s.type)}</span></span><span class="fx-row__trail"><span class="fx-badge fx-badge--primary">${s.votes_for}/${s.threshold}</span></span></button>`).join("");
+  const body = `${state.flash ? `<div class="fx-banner fx-banner--${state.flash.tone}">${icon("i-check")}${esc(state.flash.text)}</div>` : ""}
+    <div class="fx-section"><h2 class="fx-section__title">Event photos</h2><span class="fx-section__count">${photoItems.length}</span></div>
+    ${cards || `<div class="fx-empty fx-empty--done"><span class="fx-empty__art">${icon("i-check")}</span><h3 class="fx-empty__title">All voted</h3></div>`}
+    ${other ? `<div class="fx-section"><h2 class="fx-section__title">Other submissions</h2><span class="fx-section__count">${others.length}</span></div>${other}` : ""}
+    <div class="fx-sheet" id="vote" data-state="closed" aria-hidden="true"><div class="fx-sheet__scrim"></div><div class="fx-sheet__panel" role="dialog" aria-label="Vote"><div class="fx-sheet__handle"></div><div id="vote-body"></div></div></div>`;
+  return `<header class="fx-appbar"><h1 class="fx-appbar__title">Committee votes<span class="fx-appbar__sub">${pending.length} waiting</span></h1><span class="fx-badge fx-badge--count">${pending.length}</span></header>
+    <main class="fx-content">${body}</main>${nav("more")}`;
+}
+
+/* ---------- Render and actions ---------- */
+async function render() {
+  const r = routeOf(); const role = roleOf();
+  app.innerHTML = r.screen === "photos" ? await photosScreen(r.event, role) : r.screen === "gallery" ? await galleryScreen(r.event, role) : await committeeScreen(role);
+  demo(r, role);
+  const up = document.getElementById("uploads");
+  if (up) up.innerHTML = await myUploads(role);
+}
+
+function demo(r, role) {
+  const who = [["visitor", "Visitor (not signed in)"], ["wpcg_user", "Sam: free Google sign-in"], ["wpcg_admin", "Committee member"]];
+  document.getElementById("demo-who").innerHTML = `<h2>Who</h2>` + who.map(([k, l]) => `<button type="button" data-as="${k}" aria-pressed="${k === role}">${l}</button>`).join("");
+  const screens = [["photos", 9402, "QR: Carols by the bay (open)"], ["photos", 9403, "QR: Spring fair (closed)"], ["gallery", 9402, "Gallery: Carols"], ["committee", 9402, "Committee votes"]];
+  document.getElementById("demo-screens").innerHTML = `<h2>Screen</h2>` + screens.map(([s, e, l]) => `<button type="button" data-screen="${s}" data-event="${e}" aria-pressed="${s === r.screen && (s === "committee" || e === r.event)}">${l}</button>`).join("");
+}
+
+document.querySelector(".demo").addEventListener("click", async (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  state.flash = null; state.sent = null;
+  if (b.dataset.as) {
+    const scr = b.dataset.as === "wpcg_admin" && routeOf().screen === "photos" ? "committee" : routeOf().screen;
+    return go(scr, routeOf().event, b.dataset.as);
+  }
+  if (b.dataset.screen) {
+    const role = b.dataset.screen === "committee" ? "wpcg_admin" : roleOf() === "wpcg_admin" ? "wpcg_user" : roleOf();
+    return go(b.dataset.screen, Number(b.dataset.event), role);
+  }
+  if (b.id === "demo-sample") {
+    if (roleOf() === "visitor" || routeOf().screen !== "photos") return go("photos", EVENT_ID, "wpcg_user").then(() => sample());
+    return sample();
+  }
+  if (b.id === "demo-reset") { state.picked = []; state.terms = false; await api.reset(); return render(); }
+});
+
+function sample() {
+  state.picked = [1, 2, 3].map((i) => ({ title: `IMG_00${40 + i}.jpg`, type: "image/jpeg", size: 2400000 + i * 1000, data: "bW9jaw==", preview: asset(`/mock/photos/p${i + 4}.svg`) }));
+  return render();
+}
+
+/* #71: a phone photo is made smaller on the phone (longest side 2560 px, JPEG) before it is sent; one still over the
+   limit is refused here, by name, before anything is sent. HEIC goes as it is (iPhones send JPEG to the web anyway). */
+const EDGE = () => LIMITS.edge || 2560;   // the site's setting (P10), 2560 px by default
+async function shrink(f) {
+  if (!/^image\/(jpeg|png|webp)$/.test(f.type) || typeof createImageBitmap !== "function") return f;
+  let bmp; try { bmp = await createImageBitmap(f); } catch { return f; }
+  const scale = Math.min(1, EDGE() / Math.max(bmp.width, bmp.height));
+  if (scale === 1 && f.size <= 3 * 1024 * 1024) return f;
+  const c = document.createElement("canvas"); c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  const blob = await new Promise((res) => c.toBlob(res, "image/jpeg", 0.85));
+  return blob && blob.size < f.size ? new File([blob], f.name.replace(/\.(png|webp|jpe?g)$/i, "") + ".jpg", { type: "image/jpeg" }) : f;
+}
+document.getElementById("picker").addEventListener("change", async (e) => {
+  const files = [...e.target.files]; e.target.value = "";
+  const read = (f) => new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(f); });
+  const refused = [];
+  state.flash = { tone: "info", text: "Getting your photos ready…" }; render();
+  for (const raw of files) {
+    if (state.picked.length >= LIMITS.max) { refused.push(`${raw.name} (${LIMITS.max} at most)`); continue; }
+    const f = await shrink(raw);
+    const type = /\.hei[cf]$/i.test(f.name) ? "image/heic" : f.type;   // phones often give HEIC no type, or a generic one
+    if (!LIMITS.types.includes(type)) { refused.push(`${raw.name} (not a photo)`); continue; }
+    if (f.size > LIMITS.bytes) { refused.push(`${raw.name} (over ${Math.round(LIMITS.bytes / 1048576)} MB)`); continue; }
+    const url = await read(f);
+    state.picked.push({ title: f.name, type, size: f.size, data: WP ? "" : String(url).split(",")[1] || "", preview: url, file: f });
+  }
+  state.flash = refused.length ? { tone: "warn", text: `Not added: ${refused.join(", ")}` } : null; render();
+});
+
+app.addEventListener("click", async (e) => {
+  const el = e.target;
+  const r = routeOf(); const role = roleOf();
+  if (el.closest("[data-sheet-open]")) return;   // the kit opens sheets
+  if (el.closest("[data-tab]")) { e.preventDefault(); return; }
+  const g = el.closest("[data-go]");
+  if (g) { e.preventDefault(); state.flash = null; state.sent = null; return go(g.dataset.go === "events" ? "photos" : g.dataset.go, r.event, role); }
+  if (el.closest("[data-signin]")) { state.flash = null; if (WP) { location.href = session.loginUrl; return; } return go("photos", r.event, "wpcg_user"); }   // WordPress / Google sign-in, then redirect_to here
+  if (el.closest("[data-pick]")) return document.getElementById("picker").click();
+  if (el.closest("[data-clear]")) { state.picked = []; return render(); }
+  if (el.closest("[data-again]")) { state.sent = null; return render(); }
+  if (el.closest("[data-terms]")) { e.stopPropagation(); state.terms = !state.terms; return render(); }
+  const ph = el.closest("[data-photo]");
+  if (ph && r.screen === "gallery") {
+    const p = (window.__gallery || [])[Number(ph.dataset.photo)];
+    document.getElementById("viewer-body").innerHTML = `<div class="fx-card__media"><img alt="${esc(p.title)}" src="${esc(asset(p.url))}" style="width:100%;border-radius:12px"></div>
+      <div class="fx-actions"><button class="fx-button fx-button--secondary" data-sheet-close>Close</button><button class="fx-button fx-button--primary" data-share="${Number(ph.dataset.photo)}">Share</button></div>
+      ${WP ? `<button class="fx-button fx-button--ghost fx-button--block" data-down="${p.id}">${role === "wpcg_admin" || role === "administrator" ? "Take down" : "Ask to take down"}</button>` : ""}`;
+    return FXKit.openSheet("viewer");
+  }
+  if (el.closest("[data-share]")) {   // #76: the phone's share sheet, or the link copied where there is none, and say which
+    const p = (window.__gallery || [])[Number(el.closest("[data-share]").dataset.share)] || {};
+    const url = new URL(WP ? `${WP.pages}/e/${r.event}/gallery?photo=${p.id}` : location.href, location.href).href;
+    FXKit.closeSheet("viewer");
+    if (navigator.share) { try { await navigator.share({ title: document.title, url }); return; } catch (x) { if (x && x.name === "AbortError") return; } }
+    try { await navigator.clipboard.writeText(url); return FXKit.toast(app, "Link copied"); } catch { return FXKit.toast(app, "Copy this link: " + url, { tone: "warn" }); }
+  }
+  if (el.closest("[data-reload]")) return location.reload();
+  if (el.closest("[data-qr]")) {   // #77: a QR code made in the page, for the committee to print
+    const url = new URL(WP ? `${WP.pages}/e/${r.event}` : location.pathname, location.href).href;
+    let svg = ""; try { const q = qrcode(0, "M"); q.addData(url); q.make(); svg = q.createSvgTag({ cellSize: 8, margin: 2, scalable: true, alt: "QR code for " + url }); } catch { svg = ""; }
+    document.getElementById("qr-body").innerHTML = `<h3 class="fx-sheet__title">Scan to add photos</h3><div class="fx-card" data-qr-code role="img" aria-label="QR code for ${esc(url)}">${svg}</div>
+      <p class="fx-card__body">${esc(url)}</p><div class="fx-actions"><button class="fx-button fx-button--secondary" data-sheet-close>Close</button><button class="fx-button fx-button--primary" data-print>Print</button></div>`;
+    return FXKit.openSheet("qr");
+  }
+  if (el.closest("[data-print]")) return window.print();
+  const dn = el.closest("[data-down]");
+  if (dn) {   // #73: the committee takes a photo down; anyone signed in asks for it; reasons are options, not typing
+    if (role === "visitor") { if (WP) { location.href = session.loginUrl; return; } return go("gallery", r.event, "wpcg_user"); }
+    const committee = role === "wpcg_admin" || role === "administrator";
+    const reasons = ["Someone in it asked", "It shows a child", "Not from this event", "Other"];
+    FXKit.closeSheet("viewer");
+    document.getElementById("down-body").innerHTML = `<h3 class="fx-sheet__title">${committee ? "Take this photo down?" : "Ask for this photo to come down"}</h3>
+      <div role="radiogroup" aria-label="Why">${[0, 2].map((k) => `<div class="fx-options">${reasons.slice(k, k + 2).map((x, j) => `<button class="fx-option" role="radio" aria-checked="${k + j === 0}" data-reason="${esc(x)}"><span class="fx-option__key">${k + j === 0 ? icon("i-check") : ""}</span><span class="fx-option__title">${esc(x)}</span></button>`).join("")}</div>`).join("")}</div>
+      <p class="fx-card__body">${committee ? "It leaves the gallery now. The original stays private, so it can go back." : "The committee is told and decides. It stays up until they do."}</p>
+      <div class="fx-actions"><button class="fx-button fx-button--secondary" data-sheet-close>Back</button><button class="fx-button ${committee ? "fx-button--danger" : "fx-button--primary"}" data-down-send="${committee ? "remove-photo" : "report-photo"}" data-id="${dn.dataset.down}">${committee ? "Take down" : "Ask"}</button></div>`;
+    return FXKit.openSheet("down");
+  }
+  const rs = el.closest("[data-reason]");
+  if (rs) { rs.closest("[role=radiogroup]").querySelectorAll("[data-reason]").forEach((b) => { const on = b === rs; b.setAttribute("aria-checked", String(on)); b.querySelector(".fx-option__key").innerHTML = on ? icon("i-check") : ""; }); return; }
+  const ds = el.closest("[data-down-send]");
+  if (ds) {
+    const reason = (document.querySelector('#down [data-reason][aria-checked="true"]') || {}).dataset?.reason || "Other";
+    try {
+      ds.disabled = true;
+      await api.call(ds.dataset.downSend, { photo_id: Number(ds.dataset.id), reason }, role);
+      FXKit.closeSheet("down");
+      state.flash = ds.dataset.downSend === "remove-photo" ? { tone: "ok", text: "Taken down. The original stays private." } : { tone: "ok", text: "Sent to the committee. Thank you." };
+      return render();
+    } catch (err) { FXKit.closeSheet("down"); return fail(err); }
+  }
+  if (el.closest("[data-send]")) {
+    const input = { event_id: r.event, photos: state.picked.map(({ title, type, size, data }) => ({ title, type, size, data })), accept_terms: state.terms, ...(WP ? { files: state.picked.map((p) => p.file).filter(Boolean) } : {}) };
+    try {
+      const pre = await api.call("submit-photos", input, role);
+      document.getElementById("confirm-body").innerHTML = `<h3 class="fx-sheet__title">Send ${state.picked.length} photo${state.picked.length === 1 ? "" : "s"}?</h3>
+        ${thumbs(state.picked.map((p) => ({ title: p.title, thumb: p.preview })))}
+        <div class="fx-row"><span class="fx-row__main"><span class="fx-row__title">Who sees them</span></span><span class="fx-row__trail"><span class="fx-row__value">Committee only</span></span></div>
+        <div class="fx-row"><span class="fx-row__main"><span class="fx-row__title">Public</span></span><span class="fx-row__trail"><span class="fx-row__value">If approved</span></span></div>
+        <div class="fx-actions"><button class="fx-button fx-button--secondary" data-sheet-close>Back</button><button class="fx-button fx-button--primary" data-confirm>Send</button></div>`;
+      window.__pending = WP ? { ...input, key: (crypto.randomUUID && crypto.randomUUID()) || String(Date.now()) + Math.random().toString(16).slice(2) } : input; void pre;   // the contract's tools take no key
+      return FXKit.openSheet("confirm");
+    } catch (err) { return fail(err); }
+  }
+  if (el.closest("[data-confirm]")) {
+    try {
+      const btn = el.closest("[data-confirm]"); btn.disabled = true; btn.textContent = "Sending…";
+      const progress = (f) => { btn.textContent = f < 1 ? `Sending… ${Math.round(f * 100)}%` : "Saving…"; };
+      await api.call("submit-photos", { ...window.__pending, confirm: true, ...(WP ? { progress } : {}) }, role);
+      FXKit.closeSheet("confirm");
+      state.sent = state.picked.length; state.picked = []; state.terms = false;
+      return render();
+    } catch (err) { FXKit.closeSheet("confirm"); return fail(err); }
+  }
+  const v = el.closest("[data-vote]");
+  if (v) {
+    const approve = v.dataset.vote === "approve"; const n = v.dataset.n;
+    document.getElementById("vote-body").innerHTML = `<h3 class="fx-sheet__title">${approve ? "Approve" : "Reject"} ${n} photo${n === "1" ? "" : "s"}?</h3>
+      <p class="fx-card__body">${approve ? "When more than half the committee approves, they go in the event gallery." : "Rejected photos stay private and are never shown."}</p>
+      <div class="fx-actions"><button class="fx-button fx-button--secondary" data-sheet-close>Back</button><button class="fx-button ${approve ? "fx-button--primary" : "fx-button--danger"}" data-cast="${v.dataset.vote}" data-id="${v.dataset.id}">${approve ? "Approve" : "Reject"}</button></div>`;
+    return FXKit.openSheet("vote");
+  }
+  const c = el.closest("[data-cast]");
+  if (c) {
+    let out;
+    try { out = await api.call("vote", { id: Number(c.dataset.id), vote: c.dataset.cast, confirm: true }, role); }
+    catch (err) { FXKit.closeSheet("vote"); return fail(err); }
+    const s = out.item;
+    state.flash = s.status === "approved" ? { tone: "ok", text: "Approved: the photos are in the gallery" } : s.status === "rejected" ? { tone: "neutral", text: "Rejected: the photos stay private" }
+      : { tone: "info", text: `Vote saved: ${s.votes_for} of ${s.threshold}` };
+    return render();
+  }
+});
+
+function fail(err) {
+  const msg = { terms_required: "Tick the photo terms first", invalid_input: `Photos must be JPEG, PNG, WebP or HEIC, up to ${Math.round(LIMITS.bytes / 1048576)} MB each, ${LIMITS.max} at most`, not_open: "Photos are not open on this site yet.",
+    photos_closed: "Photos have closed for this event", forbidden: "Please sign in again",
+    network: "No connection. Your photos are still here: try again when you have signal.", server: "The site had a problem. Your photos are still here: try again.",
+    terms_not_set: "Photos open once WPCG has set its photo terms.", too_many: "You have asked five times today. The committee will reply.",
+    moved: "This changed while you looked. Open it again.", not_found: "That photo is no longer in the gallery." }[err.code] || "Something went wrong. Try again.";
+  state.flash = { tone: "warn", text: msg }; render();
+}
+
+(async () => {
+  if (WP) {
+    document.body.classList.add("wp");
+    const back = location.pathname.replace(/^.*?(\/app\/)/, "/app/");
+    try { Object.assign(session, await (await fetch(`${WP.api}/session?back=${encodeURIComponent(back)}`, { credentials: "same-origin" })).json()); } catch { /* visitor */ }
+    if (session.limits) Object.assign(LIMITS, session.limits);   // the site's own limits (P10)
+  }
+  await render();
+})();
+</script>
+<script src="/wireframes/kit/kit.js" data-inline></script>
+</body>
+</html>

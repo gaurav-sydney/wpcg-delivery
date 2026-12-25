@@ -1,0 +1,22 @@
+# P&C Donation plans for WPCG (issue #26). Simple flat keys; data/setup-pnc-donation.php applies them on staging.
+# Amounts are D-N1 (change them here and re-run the setup). Two plans because one ProfilePress plan cannot be both
+# recurring and one-time (D-N2). P&C surfaces only (issue #35): the setup keeps it off WPCG's Membership page.
+environment: staging                                   # env:staging only: ProfilePress is licensed, payments test-only
+staging_host: darkorchid-swallow-433462.hostingersite.com   # the only host the scripts run on
+join_page_slug: join-wpcg                              # WPCG's Membership page: the setup takes the #26 row off it
+monthly_name: P&C Donation (monthly)
+monthly_price: 10
+monthly_billing: monthly                               # ProfilePress billing frequency: recurring each month
+monthly_length: renew_indefinitely
+monthly_heading_suffix: /month
+monthly_button: Donate monthly ->
+one_time_name: P&C Donation (one-time)
+one_time_price: 25
+one_time_billing: lifetime                             # ProfilePress "One-time purchase": a single payment, no renewal
+one_time_length: renew_indefinitely
+one_time_heading_suffix: " one-time"
+one_time_button: Donate once ->
+label: P&C DONATION
+description: Support the P&C through WPCG. Give each month, or make a single gift.
+perks: Goes to the P&C's community work | Give monthly or once | Paid through the WPCG checkout
+test_payment_method: bank_transfer                     # offline, no card, no real charge (as PR 12)

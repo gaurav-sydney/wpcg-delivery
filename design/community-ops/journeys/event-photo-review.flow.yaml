@@ -1,0 +1,15 @@
+# J-WPCG-6 (#44, #45): the committee opens an event-photo upload, sees its thumbnails and votes; more than half of the
+# whole committee decides. Approved photos are published to the event gallery; rejected ones stay private. AC-M6 to AC-M8.
+schema: fractedge.design.flow/1
+id: event-photo-review
+tenant: wpcg
+actor: [wpcg_admin]
+surfaces: [app, personal-assistant]
+outcome: every photo upload is decided by the committee; only approved photos reach the gallery
+start: review
+states:
+  review:    {view: list, actor: wpcg_admin, step: {tool: wpcg/list-pending}, next: photos}
+  photos:    {view: thumbnails, actor: wpcg_admin, step: {tool: wpcg/list-event-photos}, next: voting}
+  voting:    {view: changes, actor: wpcg_admin, step: {tool: wpcg/vote, confirm: true}, next: decided, exits: {already_voted: review}}
+  decided:   {view: detail, actor: wpcg_user, step: {tool: wpcg/my-submissions}, next: published, leaf: {event: community.submission.decided, alert: submitter_mail}}
+  published: {view: gallery, actor: wpcg_admin, step: {job: gallery-publish}, end: true, leaf: {event: community.photos.published, alert: none, when: approved}}

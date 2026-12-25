@@ -1,0 +1,10 @@
+# J-WPCG-5: a WPCG admin checks what changed. AC-G6.
+schema: fractedge.design.flow/1
+id: wpcg-review-changes
+tenant: wpcg
+actor: [wpcg_admin, wpcg_assistant]
+surfaces: [personal-assistant]
+outcome: the admin sees who changed what, before and after
+start: log
+states:
+  log: {view: list, step: {tool: wpcg/recent-changes}, end: true}

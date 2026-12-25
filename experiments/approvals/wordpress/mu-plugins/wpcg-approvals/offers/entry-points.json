@@ -1,0 +1,203 @@
+{
+ "channels": {
+  "app": {
+   "tools": [
+    "wpcg/submit",
+    "wpcg/submit-photos"
+   ],
+   "who": "each type's own row"
+  },
+  "assistant": {
+   "tools": [
+    "wpcg/submit"
+   ],
+   "who": "each type's own row"
+  },
+  "email": {
+   "reader": "contracts/offer-reading.schema.json",
+   "tools": [
+    "wpcg/intake"
+   ],
+   "types": [
+    "class",
+    "whats_on",
+    "guest_post"
+   ],
+   "who": "sponsored"
+  },
+  "website": {
+   "tools": [
+    "wpcg/intake"
+   ],
+   "types": [
+    "class",
+    "whats_on",
+    "guest_post"
+   ],
+   "who": "public"
+  }
+ },
+ "needs_catalogue": {
+  "body": {
+   "ask": "The article",
+   "kind": "text",
+   "owner": "organiser"
+  },
+  "capacity": {
+   "ask": "How many places",
+   "kind": "number",
+   "owner": "organiser"
+  },
+  "date": {
+   "ask": "Date",
+   "kind": "date",
+   "owner": "organiser"
+  },
+  "description": {
+   "ask": "What it is about",
+   "kind": "text",
+   "owner": "organiser"
+  },
+  "flyer": {
+   "ask": "Final flyer",
+   "blocks": false,
+   "kind": "file",
+   "only_if_given": true,
+   "owner": "organiser",
+   "owner_if_unconfirmed": "organiser"
+  },
+  "organiser": {
+   "ask": "Who runs it",
+   "kind": "text",
+   "owner": "organiser"
+  },
+  "registration": {
+   "ask": "How people register",
+   "kind": "registration",
+   "owner": "organiser"
+  },
+  "sessions": {
+   "ask": "Start and end time",
+   "kind": "sessions",
+   "owner": "organiser"
+  },
+  "venue": {
+   "ask": "Venue",
+   "kind": "text",
+   "owner": "organiser"
+  }
+ },
+ "types": {
+  "class": {
+   "contract_tool": null,
+   "label": "Class or workshop",
+   "media": "optional",
+   "needs": [
+    "date",
+    "sessions",
+    "venue",
+    "description",
+    "organiser",
+    "registration",
+    "capacity",
+    "flyer"
+   ],
+   "publish": "event",
+   "schedulable": true,
+   "terms": false,
+   "who": "members"
+  },
+  "deal": {
+   "contract_tool": "wpcg/submit",
+   "label": "Member deal",
+   "media": "optional",
+   "publish": "offer",
+   "schedulable": false,
+   "terms": false,
+   "who": "members"
+  },
+  "eoi": {
+   "contract_tool": null,
+   "label": "Volunteer role",
+   "media": "none",
+   "publish": "role",
+   "schedulable": false,
+   "terms": false,
+   "who": "members"
+  },
+  "event_photo": {
+   "contract_tool": "wpcg/submit-photos",
+   "entry": {
+    "gallery": "/app/e/<event id>/gallery",
+    "qr": "/app/e/<event id>/photos"
+   },
+   "label": "Event photos",
+   "limits": {
+    "bytes_per_photo": 10485760,
+    "photos_per_upload": 10,
+    "types": [
+     "image/jpeg",
+     "image/png",
+     "image/webp",
+     "image/heic"
+    ]
+   },
+   "media": "private",
+   "publish": "gallery",
+   "schedulable": false,
+   "terms": true,
+   "who": "signed_in",
+   "window": {
+    "closes_days_after_end": 7,
+    "opens": "when the event is published"
+   }
+  },
+  "guest_post": {
+   "contract_tool": "wpcg/submit",
+   "label": "Guest post",
+   "media": "optional",
+   "needs": [
+    "body"
+   ],
+   "publish": "post",
+   "schedulable": false,
+   "terms": false,
+   "who": "members"
+  },
+  "listing": {
+   "contract_tool": "wpcg/submit",
+   "label": "Business listing",
+   "media": "optional",
+   "publish": "listing",
+   "schedulable": false,
+   "terms": false,
+   "who": "members"
+  },
+  "proposal": {
+   "contract_tool": null,
+   "label": "Committee proposal",
+   "media": "optional",
+   "publish": "none",
+   "schedulable": false,
+   "terms": false,
+   "who": "committee"
+  },
+  "whats_on": {
+   "contract_tool": "wpcg/submit",
+   "label": "What's On event",
+   "media": "optional",
+   "needs": [
+    "date",
+    "sessions",
+    "venue",
+    "description",
+    "organiser",
+    "flyer"
+   ],
+   "publish": "event",
+   "schedulable": false,
+   "terms": false,
+   "who": "members"
+  }
+ }
+}

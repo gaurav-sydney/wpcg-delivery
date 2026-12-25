@@ -1,0 +1,72 @@
+{
+  "schema": "fractedge.design.mock/1",
+  "about": "Mock data for the contract twin and the wireframes. Every name is made up; nothing here is a real person or business. Staging seed uses the same records with the prefix [TEST]. 'clock' fixes the twin's today for the event-photo window (R-M4), so the scenarios don't depend on the real date.",
+  "categories": [
+    {"slug": "community-news", "name": "Community News"},
+    {"slug": "family-education", "name": "Family & Education"},
+    {"slug": "pnc-news", "name": "P&C News"},
+    {"slug": "guest-post", "name": "Guest Post"}
+  ],
+  "users": [
+    {"login": "twin-visitor", "role": "visitor", "token": null},
+    {"login": "twin-member", "role": "wpcg_member", "token": "twin:wpcg_member"},
+    {"login": "twin-nonmember", "role": "wpcg_user", "token": "twin:wpcg_user"},
+    {"login": "twin-committee", "role": "wpcg_admin", "token": "twin:wpcg_admin"},
+    {"login": "twin-wpcg-assistant", "role": "wpcg_assistant", "token": "twin:wpcg_assistant"},
+    {"login": "twin-connector", "role": "wpcg_connector", "token": "twin:wpcg_connector"},
+    {"login": "twin-pnc-admin", "role": "pnc_admin", "token": "twin:pnc_admin"},
+    {"login": "twin-pnc-assistant", "role": "pnc_assistant", "token": "twin:pnc_assistant"},
+    {"login": "twin-admin", "role": "administrator", "token": "twin:administrator"}
+  ],
+  "post": [
+    {"id": 9101, "title": "P&C Christmas raffle winners", "content": "Thank you to everyone who bought tickets.", "excerpt": "Raffle winners.", "status": "publish", "date": "2026-12-18T09:00:00+11:00", "categories": ["pnc-news"], "tenant": "pnc", "link": "/pnc-christmas-raffle-winners/"},
+    {"id": 9102, "title": "P&C uniform shop hours over summer", "content": "Draft hours.", "excerpt": "", "status": "draft", "date": "2026-12-20T09:00:00+11:00", "categories": ["pnc-news"], "tenant": "pnc", "link": "/?p=9102"},
+    {"id": 9201, "title": "Bay Run clean-up day thanks", "content": "Forty neighbours joined in.", "excerpt": "Clean-up thanks.", "status": "publish", "date": "2026-12-15T09:00:00+11:00", "categories": ["community-news"], "tenant": "wpcg", "link": "/bay-run-clean-up-thanks/"},
+    {"id": 9202, "title": "P&C fun run thanks from the community group", "content": "A WPCG post that names the P&C but is not theirs (D-K3).", "excerpt": "", "status": "publish", "date": "2026-12-16T09:00:00+11:00", "categories": ["community-news"], "tenant": "wpcg", "link": "/pnc-fun-run-thanks/"}
+  ],
+  "event": [
+    {"id": 9301, "title": "P&C summer disco", "description": "Years 3 to 6.", "start": "2027-02-13T18:00:00+11:00", "end": "2027-02-13T20:00:00+11:00", "venue": "Wentworth Point Public School", "organiser": "Wentworth Point Public School P&C Assoc", "status": "publish", "tenant": "pnc", "link": "/event/pnc-summer-disco/"},
+    {"id": 9401, "title": "Twilight market", "description": "Local makers on the foreshore.", "start": "2027-01-23T17:00:00+11:00", "end": "2027-01-23T21:00:00+11:00", "venue": "Peninsula Park", "organiser": "WPCG", "status": "publish", "tenant": "wpcg", "link": "/event/twilight-market/"},
+    {"id": 9402, "title": "Carols by the bay", "description": "Community carols on the foreshore.", "start": "2026-12-20T18:30:00+11:00", "end": "2026-12-20T20:30:00+11:00", "venue": "Peninsula Park", "organiser": "WPCG", "status": "publish", "tenant": "wpcg", "link": "/event/carols-by-the-bay/"},
+    {"id": 9403, "title": "Spring fair", "description": "Stalls, rides and a dog show.", "start": "2026-10-10T10:00:00+11:00", "end": "2026-10-10T15:00:00+11:00", "venue": "Peninsula Park", "organiser": "WPCG", "status": "publish", "tenant": "wpcg", "link": "/event/spring-fair/"},
+    {"id": 9404, "title": "Paper boats afternoon", "description": "Fold, float and race paper boats. Text 0491 570 157 to register.", "start": "2027-01-10T14:00:00+11:00", "end": "2027-01-10T16:00:00+11:00", "venue": "WPCG community hub", "organiser": "Foldaway Crafts", "status": "publish", "tenant": "wpcg", "link": "/app/e/9404"}
+  ],
+  "listing": [
+    {"id": 9501, "title": "Bayside Clay Studio (test)", "description": "Pottery classes for all ages.", "address": "Wentworth Point NSW", "phone": "+61 400 000 001", "website": "https://example.org/clay", "status": "publish", "category": "Arts", "tier": "basic", "link": "/directory/bayside-clay-studio-test/"},
+    {"id": 9502, "title": "Harbourside Tutoring (test)", "description": "Maths and English tutoring.", "address": "Wentworth Point NSW", "phone": "+61 400 000 002", "website": "https://example.org/tutor", "status": "pending", "category": "Education", "tier": "featured", "link": "/?p=9502"}
+  ],
+  "deal": [
+    {"id": 9601, "title": "Member service discount", "business": "Peninsula Bike Repairs (test)", "discount": "15% off", "details": "Fifteen percent off a standard service.", "claim": "Show your membership in the app.", "start_date": "2026-12-20", "end_date": "2027-02-17", "status": "publish", "current": true, "link": "/deal/member-service-discount/"},
+    {"id": 9602, "title": "First lesson free", "business": "Bayside Clay Studio (test)", "discount": "Free first lesson", "details": "One free taster lesson.", "claim": "Book online.", "start_date": "2026-10-01", "end_date": "2026-11-30", "status": "publish", "current": false, "link": "/deal/first-lesson-free/"}
+  ],
+  "submission": [
+    {"id": 701, "type": "guest_post", "title": "My first year in Wentworth Point", "status": "review", "submitted_by": "twin-member", "submitted_at": "2026-12-21T10:00:00+11:00", "votes_for": 1, "votes_against": 0, "threshold": 3},
+    {"id": 702, "type": "deal", "title": "Ten percent off haircuts", "status": "approved", "submitted_by": "twin-committee", "submitted_at": "2026-12-10T10:00:00+11:00", "votes_for": 3, "votes_against": 0, "threshold": 3},
+    {"id": 703, "type": "event_photo", "title": "Carols by the bay: 3 photos", "status": "review", "submitted_by": "twin-nonmember", "submitted_at": "2026-12-21T08:10:00+11:00", "votes_for": 1, "votes_against": 0, "threshold": 3},
+    {"id": 704, "type": "event_photo", "title": "Carols by the bay: 4 photos", "status": "approved", "submitted_by": "twin-member", "submitted_at": "2026-12-20T21:05:00+11:00", "votes_for": 3, "votes_against": 0, "threshold": 3},
+    {"id": 705, "type": "class", "title": "Paper boats afternoon", "status": "approved", "submitted_by": "twin-committee", "submitted_at": "2026-12-18T09:00:00+11:00", "votes_for": 3, "votes_against": 0, "threshold": 3}
+  ],
+  "offers": {
+    "705": {"source": "email", "thread_ref": "<m00@paper.example>", "messages": ["<m00@paper.example>"], "offered_by": {"name": "Jo Sample", "organisation": "Foldaway Crafts"},
+      "answers": {"date": {"value": "2027-01-10"}, "sessions": {"value": [{"label": "Under 7s", "start": "14:00", "end": "14:50", "about": "Simple boats"}, {"label": "7 and over", "start": "15:00", "end": "16:00", "about": "Boats that race"}]},
+        "venue": {"value": "WPCG community hub"}, "description": {"value": "Fold, float and race paper boats."}, "organiser": {"value": "Foldaway Crafts"}, "cost": {"value": "Free"},
+        "registration": {"value": {"mode": "text", "to": "0491 570 157", "note": "Your child's age"}}},
+      "questions": [], "updates": [], "booking": null, "link": "/app/e/9404", "event_id": 9404}
+  },
+  "change": [],
+  "donation": [
+    {"id": 9801, "title": "P&C Donation (monthly)", "plan_id": "10", "amount": "$10.00", "date": "2026-12-22 03:15", "donor": "Pat Example", "status": "completed", "tenant": "pnc"},
+    {"id": 9802, "title": "P&C Donation (one-time)", "plan_id": "11", "amount": "$25.00", "date": "2026-12-20 09:30", "donor": "Sam Sample", "status": "completed", "tenant": "pnc"}
+  ],
+  "sponsors": {"committee@wpcg.example": "twin-committee"},
+  "clock": "2026-12-24T10:00:00+11:00",
+  "photo": [
+    {"id": 9901, "submission_id": 703, "event_id": 9402, "title": "carols-1.jpg", "url": "/mock/photos/p1.svg", "thumb": "/mock/photos/p1.svg", "status": "private", "uploaded_by": "twin-nonmember"},
+    {"id": 9902, "submission_id": 703, "event_id": 9402, "title": "carols-2.jpg", "url": "/mock/photos/p2.svg", "thumb": "/mock/photos/p2.svg", "status": "private", "uploaded_by": "twin-nonmember"},
+    {"id": 9903, "submission_id": 703, "event_id": 9402, "title": "carols-3.jpg", "url": "/mock/photos/p3.svg", "thumb": "/mock/photos/p3.svg", "status": "private", "uploaded_by": "twin-nonmember"},
+    {"id": 9904, "submission_id": 704, "event_id": 9402, "title": "carols-4.jpg", "url": "/mock/photos/p4.svg", "thumb": "/mock/photos/p4.svg", "status": "published", "uploaded_by": "twin-member"},
+    {"id": 9905, "submission_id": 704, "event_id": 9402, "title": "carols-5.jpg", "url": "/mock/photos/p5.svg", "thumb": "/mock/photos/p5.svg", "status": "published", "uploaded_by": "twin-member"},
+    {"id": 9906, "submission_id": 704, "event_id": 9402, "title": "carols-6.jpg", "url": "/mock/photos/p6.svg", "thumb": "/mock/photos/p6.svg", "status": "published", "uploaded_by": "twin-member"},
+    {"id": 9907, "submission_id": 704, "event_id": 9402, "title": "carols-7.jpg", "url": "/mock/photos/p7.svg", "thumb": "/mock/photos/p7.svg", "status": "published", "uploaded_by": "twin-member"}
+  ]
+}

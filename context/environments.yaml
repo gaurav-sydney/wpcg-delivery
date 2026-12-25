@@ -1,0 +1,77 @@
+# WPCG environments: sites, hosts, paths, deploy units and bindings. Read by deploy/wpdeploy.py (the one source).
+# Secrets are NAMED here, never valued: see context/secrets.md for where each one lives.
+# Checked 22 Dec 2026 over SSH (read-only) and HTTP unless a line says otherwise.
+schema_version: 1
+business: wpcg
+
+hosting:
+  provider: Hostinger shared hosting, one account (also holds WPSC, live WPCG and other sites; hence the host guard)
+  # SSH target comes from env vars, so the user name stays out of this public repo:
+  #   on the VPS: ~/.config/agentic-web-lab/hostinger.env (HSSH_USER, HSSH_HOST, HSSH_PORT, HSSH_KEY = key path)
+  #   in CI:      GitHub environment secrets HOSTINGER_SSH_USER/HOST/PORT/KEY (KEY = key content), mapped to HSSH_*
+  ssh_env: [HSSH_USER, HSSH_HOST, HSSH_PORT, HSSH_KEY]
+  known_hosts: deploy/known_hosts          # pinned host keys (checked against the VPS's trusted known_hosts)
+  home_layout:
+    wp_root: "~/domains/<site host>/public_html"
+    backups: "~/backups/deploys/<environment>/<UTC time>-<tag>/  (db.sql.gz, plugin tarball, SHA256SUMS)"
+    deploy_state: "~/deployments/<environment>/current.json and history.jsonl"
+  tools_on_host: [wp (WP-CLI), php 8.2, mysqldump, git]
+
+environments:
+  staging:
+    github_environment: wpcg-staging
+    tag_prefix: deploy/staging/
+    host: darkorchid-swallow-433462.hostingersite.com
+    url: https://darkorchid-swallow-433462.hostingersite.com
+    wp_path: domains/darkorchid-swallow-433462.hostingersite.com/public_html   # under the SSH user's home
+    state_dir: deployments/wpcg-staging
+    backup_dir: backups/deploys/wpcg-staging
+    keep_backups: 10
+    secrets: [HOSTINGER_SSH_KEY, HOSTINGER_SSH_USER, HOSTINGER_SSH_HOST, HOSTINGER_SSH_PORT]
+    # Design (Gaurav, 22 Dec 2026): staging runs FREE builds of licensed plugins. Today staging still has the paid
+    # builds active (profilepress-pro 4.19.0, wpdatatables 9.0): a known gap, not changed by deploys. Deploys never
+    # install any plugin on this list.
+    # Directorist on staging is the free plugin (directorist 8.13.2); add its paid extension slugs here if used.
+    licensed_plugins: [profilepress-pro, wpdatatables]
+    notes: >-
+      Hostinger preview domain; the fx-staging-guard mu-plugin keeps test mail in. LiteSpeed cache and an object-cache
+      drop-in that refuses a full flush (deploys allow that to fail with a note).
+  prod:
+    github_environment: wpcg-prod           # required reviewer: Gaurav. Prod tags must point at a commit on main.
+    tag_prefix: deploy/prod/
+    host: wentworthpointcommunitygroup.com.au
+    url: https://wentworthpointcommunitygroup.com.au
+    wp_path: domains/wentworthpointcommunitygroup.com.au/public_html
+    state_dir: deployments/wpcg-prod
+    backup_dir: backups/deploys/wpcg-prod
+    keep_backups: 20
+    secrets: [HOSTINGER_SSH_KEY, HOSTINGER_SSH_USER, HOSTINGER_SSH_HOST, HOSTINGER_SSH_PORT]
+    licensed_plugins: []                     # paid builds belong on live
+    notes: >-
+      LIVE. Never deployed by this pipeline yet. Only the wpcg-prod job (after Gaurav approves) may deploy here;
+      wpdeploy.py refuses prod anywhere else. Live checks are read-only (tests/live/).
+
+# What a deploy puts on the site. Each unit is built from the tagged commit and installed by WP-CLI.
+units:
+  - slug: fx-agentic-wpcg
+    kind: wordpress-plugin
+    source: capabilities/agentic-web/community-assistant/plugin/fx-agentic-wpcg
+    version_file: capabilities/agentic-web/community-assistant/plugin/fx-agentic-wpcg/fx-agentic-wpcg.php
+    build: capabilities/agentic-web/community-assistant/build.sh     # writes dist/fx-agentic-wpcg-<version>.zip
+    dist: capabilities/agentic-web/community-assistant/dist
+    post_deploy:
+      - fx-agentic index build --incremental                         # the site index the assistant and app read
+    verify:
+      page_contains: "fx-agentic-wpcg/assistant/site.js?v={version}"   # the homepage loads this version
+      get_json: /wp-content/plugins/fx-agentic-wpcg/assistant/agent-manifest.json
+
+# Other systems WPCG work touches. Not deployed by this pipeline (see context/README.md "Not covered yet").
+bindings:
+  windmill: {workspace: hermes-workspace, flows: "capabilities/*/*/orchestration/windmill/", file: bindings/hermes-workspace.yaml}
+  windmill_test: {workspace: factory-test, file: bindings/factory-test.yaml}
+  n8n: {instance: "https://fractedge.apps.n8nitro.com", workflows: "capabilities/*/*/integrations/n8n/*.workflow.json"}
+  activepieces: {instance: self-hosted, processes: "capabilities/*/*/integrations/activepieces/"}
+  staging_site_bindings: environment/bindings/staging.yaml
+  systems: environment/SYSTEMS.yaml     # Google Sheets, Slack, TidyCal, RobinReach, Activepieces (credential refs)
+  data_scripts:
+    pnc-donation: capabilities/engagement/pnc-donation/README.md    # setup/undo by wp eval-file, staging-guarded

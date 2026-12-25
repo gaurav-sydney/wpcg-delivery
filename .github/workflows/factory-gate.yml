@@ -1,0 +1,71 @@
+# GENERATED from FRACTEDGE-platform factory/ci/automerge/factory-gate.yml by gate_workflow.py (do not edit the copy).
+# CI merges on the GitHub Free plan (Gaurav 22 Dec 2026, issue #346): no auto-merge, branch protection or environments.
+# The check "factory gate" runs `factory gate wpcg <pr>` inline (a public repo can't call a workflow in the
+# private platform repo, so nothing here is a reusable-workflow call), and when it passes the same job squash-merges
+# the PR with FACTORY_BOT_TOKEN, so push-to-main workflows (tags, staging) still fire; a GITHUB_TOKEN merge fires none.
+# Not merged: a draft (the gate doesn't run), or a PR labelled `no automerge`. Production stays behind the factory's
+# own production gate (`factory deploy <delivery> prod`), not a GitHub environment.
+name: factory-gate
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review, edited, labeled, unlabeled]
+    branches: [main]
+concurrency:
+  group: factory-gate-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+permissions: {contents: read}
+jobs:
+  gate:
+    name: factory gate
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ secrets.FACTORY_BOT_TOKEN }}
+      PR: ${{ github.event.pull_request.number }}
+      REPO: ${{ github.repository }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - name: FACTORY_BOT_TOKEN is set
+        run: |
+          test -n "$GH_TOKEN" || { echo "FACTORY_BOT_TOKEN is not set in $REPO: run ~/ci-merge-setup.sh"; exit 1; }
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0, path: delivery, token: "${{ secrets.FACTORY_BOT_TOKEN }}"}
+      - uses: actions/checkout@v4
+        with:
+          repository: gaurav-sydney/FRACTEDGE-platform
+          ref: main
+          token: ${{ secrets.FACTORY_BOT_TOKEN }}
+          path: factory
+          sparse-checkout: tools/cli
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: pip install -q -r factory/tools/cli/requirements.txt
+      - name: wait for the PR's other checks
+        run: |
+          for i in $(seq 1 90); do
+            left=$(gh pr checks "$PR" -R "$REPO" --json name,bucket \
+                     --jq '[.[] | select(.name != "factory gate") | select(.bucket=="pending")] | length' || echo 1)
+            [ "$left" = 0 ] && exit 0
+            sleep 20
+          done
+          echo "other checks still pending after 30 min"; exit 1
+      - name: factory gate
+        env:
+          FACTORY_DELIVERY_DIR: ${{ github.workspace }}/delivery
+          FACTORY_STATE: ${{ runner.temp }}/factory-state
+          FACTORY_GATE_SELF: factory gate
+        run: bash factory/tools/cli/factory gate wpcg "$PR"
+      - name: merge on a pass
+        env:
+          GH_TOKEN: ${{ secrets.FACTORY_BOT_TOKEN }}
+        run: |
+          # Read the PR again: a label or draft set while the gate ran still holds the merge.
+          state=$(gh pr view "$PR" -R "$REPO" --json isDraft,labels \
+                    --jq 'if .isDraft then "draft" elif any(.labels[]; .name == "no automerge") then "no automerge" else "ready" end')
+          if [ "$state" != ready ]; then echo "gate passed; not merged: $state"; exit 0; fi
+          # A plain squash merge (the free plan has no auto-merge), of the head commit this run gated only.
+          gh pr merge "$PR" -R "$REPO" --squash --match-head-commit "$HEAD_SHA"
+          echo "gate passed; merged #$PR (squash) at $HEAD_SHA"

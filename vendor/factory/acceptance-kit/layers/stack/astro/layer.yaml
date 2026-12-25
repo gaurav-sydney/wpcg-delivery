@@ -1,0 +1,7 @@
+# L1 stack: Astro (static build).
+name: astro
+level: stack
+status: candidate       # AutomationWorker only
+deliveries: [automationworker]
+criteria:
+  ASTRO-1: The sitemap index and robots.txt answer.

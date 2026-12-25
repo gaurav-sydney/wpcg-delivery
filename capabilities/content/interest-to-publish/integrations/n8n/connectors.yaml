@@ -1,0 +1,42 @@
+# The connector boundary (#51, F-109). Requested by Gaurav, 24 Dec 2026: "N8N can be just an Ipaas for these connectors
+# like tidycal". The engine owns the submission, the vote and publishing. A connector moves data between the engine and
+# one outside app, holds that app's credential, and decides nothing: no status, no approval, no wording.
+# Checked by ../../tests/verify_entry_points.py. No n8n workflow is built or changed from here (story #54).
+schema: fractedge.capability.connectors/1
+capability: interest-to-publish
+engine_door: {route: /wp-json/wpcg/mcp, role: wpcg_connector, tools: [wpcg/intake, wpcg/attach-booking]}
+connectors:
+  mail-in:
+    runs_on: n8n
+    outside_app: Gmail
+    starts_on: a mail in the WPCG intake label
+    does: turn the mail into one mail.received/1, put attachments in the private media store, call wpcg/intake with confirm
+    in: null
+    out: contracts/mail-received.schema.json
+    calls: wpcg/intake
+    credential: n8n-managed Gmail credential (reference only)
+    retry: safe; message_id makes a repeat a no-op
+  class-booking:
+    runs_on: n8n
+    outside_app: TidyCal
+    starts_on: submission.decided/1 posted by the engine's outbox, only when wants has booking_link
+    does: for each session in bookings, run the existing provision step (find by slug, else create), then call wpcg/attach-booking with confirm
+    reuses: wpcg-offer-a-class-provision   # same input names, answers booking_id and booking_url (read 24 Dec)
+    in: contracts/submission-decided.schema.json
+    out: contracts/booking-attached.schema.json
+    calls: wpcg/attach-booking
+    credential: n8n-managed TidyCal credential (reference only)
+    retry: safe; the slug finds the first booking type, attach-booking is a no-op the second time
+    must:                                  # checked before the first real run (#54)
+      - check the outbox signature, and refuse a call that isn't an approved decision
+      - leave the organiser's email out of the booking page
+      - set the booking page to the class date and start time only
+# Rules for every connector webhook (#54): signed calls only, no public caller; test runs use an invented organiser.
+security: {inbound_to_n8n: signature over the body with a shared secret, inbound_to_wordpress: the wpcg_connector key}
+# What the older offer-a-class path (n8n FRA-26) does and where each part goes. Read 24 Dec 2026: it is three separate
+# steps already; the sheet trigger, the Slack approval pages and the decision callback are switched off. There is no
+# WordPress step and no mail intake in it.
+replaces:
+  record:    {was: upsert the request in a Google Sheet, becomes: the engine's submission row; the sheet is no longer a second record}
+  preview:   {was: Slack message with approve and reject links supplied by the caller, becomes: the committee vote in the app; Slack may announce it but not decide}
+  provision: {was: find or create the TidyCal booking type, becomes: kept as the class-booking step, one call per session}

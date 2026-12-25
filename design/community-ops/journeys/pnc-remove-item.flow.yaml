@@ -1,0 +1,12 @@
+# J-PNC-3: a P&C admin removes a post or event: it goes to the bin (D-K1). AC-P5.
+schema: fractedge.design.flow/1
+id: pnc-remove-item
+tenant: pnc
+actor: [pnc_admin, pnc_assistant]
+surfaces: [personal-assistant, app-manage]
+outcome: the item is in the bin, restorable for 30 days; its pending alerts are cancelled
+start: find
+states:
+  find:    {view: list, step: {tool: pnc/list-posts}, next: preview, also: [pnc/list-events]}
+  preview: {view: changes, step: {tool: pnc/trash-post, confirm: false}, also: [pnc/trash-event], next: binned, exits: {not_owned: find}}
+  binned:  {view: saved, step: {tool: pnc/trash-post, confirm: true}, also: [pnc/trash-event], end: true, leaf: {event: community.item.binned, alert: none}}

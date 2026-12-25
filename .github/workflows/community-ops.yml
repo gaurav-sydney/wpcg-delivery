@@ -1,0 +1,155 @@
+# Community operations (#15): the CI levels Gaurav asked for, each a script.
+#   design  -> the design gate (Pydantic) and its must-fail examples; the compiled contract is current
+#   build   -> PHP lint and unit tests of the plugin's domain core on in-memory adapters (no WordPress)
+#   twin    -> the acceptance suite on the contract twin, with a browser for the Manage screen
+#   photos-wp -> event photos on a private WordPress copy: API checks and screens (#71-#79)
+#   staging -> read-only visitor checks on WPCG staging (no keys here: keyed checks run from the hosting account)
+# Deploy is a script too (capabilities/community-ops/tenant-admin-mcp/staging/deploy.sh), run by the delivery session.
+name: Community operations
+on:
+  pull_request:
+    paths: ["design/community-ops/**", "specs/community-ops/**", "tests/acceptance/community-ops/**", "tools/**",
+            "capabilities/community-ops/**", "experiments/approvals/**", "vendor/factory/acceptance-kit/**", ".github/workflows/community-ops.yml",
+            "capabilities/content/interest-to-publish/**", "tests/acceptance/event-photos-wp/**", "tests/wp-private-copy/**"]
+  push:
+    branches: [wpcg/community-ops-e2e]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  design:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version-file: env/python-version}
+      - run: pip install -r env/requirements.lock
+      - name: Design gate (AC-Y1..Y6)
+        run: python3 tools/design_check.py --check-built
+      - name: Must-fail examples (AC-Y5)
+        run: python3 -m pytest -q tools/tests
+  build:
+    runs-on: ubuntu-latest
+    needs: design
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: {php-version: "8.2", coverage: none}
+      - name: PHP lint
+        run: find capabilities/community-ops -name '*.php' -print0 | xargs -0 -r -n1 php -l
+      - name: Domain core unit tests (in-memory adapters)
+        run: |
+          if [ -f capabilities/community-ops/tenant-admin-mcp/tests/unit.php ]; then
+            php capabilities/community-ops/tenant-admin-mcp/tests/unit.php
+          else
+            echo "::warning::no plugin yet: design-first, the core is built after the twin run"
+          fi
+  twin:
+    runs-on: ubuntu-24.04  # Playwright 1.55 has no Chromium build for ubuntu 26.04 yet
+    needs: design
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version-file: env/python-version}
+      - run: pip install -r env/requirements.lock
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - name: Kit and browser
+        run: |
+          cd vendor/factory/acceptance-kit && npm ci
+          npx playwright@1.55.0 install --with-deps chromium
+          echo "CHROME=$(node -e "import('playwright-core').then(p=>console.log(p.chromium.executablePath()))")" >> "$GITHUB_ENV"
+      - name: A database for the engine's checks on a real, throwaway WordPress (#62, #63)
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends mariadb-server-core mariadb-client-core php-mysql && bash experiments/approvals/tests/wp/run.sh
+      - name: Acceptance suite on the contract twin (AC-Y5)
+        run: |
+          node tests/acceptance/community-ops/twin/twin.mjs &
+          sleep 1
+          node vendor/factory/acceptance-kit/run.mjs --suite tests/acceptance/community-ops/suite.yaml --target twin --tier lean --allow-writes
+      - name: Journey screenshots at 390 px on the twin (event photos, #40)
+        if: always()
+        run: |
+          curl -s -X POST http://127.0.0.1:8787/__reset > /dev/null || (node tests/acceptance/community-ops/twin/twin.mjs & sleep 1)
+          node tests/acceptance/community-ops/twin/screens.mjs
+      - name: The offers screen and website form as staging serves them, at 390 px (#52, #57)
+        if: always()
+        run: node experiments/approvals/tests/screens.mjs
+      - name: Print the screenshots to the log (base64), for sessions that can read logs but not artifacts
+        if: always()
+        run: |
+          cd tests/acceptance/community-ops/reports/screens/staging-offers 2>/dev/null || exit 0
+          for f in *.png; do printf 'SCREEN %s %s\n' "$f" "$(base64 -w 0 "$f")"; done
+      - name: Upload the screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: journey-screens
+          path: tests/acceptance/community-ops/reports/screens
+          if-no-files-found: warn
+      - name: Summary
+        if: always()
+        run: cat tests/acceptance/community-ops/reports/twin/lean.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Print a compact report for tools/fetch_ci_report.py (evidence)
+        if: always()
+        run: python3 tools/compact_report.py tests/acceptance/community-ops/reports/twin/lean.json --marker
+  photos-wp:
+    # Event photos on a private WordPress copy (#71-#79): API checks, then the screens in Chromium at 390 px.
+    # WordPress, SQLite, the approvals engine (pinned commit) and WP-CLI come from GitHub; staging is not touched.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - name: PHP with GD and SQLite
+        run: |
+          php -v | head -1
+          php -m | grep -qi '^gd$' && php -m | grep -qi pdo_sqlite || (sudo apt-get update -q && sudo apt-get install -y -q php8.3-gd php8.3-sqlite3)
+      - name: Kit and browser
+        run: |
+          cd vendor/factory/acceptance-kit && npm ci
+          npx playwright@1.55.0 install --with-deps chromium
+          echo "CHROME=$(node -e "import('playwright-core').then(p=>console.log(p.chromium.executablePath()))")" >> "$GITHUB_ENV"
+      - name: Private copy, API checks and screens
+        run: |
+          SCREENS=1 sh tools/wp_private_copy.sh || { echo '--- debug.log'; tail -n 40 /tmp/wpcg-private-copy/wp/wp-content/debug.log 2>/dev/null; echo '--- server.log'; tail -n 20 /tmp/wpcg-private-copy/server.log 2>/dev/null; exit 1; }
+      - name: Print the screenshots to the log (base64), for sessions that can read logs but not artifacts
+        if: always()
+        run: |
+          cd tests/acceptance/event-photos-wp/reports/screens 2>/dev/null || exit 0
+          for f in *.png; do printf 'SCREEN %s %s\n' "$f" "$(base64 -w 0 "$f")"; done
+      - name: Upload the screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: event-photos-wp-screens
+          path: tests/acceptance/event-photos-wp/reports/screens
+          if-no-files-found: warn
+  staging:
+    # Once per commit: the push and pull_request runs hit the shared, heavily loaded staging host at the same
+    # moment, and the second could not connect (22 Dec). Staging is evidence, not a merge gate.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    needs: twin
+    continue-on-error: true   # staging is shared and slow; its verdict is evidence, not a merge gate
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version-file: env/python-version}
+      - run: pip install -r env/requirements.lock
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - name: Kit and browser
+        run: |
+          cd vendor/factory/acceptance-kit && npm ci
+          npx playwright@1.55.0 install --with-deps chromium
+          echo "CHROME=$(node -e "import('playwright-core').then(p=>console.log(p.chromium.executablePath()))")" >> "$GITHUB_ENV"
+      - name: Visitor checks on WPCG staging (no keys)
+        # Exit 3 = partial: nothing failed, but keyed checks did not run (keys live only on the hosting account,
+        # where run-acceptance.sh runs them). Any failure (exit 1) still fails the job.
+        run: node vendor/factory/acceptance-kit/run.mjs --suite tests/acceptance/community-ops/suite.yaml --target staging --tier smoke || [ $? -eq 3 ]
+      - name: Summary
+        if: always()
+        run: cat tests/acceptance/community-ops/reports/staging/smoke.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Print a compact report for tools/fetch_ci_report.py (evidence)
+        if: always()
+        run: python3 tools/compact_report.py tests/acceptance/community-ops/reports/staging/smoke.json --marker

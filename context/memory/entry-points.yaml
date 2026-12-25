@@ -1,0 +1,193 @@
+- id: app.submit
+  source: PR 6
+  label: Send something
+  where: app, More
+  goes_to: /app/submit
+  lands_in: approvals engine
+  job: a paid member submits an event, class, post, listing, deal or role
+  env:
+  - staging
+- id: chat.contribute
+  source: class-fx-agentic-wpcg-forms.php; live per specs/FEATURES.md in PR 1
+  label: Contribute form
+  where: Ask WPCG chatbot
+  goes_to: /wp-json/fx-agentic-wpcg/v1/form/contribute
+  lands_in: one email to the group; not stored
+  job: offer a class, deal, post or help; copy of the Google Form
+  env:
+  - live
+  - staging
+- id: chat.list-business
+  source: class-fx-agentic-wpcg-forms.php; live per specs/FEATURES.md in PR 1
+  label: List your business form
+  where: Ask WPCG chatbot
+  goes_to: /wp-json/fx-agentic-wpcg/v1/form/list_your_business
+  lands_in: one email to the group; not stored
+  job: list a business
+  env:
+  - live
+  - staging
+- id: contact.form
+  source: staging and live contact page, 24 Dec 2026
+  label: Send Message
+  where: /contact/
+  goes_to: /contact/ (form on the page)
+  lands_in: committee inbox, per specs/website/L2.md in PR 1; not tested
+  job: contact WPCG
+  env:
+  - live
+  - staging
+- id: contact.join-us
+  source: staging and live contact page, 24 Dec 2026
+  label: Join Us
+  where: /contact/
+  goes_to: linke.to EOI page
+  job: expression of interest to help
+  env:
+  - live
+  - staging
+- id: event.book-a-place
+  source: staging home and events pages, 24 Dec 2026
+  label: Book a place
+  where: event page of a class WPCG books
+  goes_to: schedule. subdomain (TidyCal)
+  lands_in: TidyCal bookings
+  job: book a class
+  env:
+  - staging
+- id: footer.get-involved
+  source: staging and live pages, 24 Dec 2026
+  label: Volunteer, Offer a Class, Submit a Deal, List Your Business, Partner with WPCG, Join WPCG
+  where: footer, every page
+  goes_to: '#'
+  lands_in: nowhere
+  job: get involved, volunteer, sponsor or partner
+  env:
+  - live
+  - staging
+- id: home.find-a-class
+  source: staging and live home pages, 24 Dec 2026
+  label: Find a class
+  where: home, Classes and Activities
+  goes_to: tidycal.com/wpcg
+  lands_in: TidyCal bookings
+  job: book a class
+  env:
+  - live
+  - staging
+- id: home.find-a-class-quick
+  source: staging and live home pages, 24 Dec 2026
+  label: Find a class
+  where: home, Quick Actions
+  goes_to: schedule. subdomain (TidyCal)
+  lands_in: TidyCal bookings, same four pages
+  job: book a class
+  env:
+  - live
+  - staging
+- id: home.list-business
+  source: staging and live home pages, 24 Dec 2026
+  label: List your business
+  where: home, Quick Actions
+  goes_to: /join-wpcg/
+  lands_in: no listing form there; the Local Business plan is sold first
+  job: list a business
+  env:
+  - live
+  - staging
+- id: home.offer-a-class
+  source: staging and live home pages, 24 Dec 2026
+  label: Offer a class
+  where: home, Quick Actions
+  goes_to: Google Form …t7hqzg
+  lands_in: EOI tab of the roles and access Google Sheet, per the process register; not tested
+  job: offer a class
+  env:
+  - live
+  - staging
+- id: home.submit-a-deal
+  source: staging and live home pages, 24 Dec 2026
+  label: Submit a deal
+  where: home, Quick Actions
+  goes_to: Google Form …t7hqzg
+  lands_in: same form and sheet as Offer a class
+  job: submit a deal
+  env:
+  - live
+  - staging
+- id: home.subscribe
+  source: class-fx-agentic-wpcg-forms.php, fx-staging-guard.php; button seen 24 Dec 2026
+  label: Subscribe
+  where: home, Stay Connected
+  goes_to: SendFox form
+  lands_in: SendFox list; the form is switched off on staging
+  job: get the newsletter
+  env:
+  - live
+  - staging
+- id: join.business
+  source: staging and live join page, 24 Dec 2026
+  label: Join as a Business
+  where: /join-wpcg/
+  goes_to: /checkout-3/?plan=2
+  lands_in: ProfilePress order, Stripe payment
+  job: buy the Local Business plan
+  env:
+  - live
+  - staging
+- id: join.cards
+  source: staging and live join page, 24 Dec 2026; check in a browser
+  label: Volunteer, Offer an activity
+  where: /join-wpcg/ cards
+  goes_to: '# (no link found in the page text)'
+  job: volunteer or offer an activity
+  env:
+  - live
+  - staging
+- id: join.member
+  source: staging and live join page, 24 Dec 2026
+  label: Join WPCG
+  where: /join-wpcg/
+  goes_to: /checkout-3/?plan=1
+  lands_in: ProfilePress order, Stripe payment
+  job: become a member
+  env:
+  - live
+  - staging
+- id: offer-a-class.form
+  source: staging page (noindex, no button leads to it) and offers.php, 24 Dec 2026
+  label: Send to the committee
+  where: /offer-a-class/
+  goes_to: /wp-json/wpcg-offers/v1/form
+  lands_in: approvals engine, committee screen /app/offers
+  job: offer a class, event or article
+  env:
+  - staging
+- id: offer.by-email
+  source: experiments/approvals/README.md, 24 Dec 2026
+  label: Offer sent by email
+  where: committee mailbox label
+  goes_to: /wp-json/wpcg-offers/v1/intake
+  lands_in: approvals engine, through n8n with an intake key
+  job: offer a class, event or article by email
+  env:
+  - staging
+- id: signup.account
+  source: staging /sign-up/, 24 Dec 2026; live menu link
+  label: Sign up
+  where: /sign-up/
+  goes_to: /sign-up/ (ProfilePress form, or Facebook or Google)
+  lands_in: WordPress users
+  job: make a free account
+  env:
+  - live
+  - staging
+- id: venues.book
+  source: staging /venues/, 24 Dec 2026; live not opened
+  label: Venue bookings (3 links)
+  where: /venues/
+  goes_to: the venue operator's own site
+  lands_in: the operator, not WPCG
+  job: book a hall, court or room
+  env:
+  - staging

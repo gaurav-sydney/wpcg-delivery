@@ -1,0 +1,21 @@
+# Acceptance suite for the WPCG app's brand apps (P-WPCG-10) and the P&C site (P-WPCG-14), 21 Dec 2026: the P&C app and the WPCG app each on
+# their own subdomain, and /app/ unchanged. Run with the factory's acceptance kit (FRACTEDGE-platform
+# capabilities/engineering/acceptance-kit, kit 0.1) through the shared VPS browser; see README.md.
+# Each target is an app's own address, so paths in the features are relative ("api/health", not "/api/health").
+kit: "0.1"
+delivery: wpcg-apps
+composition: {}                     # base layer only: an app is not a WordPress page
+targets:
+  pnc-live: https://pnc.wentworthpointcommunitygroup.com.au/app/
+  pnc-site-live: https://pnc.wentworthpointcommunitygroup.com.au/
+  pnc-site-staging: https://darkorchid-swallow-433462.hostingersite.com/
+  app-live: https://app.wentworthpointcommunitygroup.com.au/
+  wpcg-live: https://wentworthpointcommunitygroup.com.au/app/
+  wpcg-site-live: https://wentworthpointcommunitygroup.com.au/
+  pnc-staging: https://darkorchid-swallow-433462.hostingersite.com/pnc-app/
+  wpcg-staging: https://darkorchid-swallow-433462.hostingersite.com/app/
+values:
+  request_gap_ms: 1000              # Hostinger answers 503 to fast link checks (20 Dec)
+acceptance_criteria:
+  files: [../../BRAND-APPS.md, ../../PNC-SITE.md]
+  pattern: '^\| (AC-B[AS][0-9]+) \|'

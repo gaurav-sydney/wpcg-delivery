@@ -1,0 +1,21 @@
+# Community operations for WPCG and PNC (issue #15): the design-first acceptance suite. Written before any server
+# code; run first on the contract twin (target twin: a mock of design/community-ops/contract.yaml served from
+# design/community-ops/mock/data.json), then on WPCG staging. Run with the factory's acceptance kit (vendored at
+# vendor/factory/acceptance-kit, from FRACTEDGE-platform claude/acceptance-kit-admin-mcp).
+kit: "0.1"
+delivery: wpcg-community-ops
+composition:
+  packs: [admin-mcp]
+targets:
+  twin: http://127.0.0.1:8787/
+  staging: https://darkorchid-swallow-433462.hostingersite.com/        # from anywhere: http only, no keys
+  staging-host: https://darkorchid-swallow-433462.hostingersite.com/   # on the hosting account: keys and wp-cli
+values:
+  mcp_servers: {wpcg: /wp-json/wpcg/mcp, pnc: /wp-json/pnc/mcp}
+  mcp_categories: {wpcg: wpcg-admin, pnc: pnc-admin}
+  mcp_admin_roles: {wpcg: wpcg_admin, pnc: pnc_admin}
+  repo_root: .                      # commands run from where the kit is started: the repo root
+  request_gap_ms: 400               # Hostinger answers 503 to fast bursts (20 Dec); the twin doesn't mind
+acceptance_criteria:
+  files: [../../../specs/community-ops/L1.md]
+  pattern: '^\| (AC-[A-Z][0-9]+) \|'

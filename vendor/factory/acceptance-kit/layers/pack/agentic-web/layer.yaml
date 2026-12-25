@@ -1,0 +1,12 @@
+# L4 tool pack: agentic web (agent manifest and network for the Agentic Web Challenge, P-FE-7).
+name: agentic-web
+level: pack
+status: candidate       # used by all three deliveries, so it meets the 2+ rule: proposed to firm up next
+deliveries: [wpsc, wpcg, automationworker]
+values:
+  agent_manifest: /agent-manifest.json   # an agentify WordPress site: /wp-content/plugins/agentify/agent/agent-manifest.json
+  # agent_network: the network the manifest must list (optional; a WordPress delivery names its network here)
+criteria:
+  AGW-1: The site serves an agent manifest whose networks each name name, front_man and hocon (and that lists
+    agent_network when the suite names one).
+  AGW-2: Other sites can read the agent manifest (it answers, with a CORS header).

@@ -1,0 +1,114 @@
+- id: d.agent-writes
+  source: specs/agentic-web/L1.md D-A3, D-A4 in PR 1
+  decided: Agents write through scoped routes under a named role, never the database, and that code lives in this repo
+  who: Gaurav
+  when: 11 Dec 2026
+- id: d.assistant-read-only
+  source: specs/agentic-web/L1.md D-A1 in PR 1
+  decided: The live chatbot answers from the index without model calls; it writes only a form a visitor sends with consent
+  who: Gaurav
+  when: 12 Dec 2026
+- id: d.class-schedulable
+  source: Gaurav, main chat, 24 Dec 2026, 12:17 Sydney
+  decided: Class is a schedulable kind
+  who: Gaurav
+  when: 24 Dec 2026
+- id: d.committee-step
+  source: specs/community-operations/L1.md D-C3 in PR 1
+  decided: Anything published in WPCG's name from a submission passes the committee first
+  who: WPCG
+  when: Nov 2026
+- id: d.contact-private
+  source: AC-W3; issue 59 for the tick, not built on this commit
+  decided: An organiser's contact details stay with the committee; a phone shows only when the committee ticks it
+  who: Gaurav
+  when: 24 Dec 2026
+- id: d.content-two-tracks
+  source: specs/PRD.md DR-2, DR-3 in PR 1
+  decided: Routine content goes straight to live by scoped routes; features go through staging; staging data never overwrites
+    live
+  who: Gaurav
+  when: 12 Dec 2026
+- id: d.design-first
+  source: specs/community-ops/L1.md (issue 16) and wpcg-lane SKILL.md
+  decided: Contract, journeys and mock screens pass on the twin before server code; the failing test is committed first
+  who: Gaurav
+  when: 22 Dec 2026
+- id: d.hide-not-delete
+  source: go-live/live-cleanup/README.md, branch wpcg/live-cleanup
+  decided: Sample and placeholder content is unpublished, never deleted
+  who: Gaurav
+  when: 12 Dec 2026
+- id: d.issues-github
+  source: PR 27 (not merged) and the open issues
+  decided: Work is tracked in GitHub issues; LINEAR-PENDING.md and Linear steps in CLAUDE.md are history
+  who: Gaurav
+  when: 22 Dec 2026
+- id: d.licensed-live-only
+  source: context/environments.yaml
+  decided: Paid plugins run on live only; staging uses the free builds; a deploy never installs one
+  who: Gaurav
+  when: 22 Dec 2026
+- id: d.live-package
+  source: issue 60
+  decided: 'Offer a class on live: additive, closed by default, his account only, with a backup and one undo command; waits
+    for his yes'
+  who: Gaurav
+  when: 24 Dec 2026
+  status: proposed
+- id: d.majority
+  source: experiments/approvals/README.md (AC-R1, AC-R2)
+  decided: More than half of the whole committee approves or rejects, for every type
+  who: WPCG
+  when: 19 Dec 2026
+- id: d.n8n-carries
+  source: connectors.yaml (F-109)
+  decided: n8n only connects outside apps; WordPress holds the submission, the vote and publishing
+  who: Gaurav
+  when: 24 Dec 2026
+- id: d.no-look-change
+  source: specs/website/L1.md D-W6 in PR 1
+  decided: A new feature never changes the look of pages it does not touch
+  who: Gaurav
+  when: 13 Dec 2026
+- id: d.not-schedulable
+  source: Gaurav, main chat, 24 Dec 2026, 12:17 Sydney
+  decided: 'Listings, deals and events are not schedulable: website only'
+  who: Gaurav
+  when: 24 Dec 2026
+- id: d.old-form-stays
+  source: issue 61
+  decided: The Google Form stays the live door until issue 61 decides whether one form serves all types
+  who: Gaurav
+  when: 24 Dec 2026
+- id: d.one-engine
+  source: EPIC-39-interest-to-publish.md (F-107)
+  decided: A new kind of submission is a configuration row on the approvals engine, not a new flow
+  who: Gaurav
+  when: 24 Dec 2026
+- id: d.owner-tag
+  source: design/community-ops/domain.yaml R-T1 to R-T3
+  decided: An item is the P&C's only by the tag wpcg_owner=pnc; everything else is WPCG's; a tool never crosses tenants
+  who: Gaurav
+  when: 22 Dec 2026
+- id: d.preview-confirm
+  source: design/community-ops/domain.yaml R-C3, R-C4
+  decided: Every agent change is previewed, saved only with confirm and logged; removing means the bin, never delete
+  who: Gaurav
+  when: 22 Dec 2026
+- id: d.schedulable-to-tidycal
+  source: Gaurav, main chat, 24 Dec 2026, 12:16 Sydney
+  decided: A schedulable kind is published on the website and TidyCal together and the two stay in sync, whichever way people
+    register
+  who: Gaurav
+  when: 24 Dec 2026
+- id: d.settle-first
+  source: design/community-ops/domain.yaml R-S5
+  decided: What an offer leaves open is listed, never guessed, and holds the vote until the committee settles it
+  who: Gaurav
+  when: 24 Dec 2026
+- id: d.staging-first
+  source: CLAUDE.md, wpcg-lane SKILL.md; CI-owned merges, PR 38
+  decided: Staging first; live changes only on his yes. Merges to main and staging deploys need no yes
+  who: Gaurav
+  when: 22 Dec 2026

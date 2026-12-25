@@ -1,0 +1,13 @@
+# L0 site factory base: true of every site the factory builds.
+name: base
+level: base
+status: firm            # every delivery composes it
+deliveries: [wpsc, wpcg, automationworker]
+pages:
+  home: /
+values:
+  request_gap_ms: 500     # requests to one host start at least this far apart across the run
+  link_check_limit: 20    # most links one "every link ... answers" step checks
+criteria:
+  BASE-1: The home page opens and shows a main heading.
+  BASE-2: The home page fits a 390 px phone without sideways scrolling.

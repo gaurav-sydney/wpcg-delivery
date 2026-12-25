@@ -1,0 +1,76 @@
+# What "works as expected" means for community-ops (issue #23, AC-E2). tools/evidence_gen.py turns this list and the
+# saved test reports into EVIDENCE.md; nothing in that report is written by hand.
+# Requested by: Gaurav (owner), 22 Dec 2026: "give me evidence how it works and whether it works as per expectation
+# across every design principles, operating model, and the outcomes we laid out". Kind: canonical structure.
+# Each item names ACs (verdict from the latest run reports) and/or files that must exist (link and existence check).
+schema: fractedge.design.principles/1
+design_principles:
+  - id: DP-1
+    title: "Design first: journeys, wireframe, mock data and failing tests before server code"
+    files: [design/community-ops/journeys, design/community-ops/wireframes/manage.html, design/community-ops/mock/data.json,
+            tests/acceptance/community-ops/evidence/02-twin-first-run.md]
+    acs: [AC-Y1, AC-Y5, AC-U1, AC-U3]
+  - id: DP-2
+    title: "Domain-driven design: bounded contexts and one ubiquitous language"
+    files: [design/community-ops/domain.yaml]
+    acs: [AC-Y1, AC-Y3]
+  - id: DP-3
+    title: "Factory approach: one contract, one generic engine, tools by kind"
+    files: [design/community-ops/contract.yaml, capabilities/community-ops/tenant-admin-mcp/plugin/wpcg-community-ops/src/Application/Engine.php,
+            capabilities/community-ops/tenant-admin-mcp/tests/unit.php]
+    acs: [AC-Y2, AC-Y4]
+  - id: DP-4
+    title: "Tenancy separation between WPCG and P&C"
+    acs: [AC-T1, AC-T3, AC-T4, AC-T5, AC-G5, AC-P2, AC-P5]
+  - id: DP-5
+    title: "Role-based access for visitor, member, WPCG admin, P&C admin and assistants"
+    files: [design/community-ops/access.yaml]
+    acs: [AC-T2, AC-T4, AC-S3, AC-S4, AC-G4]
+  - id: DP-6
+    title: "P&C tools: posts and events only, always tagged P&C, no new categories, delete goes to the bin"
+    acs: [AC-P1, AC-P3, AC-P4, AC-P5]
+  - id: DP-7
+    title: "WPCG tools: listings, deals and guest-author posts"
+    acs: [AC-G1, AC-G2, AC-G3, AC-S1, AC-S2]
+  - id: DP-8
+    title: "Every change is previewed, saved only on confirm, and logged"
+    acs: [AC-P3, AC-P6, AC-G6]
+  - id: DP-9
+    title: "Notifications are leaves of journeys, raised from domain events, per tenant"
+    acs: [AC-N1, AC-N2, AC-N3, AC-Y6]
+  - id: DP-10
+    title: "One model, several surfaces: PWA, chatbot and personal assistant over MCP"
+    acs: [AC-U1, AC-U2, AC-X1, AC-X2, AC-P1, AC-G1]
+operating_rules:
+  - id: OM-1
+    title: "Every change goes through a tracked issue that records requester and kind"
+    files: [specs/community-ops/L1.md]
+  - id: OM-2
+    title: "Every test is an acceptance criterion in a feature file checked into the repo"
+    files: [tests/acceptance/community-ops/features, specs/community-ops/L1.md]
+    coverage: true
+  - id: OM-3
+    title: "CI checks design, implementation, testing and deployment"
+    files: [.github/workflows/community-ops.yml, tools/design_check.py, capabilities/community-ops/tenant-admin-mcp/staging/deploy.sh]
+    acs: [AC-Y1, AC-Y2]
+  - id: OM-4
+    title: "Branch, version bump and a release marker so staging can be rolled back; nothing merged to main"
+    files: [capabilities/community-ops/tenant-admin-mcp/staging/deploy.sh, tests/acceptance/community-ops/evidence/05-deploy-log.md]
+  - id: OM-5
+    title: "Testing is a shared factory capability, vendored, not rebuilt per repo"
+    files: [VENDOR.lock, vendor/factory/acceptance-kit]
+  - id: OM-6
+    title: "Staging only, licensed plugins touched on staging only, VPS untouched"
+    files: [capabilities/community-ops/tenant-admin-mcp/staging/deploy.sh]
+  - id: OM-7
+    title: "Mail from the work goes only to the owner's allow-listed addresses"
+    acs: [AC-N4]
+outcomes:
+  - id: OC-1
+    title: "An Archify file shows DDD to factory to journeys to surfaces, per tenant and role"
+    files: [design/community-ops/archify/community-ops.architecture.json, tools/archify_gen.py]
+    acs: [AC-E1]
+  - id: OC-2
+    title: "This evidence report, generated and checked"
+    files: [design/community-ops/principles.yaml, tools/evidence_gen.py]
+    acs: [AC-E2]

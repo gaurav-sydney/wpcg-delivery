@@ -1,0 +1,83 @@
+- id: app.build-drops-screens
+  source: git trees and PR 4 body, 24 Dec 2026
+  conflict: The app's Submit, Committee votes and Ask-trial screens are on staging but only in PR 4 and PR 6; an app build
+    from main or this branch would remove them from staging
+  wins: 'code: main has no Submit.tsx or Approvals.tsx'
+  action: bring the PR 6 screens to main (issue 41) before the next staging app deploy
+- id: assistant.build-drift
+  source: diff in this worktree 24 Dec 2026; context/README.md
+  conflict: build.sh copies shared/agent-widget over the plugin's components, and the two still differ, so building the
+    chatbot plugin fails its tests
+  wins: 'code: the plugin copy is what passes CI'
+  action: reconcile the two before changing any chatbot card
+- id: deploy.not-working
+  source: run 51050575437 and .github/workflows/deploy.yml against deploy/ci/deploy.yml
+  conflict: README and the runbook say a tag deploys the WordPress plugin; the installed deploy.yml is an older template
+    for Windmill and n8n and fails, so a merge changes nothing on staging
+  wins: the failed run
+  action: use each capability's own deploy.sh; install deploy/ci/deploy.yml
+- id: footer.dead-links
+  source: staging and live footers, 24 Dec 2026
+  conflict: '17 footer links are # on every page, live and staging, among them all of Get Involved, Terms, FAQs and
+    the social icons'
+  wins: the pages as served
+  action: 'issue 66: point each at its page or hide it; nobody can enquire about sponsoring from the site at all'
+  issue_type: tech-debt
+- id: intake.docs-stale
+  source: environment/SYSTEMS.yaml, journeys.yaml, connectors.yaml, 24 Dec 2026
+  conflict: SYSTEMS.yaml and journeys.yaml say offers come through Deftform, a sheet and Slack; the site uses a Google Form,
+    and Slack approval is off
+  wins: pages, then connectors.yaml
+  action: ignore those rows for offer a class; update them with issue 54
+- id: list-business.no-form
+  source: home and join pages, forms class, 24 Dec 2026
+  conflict: List your business opens the membership page; the only listing form is inside the chatbot, and it sends an email
+    with no vote or listing made
+  wins: the pages and code
+  action: reuse the listing type of the approvals engine when this is taken up
+  issue_type: delivery
+- id: live.code-off-main
+  source: git trees, PR 1 (D-A4), 12 Dec 2026
+  conflict: The rule keeps route code in this repo, but wpcg-muse-api is in no branch and wpcg-lists is only on wpcg/live-cleanup,
+    with both on live
+  wins: what live runs
+  action: bring both into the repo before changing either
+- id: offer.three-doors
+  source: home pages, forms class, offers.php, 24 Dec 2026
+  conflict: Offering a class has a Google Form (home button, live and staging), a chatbot form that sends an email, and
+    the staging form at /offer-a-class/; each lands somewhere else, and no button leads to the last
+  wins: 'code and staging: the approvals engine is where an offer is voted on; the Google Form stays the live door until
+    issue 61'
+  action: extend the existing form or point its button; do not build another. Issues 59 and 61
+  issue_type: delivery
+- id: offers.live-members-items
+  source: offers.php wpcg_offer_list(), 24 Dec 2026
+  conflict: Anything published can be taken off, but /app/offers lists live items only when they came by email or the website
+  wins: 'code: open /app/offers/<id>'
+  action: list live items whoever sent them
+  issue_type: delivery
+- id: prd.behind
+  source: platform PRD v1.1, 21 Dec 2026
+  conflict: The platform PRD in Drive says no app or push exists and names Brevo; the app and push run on live, and the
+    code and guard use SendFox
+  wins: code and live pages; Brevo or SendFox for the newsletter is still an open question (OQ-P4 in PR 1)
+  action: take product intent from the PRD, state from this memory
+- id: staging.paid-plugins
+  source: context/environments.yaml
+  conflict: Decision says staging runs free builds; staging has the paid ProfilePress and wpDataTables builds, and staging
+    tests rely on ProfilePress plans
+  wins: the server, checked 22 Dec 2026
+  action: do not add more; swapping them is its own story
+- id: volunteer.no-clear-door
+  source: staging and live pages, 24 Dec 2026
+  conflict: Helping WPCG has the linke.to page on /contact/ and the Google Form, while the Volunteer card and footer link
+    lead nowhere; where linke.to answers land is unknown
+  wins: the pages as served
+  action: find who reads linke.to, then keep one door
+  issue_type: delivery
+- id: votes.two-ways
+  source: process register 27 Nov 2026; approvals README
+  conflict: The process register runs committee votes by form and sheet in test mode; the approvals engine does the same
+    job in the app on staging
+  wins: 'code: the engine, which checks who votes and counts by itself'
+  action: build on the engine; treat the sheet as history once it is live

@@ -1,0 +1,1 @@
+{"name": "event_photo rejected", "input": {"type": "event_photo", "submitted_by": "twin-nonmember", "title": "Carols by the bay: 1 photo", "fields": {"event_id": 9402, "accept_terms": true, "photos": [{"title": "c.jpg", "type": "image/jpeg", "size": 900000}]}}, "votes": ["reject", "reject", "reject"], "expected": {"status": "rejected", "photos": "private", "in_gallery": 0}}

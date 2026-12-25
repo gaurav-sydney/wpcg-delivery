@@ -1,0 +1,13 @@
+# L2 domain: sports club. Default page paths; a delivery's suite.yaml overrides any of them.
+name: sports-club
+level: domain
+status: firm            # harvest rule: firmed up first (WPSC, and the second club in P-FE-14)
+deliveries: [wpsc]
+pages:
+  programs: /programs/
+  timetable: /timetable/
+  memberships: /memberships/
+  news: /news/
+  contact: /contact/
+criteria:
+  SC-1: A visitor can open the programs, timetable, memberships, news and contact pages, and each shows a heading.
