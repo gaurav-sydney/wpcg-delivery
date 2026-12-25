@@ -58,7 +58,7 @@ SRV=$!
 trap 'kill $SRV 2>/dev/null || true' EXIT
 sleep 1
 export BASE="http://127.0.0.1:$PORT" WORK="$WORK" WPCLI="$WP" SEED="$WORK/seed.json"
-STATUS=0
+STATUS=0; rm -f results.json screens-results.json
 node "$REPO/tests/acceptance/event-photos-wp/run.mjs" || STATUS=1
 if [ "${SCREENS:-}" = 1 ]; then node "$REPO/tests/acceptance/event-photos-wp/screens.mjs" || STATUS=1; fi
 if [ "${KEEP:-}" = 1 ]; then echo "serving $BASE (Ctrl-C to stop)"; wait $SRV; fi

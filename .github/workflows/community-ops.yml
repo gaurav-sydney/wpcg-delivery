@@ -112,6 +112,8 @@ jobs:
       - name: Private copy, API checks and screens
         run: |
           SCREENS=1 sh tools/wp_private_copy.sh || { echo '--- debug.log'; tail -n 40 /tmp/wpcg-private-copy/wp/wp-content/debug.log 2>/dev/null; echo '--- server.log'; tail -n 20 /tmp/wpcg-private-copy/server.log 2>/dev/null; exit 1; }
+      - name: Every event-photos criterion had a check, and it passed
+        run: node --test tests/acceptance/event-photos-wp/criteria.test.mjs
       - name: Print the screenshots to the log (base64), for sessions that can read logs but not artifacts
         if: always()
         run: |

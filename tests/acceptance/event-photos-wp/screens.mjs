@@ -131,4 +131,5 @@ await browser.close();
 const pass = results.filter((r) => r[0] === "PASS").length;
 for (const r of results) console.log(r.join(" | "));
 console.log(`\nscreens: ${pass} passed, ${results.length - pass} failed`);
+fs.writeFileSync(path.join(process.env.WORK, "screens-results.json"), JSON.stringify(results, null, 1));
 process.exit(results.length === pass ? 0 : 1);
