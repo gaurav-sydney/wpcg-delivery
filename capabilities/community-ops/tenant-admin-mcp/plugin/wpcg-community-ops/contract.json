@@ -1,5 +1,15 @@
 {
  "acceptance_criteria": [
+  "AC-B1",
+  "AC-B10",
+  "AC-B2",
+  "AC-B3",
+  "AC-B4",
+  "AC-B5",
+  "AC-B6",
+  "AC-B7",
+  "AC-B8",
+  "AC-B9",
   "AC-E1",
   "AC-E2",
   "AC-G1",
@@ -9,6 +19,17 @@
   "AC-G5",
   "AC-G6",
   "AC-I1",
+  "AC-J1",
+  "AC-J2",
+  "AC-J3",
+  "AC-J4",
+  "AC-J5",
+  "AC-J6",
+  "AC-L1",
+  "AC-L2",
+  "AC-L3",
+  "AC-L4",
+  "AC-L5",
   "AC-M1",
   "AC-M10",
   "AC-M2",
@@ -53,6 +74,22 @@
   "AC-U1",
   "AC-U2",
   "AC-U3",
+  "AC-V1",
+  "AC-V2",
+  "AC-V3",
+  "AC-V4",
+  "AC-V5",
+  "AC-V6",
+  "AC-V7",
+  "AC-V8",
+  "AC-W1",
+  "AC-W2",
+  "AC-W3",
+  "AC-W4",
+  "AC-W5",
+  "AC-W6",
+  "AC-W7",
+  "AC-W8",
   "AC-X1",
   "AC-X2",
   "AC-Y1",
@@ -110,12 +147,28 @@
      "guest_post"
     ],
     "who": "sponsored"
+   },
+   "website": {
+    "tools": [
+     "wpcg/intake"
+    ],
+    "types": [
+     "class",
+     "whats_on",
+     "guest_post"
+    ],
+    "who": "public"
    }
   },
   "needs_catalogue": {
    "body": {
     "ask": "The article",
     "kind": "text",
+    "owner": "organiser"
+   },
+   "capacity": {
+    "ask": "How many places",
+    "kind": "number",
     "owner": "organiser"
    },
    "date": {
@@ -169,17 +222,12 @@
      "description",
      "organiser",
      "registration",
+     "capacity",
      "flyer"
     ],
     "publish": "event",
+    "schedulable": true,
     "terms": false,
-    "waits_for": {
-     "booking_link": {
-      "answer": "registration",
-      "connector": "class-booking",
-      "mode": "tidycal"
-     }
-    },
     "who": "members"
    },
    "deal": {
@@ -187,6 +235,7 @@
     "label": "Member deal",
     "media": "optional",
     "publish": "offer",
+    "schedulable": false,
     "terms": false,
     "who": "members"
    },
@@ -195,6 +244,7 @@
     "label": "Volunteer role",
     "media": "none",
     "publish": "role",
+    "schedulable": false,
     "terms": false,
     "who": "members"
    },
@@ -217,6 +267,7 @@
     },
     "media": "private",
     "publish": "gallery",
+    "schedulable": false,
     "terms": true,
     "who": "signed_in",
     "window": {
@@ -232,6 +283,7 @@
      "body"
     ],
     "publish": "post",
+    "schedulable": false,
     "terms": false,
     "who": "members"
    },
@@ -240,6 +292,7 @@
     "label": "Business listing",
     "media": "optional",
     "publish": "listing",
+    "schedulable": false,
     "terms": false,
     "who": "members"
    },
@@ -248,6 +301,7 @@
     "label": "Committee proposal",
     "media": "optional",
     "publish": "none",
+    "schedulable": false,
     "terms": false,
     "who": "committee"
    },
@@ -264,6 +318,7 @@
      "flyer"
     ],
     "publish": "event",
+    "schedulable": false,
     "terms": false,
     "who": "members"
    }

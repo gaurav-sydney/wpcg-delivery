@@ -1,0 +1,27 @@
+# F-110 Offers on WPCG staging (#52, #53, #57): the shared approvals engine with the email and website doors.
+@cap:offers-on-staging @tier:lean
+Feature: An offer by email or website form reaches the committee, and is published once it is settled and approved
+
+  @kind:unit @readonly @targets:twin @ac:AC-O3 @ac:AC-O4 @ac:AC-O5 @ac:AC-W7 @ac:AC-V2 @ac:AC-V3 @ac:AC-V6 @ac:AC-V8 @ac:AC-L1 @ac:AC-J2 @ac:AC-J5
+  Scenario: The engine's rules and mail reader pass their checks without WordPress
+    Then the command "php experiments/approvals/tests/unit.php" passes
+
+  @kind:integration @readonly @targets:twin @ac:AC-W1 @ac:AC-W2 @ac:AC-W6 @ac:AC-O11 @ac:AC-V1 @ac:AC-V2 @ac:AC-V3 @ac:AC-V4 @ac:AC-V5 @ac:AC-V6 @ac:AC-V7 @ac:AC-V8
+  Scenario: The committee's screen and the website form are walked at 390 px on the engine's own data
+    Then the command "node experiments/approvals/tests/screens.mjs" passes
+
+  @kind:integration @writes @twin:tidycal @targets:staging-host @ac:AC-W1 @ac:AC-W2 @ac:AC-W3 @ac:AC-W4 @ac:AC-W5 @ac:AC-W8 @ac:AC-V2 @ac:AC-V4 @ac:AC-V5 @ac:AC-V6 @ac:AC-V7 @ac:AC-V8 @ac:AC-L2 @ac:AC-J1 @ac:AC-J3 @ac:AC-J4
+  Scenario: On staging, offers go in by both doors, are settled, voted on, booked and published, and leave nothing behind
+    Then the command "sh tests/acceptance/community-ops/staging/run-check.sh offers" passes
+
+  @kind:unit @readonly @targets:twin @ac:AC-L3 @ac:AC-L4 @ac:AC-L5
+  Scenario: The live deploy only looks unless told, needs the yes to that version, and undoes itself
+    Then the command "sh experiments/approvals/tests/live-deploy.sh" passes
+
+  @kind:integration @readonly @targets:twin @ac:AC-B1 @ac:AC-B2 @ac:AC-B3 @ac:AC-B4 @ac:AC-B5 @ac:AC-B6 @ac:AC-B7 @ac:AC-B8 @ac:AC-B9 @ac:AC-B10
+  Scenario: On a real throwaway WordPress, something published is taken off the site with a reason, and put back
+    Then the command "bash experiments/approvals/tests/wp/run.sh take-down scheduled" passes
+
+  @kind:integration @readonly @targets:twin @ac:AC-J1 @ac:AC-J2 @ac:AC-J3 @ac:AC-J4 @ac:AC-J5 @ac:AC-J6
+  Scenario: On a real throwaway WordPress, a class is on the website and TidyCal together, or on neither, whatever changes
+    Then the command "bash experiments/approvals/tests/wp/run.sh together" passes

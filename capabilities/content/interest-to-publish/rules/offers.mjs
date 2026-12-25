@@ -3,7 +3,7 @@
 // One copy: the contract twin imports it and the standalone clickthrough inlines it. The WordPress engine ports it (#52, #53).
 //
 // Nothing here is about classes, robots or TidyCal by name: a type's open details (`needs`) and what it waits for
-// (`waits_for`) are rows in entry-points.yaml, compiled into contract.json.
+// (`schedulable`) are rows in entry-points.yaml, compiled into contract.json.
 
 /**
  * @param db      {submission[], event[], post[], offers{}, outbox[], sponsors{}, clock}
@@ -106,6 +106,7 @@ export function createOffers({ db, config, read, nextId, refuse }) {
     sessions: (v) => Array.isArray(v) && v.length > 0 && v.every((x) => HHMM.test(x?.start) && HHMM.test(x?.end) && x.start < x.end),
     registration: (v) => ["tidycal", "link", "text", "email", "none"].includes(v?.mode) && (["tidycal", "none"].includes(v.mode) || Boolean(v.to)),
     text: (v) => typeof v === "string" && v.trim().length > 0,
+    number: (v) => Number.isInteger(v) && v > 0 && v < 1000,
     file: (v) => typeof v === "string" && v.trim().length > 0,
   };
 
@@ -126,11 +127,11 @@ export function createOffers({ db, config, read, nextId, refuse }) {
     return saved(id, changes, advance(id));
   }
 
-  /** What approval waits for, from the type's waits_for rows. */
+  /** What approval waits for: a schedulable type has its booking page first, and goes public with it (#64). */
   function wantsOf(s) {
     const o = db.offers[s.id];
     if (!o || s.status !== "approved") return [];
-    return Object.entries(config.types[s.type]?.waits_for ?? {}).filter(([, w]) => o.answers[w.answer]?.value?.mode === w.mode).map(([want]) => want);
+    return config.types[s.type]?.schedulable ? ["booking_link"] : [];
   }
 
   /** Called once, when the vote decides. Publishes, or asks the connector first; tells the outbox either way. */
@@ -148,7 +149,9 @@ export function createOffers({ db, config, read, nextId, refuse }) {
     db.outbox.push({ message: d, delivered: false });
   }
 
-  const JOIN = { text: (r) => `Text ${r.to} to register.`, email: (r) => `Email ${r.to} to register.`, link: (r) => `Register at ${r.to}.`, tidycal: () => "Book online.", none: () => "Just turn up." };
+  // A schedulable type has its booking page; anything else said about joining is the other way (#64).
+  const ALSO = { text: (r) => `You can also text ${r.to} to register.`, email: (r) => `You can also email ${r.to} to register.`, link: (r) => `You can also register at ${r.to}` };
+  const JOIN = { text: (r) => `Text ${r.to} to register.`, email: (r) => `Email ${r.to} to register.`, link: (r) => `Register at ${r.to}.`, tidycal: () => "", none: () => "Just turn up." };
 
   function publish(s, o) {
     const a = o.answers; const id = nextId();
@@ -159,7 +162,8 @@ export function createOffers({ db, config, read, nextId, refuse }) {
     }
     const t = span(a);
     const lines = [a.description.value, ...(a.sessions.value.length > 1 ? a.sessions.value.map((x) => `${x.start} to ${x.end}, ${x.label}: ${x.about}`) : []),
-      a.registration ? JOIN[a.registration.value.mode](a.registration.value) : ""].filter(Boolean);
+      config.types[s.type].schedulable ? "Book online." : "",
+      a.registration ? (config.types[s.type].schedulable ? ALSO : JOIN)[a.registration.value.mode]?.(a.registration.value) : ""].filter(Boolean);
     db.event.push({ id, title: s.title, description: lines.join("\n"), start: sydneyTime(t.starts), end: sydneyTime(t.ends), venue: a.venue.value, organiser: a.organiser.value, status: "publish", tenant: "wpcg", link: `/app/e/${id}` });
     o.link = `/app/e/${id}`; o.event_id = id;
   }
