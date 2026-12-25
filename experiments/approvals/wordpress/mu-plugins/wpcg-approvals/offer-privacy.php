@@ -68,7 +68,7 @@ function wpcg_offer_finished( array $item ) {
 	return ! in_array( $item['status'], array( 'needs_details', 'review' ), true ) && ( 'approved' !== $item['status'] || ( wpcg_offer_over( $item ) && 'event' === ( wpcg_appr_types()[ $item['type'] ]['publish'] ?? '' ) ) );
 }
 
-// Finished offers keep an organiser's details for privacy.keep_months, counted from the day itself or the decision (AC-C11).
+// Finished offers keep an organiser's details for privacy.keep_months, counted from the day itself or the decision (AC-F11).
 add_action( 'wpcg_appr_hourly', static function () {
 	$months = (int) wpcg_appr_config( 'privacy.keep_months' );
 	if ( $months < 1 || WPCG_OFFER_DB !== get_option( 'wpcg_offer_db' ) ) {
