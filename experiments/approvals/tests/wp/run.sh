@@ -7,12 +7,13 @@
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd); root=$(cd "$here/../../../.." && pwd)
 cache=${WPCG_WP_CACHE:-$HOME/.cache/wpcg-wp}; run=$(mktemp -d /tmp/wpcg-wp.XXXXXX); pids=()
-trap 'kill "${pids[@]}" 2>/dev/null || true; wait 2>/dev/null || true; rm -rf "$run"' EXIT
+trap 'set +e; kill "${pids[@]}" 2>/dev/null; wait 2>/dev/null; rm -rf "$run"' EXIT
 db() { mariadbd --no-defaults --user="$(id -un)" --datadir="$1/db" --socket="$1/db.sock" --pid-file="$1/db.pid" --skip-networking --skip-log-bin --innodb-flush-log-at-trx-commit=0 >"$1/db.log" 2>&1 & pids+=($!)
   for _ in $(seq 100); do mariadb --no-defaults -uroot -S "$1/db.sock" -e 'select 1' >/dev/null 2>&1 && return; sleep 0.1; done; cat "$1/db.log"; exit 1; }
 if [ ! -f "$cache/ready" ]; then
   echo "building the WordPress template once in $cache"; mkdir -p "$cache/t/deb" && cd "$cache/t"
-  [ -d site ] || { (cd deb && apt-get download wordpress >/dev/null 2>&1); mkdir -p pkg && dpkg-deb -x deb/wordpress_*.deb pkg 2>/dev/null || true; cp -rL pkg/usr/share/wordpress site 2>/dev/null || true; rm -rf pkg deb; }
+  [ -d site ] || { (cd deb && apt-get download wordpress >/dev/null 2>&1); mkdir -p pkg; dpkg-deb -x deb/wordpress_*.deb pkg
+    if ! cp -rL pkg/usr/share/wordpress site 2>/dev/null; then echo "links to packages that aren't here were left out"; fi; rm -rf pkg deb; }
   test -f site/wp-settings.php; (cd "$cache" && npm i --silent --no-audit --no-fund --prefix "$cache/node" jsdom@26 >/dev/null)
   cp "$here/wp-config.php" site/wp-config.php
   mariadb-install-db --no-defaults --user="$(id -un)" --datadir="$cache/t/db" --auth-root-authentication-method=normal --skip-test-db >/dev/null 2>&1
@@ -31,5 +32,5 @@ PHP_CLI_SERVER_WORKERS=4 php -d display_errors=0 -d log_errors=1 -d error_log="$
 for _ in $(seq 50); do curl -s -o /dev/null --noproxy '*' "http://127.0.0.1:$WPCG_PORT/" && break; sleep 0.1; done
 php "$here/seed.php" > "$run/seed.json" || { cat "$run/seed.json" "$run/php.log" 2>/dev/null; exit 1; }
 code=0; for c in "$@"; do NODE_PATH="$cache/node/node_modules" no_proxy='*' node "$here/$c.mjs" || code=1; done
-grep -E 'PHP (Fatal|Warning|Notice)' "$run/php.log" 2>/dev/null | grep wpcg-approvals | sort -u | head -5 || true
+if [ -f "$run/php.log" ]; then awk '/PHP (Fatal|Warning|Notice)/ && /wpcg-approvals/ && !seen[$0]++ && n++ < 5' "$run/php.log"; fi
 exit $code
