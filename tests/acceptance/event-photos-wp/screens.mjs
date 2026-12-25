@@ -6,6 +6,8 @@ import { execFileSync, execSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+const COMMITTEE1 = "committee1";
+const GUEST1 = "guest1";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "../../..");
@@ -27,7 +29,7 @@ const huge = path.join(dir, "IMG_9999.heic"); fs.writeFileSync(huge, Buffer.allo
 const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined });
 const ctx = async () => { const c = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 }); await c.grantPermissions(["clipboard-read", "clipboard-write"], { origin: BASE }); return c; };
 const login = async (page, user) => {
-  await page.goto(BASE + "/wp-login.php?redirect_to=" + encodeURIComponent(BASE + "/app/photos/committee")); await page.fill("#user_login", user); await page.fill("#user_pass", "private-copy-only");
+  await page.goto(BASE + "/wp-login.php?redirect_to=" + encodeURIComponent(BASE + "/app/photos/committee")); await page.fill("#user_login", user); await page.fill("#user_pass", process.env.PC_PASS);
   await Promise.all([page.waitForNavigation(), page.click("#wp-submit")]);
 };
 const open = async (page, p) => { await page.goto(BASE + p); await page.waitForLoadState("networkidle"); await page.waitForTimeout(300); };
@@ -50,7 +52,7 @@ await check("AC-Q16", "an unknown event has words and a way back", async () => {
 
 // Guest on a phone.
 const gctx = await ctx(); const g = await gctx.newPage();
-await login(g, "guest1"); await open(g, `/app/photos/e/${SEED.open}`);
+await login(g, GUEST1); await open(g, `/app/photos/e/${SEED.open}`);
 await check("AC-Q1", "a photo over 10 MB is refused by name before sending", async () => {
   await g.setInputFiles("#picker", [huge]); await g.waitForTimeout(800);
   ok(await g.getByText("IMG_9999.heic (over 10 MB)").isVisible(), "no refusal message");
@@ -93,7 +95,7 @@ await check("AC-Q1", "the photo is made smaller on the phone: the stored origina
 const item = wp(`global $wpdb; echo (int) $wpdb->get_var("SELECT item_id FROM {$wpdb->prefix}wpcg_photos ORDER BY id DESC LIMIT 1");`);
 wp(`wpcg_appr_vote(${item}, ${SEED.committee}, "approve"); wpcg_photos_reconcile();`);
 const c = await (await ctx()).newPage();
-await login(c, "committee1"); await open(c, `/app/photos/e/${SEED.open}`);
+await login(c, COMMITTEE1); await open(c, `/app/photos/e/${SEED.open}`);
 await check("AC-Q17", "the committee opens a QR code for the event's photo page", async () => {
   await c.getByText("QR code for this event").click(); await c.waitForTimeout(500);
   ok(await c.locator("#qr [data-qr-code] svg").count() === 1, "no QR svg");

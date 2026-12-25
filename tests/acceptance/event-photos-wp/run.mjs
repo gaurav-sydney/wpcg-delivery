@@ -35,7 +35,7 @@ class Client {
   async json(path, opts) { const r = await this.req(path, opts); const b = await r.json().catch(() => ({})); return { status: r.status, body: b, headers: r.headers }; }
   async login(user) {
     this.jar.wordpress_test_cookie = "WP%20Cookie%20check";
-    const body = new URLSearchParams({ log: user, pwd: "private-copy-only", "wp-submit": "Log In", testcookie: "1", redirect_to: BASE + "/" });
+    const body = new URLSearchParams({ log: user, pwd: process.env.PC_PASS, "wp-submit": "Log In", testcookie: "1", redirect_to: BASE + "/" });
     const r = await this.req("/wp-login.php", { method: "POST", body, headers: { "content-type": "application/x-www-form-urlencoded" } });
     ok(r.status === 302, `login ${user}: status ${r.status}`);
     this.nonce = (await this.json("/app/api/photos/session")).body.nonce; ok(this.nonce, `no nonce for ${user}`);

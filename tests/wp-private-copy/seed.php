@@ -2,7 +2,10 @@
 // Seeds the private copy: committee member, two free accounts, an open and a closed event. Prints the ids as JSON.
 $mk = static function ( $login, $role ) {
 	$u = get_user_by( 'login', $login );
-	$id = $u ? $u->ID : wp_insert_user( array( 'user_login' => $login, 'user_pass' => 'private-copy-only', 'user_email' => $login . '@example.invalid', 'display_name' => ucfirst( $login ), 'role' => 'subscriber' ) );
+	$id = $u ? $u->ID : wp_insert_user( array( 'user_login' => $login, 'user_pass' => (string) getenv( 'PC_PASS' ), 'user_email' => $login . '@example.invalid', 'display_name' => ucfirst( $login ), 'role' => 'subscriber' ) );
+	if ( $u ) {
+		wp_set_password( (string) getenv( 'PC_PASS' ), $u->ID );
+	}
 	if ( $role ) {
 		( new WP_User( $id ) )->add_role( $role );
 	}

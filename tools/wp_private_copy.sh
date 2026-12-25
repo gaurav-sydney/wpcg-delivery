@@ -12,6 +12,9 @@ PORT=${PORT:-8099}
 ENGINE_REF=${ENGINE_REF:-786fbe4}   # engine 0.7.0, offer a class production branch (#80), as on staging since 25 Dec
 WPV=6.7.1; SQLITE=v2.1.16; WPCLI=2.11.0
 mkdir -p "$WORK"; cd "$WORK"
+# Test accounts get a password made for this copy, kept beside it so a kept copy (KEEP=1) still signs in. Never a real one.
+[ -f .pc_pass ] || od -An -N12 -tx1 /dev/urandom | tr -d " \n" > .pc_pass
+PC_PASS=$(cat .pc_pass); export PC_PASS
 WP="php $WORK/wp-cli.phar --allow-root --path=$WORK/wp --quiet"
 if [ ! -f wp/wp-config.php ]; then
   git clone -q --depth 1 --branch "$WPV" https://github.com/WordPress/WordPress.git wp 2>/dev/null
@@ -30,7 +33,7 @@ define('WP_ENVIRONMENT_TYPE','local'); define('DISABLE_WP_CRON', true);
 if ( ! defined('ABSPATH') ) define('ABSPATH', __DIR__ . '/');
 require_once ABSPATH . 'wp-settings.php';
 CFG
-  $WP core install --url="http://127.0.0.1:$PORT" --title="WPCG private copy" --admin_user=admin --admin_password=private-copy-only --admin_email=admin@example.invalid --skip-email
+  $WP core install --url="http://127.0.0.1:$PORT" --title="WPCG private copy" --admin_user=admin --admin_password="$PC_PASS" --admin_email=admin@example.invalid --skip-email
   $WP rewrite structure '/%postname%/'
 fi
 # Router for PHP's own server: real files as they are, a folder's index.php (wp-admin/), everything else to WordPress.
@@ -50,7 +53,7 @@ cp "$REPO/tests/wp-private-copy/stub.php" "$M/zz-private-copy-stub.php"
 $WP eval-file "$REPO/tests/wp-private-copy/seed.php" > seed.json
 $WP option update siteurl "http://127.0.0.1:$PORT"; $WP option update home "http://127.0.0.1:$PORT"
 mkdir -p "$WORK/private"   # the private store, outside the web root (the default, three folders up, is / here)
-$WP eval "wpcg_appr_key('photos', true); update_option('wpcg_photos_private_root', '$WORK/private/event-photos'); update_option('wpcg_photos_n8n_url', 'http://drive.private-copy.invalid/webhook/wpcg-staging-photo-store'); delete_option('pc_drive_calls'); delete_option('pc_mail');"
+$WP eval "wpcg_appr_key('photos', true); update_option('wpcg_photos_private_root', '$WORK/private/event-photos'); update_option('wpcg_photos_n8n_url', 'http://drive.private-copy.invalid/photo-store'); delete_option('pc_drive_calls'); delete_option('pc_mail');"
 php -d upload_max_filesize=12M -d post_max_size=130M -d memory_limit=512M -S "127.0.0.1:$PORT" -t wp wp/router.php > server.log 2>&1 &
 SRV=$!
 trap 'kill $SRV 2>/dev/null || true' EXIT

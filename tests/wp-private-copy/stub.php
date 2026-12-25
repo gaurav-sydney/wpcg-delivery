@@ -20,7 +20,7 @@ add_action(
 add_filter(
 	'pre_http_request',
 	static function ( $pre, $args, $url ) {
-		if ( false === strpos( (string) $url, '/webhook/wpcg-staging-photo-store' ) ) {
+		if ( false === strpos( (string) $url, '/photo-store' ) ) {
 			return $pre;
 		}
 		$body  = json_decode( (string) $args['body'], true ) ?: array();
