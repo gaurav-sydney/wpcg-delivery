@@ -2,13 +2,15 @@
 #   design  -> the design gate (Pydantic) and its must-fail examples; the compiled contract is current
 #   build   -> PHP lint and unit tests of the plugin's domain core on in-memory adapters (no WordPress)
 #   twin    -> the acceptance suite on the contract twin, with a browser for the Manage screen
+#   photos-wp -> event photos on a private WordPress copy: API checks and screens (#71-#79)
 #   staging -> read-only visitor checks on WPCG staging (no keys here: keyed checks run from the hosting account)
 # Deploy is a script too (capabilities/community-ops/tenant-admin-mcp/staging/deploy.sh), run by the delivery session.
 name: Community operations
 on:
   pull_request:
     paths: ["design/community-ops/**", "specs/community-ops/**", "tests/acceptance/community-ops/**", "tools/**",
-            "capabilities/community-ops/**", "experiments/approvals/**", "vendor/factory/acceptance-kit/**", ".github/workflows/community-ops.yml"]
+            "capabilities/community-ops/**", "experiments/approvals/**", "vendor/factory/acceptance-kit/**", ".github/workflows/community-ops.yml",
+            "capabilities/content/interest-to-publish/**", "tests/acceptance/event-photos-wp/**", "tests/wp-private-copy/**"]
   push:
     branches: [wpcg/community-ops-e2e]
   workflow_dispatch:
@@ -90,6 +92,40 @@ jobs:
       - name: Print a compact report for tools/fetch_ci_report.py (evidence)
         if: always()
         run: python3 tools/compact_report.py tests/acceptance/community-ops/reports/twin/lean.json --marker
+  photos-wp:
+    # Event photos on a private WordPress copy (#71-#79): API checks, then the screens in Chromium at 390 px.
+    # WordPress, SQLite, the approvals engine (pinned commit) and WP-CLI come from GitHub; staging is not touched.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - name: PHP with GD and SQLite
+        run: |
+          php -v | head -1
+          php -m | grep -qi '^gd$' && php -m | grep -qi pdo_sqlite || (sudo apt-get update -q && sudo apt-get install -y -q php8.3-gd php8.3-sqlite3)
+      - name: Kit and browser
+        run: |
+          cd vendor/factory/acceptance-kit && npm ci
+          npx playwright@1.55.0 install --with-deps chromium
+          echo "CHROME=$(node -e "import('playwright-core').then(p=>console.log(p.chromium.executablePath()))")" >> "$GITHUB_ENV"
+      - name: Private copy, API checks and screens
+        run: |
+          SCREENS=1 sh tools/wp_private_copy.sh || { echo '--- debug.log'; tail -n 40 /tmp/wpcg-private-copy/wp/wp-content/debug.log 2>/dev/null; echo '--- server.log'; tail -n 20 /tmp/wpcg-private-copy/server.log 2>/dev/null; exit 1; }
+      - name: Every event-photos criterion had a check, and it passed
+        run: node --test tests/acceptance/event-photos-wp/criteria.test.mjs
+      - name: Print the screenshots to the log (base64), for sessions that can read logs but not artifacts
+        if: always()
+        run: |
+          cd tests/acceptance/event-photos-wp/reports/screens 2>/dev/null || exit 0
+          for f in *.png; do printf 'SCREEN %s %s\n' "$f" "$(base64 -w 0 "$f")"; done
+      - name: Upload the screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: event-photos-wp-screens
+          path: tests/acceptance/event-photos-wp/reports/screens
+          if-no-files-found: warn
   staging:
     # Once per commit: the push and pull_request runs hit the shared, heavily loaded staging host at the same
     # moment, and the second could not connect (22 Dec). Staging is evidence, not a merge gate.
