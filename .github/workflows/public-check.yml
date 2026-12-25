@@ -1,0 +1,39 @@
+# Copied from FRACTEDGE-platform factory/ci/public-check/public-check.yml: change it there, not here (#427).
+# This repo is public, so each pull request, drafts too, is checked for keys and private addresses in what it adds.
+# The rules stay in the private platform repo. The log gives a finding's file, line and kind, never the value.
+# It runs nothing from the pull request. One from a fork gets no secrets, so it can't be checked here and fails.
+name: public-check
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+concurrency:
+  group: public-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+permissions: {contents: read}
+jobs:
+  check:
+    name: keys and private addresses
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0, path: repo, ref: "${{ github.event.pull_request.head.sha }}", persist-credentials: false}
+      - uses: actions/checkout@v4
+        with:
+          repository: gaurav-sydney/FRACTEDGE-platform
+          ref: main
+          token: ${{ secrets.FACTORY_BOT_TOKEN }}
+          path: factory
+          persist-credentials: false
+          sparse-checkout: |
+            factory/ci/public-check
+            docs/tech-radar
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -q PyYAML==6.0.2 && factory/factory/ci/public-check/install.sh "$RUNNER_TEMP/bin"
+      - name: check what this pull request adds
+        env:
+          BETTERLEAKS_BIN: ${{ runner.temp }}/bin/betterleaks
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: python3 factory/factory/ci/public-check/scan.py "${GITHUB_REPOSITORY#*/}" repo --base "$BASE" --head "$HEAD"

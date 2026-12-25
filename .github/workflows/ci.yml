@@ -32,6 +32,8 @@ jobs:
           if find . -path '*/tests/test_*.py' -print -quit | grep -q .; then
             python3 -m pytest -q $(find . -path '*/tests' -type d | tr '\n' ' ') || true
           fi
+      - name: The public repo check is in place (must pass)
+        run: python3 -m pytest -q ci/tests/test_public_check.py
       - uses: shivammathur/setup-php@v2
         with:
           php-version: "8.2"
