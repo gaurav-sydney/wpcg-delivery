@@ -106,7 +106,11 @@ function wpcg_photos_store() {
 /* ---------- Google Drive through n8n ---------- */
 
 function wpcg_photos_n8n( array $body ) {
-	$url = (string) get_option( 'wpcg_photos_n8n_url', 'https://fractedge.apps.n8nitro.com/webhook/wpcg-staging-photo-store' );
+	// The workflow address is set per site (constant or option), never in this public code.
+	$url = defined( 'WPCG_PHOTOS_N8N_URL' ) ? (string) WPCG_PHOTOS_N8N_URL : (string) get_option( 'wpcg_photos_n8n_url', '' );
+	if ( ! $url ) {
+		return new WP_Error( 'drive', 'no workflow address set' );
+	}
 	// The engine's named key (wp wpcg-appr key photos) wins; the plugin's own option is the fallback.
 	$key = function_exists( 'wpcg_appr_key' ) ? wpcg_appr_key( 'photos' ) : '';
 	$key = $key ? $key : (string) get_option( 'wpcg_photos_n8n_key', '' );
