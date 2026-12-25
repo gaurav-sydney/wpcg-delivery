@@ -2,8 +2,8 @@
 /**
  * One person's details in offers, through WordPress's own Tools > Export Personal Data and Erase Personal Data (AC-K7, #83).
  * Found by the email address an offer came with. An offer the committee is still working on, or a class still to come on the
- * website, is kept and named, so it is dropped or taken off first. Nothing is erased by itself: how long details are kept
- * is Gaurav's to decide (#86).
+ * website, is kept and named, so it is dropped or taken off first. Finished offers are erased by themselves after
+ * privacy.keep_months; at 0 nothing is (#86, Gaurav's to decide).
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -50,7 +50,7 @@ add_filter( 'wp_privacy_personal_data_erasers', static function ( $all ) {
 			$gone = false;
 			$kept = array();
 			foreach ( wpcg_offer_held_of( $email ) as list( $item, $o ) ) {
-				if ( in_array( $item['status'], array( 'needs_details', 'review' ), true ) || ( 'approved' === $item['status'] && ( ! wpcg_offer_over( $item ) || 'event' !== wpcg_appr_types()[ $item['type'] ]['publish'] ) ) ) {
+				if ( ! wpcg_offer_finished( $item ) ) {
 					$kept[] = "\"{$item['title']}\" is still with the committee or on the website. Drop it or take it off first, then erase again.";
 					continue;
 				}
@@ -63,8 +63,30 @@ add_filter( 'wp_privacy_personal_data_erasers', static function ( $all ) {
 	return $all;
 } );
 
+/** Nobody is working on it any more, and it isn't something still to come on the website. */
+function wpcg_offer_finished( array $item ) {
+	return ! in_array( $item['status'], array( 'needs_details', 'review' ), true ) && ( 'approved' !== $item['status'] || ( wpcg_offer_over( $item ) && 'event' === ( wpcg_appr_types()[ $item['type'] ]['publish'] ?? '' ) ) );
+}
+
+// Finished offers keep an organiser's details for privacy.keep_months, counted from the day itself or the decision (AC-C11).
+add_action( 'wpcg_appr_hourly', static function () {
+	$months = (int) wpcg_appr_config( 'privacy.keep_months' );
+	if ( $months < 1 || WPCG_OFFER_DB !== get_option( 'wpcg_offer_db' ) ) {
+		return;
+	}
+	global $wpdb;
+	$i   = wpcg_appr_table( 'items' );
+	$cut = gmdate( 'Y-m-d', strtotime( "-{$months} months", current_time( 'timestamp' ) ) );
+	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT i.* FROM {$i} i JOIN " . wpcg_appr_table( 'offers' ) . " o ON o.item_id = i.id WHERE o.offered_by NOT IN ('[]','{}','') AND GREATEST(DATE(COALESCE(i.decided_at, i.created_at)), COALESCE(o.event_date, '2000-01-01')) < %s LIMIT 20", $cut ), ARRAY_A ) as $item ) { // phpcs:ignore
+		$o = wpcg_offer_row( $item['id'] );
+		if ( $o && wpcg_offer_finished( $item ) ) {
+			wpcg_offer_erase( $item, $o, (string) ( $o['offered_by']['reply_to'] ?? '' ), "kept {$months} months" );
+		}
+	}
+} );
+
 /** Takes one person out of a finished offer: its answers, its row, and its page's words. The title, day and votes stay. */
-function wpcg_offer_erase( array $item, array $o, $email ) {
+function wpcg_offer_erase( array $item, array $o, $email, $why = 'on request' ) {
 	global $wpdb;
 	$id    = (int) $item['id'];
 	$to    = (string) ( $o['answers']['registration']['value']['to'] ?? '' );
@@ -96,5 +118,5 @@ function wpcg_offer_erase( array $item, array $o, $email ) {
 		}
 		kses_init();
 	}
-	wpcg_appr_log( $id, 'erased', 'personal details, on request' );
+	wpcg_appr_log( $id, 'erased', 'personal details, ' . $why );
 }

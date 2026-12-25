@@ -4,7 +4,7 @@
  * type's answers and the app shows them as a card to check. It never submits, approves or publishes, and it has no
  * free chat: its only tool is "fill these answers".
  *
- * Model calls run on WPCG's own key, stored on WordPress (option wpcg_appr_ai), under one hidden monthly cap for all
+ * Model calls run on WPCG's own key, kept on the server (helper.key), under one hidden monthly cap for all
  * of WPCG, a per-minute rate per member and a high monthly ceiling per member. Without a key, over a limit or on any
  * error it quietly falls back to a simple rules fill (dates, times, links, the first sentence as the title) and the
  * member carries on in the plain form. Members never see a limit or a number.
@@ -13,17 +13,15 @@
 defined( 'ABSPATH' ) || exit;
 
 function wpcg_appr_ai_settings() {
-	$d = array(
-		'key'              => '',
+	return array(
+		'key'              => wpcg_appr_secret( 'helper.key' ),
 		'model'            => 'claude-haiku-5-5',
-		'monthly_cap_usd'  => 2.0,   // trial default; the real amount is Gaurav's open question 12
+		'monthly_cap_usd'  => (float) wpcg_appr_config( 'helper.a_month' ),
 		'in_per_mtok'      => 1.0,   // price per million input tokens, for the cap
 		'out_per_mtok'     => 5.0,
 		'per_minute'       => 6,     // per member
 		'member_month_max' => 300,   // only a script would reach this
 	);
-	$s = get_option( 'wpcg_appr_ai', array() );
-	return array_merge( $d, is_array( $s ) ? $s : array() );
 }
 
 function wpcg_appr_ai_usage() {
@@ -220,6 +218,6 @@ function wpcg_appr_agent_fill( $user_id, array $b ) {
 		'fields'  => $clean,
 		'missing' => $missing,
 		'line'    => $missing ? 'I filled what I could. Please add: ' . implode( ', ', $missing ) . '.' : 'Here is your form, filled in. Check it, then tap Submit.',
-		'mode'    => wpcg_appr_staging() ? ( '' === $why ? 'model' : 'rules (' . $why . ')' ) : null,
+		'mode'    => wpcg_appr_config( 'test.tools' ) ? ( '' === $why ? 'model' : 'rules (' . $why . ')' ) : null,
 	);
 }

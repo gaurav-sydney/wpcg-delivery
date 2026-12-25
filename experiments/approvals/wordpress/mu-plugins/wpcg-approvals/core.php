@@ -6,41 +6,18 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const WPCG_APPR_ROLE = 'wpcg_committee';
-
 function wpcg_appr_table( $name ) {
 	global $wpdb;
 	return $wpdb->prefix . 'wpcg_appr_' . $name;
 }
 
-/** Settings with safe trial defaults; open questions in plan section 9 change these, not the code. */
-function wpcg_appr_settings() {
-	$defaults = array(
-		'member_plans'          => array( 1 => 'General Member', 2 => 'Local Business' ), // ProfilePress plan ids
-		'plans_submit_all'      => true,  // open question: can both plans submit every type
-		'lapsed_carries_on'     => true,  // open question: an item in review carries on if the membership lapses
-		'committee_quiet_hours' => false, // open question 3: committee pushes wait out 9 PM - 8 AM
-		'reminder_hours'        => 48,    // open question 1
-		'per_member_per_day'    => 10,    // submissions a member can send in a day
-		'file_max_mb'           => 5,
-		'from_name'             => 'WPCG',
-		'reply_to'              => '',    // an address someone reads; until there is one, no mail asks for a reply (AC-K11)
-	);
-	$saved = get_option( 'wpcg_appr_settings', array() );
-	return array_merge( $defaults, is_array( $saved ) ? $saved : array() );
-}
-
 /**
  * The engine's doors: 'email' (offers by mail), 'form' (the public form), 'members' (submissions from the app), 'views'
- * (reporting tables) and 'announce' (app alerts to everyone when something is published). Staging has them all. Anywhere
- * else only the mail door is open until the setting 'doors' names another (#60, AC-L1). Pure.
+ * (reporting tables), 'announce' (app alerts to everyone when something is published) and 'photos' (event photos). A door is
+ * open when doors.open names it (AC-L1).
  */
-function wpcg_appr_door_open( $door, $staging, array $opened ) {
-	return $staging || 'email' === $door || in_array( $door, $opened, true );
-}
-
 function wpcg_appr_door( $door ) {
-	return wpcg_appr_door_open( $door, wpcg_appr_staging(), (array) ( wpcg_appr_settings()['doors'] ?? array() ) );
+	return in_array( $door, (array) wpcg_appr_config( 'doors.open' ), true );
 }
 
 /* ---------- Install ---------- */
@@ -72,6 +49,7 @@ function wpcg_appr_install() {
 		decided_at datetime DEFAULT NULL,
 		outcome varchar(255) NOT NULL DEFAULT '',
 		reminded_at datetime DEFAULT NULL,
+		ballot text DEFAULT NULL,
 		PRIMARY KEY (id),
 		KEY status (status),
 		KEY submitter (submitter_id)
@@ -106,6 +84,13 @@ function wpcg_appr_install() {
 	) {$c}" );
 	if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $l ) ) !== $l ) {
 		return;
+	}
+	// 1 to 2 (F-116): each vote keeps its own rule and people. Votes already open keep today's.
+	if ( ! $wpdb->get_var( "SHOW COLUMNS FROM {$i} LIKE 'ballot'" ) ) {
+		$wpdb->query( "ALTER TABLE {$i} ADD ballot text DEFAULT NULL" );
+		foreach ( (array) $wpdb->get_col( "SELECT id FROM {$i} WHERE status = 'review'" ) as $open ) {
+			wpcg_appr_open_vote( $open );
+		}
 	}
 	if ( ! get_role( WPCG_APPR_ROLE ) ) {
 		// Votes only: no editing, no publishing, no wp-admin pages beyond the profile.
@@ -193,16 +178,6 @@ function wpcg_appr_register_wpdatatables() {
 
 /* ---------- Who is who ---------- */
 
-/** The committee: users holding the committee role. */
-function wpcg_appr_committee_ids() {
-	return array_map( 'intval', get_users( array( 'role' => WPCG_APPR_ROLE, 'fields' => 'ID' ) ) );
-}
-
-function wpcg_appr_is_committee( $user_id ) {
-	$u = get_userdata( (int) $user_id );
-	return $u && in_array( WPCG_APPR_ROLE, (array) $u->roles, true );
-}
-
 /**
  * The paid plan the user holds, from ProfilePress's own customer record: array( id, label ) or null. Expired,
  * pending and refunded subscriptions don't count (ProfilePress decides what is active).
@@ -215,9 +190,9 @@ function wpcg_appr_member_plan( $user_id ) {
 	if ( ! $customer || ! method_exists( $customer, 'has_active_subscription' ) || empty( $customer->id ) ) {
 		return null;
 	}
-	foreach ( wpcg_appr_settings()['member_plans'] as $id => $label ) {
+	foreach ( wpcg_appr_config( 'members.plans' ) as $id => $plan ) {
 		if ( $customer->has_active_subscription( (int) $id ) ) {
-			return array( 'id' => (int) $id, 'label' => $label );
+			return array( 'id' => (int) $id, 'label' => $plan['label'] );
 		}
 	}
 	return null;
@@ -267,28 +242,6 @@ function wpcg_appr_key_fingerprint( $name ) {
 	return '' === $k ? '' : hash( 'sha256', $k );
 }
 
-/* ---------- The rule (decided: more than half of the committee) ---------- */
-
-/** Votes needed to decide: FLOOR(n/2)+1 of all committee members, as in the Content Approvals sheet. */
-function wpcg_appr_threshold( $committee_size ) {
-	return (int) floor( max( 0, (int) $committee_size ) / 2 ) + 1;
-}
-
-/** 'approved', 'rejected' or 'review' for these counts. Pure, so tests can check it without WordPress. */
-function wpcg_appr_outcome( $approvals, $rejections, $committee_size ) {
-	if ( $committee_size < 1 ) {
-		return 'review';
-	}
-	$need = wpcg_appr_threshold( $committee_size );
-	if ( $approvals >= $need ) {
-		return 'approved';
-	}
-	if ( $rejections >= $need ) {
-		return 'rejected';
-	}
-	return 'review';
-}
-
 /* ---------- Items ---------- */
 
 function wpcg_appr_log( $item_id, $action, $detail = '', $user_id = null ) {
@@ -332,7 +285,7 @@ function wpcg_appr_submit( $user_id, $type, array $answers, array $opts = array(
 		return new WP_Error( 'member', 'committee' === $types[ $type ]['who'] ? 'Only committee members can raise a proposal.' : 'Only paid WPCG members can submit. Join to submit.', array( 'status' => 403 ) );
 	}
 	$day = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . wpcg_appr_table( 'items' ) . ' WHERE submitter_id = %d AND created_at > %s', (int) $user_id, gmdate( 'Y-m-d H:i:s', current_time( 'timestamp' ) - DAY_IN_SECONDS ) ) ); // phpcs:ignore
-	if ( $day >= (int) wpcg_appr_settings()['per_member_per_day'] ) {
+	if ( $day >= (int) wpcg_appr_config( 'members.a_day' ) ) {
 		return new WP_Error( 'limit', 'You have sent a lot today. Try again tomorrow.', array( 'status' => 429 ) );
 	}
 	list( $f, $errors ) = wpcg_appr_clean_fields( $type, $answers );
@@ -367,6 +320,7 @@ function wpcg_appr_submit( $user_id, $type, array $answers, array $opts = array(
 		wp_update_post( array( 'ID' => $row['file_id'], 'post_parent' => $post_id ) );
 	}
 	wpcg_appr_log( $row['id'], 'submitted', $type . ' via ' . $row['source'] . ( $post_id ? ', draft post ' . $post_id : '' ), $user_id );
+	wpcg_appr_open_vote( $row['id'] );
 	$item = wpcg_appr_get( $row['id'] );
 	wpcg_appr_notify_submitted( $item );
 	do_action( 'wpcg_appr_submitted', $item );
@@ -392,6 +346,12 @@ function wpcg_appr_vote( $item_id, $user_id, $vote, $note = '' ) {
 	if ( 'review' !== $item['status'] ) {
 		return new WP_Error( 'decided', 'This item is already decided.', array( 'status' => 409 ) );
 	}
+	if ( empty( $item['ballot'] ) && wpcg_appr_open_vote( $item_id ) ) {
+		$item = wpcg_appr_get( $item_id );       // nobody could vote when it came in
+	}
+	if ( ! in_array( (int) $user_id, wpcg_appr_voters( $item ), true ) ) {
+		return new WP_Error( 'joined_later', 'This vote opened before you joined the committee. You vote on what comes in from now on.', array( 'status' => 403 ) );
+	}
 	// A type can say why an item can't be approved any more, such as a day that has passed (AC-K4). Rejecting stays open.
 	$stop = 'approve' === $vote ? (string) apply_filters( 'wpcg_appr_stop', '', $item, 'approve' ) : '';
 	if ( '' !== $stop ) {
@@ -411,7 +371,8 @@ function wpcg_appr_check( $item_id ) {
 		return $item;
 	}
 	list( $a, $r ) = wpcg_appr_counts( $item_id );
-	$outcome       = wpcg_appr_outcome( $a, $r, count( wpcg_appr_committee_ids() ) );
+	$b             = wpcg_appr_ballot( $item );
+	$outcome       = wpcg_appr_outcome( $a, $r, count( $b['people'] ), $b['rule'], $b['number'] );
 	if ( 'review' === $outcome ) {
 		return $item;
 	}
@@ -426,7 +387,7 @@ function wpcg_appr_check( $item_id ) {
 	$hold = 'approved' === $outcome ? (string) apply_filters( 'wpcg_appr_hold_publish', '', $item ) : '';
 	$done = '' !== $hold ? $hold : ( 'approved' === $outcome ? wpcg_appr_on_approve( $item ) : wpcg_appr_on_reject( $item ) );
 	$wpdb->update( wpcg_appr_table( 'items' ), array( 'outcome' => mb_substr( $done, 0, 255 ) ), array( 'id' => (int) $item_id ) );
-	wpcg_appr_log( $item_id, $outcome, $done . " ({$a} approve, {$r} reject, committee of " . count( wpcg_appr_committee_ids() ) . ')', 0 );
+	wpcg_appr_log( $item_id, $outcome, $done . " ({$a} approve, {$r} reject, committee of " . count( $b['people'] ) . ')', 0 );
 	$item = wpcg_appr_get( $item_id );
 	wpcg_appr_notify_decided( $item );
 	// The one place a decision is announced, whatever screen or tool the last vote came from.
@@ -494,7 +455,8 @@ function wpcg_appr_taken_down( $item_id ) {
 function wpcg_appr_public( array $item, $viewer = 0 ) {
 	$def           = wpcg_appr_types()[ $item['type'] ] ?? array( 'label' => $item['type'], 'fields' => array() );
 	list( $a, $r ) = wpcg_appr_counts( $item['id'] );
-	$n             = count( wpcg_appr_committee_ids() );
+	$b             = wpcg_appr_ballot( $item );
+	$n             = count( $b['people'] );
 	$f             = json_decode( (string) $item['fields'], true ) ?: array();
 	$rows          = array();
 	foreach ( $def['fields'] as $fd ) {
@@ -530,12 +492,17 @@ function wpcg_appr_public( array $item, $viewer = 0 ) {
 		'approvals'  => $a,
 		'rejections' => $r,
 		'committee'  => $n,
-		'needed'     => wpcg_appr_threshold( $n ),
+		'needed'     => wpcg_appr_need( $b['rule'], $b['number'], $n )[0],
+		'rule'       => wpcg_appr_rule_says( $b['rule'], $b['number'], $n ),
 		'myVote'     => $mine ? (string) $mine : '',
 		'link'       => $item['post_id'] && 'publish' === get_post_status( (int) $item['post_id'] ) ? (string) get_permalink( (int) $item['post_id'] ) : '',
 		'scheduled'  => 'approved' === $item['status'] && $item['post_id'] && 'future' === get_post_status( (int) $item['post_id'] ) ? (string) get_post_time( 'Y-m-d', false, (int) $item['post_id'] ) : '',
 	);
 	// The member who sent it sees that it is off the site; who did it and why is the committee's.
+	if ( 'review' === $item['status'] && $viewer && wpcg_appr_is_committee( $viewer ) ) {
+		$out['mayVote'] = in_array( (int) $viewer, wpcg_appr_voters( $item ), true );
+		$out['stuck']   = wpcg_appr_stuck( $item );
+	}
 	if ( 'taken_down' === $item['status'] && $viewer && wpcg_appr_is_committee( $viewer ) ) {
 		$out['takenDown'] = wpcg_appr_taken_down( $item['id'] );
 	}
@@ -559,7 +526,7 @@ add_action(
 		if ( WPCG_APPR_DB !== get_option( 'wpcg_appr_db' ) ) {
 			return;
 		}
-		$hours = (int) wpcg_appr_settings()['reminder_hours'];
+		$hours = (int) wpcg_appr_config( 'alerts.reminder_hours' );
 		$cut   = gmdate( 'Y-m-d H:i:s', current_time( 'timestamp' ) - $hours * HOUR_IN_SECONDS );
 		$rows  = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . wpcg_appr_table( 'items' ) . " WHERE status = 'review' AND reminded_at IS NULL AND " . wpcg_appr_since( "'submitted','ready'" ) . ' < %s LIMIT 20', $cut ), ARRAY_A ); // phpcs:ignore
 		foreach ( (array) $rows as $item ) {

@@ -17,22 +17,22 @@ defined( 'ABSPATH' ) || exit;
 
 /** Asks the booking step for one thing: look, prepare, list or withdraw. Returns array( ok, code, body, why ). */
 function wpcg_offer_call( array $ask, $action ) {
-	$set = (array) get_option( 'wpcg_offer_booking', array() );
+	$url = wpcg_appr_secret( 'booking.url' );
 	$key = wpcg_appr_key( 'booking' );
 	$no  = static function ( $why ) { return array( 'ok' => false, 'code' => 0, 'body' => array(), 'why' => $why ); };
-	if ( empty( $set['url'] ) || '' === $key ) {
+	if ( '' === $url || '' === $key ) {
 		return $no( 'no booking connector set up' );
 	}
 	if ( '' === $ask['unique_id'] ) {
-		return $no( 'this site has ' . count( (array) ( $set['fixed_ids'] ?? array() ) ) . ' test pages, and this has more sessions' );
+		return $no( 'this site has ' . count( wpcg_appr_config( 'booking.fixed_pages' ) ) . ' test pages, and this has more sessions' );
 	}
-	if ( (int) ( $set['contract'] ?? 0 ) < 3 ) {
+	if ( wpcg_appr_config( 'booking.contract' ) < 3 ) {
 		return $no( 'the booking step is not on contract 3 yet' );
 	}
-	$res  = wp_remote_post( $set['url'], array( 'timeout' => 30, 'redirection' => 0, 'headers' => array( 'Content-Type' => 'application/json', 'X-WPCG-Key' => $key ), 'body' => wp_json_encode( array( 'action' => $action ) + $ask ) ) );
+	$res  = wp_remote_post( $url, array( 'timeout' => 30, 'redirection' => 0, 'headers' => array( 'Content-Type' => 'application/json', 'X-WPCG-Key' => $key ), 'body' => wp_json_encode( array( 'action' => $action ) + $ask ) ) );
 	$code = is_wp_error( $res ) ? 0 : (int) wp_remote_retrieve_response_code( $res );
 	$body = is_wp_error( $res ) ? array() : (array) json_decode( (string) wp_remote_retrieve_body( $res ), true );
-	$ok   = wpcg_offer_done( $action, $code, $body, (array) ( $set['hosts'] ?? array() ) );
+	$ok   = wpcg_offer_done( $action, $code, $body, wpcg_appr_config( 'booking.hosts' ) );
 	$why  = $ok ? '' : ( is_wp_error( $res ) ? $res->get_error_message() : 'HTTP ' . $code . ' ' . ( 200 === $code ? 'without the answer we need' : sanitize_text_field( implode( ' ', array_filter( array( $body['error'] ?? '', $body['status'] ?? '' ), 'is_scalar' ) ) ) ) );
 	return array( 'ok' => $ok, 'code' => $code, 'body' => $body, 'why' => $ok ? '' : trim( $action . ': ' . $why ) );
 }
@@ -88,8 +88,7 @@ function wpcg_offer_booked( array $o ) {
 
 /** What the booking step is asked for each session of this item. */
 function wpcg_offer_asks( array $item, $title, array $answers ) {
-	$set = (array) get_option( 'wpcg_offer_booking', array() );
-	return wpcg_offer_bookings( $item['id'], $title, $answers, $set['prefix'] ?? 'wpcg-', (array) ( $set['fixed_ids'] ?? array() ) );
+	return wpcg_offer_bookings( $item['id'], $title, $answers, wpcg_appr_config( 'booking.prefix' ), wpcg_appr_config( 'booking.fixed_pages' ) );
 }
 
 /** The offer row of a schedulable item, made from the member's own form when it was sent in the app. */

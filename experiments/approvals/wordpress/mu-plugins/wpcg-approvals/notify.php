@@ -16,14 +16,10 @@ function wpcg_appr_item_path( array $item ) {
 	return (string) apply_filters( 'wpcg_appr_item_path', 'approvals?item=' . (int) $item['id'], $item );
 }
 
-function wpcg_appr_staging() {
-	return function_exists( 'fx_staging_guard_active' ) && fx_staging_guard_active();
-}
-
-/** A staging check may ask for quiet for up to two minutes. It ends by itself, so a check that crashes can't leave mail off. */
+/** Where test tools are on, a check may ask for quiet for up to two minutes. It ends by itself, so a check that crashes can't leave mail off. */
 function wpcg_appr_quiet() {
 	$until = (int) get_option( 'wpcg_appr_quiet_until', 0 );
-	return wpcg_appr_staging() && $until > time() && $until <= time() + 120;
+	return wpcg_appr_config( 'test.tools' ) && $until > time() && $until <= time() + 120;
 }
 
 function wpcg_appr_mail( $user_id, $subject, $lines ) {
@@ -36,10 +32,10 @@ function wpcg_appr_mail( $user_id, $subject, $lines ) {
 	}
 	$host    = wp_parse_url( home_url(), PHP_URL_HOST );
 	$from    = 'wordpress@' . preg_replace( '/^www\./', '', (string) $host );
-	$name    = wpcg_appr_settings()['from_name'] . ( wpcg_appr_staging() ? ' (staging test)' : '' );
+	$name    = wpcg_appr_config( 'mail.from_name' );
 	$body    = implode( "\n", array_merge( array( 'Hi ' . ( $u->first_name ?: $u->display_name ) . ',', '' ), $lines, array( '', 'Wentworth Point Community Group' ) ) );
 	$headers = array( 'From: ' . $name . ' <' . $from . '>', 'Content-Type: text/plain; charset=UTF-8', 'X-WPCG-Approvals: 1' );
-	$back    = (string) wpcg_appr_settings()['reply_to'];
+	$back    = wpcg_appr_secret( 'mail.reply_to' );
 	if ( is_email( $back ) ) {
 		$headers[] = 'Reply-To: ' . $back;
 	}
@@ -48,7 +44,7 @@ function wpcg_appr_mail( $user_id, $subject, $lines ) {
 		$why = is_wp_error( $e ) ? $e->get_error_message() : '';
 	};
 	add_action( 'wp_mail_failed', $hear );
-	$ok      = wp_mail( $u->user_email, ( wpcg_appr_staging() ? '[STAGING TEST] ' : '' ) . $subject, $body, $headers );
+	$ok      = wp_mail( $u->user_email, wpcg_appr_config( 'mail.subject_prefix' ) . $subject, $body, $headers );
 	remove_action( 'wp_mail_failed', $hear );
 	$GLOBALS['wpcg_appr_mail_refused'] = ! $ok && wpcg_appr_mail_refused_for_good( $why );
 	if ( ! $ok && ! $GLOBALS['wpcg_appr_mail_refused'] && empty( $GLOBALS['wpcg_appr_retrying'] ) ) {
@@ -149,13 +145,13 @@ function wpcg_appr_notify_submitted( array $item ) {
 	// Submitter: received, reviewing (draft wording, Email Template Index). An offer from outside has no member to tell.
 	$s = in_array( $item['source'], array( 'email', 'website' ), true ) || wpcg_appr_mail( $item['submitter_id'], 'We received your ' . strtolower( $p['typeLabel'] ) . ': ' . $p['title'], array( "Thanks, we received \"{$p['title']}\". The WPCG committee is reviewing it and we will email you when it is decided.", '', 'You can see where it stands in the WPCG app: ' . wpcg_appr_app_url( 'submit' ) ) );
 	// Committee: for your vote.
-	$rule  = 'More than half of the committee decides: ' . $p['needed'] . ' of ' . $p['committee'] . ' votes.';
+	$rule  = $p['rule'];
 	$c     = 0;
 	$phone = 0;
 	foreach ( wpcg_appr_committee_ids() as $uid ) {
 		$c += (int) wpcg_appr_mail( $uid, 'For your vote: ' . $test . $p['title'], array_merge( array( 'A new item is waiting for the committee.', '' ), wpcg_appr_item_lines( $item ), array( '', $rule, '', 'Vote in the app: ' . wpcg_appr_app_url( wpcg_appr_item_path( $item ) ), '(Sign in with your WPCG website account if asked.)' ) ) );
 	}
-	$phone = wpcg_appr_push_users( wpcg_appr_committee_ids(), 'For your vote: ' . $test . $p['typeLabel'], $p['title'], wpcg_appr_item_path( $item ), 'wpcg-appr-' . $p['id'], ! empty( wpcg_appr_settings()['committee_quiet_hours'] ) );
+	$phone = wpcg_appr_push_users( wpcg_appr_committee_ids(), 'For your vote: ' . $test . $p['typeLabel'], $p['title'], wpcg_appr_item_path( $item ), 'wpcg-appr-' . $p['id'], wpcg_appr_config( 'alerts.quiet_hours' ) );
 	wpcg_appr_log( $item['id'], 'notified', 'submitter mail ' . ( $s ? 'sent' : ( empty( $GLOBALS['wpcg_appr_mail_refused'] ) ? 'queued to retry' : 'refused by the host' ) ) . ", committee mails {$c}, committee phones {$phone}", 0 );
 }
 
@@ -173,7 +169,7 @@ function wpcg_appr_notify_decided( array $item ) {
 		}
 		$s = ! $item['submitter_id'] || wpcg_appr_mail( $item['submitter_id'], 'Approved: ' . $p['title'], $lines );
 	} else {
-		$s = ! $item['submitter_id'] || wpcg_appr_mail( $item['submitter_id'], 'About your ' . strtolower( $p['typeLabel'] ) . ': ' . $p['title'], array( "Thank you for sending \"{$p['title']}\". The committee decided not to publish it this time.", is_email( wpcg_appr_settings()['reply_to'] ) ? 'If you would like to talk about it, reply to this email.' : 'If you would like to talk about it, use the contact page on the WPCG website.' ) );
+		$s = ! $item['submitter_id'] || wpcg_appr_mail( $item['submitter_id'], 'About your ' . strtolower( $p['typeLabel'] ) . ': ' . $p['title'], array( "Thank you for sending \"{$p['title']}\". The committee decided not to publish it this time.", is_email( wpcg_appr_secret( 'mail.reply_to' ) ) ? 'If you would like to talk about it, reply to this email.' : 'If you would like to talk about it, use the contact page on the WPCG website.' ) );
 	}
 	$word  = 'approved' === $item['status'] ? 'Approved' : 'Not accepted';
 	$phone = wpcg_appr_push_users( wpcg_appr_committee_ids(), $word . ': ' . $test . $p['title'], $p['approvals'] . ' approve, ' . $p['rejections'] . ' reject', wpcg_appr_item_path( $item ), 'wpcg-appr-' . $p['id'] );
@@ -205,7 +201,14 @@ function wpcg_appr_push_hello( $endpoint_hash ) {
 
 function wpcg_appr_notify_reminder( array $item ) {
 	$p = wpcg_appr_public( $item );
-	foreach ( wpcg_appr_committee_ids() as $uid ) {
+	if ( wpcg_appr_stuck( $item ) ) {
+		foreach ( wpcg_appr_committee_ids() as $uid ) {
+			wpcg_appr_mail( $uid, "This vote can't be finished: " . $p['title'], array( 'Too few of the people it opened with can still vote.', '', 'Open it to start the vote again with the committee of today: ' . wpcg_appr_app_url( wpcg_appr_item_path( $item ) ) ) );
+		}
+		wpcg_appr_log( $item['id'], 'reminded', "the vote can't be finished", 0 );
+		return;
+	}
+	foreach ( wpcg_appr_voters( $item ) as $uid ) {
 		global $wpdb;
 		$voted = $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . wpcg_appr_table( 'votes' ) . ' WHERE item_id = %d AND user_id = %d', (int) $item['id'], $uid ) ); // phpcs:ignore
 		if ( $voted ) {
