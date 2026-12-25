@@ -176,7 +176,7 @@ $i    = wpcg_offer_settle( $id, array( 'venue' => 'WPCG community hub', 'registr
 ok( 'AC-O2 the last answer sends it to the vote', ! is_wp_error( $i ) && 'review' === $i['status'] && 'pending' === get_post_status( (int) $i['post_id'] ), is_wp_error( $i ) ? $i->get_error_message() : $i['status'] );
 $snap( '03-vote', $id );
 $b = wpcg_appr_ballot( wpcg_appr_get( $id ) );
-ok( 'AC-C9 the vote keeps the rule and the people of the settings', wpcg_appr_committee_ids() === $b['people'] && wpcg_appr_config( 'voting.rule' ) === $b['rule'], $b );
+ok( 'AC-F9 the vote keeps the rule and the people of the settings', wpcg_appr_committee_ids() === $b['people'] && wpcg_appr_config( 'voting.rule' ) === $b['rule'], $b );
 $old = (int) wpcg_appr_get( $id )['post_id'];
 $c   = wpcg_offer_move( $id, 'change', $one->ID );
 ok( 'AC-V6 change opens it again: no votes, no draft, not votable', ! is_wp_error( $c ) && 'needs_details' === $c['status'] && array( 0, 0 ) === wpcg_appr_counts( $id ) && 'draft' === get_post_status( $old ) && is_wp_error( wpcg_appr_vote( $id, $one->ID, 'approve' ) ) );
@@ -334,7 +334,7 @@ foreach ( $GLOBALS['wpdb']->get_col( $GLOBALS['wpdb']->prepare( 'SELECT id FROM 
 ok( 'AC-W4 too many from one address are refused', 429 === end( $codes ), $codes );
 
 $tidy();
-ok( 'AC-C1 it ran on the site\'s own settings, and changed none', $was['conf'] === sha1( wp_json_encode( array( wpcg_appr_config_file(), get_option( 'wpcg_appr_private' ), wpcg_appr_committee_ids() ) ) ) );
+ok( 'AC-F1 it ran on the site\'s own settings, and changed none', $was['conf'] === sha1( wp_json_encode( array( wpcg_appr_config_file(), get_option( 'wpcg_appr_private' ), wpcg_appr_committee_ids() ) ) ) );
 if ( in_array( 'snaps', $args ?? array(), true ) ) {
 	file_put_contents( getenv( 'HOME' ) . '/offers/snaps.json', wp_json_encode( $GLOBALS['fx_snaps'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) );
 }
