@@ -12,6 +12,7 @@ file on the VPS, or a hidden prompt.
 | `HOSTINGER_SSH_USER` | same jobs, as `HSSH_USER` | GitHub environments `wpcg-staging`, `wpcg-prod`. VPS: `HSSH_USER` in `~/.config/agentic-web-lab/hostinger.env` | Kept out of the repo (public) |
 | `HOSTINGER_SSH_HOST` | same jobs, as `HSSH_HOST` | as above (`HSSH_HOST`) | The host keys are pinned in `deploy/known_hosts` |
 | `HOSTINGER_SSH_PORT` | same jobs, as `HSSH_PORT` | as above (`HSSH_PORT`) | |
+| `FACTORY_BOT_TOKEN` | `factory-gate.yml` (runs the gate and merges on a pass), `public-check.yml` (reads the check's rules from the private factory repo) | GitHub secret (repo level), set once by the factory's `ci-merge-setup.sh` | A pull request from a fork gets no secrets |
 | `GITHUB_TOKEN` | `deploy.yml` "Record the deploy" (creates the release on the deploy tag) | Built in to GitHub Actions; `contents: write` only in the staging/prod jobs | |
 | WordPress DB credentials | `deploy/remote/deploy-plugin.sh` (the pre-deploy `mysqldump`) | `wp-config.php` on the host, read at run time by `wp config get` into a mode-600 temp file that is deleted after the dump | Never copied off the host |
 
