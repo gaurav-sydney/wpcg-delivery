@@ -1,6 +1,6 @@
 <?php
 /**
- * The settings files, checked (F-116, AC-C2 and AC-C3). Run: php experiments/approvals/config/check.php [a] [b]
+ * The settings files, checked (F-116, AC-F2 and AC-F3). Run: php experiments/approvals/config/check.php [a] [b]
  * Every file must hold every setting, each right. Then: what a and b (staging and live) say differently, and why. It fails
  * on a difference that the schema doesn't give a reason for. Going live is this list, and the private values on the server.
  */
