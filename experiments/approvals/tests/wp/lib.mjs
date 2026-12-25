@@ -10,6 +10,9 @@ export const php = (code) => execFileSync("php", ["-r", `$_SERVER["HTTP_HOST"]="
 export const mails = () => (fs.existsSync(`${RUN}/mail.jsonl`) ? fs.readFileSync(`${RUN}/mail.jsonl`, "utf8").trim().split("\n").filter(Boolean).map(JSON.parse) : []);
 export const postOf = (id) => { const [status, content] = [sql(`select post_status from wp_posts where ID=${id}`), sql(`select md5(post_content) from wp_posts where ID=${id}`)]; return { status, content }; };
 export const log = (item, action) => sql(`select user_id, detail from wp_wpcg_appr_log where item_id=${item} and action='${action}'`).split("\n").filter(Boolean).map((l) => l.split("\t"));
+/** The site's config with these settings changed, as a deploy would put it there. Everything else stays as in config/ci.json. */
+const conf = `${RUN}/site/wp-content/mu-plugins/wpcg-approvals/config.json`, ci = fs.readFileSync(conf, "utf8");
+export const config = (more = {}, less = []) => { const c = { ...JSON.parse(ci), ...more }; for (const k of less) delete c[k]; fs.writeFileSync(conf, JSON.stringify(c)); };
 export const votes = (item) => sql(`select user_id, vote, updated_at from wp_wpcg_appr_votes where item_id=${item} order by user_id`);
 export const visit = async (url) => { const r = await fetch(url, { redirect: "follow" }); return { status: r.status, text: await r.text(), url: r.url }; };
 

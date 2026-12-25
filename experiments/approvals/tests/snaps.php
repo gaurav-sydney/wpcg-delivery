@@ -15,7 +15,7 @@ $read = static function ( $n ) {
 $item = static function ( $id, $r, $answers, array $more = array(), $booking = null, $source = 'email' ) {
 	$open = in_array( $more['status'] ?? 'needs_details', array( 'needs_details', 'review' ), true ) ? wpcg_offer_open( $r['type'], $answers ) : array();
 	return $more + array( 'id' => $id, 'type' => $r['type'], 'source' => $source, 'typeLabel' => 'guest_post' === $r['type'] ? 'Guest post' : 'Class or workshop', 'status' => 'needs_details', 'title' => $r['title'], 'summary' => '', 'fields' => array(), 'image' => '', 'fileUrl' => '',
-		'from' => $r['offered_by']['organisation'] ?? $r['offered_by']['name'], 'plan' => '', 'test' => true, 'submitted' => '2026-12-24 10:16:11', 'decided' => null, 'outcome' => '', 'approvals' => 0, 'rejections' => 0, 'committee' => 3, 'needed' => 2, 'myVote' => '', 'link' => '',
+		'from' => $r['offered_by']['organisation'] ?? $r['offered_by']['name'], 'plan' => '', 'test' => true, 'submitted' => '2026-12-24 10:16:11', 'decided' => null, 'outcome' => '', 'approvals' => 0, 'rejections' => 0, 'committee' => 3, 'needed' => 2, 'rule' => 'More than half of the committee decides: 2 of 3 votes.', 'mayVote' => true, 'stuck' => false, 'myVote' => '', 'link' => '',
 		'offer' => array( 'offered_by' => (object) $r['offered_by'], 'answers' => (object) $answers, 'open' => $open, 'questions' => $r['questions'], 'updates' => array(), 'booking' => $booking ) + array( 'schedulable' => wpcg_offer_schedulable( $r['type'] ) ) + wpcg_offer_span( $answers ) );
 };
 $site = 'https://staging.example/event/';

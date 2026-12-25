@@ -9,7 +9,7 @@ const hourly = () => php(`do_action("wpcg_appr_hourly");`);
 const age = (id, h) => { sql(`update wp_wpcg_appr_log set created_at=created_at - interval ${h} hour where item_id=${id}`); sql(`update wp_wpcg_appr_items set created_at=created_at - interval ${h} hour, decided_at=decided_at - interval ${h} hour where id=${id}`); };
 const since = (n) => mails().slice(n);
 // A mail through the engine's own door, forwarded by ana's mailbox.
-const mail = (id, thread, text, subject = "Kites", from = '"Kit Sample" <kit@kites.example>') => JSON.parse(php(`update_option("wpcg_offer_sponsors", array("ana@example.test"=>${seed.users.ana})); $r=wpcg_offer_mail_in(json_decode(base64_decode("${Buffer.from(JSON.stringify({ message_id: id, thread_ref: thread, forwarded_by: "ana@example.test", sender_checked: true, subject, text, from, received_at: new Date().toISOString() })).toString("base64")}"),true)); echo wp_json_encode(is_wp_error($r)?array("error"=>$r->get_error_code()):array("id"=>(int)$r["item"]["id"],"status"=>$r["item"]["status"]));`));
+const mail = (id, thread, text, subject = "Kites", from = '"Kit Sample" <kit@kites.example>') => JSON.parse(php(`$r=wpcg_offer_mail_in(json_decode(base64_decode("${Buffer.from(JSON.stringify({ message_id: id, thread_ref: thread, forwarded_by: "ana@example.test", sender_checked: true, subject, text, from, received_at: new Date().toISOString() })).toString("base64")}"),true)); echo wp_json_encode(is_wp_error($r)?array("error"=>$r->get_error_code()):array("id"=>(int)$r["item"]["id"],"status"=>$r["item"]["status"]));`));
 let kites;
 
 await step("AC-K8", async () => {

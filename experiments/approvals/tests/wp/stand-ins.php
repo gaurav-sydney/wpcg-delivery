@@ -22,6 +22,12 @@ function fx_tidycal( $set = null ) {
 	if ( null !== $set ) { file_put_contents( $f, json_encode( $set ), LOCK_EX ); }
 	return is_file( $f ) ? json_decode( file_get_contents( $f ), true ) : array();
 }
+// The committee sheet behind its connector step: people.json is what it answers (invented people); "down" is no answer.
+add_filter( 'pre_http_request', static function ( $r, $a, $url ) {
+	if ( 'https://connector.example.test/people' !== $url ) { return $r; }
+	$f = getenv( 'WPCG_RUN' ) . '/people.json'; $say = is_file( $f ) ? file_get_contents( $f ) : 'down';
+	return 'down' === $say ? new WP_Error( 'http', 'timed out' ) : array( 'response' => array( 'code' => empty( $a['headers']['X-WPCG-Key'] ) ? 401 : 200 ), 'headers' => array(), 'cookies' => array(), 'body' => $say );
+}, 10, 3 );
 add_filter( 'pre_http_request', static function ( $r, $a, $url ) {
 	if ( 'https://connector.example.test/book' !== $url ) { return $r; }
 	$is = array( 'times' => 'right', 'refuse' => '' ); $f = getenv( 'WPCG_RUN' ) . '/tidycal-is.json'; if ( is_file( $f ) ) { $is = json_decode( file_get_contents( $f ), true ) + $is; }

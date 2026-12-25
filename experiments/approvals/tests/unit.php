@@ -10,6 +10,8 @@ define( 'WPCG_APPR_DB', 'test' );
 function add_filter() {}
 function add_action() {}
 function wp_parse_url( $u, $c = -1 ) { return parse_url( $u, $c ); }
+function apply_filters( $n, $v ) { return $v; }
+function home_url( $p = '' ) { return 'https://unit.example' . $p; }
 function get_option( $k, $d = null ) {
 	if ( 'fx_staging_guard_mail_to' === $k ) {
 		return array( 'committee.test@example.org', 'Member.Test@example.net' );
@@ -20,7 +22,10 @@ function get_option( $k, $d = null ) {
 	return 'home' === $k ? 'https://darkorchid-swallow-433462.hostingersite.com' : $d;
 }
 
-require __DIR__ . '/../wordpress/mu-plugins/wpcg-approvals/core.php';
+define( 'WPCG_APPR_DIR', __DIR__ . '/../wordpress/mu-plugins/wpcg-approvals/' );
+require WPCG_APPR_DIR . 'config.php';
+require WPCG_APPR_DIR . 'approvers.php';
+require WPCG_APPR_DIR . 'core.php';
 require __DIR__ . '/../staging/fx-staging-guard.php';
 
 $fail = 0;
@@ -33,14 +38,14 @@ function check( $id, $got, $want ) {
 
 // AC-R1 more than half of all committee members decides.
 foreach ( array( 1 => 1, 2 => 2, 3 => 2, 4 => 3, 5 => 3, 6 => 4, 7 => 4 ) as $n => $need ) {
-	check( "AC-R1 threshold n={$n}", wpcg_appr_threshold( $n ), $need );
+	check( "AC-R1 threshold n={$n}", wpcg_appr_need( 'more_than_half', 2, $n )[0], $need );
 }
 // AC-R2 approval and rejection are symmetric; AC-R3 below the line stays in review; AC-R4 no committee, no decision.
-check( 'AC-R2 approve 3 of 5', wpcg_appr_outcome( 3, 0, 5 ), 'approved' );
-check( 'AC-R2 reject 3 of 5', wpcg_appr_outcome( 1, 3, 5 ), 'rejected' );
-check( 'AC-R3 2 of 4 is not more than half', wpcg_appr_outcome( 2, 2, 4 ), 'review' );
-check( 'AC-R3 single member decides alone', wpcg_appr_outcome( 1, 0, 1 ), 'approved' );
-check( 'AC-R4 empty committee', wpcg_appr_outcome( 5, 0, 0 ), 'review' );
+check( 'AC-R2 approve 3 of 5', wpcg_appr_outcome( 3, 0, 5, 'more_than_half', 2 ), 'approved' );
+check( 'AC-R2 reject 3 of 5', wpcg_appr_outcome( 1, 3, 5, 'more_than_half', 2 ), 'rejected' );
+check( 'AC-R3 2 of 4 is not more than half', wpcg_appr_outcome( 2, 2, 4, 'more_than_half', 2 ), 'review' );
+check( 'AC-R3 single member decides alone', wpcg_appr_outcome( 1, 0, 1, 'more_than_half', 2 ), 'approved' );
+check( 'AC-R4 empty committee', wpcg_appr_outcome( 5, 0, 0, 'more_than_half', 2 ), 'review' );
 
 // Staging mail guard.
 $mark = array( 'From: WPCG <wordpress@x>', 'X-WPCG-Approvals: 1' );
@@ -74,6 +79,7 @@ check( 'AC-N4 temporary domain is final', wpcg_appr_mail_refused_for_good( '550 
 check( 'AC-N4 too many mails is not final', wpcg_appr_mail_refused_for_good( '451 Rate limit exceeded, try again later' ), false );
 
 require __DIR__ . '/offers.php';
+require __DIR__ . '/config.php';
 
 echo $fail ? "\n{$fail} failed\n" : "\nAll passed\n";
 exit( $fail ? 1 : 0 );

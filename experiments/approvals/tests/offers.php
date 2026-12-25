@@ -130,10 +130,9 @@ check( 'AC-J5 the links take the place of the words, once however often it is do
 $app = wpcg_offer_from_fields( array( 'title' => 'Tai chi', 'start' => '2027-03-06T08:00', 'end' => '2027-03-06T09:00', 'venue' => 'Peninsula Park', 'description' => 'Slow moves.', 'organiser' => 'Lee', 'places' => '20', 'link' => '' ) );
 check( 'AC-J1 a class sent in the app gets its page too', array( array_column( wpcg_offer_bookings( 9, 'Tai chi', $app ), 'max_participants' ), $app['date']['value'] ), array( array( 20 ), '2027-03-06' ) );
 
-// F-112 (#60): closed unless opened, off staging.
-check( 'AC-L1 live opens only the committee and the mail door', array_map( static function ( $d ) { return wpcg_appr_door_open( $d, false, array() ); }, array( 'email', 'form', 'members', 'views', 'announce' ) ), array( true, false, false, false, false ) );
-check( 'AC-L1 a setting opens one door', array( wpcg_appr_door_open( 'form', false, array( 'form' ) ), wpcg_appr_door_open( 'members', false, array( 'form' ) ) ), array( true, false ) );
-check( 'AC-L1 staging has them all', wpcg_appr_door_open( 'members', true, array() ), true );
+// F-112 (#60): what is open on live is in its config, and nothing else is.
+$open_live = json_decode( (string) file_get_contents( __DIR__ . '/../config/live.json' ), true )['doors.open'];
+check( 'AC-L1 live opens only the committee and the mail door', $open_live, array( 'email' ) );
 
 // F-115 (#80): the same words read the same, whatever the mail app did to them (AC-K1).
 $m    = $mails['01']['mail'];
