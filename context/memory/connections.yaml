@@ -1,0 +1,71 @@
+- id: github-actions
+  source: context/README.md; run 51050575437, 22 Dec 2026
+  what: CI on every PR; merge to main tags staging
+  used_by: all code
+  limits:
+  - a delivery token cannot push deploy tags or read secrets
+  - the staging deploy job fails, see finding deploy.not-working
+- id: google-workspace
+  source: process register, 27 Nov 2026
+  what: Google Forms, Sheets and Drive of WPCG
+  used_by: home.offer-a-class, committee trials
+  limits:
+  - no site code reads these answers
+- id: n8n
+  source: connectors.yaml and approvals README, 24 Dec 2026
+  what: Hosted n8n instance
+  used_by: class.booking, offers.intake, directory.listing-changes, newsletter.flow
+  limits:
+  - 'carries data only: no status, approval or wording'
+  - the staging flows built on 24 Dec check a key; each side makes its own and hands over only the hash
+  - this rule was set on 24 Dec; ask the owner how an earlier flow is called before building on it
+- id: profilepress-stripe
+  source: PR 12 and PR 1 (D-M4)
+  what: ProfilePress with Stripe
+  used_by: membership, directory.tiers, pnc.donation
+  limits:
+  - paid build on live only
+  - staging takes no real payment; tests record an offline order
+- id: robinreach
+  source: environment/SYSTEMS.yaml
+  what: RobinReach social publishing
+  used_by: newsletter.flow
+  limits:
+  - drafts only; a person schedules or publishes
+- id: sendfox
+  source: class-fx-agentic-wpcg-forms.php
+  what: SendFox mailing list
+  used_by: home.subscribe, assistant.forms
+  limits:
+  - blocked on staging
+  - the chatbot sends an email instead unless fx_agentic_wpcg_subscribe_via is sendfox
+- id: tidycal
+  source: connectors.yaml and issue 59, 24 Dec 2026
+  what: TidyCal booking pages, account wpcg
+  used_by: class.booking, home.find-a-class
+  limits:
+  - a new page offers the account hours, not the class time (issue 59)
+  - no organiser's email on a page
+- id: windmill
+  source: interest-to-publish/README.md and context/README.md
+  what: Windmill workspaces hermes-workspace and factory-test
+  used_by: windmill.designs, directory.listing-changes
+  limits:
+  - no step kind for a WordPress ability yet
+  - flow build needs factory modules that are not vendored
+- id: wordpress
+  source: context/environments.yaml and context/skills/wpcg-lane/SKILL.md
+  what: WordPress on Hostinger, staging and live on one account with other sites
+  used_by: everything public
+  limits:
+  - check the site address before any write
+  - wp cache flush is refused; let it fail
+  - mail is limited to about ten a minute
+  - one job at a time on staging
+- id: wpdatatables
+  source: PR 58 and the platform PRD section 9.4
+  what: wpDataTables
+  used_by: site.lists, app.alerts, view of offers and votes
+  limits:
+  - paid build on live only
+  - a view, not the store for submissions or listings
