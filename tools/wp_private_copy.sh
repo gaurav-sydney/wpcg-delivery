@@ -9,7 +9,7 @@ set -eu
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 WORK=${WORK:-/tmp/wpcg-private-copy}
 PORT=${PORT:-8099}
-ENGINE_REF=${ENGINE_REF:-9d14b2878c5409efc054fdd9d43f32e3de7afafd}   # engine 0.6.0, offer a class branch (#64)
+ENGINE_REF=${ENGINE_REF:-786fbe4}   # engine 0.7.0, offer a class production branch (#80), as on staging since 25 Dec
 WPV=6.7.1; SQLITE=v2.1.16; WPCLI=2.11.0
 mkdir -p "$WORK"; cd "$WORK"
 WP="php $WORK/wp-cli.phar --allow-root --path=$WORK/wp --quiet"
@@ -43,7 +43,7 @@ $_SERVER['SCRIPT_NAME'] = '/index.php'; require __DIR__ . '/index.php';
 ROUTER
 # Plugins fresh every run: engine at its pinned commit, event photos from this tree, test stubs.
 M=wp/wp-content/mu-plugins; rm -rf "$M"; mkdir -p "$M"
-git -C "$REPO" cat-file -e "$ENGINE_REF^{commit}" 2>/dev/null || git -C "$REPO" fetch -q origin "$ENGINE_REF" || git -C "$REPO" fetch -q origin wpcg/52-offers-staging
+git -C "$REPO" cat-file -e "$ENGINE_REF^{commit}" 2>/dev/null || git -C "$REPO" fetch -q origin wpcg/80-offers-production || git -C "$REPO" fetch -q origin "$ENGINE_REF"
 git -C "$REPO" archive "$ENGINE_REF" experiments/approvals/wordpress/mu-plugins | tar -x -C "$WORK" && cp -r "$WORK/experiments/approvals/wordpress/mu-plugins/." "$M/"
 cp -r "$REPO/capabilities/content/interest-to-publish/wordpress/mu-plugins/." "$M/"
 cp "$REPO/tests/wp-private-copy/stub.php" "$M/zz-private-copy-stub.php"

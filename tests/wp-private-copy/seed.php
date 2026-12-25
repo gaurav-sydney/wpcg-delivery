@@ -19,6 +19,13 @@ $ev = static function ( $title, $start, $end ) {
 	return (int) $id;
 };
 $today = current_datetime();
+// Configuration as on a site where photos are switched on: the engine's door open, real terms set. Each check that
+// needs another configuration changes it and puts it back. Same code everywhere; only this differs (12-factor).
+$settings = get_option( 'wpcg_appr_settings', array() );
+$settings = is_array( $settings ) ? $settings : array();
+$settings['doors']  = array_values( array_unique( array_merge( (array) ( $settings['doors'] ?? array() ), array( 'photos' ) ) ) );
+$settings['photos'] = array( 'terms' => array( 'version' => 'photos-terms-test-1', 'text' => "Test terms for the private copy.\nYou may share these photos." ) );
+update_option( 'wpcg_appr_settings', $settings, false );
 echo wp_json_encode(
 	array(
 		'committee' => $mk( 'committee1', 'wpcg_committee' ),

@@ -64,10 +64,11 @@ await check("AC-Q23", "the send bar sits under the terms and covers nothing unde
   ok(await g.locator("[data-send]").isEnabled(), "send is not ready");
 });
 await shot(g, "03-guest-picked");
-await check("AC-Q11", "the terms are WordPress's text, marked Draft until set", async () => {
+await check("AC-Q11", "the terms are the site's own text from its settings", async () => {
   await g.locator("[data-sheet-open=terms]").click(); await g.waitForTimeout(400);
-  ok(await g.locator("#terms").getByText("Draft").isVisible() && await g.locator("#terms").getByText("By sending photos to WPCG").isVisible(), "terms text");
-  await shot(g, "04-guest-terms-draft"); await g.locator("#terms [data-sheet-close]").click(); await g.waitForTimeout(300);
+  ok(await g.locator("#terms").getByText("Test terms for the private copy.").isVisible(), "terms text");
+  ok(!(await g.locator("#terms .fx-badge").count()), "marked Draft though set");
+  await shot(g, "04-guest-terms"); await g.locator("#terms [data-sheet-close]").click(); await g.waitForTimeout(300);
 });
 await check("AC-Q2", "with no connection the photos stay picked and the page says so", async () => {
   await g.locator("[data-send]").click(); await g.waitForTimeout(500);

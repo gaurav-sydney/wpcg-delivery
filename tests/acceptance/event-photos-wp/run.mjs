@@ -55,6 +55,9 @@ const guest = await new Client().login("guest1");
 const other = await new Client().login("guest2");
 const committee = await new Client().login("committee1");
 const photoIds = (itemId) => JSON.parse(wp(`global $wpdb; echo wp_json_encode(array_map("intval", $wpdb->get_col($wpdb->prepare("SELECT id FROM {$wpdb->prefix}wpcg_photos WHERE item_id = %d ORDER BY id", ${itemId}))));`));
+// Configuration lives in the engine's settings (option wpcg_appr_settings): key photos, and the door photos.
+const photosConfig = (patch) => wp(`$s = get_option("wpcg_appr_settings", array()); $s["photos"] = array_merge((array) ($s["photos"] ?? array()), json_decode(${JSON.stringify(JSON.stringify(patch))}, true)); foreach ($s["photos"] as $k => $v) if (null === $v) unset($s["photos"][$k]); update_option("wpcg_appr_settings", $s, false);`);
+const doors = (list) => wp(`$s = get_option("wpcg_appr_settings", array()); $s["doors"] = json_decode(${JSON.stringify(JSON.stringify(list))}, true); update_option("wpcg_appr_settings", $s, false);`);
 const driveCalls = () => JSON.parse(wp('echo wp_json_encode(get_option("pc_drive_calls", array()));'));
 
 // Baseline: what staging already showed (S2 #43).
@@ -129,17 +132,52 @@ await check("AC-Q9", "a signed-in person asks for a photo to come down; the comm
 });
 
 // P4 #74: terms.
-await check("AC-Q11", "the terms text and version come from WordPress", async () => {
+await check("AC-Q11", "the terms text and version come from the site's settings", async () => {
   const t = (await visitor.json(`/app/api/photos/event/${SEED.open}`)).body.terms || {};
-  ok(t.version && t.text, `terms: ${JSON.stringify(t)}`);
+  ok(t.version === "photos-terms-test-1" && /Test terms/.test(t.text) && t.draft === false, `terms: ${JSON.stringify(t)}`);
 });
 await check("AC-Q12", "each upload records the terms version and when it was agreed", async () => {
   const f = JSON.parse(wp(`echo wpcg_appr_get(${first})["fields"];`));
   ok(f.terms_version && f.terms_at, `fields: ${JSON.stringify(f)}`);
 });
-await check("AC-Q13", "live refuses uploads until real terms are set", async () => {
-  wp('update_option("pc_live", 1); delete_option("wpcg_photos_terms");');
-  try { eq((await guest.send(SEED.open, [jpeg("l.jpg")])).body.code, "terms_not_set", "code"); } finally { wp('delete_option("pc_live");'); }
+await check("AC-Q13", "off staging, uploads are refused until real terms are set", async () => {
+  photosConfig({ terms: null });
+  try { eq((await guest.send(SEED.open, [jpeg("l.jpg")])).body.code, "terms_not_set", "code"); }
+  finally { photosConfig({ terms: { version: "photos-terms-test-1", text: "Test terms for the private copy.\nYou may share these photos." } }); }
+});
+
+// Config, not code (12-factor): what differs between staging and live is a setting.
+await check("AC-Q24", "photo limits come from the settings", async () => {
+  photosConfig({ max_photos: 1 });
+  try {
+    eq((await guest.json("/app/api/photos/session")).body.limits?.max, 1, "session limit");
+    eq((await guest.send(SEED.open, [jpeg("m1.jpg"), jpeg("m2.jpg")])).body.code, "invalid_input", "two photos");
+  } finally { photosConfig({ max_photos: null }); }
+});
+await check("AC-Q25", "a site where the photos door is shut takes no uploads and says so", async () => {
+  doors([]);
+  try {
+    eq((await visitor.json(`/app/api/photos/event/${SEED.open}`)).body.site_open, false, "event says shut");
+    eq((await guest.send(SEED.open, [jpeg("d.jpg")])).body.code, "not_open", "code");
+  } finally { doors(["photos"]); }
+});
+await check("AC-Q26", "staging takes uploads with the draft terms, marked as a draft", async () => {
+  photosConfig({ terms: null }); doors([]); wp('update_option("pc_staging", 1);');
+  try {
+    const t = (await visitor.json(`/app/api/photos/event/${SEED.open}`)).body.terms || {};
+    eq(t.draft, true, "draft");
+    eq((await guest.send(SEED.open, [jpeg("st.jpg")], { key: randomUUID() })).status, 200, "upload on staging");
+  } finally { wp('delete_option("pc_staging");'); doors(["photos"]); photosConfig({ terms: { version: "photos-terms-test-1", text: "Test terms for the private copy.\nYou may share these photos." } }); }
+});
+await check("AC-Q27", "who may ask for a take-down is a setting", async () => {
+  photosConfig({ who_may_ask: "nobody" });
+  try { eq((await other.post("/app/api/photos/report", { photo_id: published[1], reason: "x" })).status, 403, "status"); }
+  finally { photosConfig({ who_may_ask: null }); }
+});
+await check("AC-Q28", "who may send is a setting: members only refuses a free account", async () => {
+  photosConfig({ who_may_send: "members" });
+  try { eq((await guest.send(SEED.open, [jpeg("w.jpg")])).body.code, "forbidden", "code"); }
+  finally { photosConfig({ who_may_send: null }); }
 });
 
 // P9 #79: [TEST] once.
