@@ -1,6 +1,6 @@
 # Offer a class: what production quality means, and what is left
 
-25 Dec 2026. Epic #39, F-115. Version 0.7.0 in the repo, 0.6.0 on staging, nothing on live.
+25 Dec 2026. Epic #39, F-115 and F-116. Version 0.8.0 in the repo, 0.7.0 on staging, nothing on live.
 
 **The bar:** Gaurav can hand it to the committee and stop watching it. An offer that arrives is read right or asked about,
 never lost. Nobody's details go public unseen. Whatever breaks says so in plain words. Any class can come off the site in one
@@ -26,7 +26,8 @@ tap, and the whole feature with one command.
 | 6 | Mails asked for replies nobody reads, and didn't say the organiser hasn't been told (#85) | Fixed | OK to the [wording](WORDS.md), and who tells organisers |
 | 7 | How long details are kept (#86) | Open | Pick a time; 12 months suggested |
 | 8 | One real email, one alert on a real phone, booking hours set by hand (#87) | Open | Yes, about ten minutes on staging |
-| 9 | Live mail and booking steps in n8n (#88) | Open | No, until the yes to live |
+| 9 | Live mail and booking steps in n8n (#88) | Made and switched off, tried with made-up data only | No, until the yes to live |
+| 10 | Staging and live differed in code (#95), and who approves was a list of accounts (#96) | Fixed in 0.8.0: one [config](../config/) per site, the approvers and the voting rule in it | An email beside his name on the committee sheet, before the sheet is used |
 
 ## The way back
 
@@ -39,6 +40,6 @@ tap, and the whole feature with one command.
 
 ## Order from here
 
-1. Gaurav tests 0.6.0 on staging (#87).
-2. 0.7.0 goes to staging. He looks at what changed.
+1. Gaurav tests on staging (#87).
+2. 0.8.0 goes to staging: [the handover](../HANDOVER.md) has the steps.
 3. His yes to live, for that version. Then [the plan](PLAN.md), with one real class.

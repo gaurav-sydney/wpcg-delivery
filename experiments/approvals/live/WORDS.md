@@ -17,8 +17,10 @@ who sent something in the app. It writes to nobody outside.
 | 48 hours later | Still needs its booking time: *title* | The same |
 | Both ready | Live on the website and TidyCal: *title* | The link. The organiser hasn't been told. Write to them from the group's mailbox |
 | Declined | Not going ahead: *title* | The committee decided not to publish it. The organiser hasn't been told |
+| The sheet can't be read, or names nobody | The committee sheet can't be used | The same people as before can still vote. Changes on the sheet count once it can be read again |
+| The sheet changed who votes | Who can approve has changed | Who can vote now, who no longer can. If this isn't right, check the sheet |
 
-Phones get the same first words.
+The last two go out only when the approvers come from the sheet. Phones get the same first words.
 
 ## On the public class page
 

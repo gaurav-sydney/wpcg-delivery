@@ -14,7 +14,7 @@ const offer = (title) => Number(php(`$d=wp_date("Y-m-d", time()+40*DAY_IN_SECOND
 
 await step("AC-C1", async () => {
   const open = async () => [(await fetch(`${SITE}/?rest_route=/wpcg-offers/v1/form`, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" })).status, (await api("ana", "session")).body.committee, php(`echo implode(",", array_filter(array("email","form","members","views","announce"), "wpcg_appr_door"));`)];
-  ok("AC-C1 with its own file the site is open as the file says", JSON.stringify(await open()) === '[403,true,"email,form,members,views,announce"]', await open());
+  ok("AC-C1 with its own file the site is open as the file says", JSON.stringify(await open()) === '[422,true,"email,form,members,views,announce"]', await open());
   for (const [what, more, less] of [["a file made for another site", { "site.host": "wentworthpointcommunitygroup.com.au" }], ["a setting missing", {}, ["voting.rule"]], ["a wrong value", { "approvers.from": "whoever" }]]) {
     config(more, less); const o = await open();
     ok(`AC-C1 ${what}: every door is closed and nobody can vote`, o[0] === 404 && o[1] === false && o[2] === "" && (await vote("ana", seed.waiting)).status === 403, o);
