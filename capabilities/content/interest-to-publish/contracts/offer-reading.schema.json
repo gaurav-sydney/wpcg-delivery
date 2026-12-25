@@ -1,0 +1,298 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "offer.reading/1",
+  "title": "What the reader took from one mail. It has no status, vote or publish field, so nothing a mail says can approve itself",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "is_offer",
+    "type",
+    "title",
+    "answers"
+  ],
+  "properties": {
+    "is_offer": {
+      "type": "boolean"
+    },
+    "type": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "class",
+        "whats_on",
+        "guest_post",
+        null
+      ]
+    },
+    "title": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 120
+    },
+    "offered_by": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "organisation": {
+          "type": "string"
+        },
+        "reply_to": {
+          "type": "string"
+        }
+      },
+      "description": "Private: the committee sees it, the public page does not"
+    },
+    "answers": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "date": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "YYYY-MM-DD",
+          "properties": {
+            "value": {},
+            "options": {
+              "type": "array",
+              "minItems": 2
+            },
+            "confirmed": {
+              "type": "boolean"
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        },
+        "sessions": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "value: list of {label, start, end, about}; HH:MM, 24 hour, Sydney time. One session is a list of one.",
+          "properties": {
+            "value": {},
+            "options": {
+              "type": "array",
+              "minItems": 2
+            },
+            "confirmed": {
+              "type": "boolean"
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        },
+        "venue": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "One answer. value = the mail settles it; options = the mail offers a choice; confirmed false = given but waiting on someone. Not said = leave the key out, never guess.",
+          "properties": {
+            "value": {},
+            "options": {
+              "type": "array",
+              "minItems": 2
+            },
+            "confirmed": {
+              "type": "boolean"
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        },
+        "description": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "The wording offered for publication, else a plain summary of what was said",
+          "properties": {
+            "value": {},
+            "options": {
+              "type": "array",
+              "minItems": 2
+            },
+            "confirmed": {
+              "type": "boolean"
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        },
+        "organiser": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "One answer. value = the mail settles it; options = the mail offers a choice; confirmed false = given but waiting on someone. Not said = leave the key out, never guess.",
+          "properties": {
+            "value": {},
+            "options": {
+              "type": "array",
+              "minItems": 2
+            },
+            "confirmed": {
+              "type": "boolean"
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        },
+        "cost": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "One answer. value = the mail settles it; options = the mail offers a choice; confirmed false = given but waiting on someone. Not said = leave the key out, never guess.",
+          "properties": {
+            "value": {},
+            "options": {
+              "type": "array",
+              "minItems": 2
+            },
+            "confirmed": {
+              "type": "boolean"
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        },
+        "capacity": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "value: whole number of places",
+          "properties": {
+            "value": {},
+            "options": {
+              "type": "array",
+              "minItems": 2
+            },
+            "confirmed": {
+              "type": "boolean"
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        },
+        "registration": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "value: {mode: tidycal | link | text | email | none, to, note}. tidycal only when they ask the group to take the bookings.",
+          "properties": {
+            "value": {},
+            "options": {
+              "type": "array",
+              "minItems": 2
+            },
+            "confirmed": {
+              "type": "boolean"
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        },
+        "picture": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "value: attachment name of a logo or picture ready to publish",
+          "properties": {
+            "value": {},
+            "options": {
+              "type": "array",
+              "minItems": 2
+            },
+            "confirmed": {
+              "type": "boolean"
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        },
+        "flyer": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "value: attachment name; confirmed false when it is marked draft",
+          "properties": {
+            "value": {},
+            "options": {
+              "type": "array",
+              "minItems": 2
+            },
+            "confirmed": {
+              "type": "boolean"
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        },
+        "body": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "guest_post: the article text",
+          "properties": {
+            "value": {},
+            "options": {
+              "type": "array",
+              "minItems": 2
+            },
+            "confirmed": {
+              "type": "boolean"
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        },
+        "author_line": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "One answer. value = the mail settles it; options = the mail offers a choice; confirmed false = given but waiting on someone. Not said = leave the key out, never guess.",
+          "properties": {
+            "value": {},
+            "options": {
+              "type": "array",
+              "minItems": 2
+            },
+            "confirmed": {
+              "type": "boolean"
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        }
+      }
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "description": "What the sender asks WPCG"
+    }
+  }
+}

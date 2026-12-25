@@ -135,6 +135,9 @@ def build() -> dict:
     comp("e_drive", "external", "Google Drive (private)", "Event photo originals, pending then approved", icon="database",
          explanation="The media port's WPCG adapter (#39): originals stay in a private folder until the committee approves; the gallery shows only the web copy in WordPress media.")
 
+    comp("e_n8n", "external", "n8n connectors", "Mail in, TidyCal bookings out", icon="gateway",
+         explanation="The connector layer (#51): carries a mail to intake and makes a booking when a decision wants one. It holds the Gmail and TidyCal credentials and decides nothing (R-S7).")
+
     C: list[dict] = []
 
     def edge(id_, a, b, label, variant=None):
@@ -169,6 +172,8 @@ def build() -> dict:
     edge("e_media", "f_engine", "d_media", "Send photos, gallery")
     edge("media_drive", "d_media", "e_drive", "Private originals", "security")
     edge("media_db", "d_media", "db_wp", "Web copies when approved")
+    edge("n8n_in", "e_n8n", "x_wpcg_mcp", "Intake, booking link", "security")
+    edge("n8n_out", "d_submissions", "e_n8n", "Decision")
     edge("e_tr", "f_engine", "d_treasury", "Later", "dashed")
     edge("content_db", "d_content", "db_wp", "Save, tag owner", "emphasis")
     edge("dir_db", "d_directory", "db_wp", "Save listing, deal")

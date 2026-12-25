@@ -70,14 +70,14 @@ jobs:
       - name: Print the screenshots to the log (base64), for sessions that can read logs but not artifacts
         if: always()
         run: |
-          cd tests/acceptance/community-ops/reports/screens/event-photos 2>/dev/null || exit 0
+          cd tests/acceptance/community-ops/reports/screens/offers 2>/dev/null || exit 0
           for f in *.png; do printf 'SCREEN %s %s\n' "$f" "$(base64 -w 0 "$f")"; done
       - name: Upload the screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: event-photos-screens
-          path: tests/acceptance/community-ops/reports/screens/event-photos
+          name: journey-screens
+          path: tests/acceptance/community-ops/reports/screens
           if-no-files-found: warn
       - name: Summary
         if: always()

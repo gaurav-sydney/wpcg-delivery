@@ -12,6 +12,7 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
+import { createOffers } from "../../../../capabilities/content/interest-to-publish/rules/offers.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "../../../..");
@@ -19,8 +20,16 @@ const arg = (name, dflt) => { const i = process.argv.indexOf(name); return i > 0
 const PORT = Number(arg("--port", process.env.TWIN_PORT ?? 8787));
 const DATA = path.resolve(ROOT, arg("--data", "design/community-ops/mock/data.json"));
 const contract = JSON.parse(fs.readFileSync(path.join(HERE, "contract.json"), "utf8"));
+// Offers by email (#51): the capability's own rules run here; the twin supplies the store and the reader port, which
+// answers with the reading recorded for each mock mail. "<m01.copy@x>" is a new copy of mail "<m01@x>".
+const MAIL = path.join(ROOT, "design/community-ops/mock/mail");
+const readings = Object.fromEntries(fs.readdirSync(MAIL).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(fs.readFileSync(path.join(MAIL, f), "utf8"))).map((m) => [m.mail.message_id, m.reading]));
+if (process.env.TWIN_READINGS) Object.assign(readings, JSON.parse(fs.readFileSync(process.env.TWIN_READINGS, "utf8")));   // other readings by message id, kept out of the repo
+const readMail = (mail) => readings[mail.message_id.replace(/^<([^.@>]+)\.[^@>]*@/, "<$1@")] ?? { is_offer: false, type: null, title: null, answers: {} };
+let offers;
 let db;
-const reset = () => { db = JSON.parse(fs.readFileSync(DATA, "utf8")); db.change = db.change ?? []; db.photo = db.photo ?? []; db.nextId = 20000; };
+const reset = () => { db = JSON.parse(fs.readFileSync(DATA, "utf8")); db.change = db.change ?? []; db.photo = db.photo ?? []; db.nextId = 20000;
+  offers = createOffers({ db, config: contract.entry_points, read: readMail, nextId: () => db.nextId++, refuse: (code, msg) => { throw new Refused(code, msg); } }); };
 reset();
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -106,7 +115,7 @@ function run(tool, input, role) {
       let items = list;
       if (g.has("tenant_items_only")) items = items.filter((i) => tenantOf(i, tool.item) === tool.server);
       if (g.has("own_items_only")) items = items.filter((i) => i.submitted_by === userOf(role).login);
-      if (tool.item === "submission" && tool.name === "list-pending") items = items.filter((i) => i.status === "review");
+      if (tool.item === "submission" && tool.name === "list-pending") items = items.filter((i) => i.status === (input.status ?? "review"));
       if (tool.item === "photo") {
         if (input.submission_id) items = items.filter((i) => i.submission_id === input.submission_id);
         if (input.event_id) items = items.filter((i) => i.event_id === input.event_id);
@@ -120,9 +129,11 @@ function run(tool, input, role) {
       return page(items, input);
     }
     case "log": return page(db.change.filter((c) => c.tenant === tool.server), { per_page: input.limit ?? 10 });
-    case "get": return { item: find(input.id) };
+    case "get": return { item: tool.item === "submission_detail" ? offers.detail(input.id) : find(input.id) };
     case "passthrough": return { item: { id: input.id, tier: find(input.id).tier } };
     case "save": {
+      if (tool.name === "settle") return offers.settle(input);
+      if (tool.name === "attach-booking") return offers.attachBooking(input);
       const before = input.id ? find(input.id) : null;
       if (before && g.has("owned_by_tenant")) owned(tool, before);
       if (!before) for (const k of tool.required_new ?? []) if (input[k] === undefined) throw new Refused("invalid_input", `${k} is required for a new item`);
@@ -155,6 +166,7 @@ function run(tool, input, role) {
       return { saved: true, preview: false, record_id: item.id, changes: ch, item, event: tool.emits?.always ?? null };
     }
     case "submit": {
+      if (tool.name === "intake") return offers.intake(input);
       const type = tool.sets?.type ?? input.type;   // an entry point fixes its type (event photos, #39)
       const photos = input.photos ?? [];
       const ev = input.event_id ? (db.event ?? []).find((e) => e.id === input.event_id) : null;
@@ -177,13 +189,15 @@ function run(tool, input, role) {
       const field = input.vote === "approve" ? "votes_for" : "votes_against";
       const ch = [{ field, from: item[field], to: item[field] + 1 }];
       if (!confirm) return { saved: false, preview: true, changes: ch, item, event: null };
-      if (item.status !== "review") throw new Refused("invalid_input", "this item is already decided");
+      if (item.status !== "review") throw new Refused("invalid_input", item.status === "needs_details" ? "this offer still has open details" : "this item is already decided");
       item[field] += 1;
       if (item.votes_for >= item.threshold) item.status = "approved";
       else if (item.votes_against >= item.threshold) item.status = "rejected";   // the same line both ways (engine AC-R2)
       // The gallery-publish job (#45), run in place: approved photos are published; rejected ones stay private (R-M2, R-M3).
       if (item.status === "approved") for (const ph of db.photo.filter((x) => x.submission_id === item.id)) ph.status = "published";
       const decided = item.status === "approved" || item.status === "rejected";
+      if (decided) offers.onDecided(item.id);   // publish, or ask the connector first (R-S7)
+      if (db.offers[item.id]) return { saved: true, preview: false, record_id: item.id, changes: ch, item: offers.detail(item.id), event: decided ? tool.emits?.decided : null };
       return { saved: true, preview: false, record_id: item.id, changes: ch, item, event: decided ? tool.emits?.decided : null };
     }
   }
@@ -270,6 +284,27 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, { id: 1, name: userOf(role).login });
     }
     if (url.pathname === "/__reset" && req.method === "POST") { reset(); return send(res, 200, { reset: true }); }
+    // The decision outbox (#51): what WordPress would post to n8n. The stand-in connector reads and acknowledges it here.
+    if (url.pathname === "/__outbox" && req.method === "GET") return send(res, 200, db.outbox.filter((d) => !d.delivered).map((d) => d.message));
+    if (url.pathname === "/__outbox/ack" && req.method === "POST") {
+      const { delivery_id: id } = await body(req);
+      for (const d of db.outbox) if (d.message.delivery_id === id) d.delivered = true;
+      return send(res, 200, { ok: true });
+    }
+    if (url.pathname === "/mock/mail.json") return send(res, 200, fs.readdirSync(MAIL).filter((f) => f.endsWith(".json")).sort().map((f) => JSON.parse(fs.readFileSync(path.join(MAIL, f), "utf8"))));
+    if (/^\/app\/(offers(\/\d+)?|e\/\d+)\/?$/.test(url.pathname)) {   // offers by email (#51): the committee's screens and the public class page
+      res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+      const boot = {};   // one JSON per screen, in the page
+      const evId = Number(url.pathname.match(/^\/app\/e\/(\d+)/)?.[1]);
+      const ev = (db.event ?? []).find((e) => e.id === evId && e.status === "publish" && tenantOf(e, "event") === "wpcg");
+      if (ev) boot.event = { event: ev, class: offers.publicClass(ev.id) };
+      if (/^\/app\/offers\/?$/.test(url.pathname) && COMMITTEE.includes(roleFrom(req, url))) {
+        const of = (status) => db.submission.filter((s) => s.status === status).map((s) => offers.detail(s.id));
+        boot.offers = { open: of("needs_details"), review: of("review") };
+      }
+      const data = JSON.stringify(boot).replace(/</g, "\\u003c");
+      return res.end(fs.readFileSync(path.join(ROOT, "design/community-ops/wireframes/offers.html"), "utf8").replace('<script>\n"use strict";', () => `<script>window.__BOOT__ = ${data};</script>\n<script>\n"use strict";`));
+    }
     // Event photos (#39): the clickthrough screens, their kit and mock photos, and a stand-in for the public app index.
     if (/^\/app\/(e\/\d+\/(photos|gallery)|committee)\/?$/.test(url.pathname)) {
       res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
@@ -289,7 +324,7 @@ const server = http.createServer(async (req, res) => {
       const ev = (db.event ?? []).find((e) => e.id === Number(pub[1]) && e.status === "publish" && tenantOf(e, "event") === "wpcg");
       if (!ev) return send(res, 404, { code: "not_found" });
       const closes = new Date(new Date(ev.end ?? ev.start).getTime() + 7 * 864e5);
-      return send(res, 200, { event: ev, photos_open: now() <= closes, photos: db.photo.filter((p) => p.event_id === ev.id && p.status === "published") });
+      return send(res, 200, { event: ev, class: offers.publicClass(ev.id), photos_open: now() <= closes, photos: db.photo.filter((p) => p.event_id === ev.id && p.status === "published") });
     }
     if (/^\/(pnc-)?app\/manage\/?$/.test(url.pathname)) {
       res.writeHead(200, { "content-type": "text/html; charset=utf-8" });

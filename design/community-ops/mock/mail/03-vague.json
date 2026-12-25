@@ -1,0 +1,43 @@
+{
+  "about": "Someone would like to run something, some day. Nothing is guessed.",
+  "mail": {
+    "message_id": "<m03@seniors.example>",
+    "thread_ref": "<m03@seniors.example>",
+    "forwarded_by": "committee@wpcg.example",
+    "sender_checked": true,
+    "received_at": "2026-12-23T12:00:00+11:00",
+    "subject": "Fwd: Hello",
+    "text": "Hi there, I used to teach watercolour painting and I'd love to run a class for seniors sometime in the new year if there is interest. Let me know what you think!\n\nCheers, Pat",
+    "attachments": []
+  },
+  "reading": {
+    "is_offer": true,
+    "type": "class",
+    "title": "Watercolour painting for seniors",
+    "offered_by": {
+      "name": "Pat"
+    },
+    "answers": {
+      "description": {
+        "value": "A watercolour painting class for seniors."
+      }
+    },
+    "questions": [
+      "Is there interest in a class for seniors?"
+    ]
+  },
+  "expect": {
+    "is_offer": true,
+    "type": "class",
+    "sessions": 0,
+    "unconfirmed": [],
+    "absent": [
+      "date",
+      "sessions",
+      "venue",
+      "registration",
+      "cost",
+      "capacity"
+    ]
+  }
+}

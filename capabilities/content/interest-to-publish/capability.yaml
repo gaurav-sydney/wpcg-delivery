@@ -18,13 +18,15 @@ design:
     - design/community-ops/journeys/event-photo-upload.flow.yaml
     - design/community-ops/journeys/event-photo-review.flow.yaml
     - design/community-ops/journeys/event-gallery.flow.yaml
+    - design/community-ops/journeys/offer-by-email.flow.yaml
   entry_points: entry-points.yaml
 orchestration:
   engine: windmill
   source: process.yaml              # ExecutableProcess; Windmill is a projection of this file, not its home
   remote_path: f/studio/delivery/wpcg/capabilities/content/interest-to-publish
   status: design-record             # the workflow factory has no WordPress-ability step kind yet (factory request, see README)
+rules: rules/offers.mjs             # offers by email (#51): open details, settle, publish or wait
 later_entry_points:
   - id: offer-a-class
     now: "capabilities/engagement/offer-a-class (Windmill + n8n + Slack + TidyCal), untouched"
-    later: "its Slack approval becomes this capability's vote; TidyCal provisioning becomes the class type's publish action"
+    design: "#51: by email, on the twin; the vote is the engine's, n8n carries mail in and TidyCal bookings out (integrations/n8n/connectors.yaml)"

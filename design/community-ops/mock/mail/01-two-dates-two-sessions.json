@@ -1,0 +1,112 @@
+{
+  "about": "The hard case: two possible dates, a venue WPCG has to confirm, two sessions, people register by text, the flyer is a draft.",
+  "mail": {
+    "message_id": "<m01@robotics.example>",
+    "thread_ref": "<m01@robotics.example>",
+    "forwarded_by": "committee@wpcg.example",
+    "sender_checked": true,
+    "received_at": "2026-12-23T09:10:00+11:00",
+    "subject": "Fwd: Re: Free holiday robotics mornings for local families",
+    "text": "Hi all,\n\nThanks for the warm reply. Here is what we have in mind for the free holiday robotics morning.\n\nDate: Saturday 16 or Saturday 23 January 2027, subject to confirmation.\nVenue: your community hub, in person.\n9:30 to 10:15 am, Kindergarten to Year 2: building and moving simple robots.\n10:30 to 11:30 am, Years 3 to 6: sensors, simple code and a maze challenge.\n\nWording you can use: \"Build a robot these holidays! Little Gears Robotics is running free hands-on robotics sessions for Wentworth Point children and their parents or carers. No experience needed and nothing to buy. A parent or carer stays with their child.\"\n\nRegistration: parents text me on 0491 570 156 with their child's school year and how many are coming. We look after the list, so there is no need for you to share any contacts.\n\nI have attached a draft flyer and our logo. Once we agree the date and place I will send the final flyer. Which Saturday works best? Could we have the hub from 9 until noon, and how many people, tables and chairs does it take?\n\nKind regards,\nRobin Sample\nLittle Gears Robotics\n0491 570 156",
+    "attachments": [
+      {
+        "name": "robotics-morning-DRAFT.pdf",
+        "type": "application/pdf",
+        "size": 181000,
+        "ref": "media:pending/m01/1"
+      },
+      {
+        "name": "little-gears-logo.png",
+        "type": "image/png",
+        "size": 42000,
+        "ref": "media:pending/m01/2"
+      }
+    ]
+  },
+  "reading": {
+    "is_offer": true,
+    "type": "class",
+    "title": "Free holiday robotics morning",
+    "offered_by": {
+      "name": "Robin Sample",
+      "organisation": "Little Gears Robotics",
+      "reply_to": "robin@robotics.example"
+    },
+    "answers": {
+      "date": {
+        "options": [
+          "2027-01-16",
+          "2027-01-23"
+        ],
+        "note": "Either Saturday, subject to confirmation"
+      },
+      "sessions": {
+        "value": [
+          {
+            "label": "Kindergarten to Year 2",
+            "start": "09:30",
+            "end": "10:15",
+            "about": "Building and moving simple robots"
+          },
+          {
+            "label": "Years 3 to 6",
+            "start": "10:30",
+            "end": "11:30",
+            "about": "Sensors, simple code and a maze challenge"
+          }
+        ]
+      },
+      "venue": {
+        "value": "WPCG community hub",
+        "confirmed": false,
+        "note": "Needs the hub from 9 am until noon"
+      },
+      "description": {
+        "value": "Build a robot these holidays! Little Gears Robotics is running free hands-on robotics sessions for Wentworth Point children and their parents or carers. No experience needed and nothing to buy. A parent or carer stays with their child."
+      },
+      "organiser": {
+        "value": "Little Gears Robotics"
+      },
+      "cost": {
+        "value": "Free"
+      },
+      "registration": {
+        "value": {
+          "mode": "text",
+          "to": "0491 570 156",
+          "note": "Child's school year and how many are coming"
+        }
+      },
+      "picture": {
+        "value": "little-gears-logo.png"
+      },
+      "flyer": {
+        "value": "robotics-morning-DRAFT.pdf",
+        "confirmed": false,
+        "note": "Marked draft"
+      }
+    },
+    "questions": [
+      "Which Saturday works best?",
+      "Is the hub free from 9 am until noon?",
+      "How many people, tables and chairs does the hub take?"
+    ]
+  },
+  "expect": {
+    "is_offer": true,
+    "type": "class",
+    "date_options": [
+      "2027-01-16",
+      "2027-01-23"
+    ],
+    "sessions": 2,
+    "registration_mode": "text",
+    "unconfirmed": [
+      "venue",
+      "flyer"
+    ],
+    "absent": [
+      "capacity"
+    ]
+  }
+}

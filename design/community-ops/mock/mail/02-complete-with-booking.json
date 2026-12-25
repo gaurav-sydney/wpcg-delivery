@@ -1,0 +1,74 @@
+{
+  "about": "Everything settled, and the organiser asks WPCG to take the bookings (TidyCal).",
+  "mail": {
+    "message_id": "<m02@yoga.example>",
+    "thread_ref": "<m02@yoga.example>",
+    "forwarded_by": "committee@wpcg.example",
+    "sender_checked": true,
+    "received_at": "2026-12-23T11:00:00+11:00",
+    "subject": "Fwd: Sunrise yoga class offer",
+    "text": "Hello WPCG,\n\nI'd like to offer a sunrise yoga class on Sunday 7 February 2027, 7:00 to 8:00 am at Peninsula Park (council permit already approved). $10 per person, 15 places. It's a gentle class, good for beginners, bring a mat.\n\nI don't have a booking page. Could WPCG take the bookings for me?\n\nThanks,\nAsha Example\nBay Yoga",
+    "attachments": []
+  },
+  "reading": {
+    "is_offer": true,
+    "type": "class",
+    "title": "Sunrise yoga",
+    "offered_by": {
+      "name": "Asha Example",
+      "organisation": "Bay Yoga",
+      "reply_to": "asha@yoga.example"
+    },
+    "answers": {
+      "date": {
+        "value": "2027-02-07"
+      },
+      "sessions": {
+        "value": [
+          {
+            "label": "Sunrise yoga",
+            "start": "07:00",
+            "end": "08:00",
+            "about": "Gentle class, good for beginners"
+          }
+        ]
+      },
+      "venue": {
+        "value": "Peninsula Park"
+      },
+      "description": {
+        "value": "A gentle sunrise yoga class, good for beginners. Bring a mat."
+      },
+      "organiser": {
+        "value": "Bay Yoga"
+      },
+      "cost": {
+        "value": "$10"
+      },
+      "capacity": {
+        "value": 15
+      },
+      "registration": {
+        "value": {
+          "mode": "tidycal",
+          "note": "WPCG takes the bookings"
+        }
+      }
+    },
+    "questions": [
+      "Can WPCG take the bookings?"
+    ]
+  },
+  "expect": {
+    "is_offer": true,
+    "type": "class",
+    "date": "2027-02-07",
+    "sessions": 1,
+    "registration_mode": "tidycal",
+    "unconfirmed": [],
+    "absent": [
+      "flyer",
+      "picture"
+    ]
+  }
+}

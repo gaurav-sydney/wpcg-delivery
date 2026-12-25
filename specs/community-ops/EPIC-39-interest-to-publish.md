@@ -68,5 +68,20 @@ when PR 1 merges). ACs: AC-M1 to AC-M10 and AC-I1 in the same file.
 
 ## Later
 
-Offer a class becomes the `class` entry point: its Slack approval becomes the committee vote and TidyCal provisioning
-becomes the class type's publish action. Video, anonymous upload and consent logic are out of the MVP.
+Offer a class is the `class` entry point, designed in #51 for the email channel (below). Video, anonymous upload and consent logic are out of the MVP.
+
+## Second channel: offers by email (#51)
+
+Requested by Gaurav, 24 Dec 2026. PRD increment: F-108 and F-109 in [`L1.md`](L1.md).
+
+| Story | Size | Depends on |
+|---|---|---|
+| #51 Design pack, rules on the twin, clickthrough (this PR) | S | #40 |
+| #52 S6 Engine: hold an offer until its open details are settled | M | #41 |
+| #53 S7 Connector door: intake, decision outbox, attach-booking | M | #49, #52 |
+| #54 S8 n8n flows mail-in and class-booking, replacing FRA-26 | S | #53, his yes |
+| #55 Spike: the reader on the production model, cost per mail | XS | a WPCG model key and cap |
+
+Found along the way: a vote cast in the app's own approvals screen (PR 6 `api.php`) calls the engine directly, so it never
+reaches the community-ops outbox; the decision has to be raised inside the engine (#53). The engine also lets a committee
+member submit a member type only when they hold a paid plan, while R-S1 says "member or committee" (#52).

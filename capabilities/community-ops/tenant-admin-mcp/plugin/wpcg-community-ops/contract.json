@@ -23,6 +23,18 @@
   "AC-N2",
   "AC-N3",
   "AC-N4",
+  "AC-O1",
+  "AC-O10",
+  "AC-O11",
+  "AC-O12",
+  "AC-O2",
+  "AC-O3",
+  "AC-O4",
+  "AC-O5",
+  "AC-O6",
+  "AC-O7",
+  "AC-O8",
+  "AC-O9",
   "AC-P1",
   "AC-P2",
   "AC-P3",
@@ -72,15 +84,203 @@
    "newsletter_new"
   ]
  },
+ "entry_points": {
+  "channels": {
+   "app": {
+    "tools": [
+     "wpcg/submit",
+     "wpcg/submit-photos"
+    ],
+    "who": "each type's own row"
+   },
+   "assistant": {
+    "tools": [
+     "wpcg/submit"
+    ],
+    "who": "each type's own row"
+   },
+   "email": {
+    "reader": "contracts/offer-reading.schema.json",
+    "tools": [
+     "wpcg/intake"
+    ],
+    "types": [
+     "class",
+     "whats_on",
+     "guest_post"
+    ],
+    "who": "sponsored"
+   }
+  },
+  "needs_catalogue": {
+   "body": {
+    "ask": "The article",
+    "kind": "text",
+    "owner": "organiser"
+   },
+   "date": {
+    "ask": "Date",
+    "kind": "date",
+    "owner": "organiser"
+   },
+   "description": {
+    "ask": "What it is about",
+    "kind": "text",
+    "owner": "organiser"
+   },
+   "flyer": {
+    "ask": "Final flyer",
+    "blocks": false,
+    "kind": "file",
+    "only_if_given": true,
+    "owner": "organiser",
+    "owner_if_unconfirmed": "organiser"
+   },
+   "organiser": {
+    "ask": "Who runs it",
+    "kind": "text",
+    "owner": "organiser"
+   },
+   "registration": {
+    "ask": "How people register",
+    "kind": "registration",
+    "owner": "organiser"
+   },
+   "sessions": {
+    "ask": "Start and end time",
+    "kind": "sessions",
+    "owner": "organiser"
+   },
+   "venue": {
+    "ask": "Venue",
+    "kind": "text",
+    "owner": "organiser"
+   }
+  },
+  "types": {
+   "class": {
+    "contract_tool": null,
+    "label": "Class or workshop",
+    "media": "optional",
+    "needs": [
+     "date",
+     "sessions",
+     "venue",
+     "description",
+     "organiser",
+     "registration",
+     "flyer"
+    ],
+    "publish": "event",
+    "terms": false,
+    "waits_for": {
+     "booking_link": {
+      "answer": "registration",
+      "connector": "class-booking",
+      "mode": "tidycal"
+     }
+    },
+    "who": "members"
+   },
+   "deal": {
+    "contract_tool": "wpcg/submit",
+    "label": "Member deal",
+    "media": "optional",
+    "publish": "offer",
+    "terms": false,
+    "who": "members"
+   },
+   "eoi": {
+    "contract_tool": null,
+    "label": "Volunteer role",
+    "media": "none",
+    "publish": "role",
+    "terms": false,
+    "who": "members"
+   },
+   "event_photo": {
+    "contract_tool": "wpcg/submit-photos",
+    "entry": {
+     "gallery": "/app/e/<event id>/gallery",
+     "qr": "/app/e/<event id>/photos"
+    },
+    "label": "Event photos",
+    "limits": {
+     "bytes_per_photo": 10485760,
+     "photos_per_upload": 10,
+     "types": [
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+      "image/heic"
+     ]
+    },
+    "media": "private",
+    "publish": "gallery",
+    "terms": true,
+    "who": "signed_in",
+    "window": {
+     "closes_days_after_end": 7,
+     "opens": "when the event is published"
+    }
+   },
+   "guest_post": {
+    "contract_tool": "wpcg/submit",
+    "label": "Guest post",
+    "media": "optional",
+    "needs": [
+     "body"
+    ],
+    "publish": "post",
+    "terms": false,
+    "who": "members"
+   },
+   "listing": {
+    "contract_tool": "wpcg/submit",
+    "label": "Business listing",
+    "media": "optional",
+    "publish": "listing",
+    "terms": false,
+    "who": "members"
+   },
+   "proposal": {
+    "contract_tool": null,
+    "label": "Committee proposal",
+    "media": "optional",
+    "publish": "none",
+    "terms": false,
+    "who": "committee"
+   },
+   "whats_on": {
+    "contract_tool": "wpcg/submit",
+    "label": "What's On event",
+    "media": "optional",
+    "needs": [
+     "date",
+     "sessions",
+     "venue",
+     "description",
+     "organiser",
+     "flyer"
+    ],
+    "publish": "event",
+    "terms": false,
+    "who": "members"
+   }
+  }
+ },
  "errors": {
   "already_voted": "This member has already voted on the item.",
   "category_not_allowed": "The category is not on this tenant's allow list.",
   "forbidden": "The caller's role may not use this tool.",
   "invalid_input": "An input is missing or has the wrong form.",
+  "not_an_offer": "The mail offers nothing WPCG can publish.",
   "not_committee": "Only committee members vote.",
   "not_found": "No such item.",
   "not_member": "Only a signed-in member with a paid plan may submit.",
   "not_owned": "The item does not belong to this tenant.",
+  "not_sponsored": "The mail was not forwarded by a committee mailbox, or its sender check failed.",
+  "not_waiting": "This submission is not waiting for a booking link.",
   "photos_closed": "Photos can't be sent for this event (not WPCG's, not published, or more than 7 days after it ended).",
   "terms_required": "The terms box must be ticked before photos are sent.",
   "wrong_tenant": "The tool belongs to another tenant's server."
@@ -183,6 +383,21 @@
    "title": "WPCG assistant (AI, acts for the committee)",
    "wp_roles": [
     "wpcg_assistant"
+   ]
+  },
+  "wpcg_connector": {
+   "capability": "fx_wpcg_connector",
+   "key_scope": "wpcg",
+   "mcp": "wpcg",
+   "surfaces": [
+    "connector"
+   ],
+   "tenants": [
+    "wpcg"
+   ],
+   "title": "WPCG connector (n8n, moves data for outside apps)",
+   "wp_roles": [
+    "wpcg_connector"
    ]
   },
   "wpcg_member": {
@@ -2349,7 +2564,16 @@
     "committee_only"
    ],
    "id": "wpcg/list-pending",
-   "input": {},
+   "input": {
+    "status": {
+     "default": "review",
+     "enum": [
+      "review",
+      "needs_details"
+     ],
+     "type": "string"
+    }
+   },
    "input_schema": {
     "additionalProperties": false,
     "properties": {
@@ -2363,6 +2587,14 @@
       "maximum": 50,
       "minimum": 1,
       "type": "integer"
+     },
+     "status": {
+      "default": "review",
+      "enum": [
+       "review",
+       "needs_details"
+      ],
+      "type": "string"
      }
     },
     "required": [],
@@ -3021,6 +3253,429 @@
    "server": "wpcg",
    "sets": {},
    "writes": false
+  },
+  {
+   "ability": "wpcg-admin/intake",
+   "access": [
+    "wpcg_connector"
+   ],
+   "context": "submissions",
+   "delegates": "wpcg_appr_submit",
+   "emits": {
+    "always": "community.submission.received"
+   },
+   "guards": [
+    "sponsored",
+    "one_per_thread"
+   ],
+   "id": "wpcg/intake",
+   "input": {
+    "channel": {
+     "enum": [
+      "email"
+     ],
+     "type": "string"
+    },
+    "mail": {
+     "description": "One mail.received/1 (capabilities/content/interest-to-publish/contracts)",
+     "type": "object"
+    }
+   },
+   "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "channel": {
+      "enum": [
+       "email"
+      ],
+      "type": "string"
+     },
+     "confirm": {
+      "default": false,
+      "description": "false (default): preview only. true: save the previewed change.",
+      "type": "boolean"
+     },
+     "mail": {
+      "description": "One mail.received/1 (capabilities/content/interest-to-publish/contracts)",
+      "type": "object"
+     }
+    },
+    "required": [
+     "channel",
+     "mail"
+    ],
+    "type": "object"
+   },
+   "item": "submission_detail",
+   "kind": "submit",
+   "name": "intake",
+   "output_schema": {
+    "properties": {
+     "changes": {
+      "type": "array"
+     },
+     "event": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "item": {
+      "properties": {
+       "answers": {},
+       "booking": {},
+       "ends": {},
+       "id": {},
+       "link": {},
+       "missing": {},
+       "offered_by": {},
+       "open": {},
+       "questions": {},
+       "source": {},
+       "starts": {},
+       "status": {},
+       "submitted_by": {},
+       "threshold": {},
+       "title": {},
+       "type": {},
+       "updates": {},
+       "votes_against": {},
+       "votes_for": {}
+      },
+      "type": "object"
+     },
+     "preview": {
+      "type": "boolean"
+     },
+     "record_id": {
+      "type": "integer"
+     },
+     "saved": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "saved"
+    ],
+    "type": "object"
+   },
+   "required": [
+    "channel",
+    "mail"
+   ],
+   "required_new": [],
+   "server": "wpcg",
+   "sets": {},
+   "writes": true
+  },
+  {
+   "ability": "wpcg-admin/attach-booking",
+   "access": [
+    "wpcg_connector"
+   ],
+   "context": "submissions",
+   "delegates": null,
+   "emits": {
+    "publish": "community.event.published"
+   },
+   "guards": [
+    "waiting_for_booking"
+   ],
+   "id": "wpcg/attach-booking",
+   "input": {
+    "booking_ref": {
+     "maxLength": 100,
+     "type": "string"
+    },
+    "booking_url": {
+     "format": "uri",
+     "type": "string"
+    },
+    "id": {
+     "type": "integer"
+    },
+    "unique_id": {
+     "maxLength": 40,
+     "type": "string"
+    }
+   },
+   "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "booking_ref": {
+      "maxLength": 100,
+      "type": "string"
+     },
+     "booking_url": {
+      "format": "uri",
+      "type": "string"
+     },
+     "confirm": {
+      "default": false,
+      "description": "false (default): preview only. true: save the previewed change.",
+      "type": "boolean"
+     },
+     "id": {
+      "type": "integer"
+     },
+     "unique_id": {
+      "maxLength": 40,
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "unique_id",
+     "booking_ref",
+     "booking_url"
+    ],
+    "type": "object"
+   },
+   "item": "submission_detail",
+   "kind": "save",
+   "name": "attach-booking",
+   "output_schema": {
+    "properties": {
+     "changes": {
+      "type": "array"
+     },
+     "event": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "item": {
+      "properties": {
+       "answers": {},
+       "booking": {},
+       "ends": {},
+       "id": {},
+       "link": {},
+       "missing": {},
+       "offered_by": {},
+       "open": {},
+       "questions": {},
+       "source": {},
+       "starts": {},
+       "status": {},
+       "submitted_by": {},
+       "threshold": {},
+       "title": {},
+       "type": {},
+       "updates": {},
+       "votes_against": {},
+       "votes_for": {}
+      },
+      "type": "object"
+     },
+     "preview": {
+      "type": "boolean"
+     },
+     "record_id": {
+      "type": "integer"
+     },
+     "saved": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "saved"
+    ],
+    "type": "object"
+   },
+   "required": [
+    "id",
+    "unique_id",
+    "booking_ref",
+    "booking_url"
+   ],
+   "required_new": [],
+   "server": "wpcg",
+   "sets": {},
+   "writes": true
+  },
+  {
+   "ability": "wpcg-admin/get-submission",
+   "access": [
+    "wpcg_admin",
+    "administrator"
+   ],
+   "context": "submissions",
+   "delegates": null,
+   "emits": {},
+   "guards": [
+    "committee_only"
+   ],
+   "id": "wpcg/get-submission",
+   "input": {
+    "id": {
+     "type": "integer"
+    }
+   },
+   "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "id"
+    ],
+    "type": "object"
+   },
+   "item": "submission_detail",
+   "kind": "get",
+   "name": "get-submission",
+   "output_schema": {
+    "properties": {
+     "item": {
+      "properties": {
+       "answers": {},
+       "booking": {},
+       "ends": {},
+       "id": {},
+       "link": {},
+       "missing": {},
+       "offered_by": {},
+       "open": {},
+       "questions": {},
+       "source": {},
+       "starts": {},
+       "status": {},
+       "submitted_by": {},
+       "threshold": {},
+       "title": {},
+       "type": {},
+       "updates": {},
+       "votes_against": {},
+       "votes_for": {}
+      },
+      "type": "object"
+     }
+    },
+    "required": [
+     "item"
+    ],
+    "type": "object"
+   },
+   "required": [
+    "id"
+   ],
+   "required_new": [],
+   "server": "wpcg",
+   "sets": {},
+   "writes": false
+  },
+  {
+   "ability": "wpcg-admin/settle",
+   "access": [
+    "wpcg_admin",
+    "administrator"
+   ],
+   "context": "submissions",
+   "delegates": null,
+   "emits": {
+    "ready": "community.submission.ready"
+   },
+   "guards": [
+    "committee_only",
+    "needs_details_only"
+   ],
+   "id": "wpcg/settle",
+   "input": {
+    "answers": {
+     "description": "The open answers by name, e.g. {date: 2027-01-23, venue: WPCG community hub}",
+     "type": "object"
+    },
+    "id": {
+     "type": "integer"
+    }
+   },
+   "input_schema": {
+    "additionalProperties": false,
+    "properties": {
+     "answers": {
+      "description": "The open answers by name, e.g. {date: 2027-01-23, venue: WPCG community hub}",
+      "type": "object"
+     },
+     "confirm": {
+      "default": false,
+      "description": "false (default): preview only. true: save the previewed change.",
+      "type": "boolean"
+     },
+     "id": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "id",
+     "answers"
+    ],
+    "type": "object"
+   },
+   "item": "submission_detail",
+   "kind": "save",
+   "name": "settle",
+   "output_schema": {
+    "properties": {
+     "changes": {
+      "type": "array"
+     },
+     "event": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "item": {
+      "properties": {
+       "answers": {},
+       "booking": {},
+       "ends": {},
+       "id": {},
+       "link": {},
+       "missing": {},
+       "offered_by": {},
+       "open": {},
+       "questions": {},
+       "source": {},
+       "starts": {},
+       "status": {},
+       "submitted_by": {},
+       "threshold": {},
+       "title": {},
+       "type": {},
+       "updates": {},
+       "votes_against": {},
+       "votes_for": {}
+      },
+      "type": "object"
+     },
+     "preview": {
+      "type": "boolean"
+     },
+     "record_id": {
+      "type": "integer"
+     },
+     "saved": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "saved"
+    ],
+    "type": "object"
+   },
+   "required": [
+    "id",
+    "answers"
+   ],
+   "required_new": [],
+   "server": "wpcg",
+   "sets": {},
+   "writes": true
   },
   {
    "ability": "wpcg-admin/my-submissions",

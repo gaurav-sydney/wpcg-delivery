@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "mail.received/1",
+  "title": "A mail handed to the capability by the connector layer (n8n), unread and unjudged",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "message_id",
+    "thread_ref",
+    "forwarded_by",
+    "sender_checked",
+    "received_at",
+    "subject",
+    "text"
+  ],
+  "properties": {
+    "message_id": {
+      "type": "string",
+      "description": "The mail's own Message-ID: the idempotency key"
+    },
+    "thread_ref": {
+      "type": "string",
+      "description": "Message-ID of the first mail in the conversation: one conversation is one submission"
+    },
+    "forwarded_by": {
+      "type": "string",
+      "format": "email",
+      "description": "The mailbox that forwarded it; must be on the site's sponsor list"
+    },
+    "sender_checked": {
+      "type": "boolean",
+      "description": "SPF, DKIM or DMARC passed for forwarded_by, as the mail host reported it"
+    },
+    "received_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "subject": {
+      "type": "string",
+      "maxLength": 300
+    },
+    "text": {
+      "type": "string",
+      "maxLength": 20000
+    },
+    "attachments": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "type",
+          "size",
+          "ref"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "ref": {
+            "type": "string",
+            "description": "Where the private media port can fetch it; never a public link"
+          }
+        }
+      }
+    }
+  }
+}

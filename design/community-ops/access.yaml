@@ -34,6 +34,14 @@ roles:
     key_scope: wpcg                # AC-T3: its key opens only /wp-json/wpcg/mcp
     surfaces: [tenant-assistant]
     mcp: wpcg
+  wpcg_connector:
+    title: WPCG connector (n8n, moves data for outside apps)
+    tenants: [wpcg]
+    wp_roles: [wpcg_connector]
+    capability: fx_wpcg_connector
+    key_scope: wpcg                # AC-O10: its key opens intake and attach-booking only
+    surfaces: [connector]
+    mcp: wpcg
   pnc_admin:
     title: PNC admin
     tenants: [pnc]

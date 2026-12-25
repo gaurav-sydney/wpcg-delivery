@@ -8,13 +8,44 @@
 # media:   none | optional (one picture or file, WordPress media) | private (media port: Drive pending folder on WPCG,
 #          moved to the approved folder on approval; a web-size copy goes to WordPress media for the gallery)
 # terms:   true = a terms box must be ticked (no logic beyond the tick, Gaurav 24 Dec)
+#
+# channels: how an offer can arrive (#51). A type is what is offered; a channel is the door it comes through.
+# needs:    what must be settled before the committee votes, per type; the engine works out what is open from these rows
+#           and the reading, so a new type by email is a row here and no code. blocks: false = shown, but doesn't hold it.
+# waits_for: what an approved item needs from a connector before it is published, and when.
 schema: fractedge.capability.entry-points/1
 capability: interest-to-publish
 decision_rule: more than half of the whole committee, approve or reject (engine AC-R1, AC-R2)
+channels:
+  app:       {who: "each type's own row", tools: [wpcg/submit, wpcg/submit-photos]}
+  assistant: {who: "each type's own row", tools: [wpcg/submit]}
+  email:                                          # NEW (#51): an outside organiser, brought in by the committee
+    who: sponsored                                # the mail must be forwarded by a mailbox on the site's sponsor list
+    tools: [wpcg/intake]
+    reader: contracts/offer-reading.schema.json   # a port: recorded readings on the twin, one forced model call later
+    types: [class, whats_on, guest_post]
+needs_catalogue:                                  # ask = the committee's words; owner = who can answer when nothing was said;
+                                                  # a choice or an unconfirmed answer is WPCG's to settle unless owner_if_unconfirmed says otherwise
+  date:         {ask: Date, kind: date, owner: organiser}
+  sessions:     {ask: Start and end time, kind: sessions, owner: organiser}
+  venue:        {ask: Venue, kind: text, owner: organiser}
+  description:  {ask: What it is about, kind: text, owner: organiser}
+  organiser:    {ask: Who runs it, kind: text, owner: organiser}
+  registration: {ask: How people register, kind: registration, owner: organiser}
+  flyer:        {ask: Final flyer, kind: file, owner: organiser, owner_if_unconfirmed: organiser, blocks: false, only_if_given: true}
+  body:         {ask: The article, kind: text, owner: organiser}
 types:
-  whats_on:    {label: "What's On event", who: members,   publish: event,   media: optional, terms: false, contract_tool: wpcg/submit}
-  class:       {label: Class or workshop, who: members,   publish: event,   media: optional, terms: false, contract_tool: null}
-  guest_post:  {label: Guest post,        who: members,   publish: post,    media: optional, terms: false, contract_tool: wpcg/submit}
+  whats_on:    {label: "What's On event", who: members,   publish: event,   media: optional, terms: false, contract_tool: wpcg/submit, needs: [date, sessions, venue, description, organiser, flyer]}
+  class:                                          # by app as before; by email since #51
+    label: Class or workshop
+    who: members
+    publish: event
+    media: optional
+    terms: false
+    contract_tool: null
+    needs: [date, sessions, venue, description, organiser, registration, flyer]
+    waits_for: {booking_link: {answer: registration, mode: tidycal, connector: class-booking}}
+  guest_post:  {label: Guest post,        who: members,   publish: post,    media: optional, terms: false, contract_tool: wpcg/submit, needs: [body]}
   listing:     {label: Business listing,  who: members,   publish: listing, media: optional, terms: false, contract_tool: wpcg/submit}
   deal:        {label: Member deal,       who: members,   publish: offer,   media: optional, terms: false, contract_tool: wpcg/submit}
   eoi:         {label: Volunteer role,    who: members,   publish: role,    media: none,     terms: false, contract_tool: null}
