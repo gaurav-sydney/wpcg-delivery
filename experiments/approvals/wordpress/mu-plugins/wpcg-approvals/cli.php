@@ -1,18 +1,17 @@
 <?php
 /**
- * WP-CLI: wp wpcg-appr <status|setup-test|seed-test|vote|undo>
+ * WP-CLI: wp wpcg-appr <config|private|approvers|status|key|setup-test|seed-test|vote|undo>
  *
- * setup-test and seed-test refuse to run unless the staging guard is active, so test members, committee roles and
- * test items never appear on the live site.
+ * setup-test and seed-test refuse to run unless test.tools is on, so test members and test items never appear on the live site.
  */
 
 defined( 'ABSPATH' ) || exit;
 
 class WPCG_Appr_CLI {
 
-	private function staging_only() {
-		if ( ! wpcg_appr_staging() ) {
-			WP_CLI::error( 'Staging only: the staging guard is not active on this site.' );
+	private function test_tools() {
+		if ( ! wpcg_appr_config( 'test.tools' ) ) {
+			WP_CLI::error( 'Test tools are off on this site (test.tools).' );
 		}
 	}
 
@@ -33,7 +32,7 @@ class WPCG_Appr_CLI {
 	public function status( $args, $assoc ) {
 		wpcg_appr_install();
 		$c = wpcg_appr_committee_ids();
-		WP_CLI::log( 'Committee user ids: ' . ( $c ? implode( ',', $c ) : '(none)' ) . '; needed to decide: ' . wpcg_appr_threshold( count( $c ) ) );
+		WP_CLI::log( 'Can vote: accounts ' . ( $c ? implode( ',', $c ) : '(none)' ) . '. ' . wpcg_appr_rule_says( wpcg_appr_config( 'voting.rule' ), wpcg_appr_config( 'voting.number' ), count( $c ) ) );
 		foreach ( array_filter( explode( ',', (string) ( $assoc['users'] ?? '' ) ) ) as $uid ) {
 			$p = wpcg_appr_member_plan( (int) $uid );
 			WP_CLI::log( "User {$uid}: " . ( $p ? 'member, ' . $p['label'] : 'not a paid member' ) . ( wpcg_appr_is_committee( (int) $uid ) ? ', committee' : '' ) );
@@ -65,7 +64,7 @@ class WPCG_Appr_CLI {
 	 * @subcommand setup-test
 	 */
 	public function setup_test( $args, $assoc ) {
-		$this->staging_only();
+		$this->test_tools();
 		wpcg_appr_install();
 		$made = get_option( 'wpcg_appr_test_setup', array() );
 		$made = is_array( $made ) ? $made : array();
@@ -146,7 +145,7 @@ class WPCG_Appr_CLI {
 	 * @subcommand seed-test
 	 */
 	public function seed_test( $args, $assoc ) {
-		$this->staging_only();
+		$this->test_tools();
 		$sub   = (int) $assoc['as'];
 		$com   = (int) $assoc['committee'];
 		$day   = static function ( $n, $time = '' ) {
@@ -193,46 +192,70 @@ class WPCG_Appr_CLI {
 	}
 
 	/**
-	 * Lets a key submit offers at the intake door. Only its fingerprint is kept.
-	 *
-	 * <name>
-	 * : Who uses it, for example n8n.
-	 *
-	 * [<sha256>]
-	 * : The key's SHA-256 in hex, made by the other side. Without it, a key is made and kept on this server for tests.
-	 *
-	 * @subcommand intake-key
+	 * Shows the settings this site runs on, and what is wrong with them. A private value is only ever "there" or "not there".
+	 * Ends with an error when something is wrong, so a deploy can put the old version back.
 	 */
-	public function intake_key( $args ) {
-		$name = sanitize_key( $args[0] );
-		$hash = strtolower( $args[1] ?? '' );
-		if ( '' === $hash ) {
-			wpcg_appr_key( 'intake-' . $name, true );
-			$hash = wpcg_appr_key_fingerprint( 'intake-' . $name );
+	public function config() {
+		foreach ( wpcg_appr_config_file() ?? array() as $name => $v ) {
+			$there = array();
+			foreach ( in_array( wpcg_appr_schema()[ $name ]['type'] ?? '', array( 'private', 'privates' ), true ) ? array_filter( (array) $v ) : array() as $p ) {
+				$there[] = $p . ( '' === wpcg_appr_private( $p ) ? ' (not there)' : ' (there)' );
+			}
+			WP_CLI::log( $name . ' = ' . ( $there ? implode( ', ', $there ) : wp_json_encode( $v, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) ) );
 		}
-		if ( ! preg_match( '/^[0-9a-f]{64}$/', $hash ) ) {
-			WP_CLI::error( 'A SHA-256 in hex has 64 characters.' );
+		$wrong = wpcg_appr_config_state();
+		if ( $wrong ) {
+			WP_CLI::error( implode( "\n", $wrong ) );
 		}
-		$keys          = (array) get_option( 'wpcg_offer_intake_keys', array() );
-		$keys[ $name ] = $hash;
-		update_option( 'wpcg_offer_intake_keys', $keys, false );
-		WP_CLI::success( 'Keys that may submit: ' . implode( ', ', array_keys( $keys ) ) );
+		wpcg_appr_config_noted();
+		WP_CLI::success( 'The settings are right for this site.' );
 	}
 
 	/**
-	 * Adds a mailbox whose forwarded mails count as brought in by this committee member.
+	 * Keeps the value behind a name such as @president on this server. The value is read from standard input, so it is in no
+	 * command history, and it is never printed.
 	 *
-	 * <email>
-	 * : The mailbox. Kept in the site's options, never in the repo.
-	 *
-	 * --of=<id>
-	 * : The committee member it belongs to (user id).
+	 * <name>
+	 * : The name in the file, without the @.
 	 */
-	public function sponsor( $args, $assoc ) {
-		$list = (array) get_option( 'wpcg_offer_sponsors', array() );
-		$list[ strtolower( trim( $args[0] ) ) ] = (int) $this->user( $assoc['of'] )->ID;
-		update_option( 'wpcg_offer_sponsors', $list, false );
-		WP_CLI::success( count( $list ) . ' mailboxes on the list.' );
+	public function private( $args ) {
+		$name = ltrim( (string) $args[0], '@' );
+		$v    = trim( (string) stream_get_contents( STDIN ) );
+		if ( ! preg_match( '/^[a-z][a-z0-9_]{1,40}$/', $name ) || '' === $v || strlen( $v ) > 300 ) {
+			WP_CLI::error( 'Give a name from the file, and its value on standard input.' );
+		}
+		$all          = (array) get_option( 'wpcg_appr_private', array() );
+		$all[ $name ] = $v;
+		update_option( 'wpcg_appr_private', $all, false );
+		wpcg_appr_log( 0, 'config', "the value of @{$name} was set on the server" );
+		WP_CLI::success( "@{$name} is kept on this server." );
+	}
+
+	/**
+	 * Who can vote, as account numbers. Reads the committee sheet only when asked to.
+	 *
+	 * [--look]
+	 * : Read the sheet and say who it would give the vote to. Changes nothing, whatever approvers.from says.
+	 *
+	 * [--now]
+	 * : Read the sheet and use it now, instead of within the hour.
+	 */
+	public function approvers( $args, $assoc ) {
+		if ( ! empty( $assoc['look'] ) ) {
+			$read = wpcg_appr_sheet_ask();
+			$got  = wpcg_appr_sheet_match( $read );
+			WP_CLI::log( '' === $read['why'] ? 'Rows that may vote: ' . count( $read['emails'] ) . '. Accounts: ' . ( implode( ', ', array_keys( $got['ids'] ) ) ?: 'none' ) . ". No account here: {$got['no_account']}. Not marked by an administrator: {$got['not_marked']}. No address on the sheet: {$read['no_email']}." : 'Not usable: ' . $read['why'] . ( $read['no_email'] ? " ({$read['no_email']} without an address)" : '' ) . '.' );
+			return;
+		}
+		if ( ! empty( $assoc['now'] ) ) {
+			if ( 'sheet' !== wpcg_appr_config( 'approvers.from' ) ) {
+				WP_CLI::error( 'This site does not take its approvers from the sheet (approvers.from).' );
+			}
+			$why = wpcg_appr_people_refresh();
+			WP_CLI::log( '' === $why ? 'The sheet is in use.' : "Not used: {$why}. The last good list stays." );
+		}
+		$c = wpcg_appr_committee_ids();
+		WP_CLI::log( 'From: ' . wpcg_appr_config( 'approvers.from' ) . '. Can vote: accounts ' . ( implode( ', ', $c ) ?: 'none' ) . '. ' . wpcg_appr_rule_says( wpcg_appr_config( 'voting.rule' ), wpcg_appr_config( 'voting.number' ), count( $c ) ) );
 	}
 
 	/**
@@ -266,7 +289,7 @@ class WPCG_Appr_CLI {
 		WP_CLI::confirm( 'Remove the approvals trial data from this site?', $assoc );
 		global $wpdb;
 		$wpdb->query( 'DROP TABLE IF EXISTS ' . wpcg_appr_table( 'offers' ) ); // phpcs:ignore
-		foreach ( array( 'wpcg_offer_db', 'wpcg_offer_sponsors', 'wpcg_offer_booking', 'wpcg_offer_intake_keys' ) as $opt ) {
+		foreach ( array( 'wpcg_offer_db', 'wpcg_offer_sponsors', 'wpcg_offer_booking', 'wpcg_offer_intake_keys', 'wpcg_appr_private', 'wpcg_appr_people', 'wpcg_appr_config_seen' ) as $opt ) {
 			delete_option( $opt );
 		}
 		$posts = $wpdb->get_col( "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = '_wpcg_appr_test'" ); // phpcs:ignore

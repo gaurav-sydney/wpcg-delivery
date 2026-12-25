@@ -4,8 +4,9 @@
  * Run on the host: wp eval-file <this file> [real-booking] [snaps]   (snaps: keep what the committee screen is given at
  * each step, in ~/offers/snaps.json, for tests/screens.mjs)
  *
- * Invented organisers only (design/community-ops/mock/mail). While it runs, two test accounts sit on the committee so a
- * vote needs two people, and no alert goes out (two minutes at a time, so it ends by itself); the committee is put back at the end, and everything it made is removed.
+ * Invented organisers only (design/community-ops/mock/mail). It runs on the site's own settings and changes none: whoever
+ * the settings let approve casts the votes, as live will (rules and lists of several people: tests/wp/config.mjs). No alert
+ * goes out while it runs (two minutes at a time, so it ends by itself), and everything it made is removed.
  * Booking pages: a stand-in for TidyCal, or with "real-booking" the staging booking step and its two private test pages, where
  * only one thing is made up: once told to, that a page's hours have been set, because only a person can set them in TidyCal.
  */
@@ -18,21 +19,19 @@ foreach ( glob( __DIR__ . '/../../../design/community-ops/mock/mail/*.json' ) as
 	$mails[ substr( basename( $f ), 0, 2 ) ] = json_decode( file_get_contents( $f ), true )['mail'];
 }
 $run  = 'check-' . wp_generate_password( 8, false );
-$one  = get_user_by( 'login', 'fx-test-wpcg-admin' );
-$two  = get_user_by( 'login', 'fx-test-wpcg-assistant' );
+if ( wpcg_appr_config_state() || ! wpcg_appr_committee_ids() ) {
+	WP_CLI::error( 'The settings are not right yet: ' . implode( ' ', wpcg_appr_config_state() ?: array( 'nobody can approve.' ) ) );
+}
+$one  = get_userdata( wpcg_appr_committee_ids()[0] );
 $out  = get_user_by( 'login', 'fx-test-stranger' );
-$was  = array( 'sponsors' => get_option( 'wpcg_offer_sponsors', array() ), 'mails' => count( (array) get_option( 'wpcg_appr_mail_queue', array() ) ) );
+$was  = array( 'conf' => sha1( wp_json_encode( array( wpcg_appr_config_file(), get_option( 'wpcg_appr_private' ), wpcg_appr_committee_ids() ) ) ), 'mails' => count( (array) get_option( 'wpcg_appr_mail_queue', array() ) ) );
 $from = (int) $GLOBALS['wpdb']->get_var( 'SELECT COALESCE(MAX(id),0) FROM ' . wpcg_appr_table( 'items' ) );
-$tidy = static function () use ( $was, $one, $two, $from ) {
+$tidy = static function () use ( $from ) {
 	global $wpdb;
 	foreach ( $wpdb->get_col( $wpdb->prepare( 'SELECT detail FROM ' . wpcg_appr_table( 'log' ) . " WHERE item_id > %d AND action = 'booking' AND detail NOT LIKE '%%: HTTP 200%%' ORDER BY id", $from ) ) as $l ) { // phpcs:ignore
 		echo 'booking step said: ', $l, "\n";
 	}
-	foreach ( array( $one, $two ) as $u ) {
-		$u->remove_role( WPCG_APPR_ROLE );
-	}
 	delete_option( 'wpcg_appr_quiet_until' );
-	update_option( 'wpcg_offer_sponsors', $was['sponsors'], false );
 	foreach ( $wpdb->get_results( $wpdb->prepare( 'SELECT id, post_id FROM ' . wpcg_appr_table( 'items' ) . " WHERE id > %d AND is_test = 1", $from ), ARRAY_A ) as $r ) { // phpcs:ignore
 		if ( ! in_array( (int) $r['id'], $GLOBALS['fx_made'], true ) ) {
 			continue;              // someone else's, arrived meanwhile
@@ -48,13 +47,13 @@ $tidy = static function () use ( $was, $one, $two, $from ) {
 			wp_clear_scheduled_hook( $h, array( (int) $r['id'] ) );
 		}
 	}
-	echo 'put back: committee of ', count( wpcg_appr_committee_ids() ), ", sponsors; test items removed\n";
+	echo "test items removed\n";
 };
 $GLOBALS['fx_made']  = array();
 $GLOBALS['fx_calls'] = 0;
 $GLOBALS['fx_hours'] = false;
 $GLOBALS['fx_pages'] = array();
-$fx_url              = (string) ( ( (array) get_option( 'wpcg_offer_booking', array() ) )['url'] ?? '' );
+$fx_url              = wpcg_appr_secret( 'booking.url' );
 add_filter( 'pre_http_request', static function ( $r, $a, $url ) use ( $real, $fx_url ) {
 	if ( $url !== $fx_url ) {
 		return $r;
@@ -98,9 +97,14 @@ $GLOBALS['fx_quiet'] = static function () {                                     
 	wp_cache_delete( 'notoptions', 'options' );
 };
 $GLOBALS['fx_quiet']();
-update_option( 'wpcg_offer_sponsors', array_merge( (array) $was['sponsors'], array( 'committee@wpcg.example' => $one->ID ) ), false );
-$one->add_role( WPCG_APPR_ROLE );
-$two->add_role( WPCG_APPR_ROLE );
+// Everyone who may vote on it does, until it is decided.
+$vote = static function ( $id, $v = 'approve' ) {
+	foreach ( wpcg_appr_voters( wpcg_appr_get( $id ) ) as $uid ) {
+		if ( 'review' === wpcg_appr_get( $id )['status'] ) {
+			wpcg_appr_vote( $id, $uid, $v );
+		}
+	}
+};
 
 $GLOBALS['pass'] = 0;
 $GLOBALS['fail'] = 0;
@@ -170,9 +174,9 @@ ok( 'AC-O2 only the committee settles', is_wp_error( $v ) );
 $tick = array( 'mode' => 'text', 'to' => '0491 570 156', 'show' => true );
 $i    = wpcg_offer_settle( $id, array( 'venue' => 'WPCG community hub', 'registration' => $tick, 'capacity' => 12 ), $one->ID );
 ok( 'AC-O2 the last answer sends it to the vote', ! is_wp_error( $i ) && 'review' === $i['status'] && 'pending' === get_post_status( (int) $i['post_id'] ), is_wp_error( $i ) ? $i->get_error_message() : $i['status'] );
-wpcg_appr_vote( $id, $one->ID, 'approve' );
 $snap( '03-vote', $id );
-ok( 'AC-R3 one vote of three does not decide', 'review' === wpcg_appr_get( $id )['status'] );
+$b = wpcg_appr_ballot( wpcg_appr_get( $id ) );
+ok( 'AC-F9 the vote keeps the rule and the people of the settings', wpcg_appr_committee_ids() === $b['people'] && wpcg_appr_config( 'voting.rule' ) === $b['rule'], $b );
 $old = (int) wpcg_appr_get( $id )['post_id'];
 $c   = wpcg_offer_move( $id, 'change', $one->ID );
 ok( 'AC-V6 change opens it again: no votes, no draft, not votable', ! is_wp_error( $c ) && 'needs_details' === $c['status'] && array( 0, 0 ) === wpcg_appr_counts( $id ) && 'draft' === get_post_status( $old ) && is_wp_error( wpcg_appr_vote( $id, $one->ID, 'approve' ) ) );
@@ -183,8 +187,7 @@ wpcg_offer_move( $id, 'back', $one->ID );
 $was_a = wpcg_offer_row( $id )['answers'];
 $i     = wpcg_offer_settle( $id, array( 'date' => $was_a['date']['value'], 'sessions' => $was_a['sessions']['value'], 'venue' => 'WPCG community hub', 'description' => $was_a['description']['value'], 'registration' => $tick, 'capacity' => 12 ), $one->ID );
 ok( 'AC-V5 brought back, settled again, it goes to the vote', ! is_wp_error( $i ) && 'review' === $i['status'], is_wp_error( $i ) ? $i->get_error_message() : '' );
-wpcg_appr_vote( $id, $one->ID, 'approve' );
-wpcg_appr_vote( $id, $two->ID, 'approve' );
+$vote( $id );
 $i    = wpcg_appr_get( $id );
 $has  = static function () use ( &$id ) { $o = wpcg_offer_row( $id ); return implode( ',', array_map( static function ( $s ) { return $s['state'] ?: 'none'; }, $o['booking']['slots'] ?? array() ) ); };
 // In a process of its own, as in a visit to the site: the page cache's plugin tells the cache once per process.
@@ -249,8 +252,7 @@ $calls = $GLOBALS['fx_calls'];
 $i     = wpcg_appr_submit( $one->ID, 'whats_on', array( 'title' => 'Harbour picnic ' . $run, 'start' => wp_date( 'Y-m-d', time() + 30 * DAY_IN_SECONDS ) . 'T12:00', 'end' => wp_date( 'Y-m-d', time() + 30 * DAY_IN_SECONDS ) . 'T14:00', 'venue' => 'The green', 'description' => 'Bring a rug and a friend.', 'organiser' => 'WPCG' ), array( 'source' => 'form', 'is_test' => true ) );
 $id    = is_wp_error( $i ) ? 0 : (int) $i['id'];
 $GLOBALS['fx_made'][] = $id;
-wpcg_appr_vote( $id, $one->ID, 'approve' );
-wpcg_appr_vote( $id, $two->ID, 'approve' );
+$vote( $id );
 $post = (int) wpcg_appr_get( $id )['post_id'];
 $at   = (string) get_permalink( $post );
 $see( $at );
@@ -267,8 +269,7 @@ list( , $r ) = $in( $as_mail( '02' ) );
 $id = (int) $r['id'];
 $i  = wpcg_offer_settle( $id, array( 'description' => 'A gentle sunrise yoga class, good for beginners. Bring a mat.' ), $one->ID );
 ok( 'AC-O2 the wording is checked, then it goes to the vote', ! is_wp_error( $i ) && 'review' === $i['status'], $r );
-wpcg_appr_vote( $id, $one->ID, 'approve' );
-wpcg_appr_vote( $id, $two->ID, 'approve' );
+$vote( $id );
 $i = wpcg_appr_get( $id );
 $snap( '05-waiting', $id );
 ok( 'AC-O8 approved, and still not public without its link', 'approved' === $i['status'] && 'pending' === get_post_status( (int) $i['post_id'] ) && 'waiting' === wpcg_offer_row( $id )['booking']['state'] );
@@ -295,8 +296,7 @@ list( , $r ) = $in( $as_mail( '03' ) );
 ok( 'AC-O5 a vague offer keeps every open detail', ! array_diff( array( 'date', 'sessions', 'venue', 'registration' ), $r['open'] ), $r );
 list( , $r ) = $in( $as_mail( '06' ) );
 ok( 'AC-O6 a guest post goes straight to the vote', 'review' === $r['status'] && 'post' === get_post_type( (int) wpcg_appr_get( (int) $r['id'] )['post_id'] ), $r );
-wpcg_appr_vote( (int) $r['id'], $one->ID, 'reject' );
-wpcg_appr_vote( (int) $r['id'], $two->ID, 'reject' );
+$vote( (int) $r['id'], 'reject' );
 ok( 'AC-O9 rejected: nothing is public', 'rejected' === wpcg_appr_get( (int) $r['id'] )['status'] && 'draft' === get_post_status( (int) wpcg_appr_get( (int) $r['id'] )['post_id'] ) );
 
 // The website form.
@@ -334,6 +334,7 @@ foreach ( $GLOBALS['wpdb']->get_col( $GLOBALS['wpdb']->prepare( 'SELECT id FROM 
 ok( 'AC-W4 too many from one address are refused', 429 === end( $codes ), $codes );
 
 $tidy();
+ok( 'AC-F1 it ran on the site\'s own settings, and changed none', $was['conf'] === sha1( wp_json_encode( array( wpcg_appr_config_file(), get_option( 'wpcg_appr_private' ), wpcg_appr_committee_ids() ) ) ) );
 if ( in_array( 'snaps', $args ?? array(), true ) ) {
 	file_put_contents( getenv( 'HOME' ) . '/offers/snaps.json', wp_json_encode( $GLOBALS['fx_snaps'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) );
 }

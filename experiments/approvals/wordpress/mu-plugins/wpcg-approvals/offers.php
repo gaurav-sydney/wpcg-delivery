@@ -80,6 +80,15 @@ function wpcg_offer_row( $item_id ) {
 	return $r ? wpcg_offer_decode( $r ) : null;
 }
 
+/** The offer row as it stands today: while it is being settled, a day that has passed is open again (AC-K4). */
+function wpcg_offer_now( array $item ) {
+	$o = wpcg_offer_row( $item['id'] );
+	if ( $o && 'needs_details' === $item['status'] ) {
+		$o['answers'] = wpcg_offer_dated( $o['answers'], wp_date( 'Y-m-d' ) );
+	}
+	return $o;
+}
+
 function wpcg_offer_decode( array $r ) {
 	foreach ( wpcg_offer_json_columns() as $c ) {
 		$r[ $c ] = json_decode( (string) $r[ $c ], true ) ?: array();
@@ -117,11 +126,10 @@ function wpcg_offer_locked( $key, callable $do ) {
 
 /* ---------- Coming in ---------- */
 
-/** The committee member whose mailbox this is, or 0. The list is a site option: address => user id. */
+/** The account that brings in a mail from this mailbox, or 0: offers.mailboxes, all standing for offers.brought_in_by. */
 function wpcg_offer_sponsor( $address ) {
-	$list = array_change_key_case( (array) get_option( 'wpcg_offer_sponsors', array() ), CASE_LOWER );
-	$uid  = (int) ( $list[ strtolower( trim( (string) $address ) ) ] ?? 0 );
-	return $uid && wpcg_appr_is_committee( $uid ) ? $uid : 0;
+	$ours = in_array( strtolower( trim( (string) $address ) ), array_map( 'strtolower', wpcg_appr_secret( 'offers.mailboxes' ) ), true );
+	return $ours ? wpcg_appr_account( wpcg_appr_secret( 'offers.brought_in_by' ) ) : 0;
 }
 
 /**
@@ -177,7 +185,7 @@ function wpcg_offer_create( $channel, $thread_hash, array $r, $submitter, $messa
 			'submitter_id' => (int) $submitter,
 			'plan'         => $submitter ? 'Committee' : '',
 			'source'       => $channel,
-			'is_test'      => wpcg_appr_staging() ? 1 : 0,
+			'is_test'      => wpcg_appr_config( 'test.marked' ) ? 1 : 0,
 			'created_at'   => current_time( 'mysql' ),
 		)
 	);
@@ -210,7 +218,7 @@ function wpcg_offer_create( $channel, $thread_hash, array $r, $submitter, $messa
 /** A later mail in the conversation, or the same one again. It fills what is open and changes nothing once it is in review. */
 function wpcg_offer_follow( $id, array $mail ) {
 	$item = wpcg_appr_get( $id );
-	$o    = wpcg_offer_row( $id );
+	$o    = wpcg_offer_now( $item );
 	$mid  = sha1( $mail['message_id'] );
 	if ( in_array( $mid, $o['messages'], true ) ) {
 		return array( 'item' => $item, 'created' => false );
@@ -232,6 +240,10 @@ function wpcg_offer_follow( $id, array $mail ) {
 	$moved = wpcg_offer_advance( $id );
 	if ( 'dropped' === $item['status'] ) {
 		wpcg_offer_tell( $item, 'They wrote back, but it was dropped: ', 'Open it to bring it back.' );
+	} elseif ( 'needs_details' !== $item['status'] ) {
+		// Nothing in it changes what the committee settled, so a person reads it (AC-K2).
+		$is = array( 'review' => 'waiting for the vote', 'rejected' => 'not going ahead', 'taken_down' => 'off the site' )[ $item['status'] ] ?? ( 'publish' === get_post_status( (int) $item['post_id'] ) ? 'live' : 'approved' );
+		wpcg_offer_tell( $item, 'They wrote again: ', "This is {$is}, and their mail changed nothing by itself. Read it in the group's mailbox." );
 	} elseif ( ! $moved || is_wp_error( $moved ) ) {
 		wpcg_offer_tell_open( wpcg_appr_get( $id ), 'They wrote back' );
 	}
@@ -242,7 +254,7 @@ function wpcg_offer_follow( $id, array $mail ) {
 function wpcg_offer_advance( $id ) {
 	global $wpdb;
 	$item = wpcg_appr_get( $id );
-	$o    = wpcg_offer_row( $id );
+	$o    = $item ? wpcg_offer_now( $item ) : null;
 	if ( ! $item || ! $o || 'needs_details' !== $item['status'] || wpcg_offer_blocking( $item['type'], $o['answers'] ) ) {
 		return false;
 	}
@@ -251,7 +263,7 @@ function wpcg_offer_advance( $id ) {
 		wpcg_appr_log( $id, 'held', 'answers need a look: ' . implode( ', ', array_keys( $errors ) ), 0 );
 		return new WP_Error( 'fields', 'Some answers need a look: ' . implode( ', ', array_keys( $errors ) ) . '.', array( 'status' => 422, 'fields' => $errors ) );
 	}
-	$row = array( 'status' => 'review', 'fields' => wp_json_encode( $f, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ), 'summary' => mb_substr( wpcg_appr_summary( $item['type'], $f ), 0, 255 ) );
+	$row = array( 'status' => 'review', 'reminded_at' => null, 'fields' => wp_json_encode( $f, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ), 'summary' => mb_substr( wpcg_appr_summary( $item['type'], $f ), 0, 255 ) );
 	if ( ! $wpdb->update( wpcg_appr_table( 'items' ), $row, array( 'id' => $id, 'status' => 'needs_details' ) ) ) {
 		return false;
 	}
@@ -261,6 +273,7 @@ function wpcg_offer_advance( $id ) {
 		$wpdb->update( wpcg_appr_table( 'items' ), array( 'post_id' => $post_id ), array( 'id' => $id ) );
 	}
 	wpcg_offer_save( $id, $item['type'], 'review', $o );
+	wpcg_appr_open_vote( $id );
 	wpcg_appr_log( $id, 'ready', 'all details settled' . ( $post_id ? ', draft post ' . $post_id : '' ), get_current_user_id() );
 	$item = wpcg_appr_get( $id );
 	wpcg_appr_notify_submitted( $item );
@@ -270,7 +283,7 @@ function wpcg_offer_advance( $id ) {
 
 /** Committee: an offer has details to settle. One mail each and one alert on linked phones. */
 function wpcg_offer_tell_open( array $item, $what ) {
-	$o     = wpcg_offer_row( $item['id'] );
+	$o     = wpcg_offer_now( $item );
 	$asks  = array_column( wpcg_offer_blocking( $item['type'], $o['answers'] ), 'ask' );
 	$n     = count( $asks );
 	$label = wpcg_appr_types()[ $item['type'] ]['label'];
@@ -281,7 +294,7 @@ function wpcg_offer_tell_open( array $item, $what ) {
 	foreach ( wpcg_appr_committee_ids() as $uid ) {
 		$sent += (int) wpcg_appr_mail( $uid, $what . ' ' . $by . ': ' . $test . $item['title'], array( $label . ': ' . $item['title'], '', ucfirst( $line ) . '.', 'It goes to the vote once these are settled.', '', 'Open it in the app: ' . wpcg_appr_app_url( wpcg_appr_item_path( $item ) ), '(Sign in with your WPCG website account if asked.)' ) );
 	}
-	$phones = wpcg_appr_push_users( wpcg_appr_committee_ids(), $what . ': ' . $test . $item['title'], ucfirst( $line ), wpcg_appr_item_path( $item ), 'wpcg-appr-' . $item['id'], ! empty( wpcg_appr_settings()['committee_quiet_hours'] ) );
+	$phones = wpcg_appr_push_users( wpcg_appr_committee_ids(), $what . ': ' . $test . $item['title'], ucfirst( $line ), wpcg_appr_item_path( $item ), 'wpcg-appr-' . $item['id'], wpcg_appr_config( 'alerts.quiet_hours' ) );
 	wpcg_appr_log( $item['id'], 'notified', "to settle: committee mails {$sent}, phones {$phones}", 0 );
 }
 
@@ -301,7 +314,7 @@ function wpcg_offer_settle( $id, array $answers, $user_id ) {
 		static function () use ( $id, $answers, $user_id ) {
 			global $wpdb;
 			$item = wpcg_appr_get( $id );
-			$o    = $item ? wpcg_offer_row( $id ) : null;
+			$o    = $item ? wpcg_offer_now( $item ) : null;
 			if ( ! $o ) {
 				return new WP_Error( 'item', 'No such offer.', array( 'status' => 404 ) );
 			}
@@ -359,11 +372,11 @@ function wpcg_offer_settle( $id, array $answers, $user_id ) {
 
 /**
  * A committee member moves an offer aside or back (AC-V5, AC-V6). $to: 'drop' an offer still being settled, 'back' brings
- * a dropped one back, 'change' opens a settled one again, also one that is live (AC-J3): its votes go, its page goes back
- * to draft, and with it its booking pages (wpcg_offer_sync).
+ * a dropped one back, 'change' opens a settled one again, also one that is live (AC-J3) or was taken off (AC-K5): its votes
+ * go, its page goes back to draft, and with it its booking pages (wpcg_offer_sync).
  */
 function wpcg_offer_move( $id, $to, $user_id ) {
-	$from = array( 'drop' => array( 'needs_details' ), 'back' => array( 'dropped' ), 'change' => array( 'review', 'approved' ) )[ $to ] ?? array();
+	$from = array( 'drop' => array( 'needs_details' ), 'back' => array( 'dropped' ), 'change' => array( 'review', 'approved', 'taken_down' ) )[ $to ] ?? array();
 	if ( ! wpcg_appr_is_committee( $user_id ) ) {
 		return new WP_Error( 'committee', 'Only committee members can do this.', array( 'status' => 403 ) );
 	}
@@ -382,7 +395,7 @@ function wpcg_offer_move( $id, $to, $user_id ) {
 			if ( 'change' === $to ) {
 				return wpcg_offer_reopen( $item, $o, wpcg_offer_unsettle( $item['type'], $o['answers'] ), $user_id, 'votes cleared, details open again' );
 			}
-			$row = 'drop' === $to ? array( 'status' => 'dropped', 'decided_at' => current_time( 'mysql' ), 'outcome' => 'not going ahead' ) : array( 'status' => 'needs_details', 'decided_at' => null, 'outcome' => '' );
+			$row = 'drop' === $to ? array( 'status' => 'dropped', 'decided_at' => current_time( 'mysql' ), 'outcome' => 'not going ahead' ) : array( 'status' => 'needs_details', 'decided_at' => null, 'outcome' => '', 'reminded_at' => null );
 			if ( ! $wpdb->update( wpcg_appr_table( 'items' ), $row, array( 'id' => (int) $id, 'status' => $item['status'] ) ) ) {
 				return new WP_Error( 'moved', 'This has moved on. Open it again.', array( 'status' => 409 ) );
 			}
@@ -403,7 +416,7 @@ function wpcg_offer_own_page( array $item ) {
 function wpcg_offer_reopen( array $item, array $o, array $answers, $user_id, $why ) {
 	global $wpdb;
 	$id = (int) $item['id'];
-	if ( ! $wpdb->update( wpcg_appr_table( 'items' ), array( 'status' => 'needs_details', 'decided_at' => null, 'outcome' => '' ), array( 'id' => $id, 'status' => $item['status'] ) ) ) {
+	if ( ! $wpdb->update( wpcg_appr_table( 'items' ), array( 'status' => 'needs_details', 'decided_at' => null, 'outcome' => '', 'reminded_at' => null, 'ballot' => null ), array( 'id' => $id, 'status' => $item['status'] ) ) ) {
 		return new WP_Error( 'moved', 'This has moved on. Open it again.', array( 'status' => 409 ) );
 	}
 	$wpdb->delete( wpcg_appr_table( 'votes' ), array( 'item_id' => $id ) );
@@ -443,6 +456,52 @@ function wpcg_offer_tell( array $item, $start, $line ) {
 	wpcg_appr_log( $item['id'], 'notified', "mails {$mail}, phones {$phones}", 0 );
 }
 
+/* ---------- A day that has passed, and what waits too long ---------- */
+
+/** Whether something that happens at a set time is already over, from its settled answers. */
+function wpcg_offer_over( array $item ) {
+	$end = (string) ( json_decode( (string) $item['fields'], true )['end'] ?? '' );
+	return '' !== $end && 'event' === ( wpcg_appr_types()[ $item['type'] ]['publish'] ?? '' ) && $end < wp_date( 'Y-m-d\TH:i' );
+}
+
+// Nothing over is voted through, and a class that is over isn't put back with booking pages nobody can use (AC-K4).
+add_filter( 'wpcg_appr_stop', static function ( $why, $item, $to ) {
+	if ( '' !== $why || ! wpcg_offer_over( $item ) || ( 'put_back' === $to && ! wpcg_offer_schedulable( $item['type'] ) ) ) {
+		return $why;
+	}
+	return 'Its day has passed. ' . ( wpcg_offer_row( $item['id'] ) ? 'Change the details to give it a new one.' : "It can't be published any more." );
+}, 10, 3 );
+
+// One reminder for an offer nobody settled, and for an approved class that still waits for its booking page (AC-K3).
+add_action( 'wpcg_appr_hourly', static function () {
+	global $wpdb;
+	if ( WPCG_OFFER_DB !== get_option( 'wpcg_offer_db' ) ) {
+		return;
+	}
+	$i   = wpcg_appr_table( 'items' );
+	$cut = gmdate( 'Y-m-d H:i:s', current_time( 'timestamp' ) - (int) wpcg_appr_config( 'alerts.reminder_hours' ) * HOUR_IN_SECONDS );
+	$old = static function ( $status, $actions, $more ) use ( $wpdb, $i, $cut ) {
+		return (array) $wpdb->get_results( $wpdb->prepare( "SELECT {$i}.* FROM {$i} JOIN " . wpcg_appr_table( 'offers' ) . " o ON o.item_id = {$i}.id WHERE {$i}.status = %s AND {$more} AND " . wpcg_appr_since( $actions ) . ' < %s LIMIT 20', $status, $cut ), ARRAY_A ); // phpcs:ignore
+	};
+	foreach ( $old( 'needs_details', "'received','reply','settled','reopened','brought back'", "{$i}.reminded_at IS NULL" ) as $item ) {
+		$wpdb->update( $i, array( 'reminded_at' => current_time( 'mysql' ) ), array( 'id' => (int) $item['id'] ) );
+		wpcg_offer_tell_open( $item, 'Still to settle' );
+	}
+	foreach ( $old( 'approved', "'approved','put back'", "o.booking_state = 'waiting'" ) as $item ) {
+		wpcg_offer_locked( 'item' . $item['id'], static function () use ( $item ) {
+			$o = wpcg_offer_row( $item['id'] );
+			if ( 'waiting' !== ( $o['booking']['state'] ?? '' ) || ! empty( $o['booking']['reminded'] ) ) {
+				return;
+			}
+			$o['booking']['reminded'] = true;
+			wpcg_offer_save( $item['id'], $item['type'], $item['status'], $o );
+			empty( $o['booking']['times_asked'] ) || wpcg_offer_over( $item )
+				? wpcg_offer_tell( $item, 'Not published yet: ', 'It is approved, but it is not on the website or TidyCal. Open it to see why.' )
+				: wpcg_offer_tell( $item, 'Still needs its booking time: ', 'It is approved. It goes live once its booking page offers only the class time. Open it to see which page.' );
+		} );
+	}
+} );
+
 /* ---------- What the committee's screen shows ---------- */
 
 add_filter( 'wpcg_appr_public', static function ( $out, $item, $viewer ) {
@@ -458,10 +517,12 @@ add_filter( 'wpcg_appr_public', static function ( $out, $item, $viewer ) {
 /** One offer with everything the screen draws. Committee only: it holds the organiser's own details. */
 function wpcg_offer_detail( array $item, $viewer ) {
 	$p = wpcg_appr_public( $item, $viewer );
-	$o = wpcg_offer_row( $item['id'] );
+	$o = wpcg_offer_now( $item );
 	if ( ! $o ) {
 		return $p;
 	}
+	$asks = array_column( wpcg_offer_config()['needs_catalogue'], 'ask' );
+	$asks = array_combine( array_keys( wpcg_offer_config()['needs_catalogue'] ), $asks );
 	$open = in_array( $item['status'], array( 'needs_details', 'review' ), true ) ? wpcg_offer_open( $item['type'], $o['answers'] ) : array();
 	return $p + array(
 		'offer' => array(
@@ -469,7 +530,8 @@ function wpcg_offer_detail( array $item, $viewer ) {
 			'answers'    => (object) $o['answers'],
 			'open'       => $open,
 			'questions'  => $o['questions'],
-			'updates'    => $o['updates'],
+			'updates'    => array_map( static function ( $u ) use ( $asks ) { return array( 'at' => wp_date( 'Y-m-d\TH:i', strtotime( (string) $u['at'] ) ?: time() ), 'filled' => array_values( array_intersect_key( $asks, array_flip( (array) $u['filled'] ) ) ) ); }, $o['updates'] ),
+			'over'       => in_array( $item['status'], array( 'review', 'approved', 'taken_down' ), true ) && wpcg_offer_over( $item ),
 			'schedulable' => wpcg_offer_schedulable( $item['type'] ),
 			'booking'    => ! empty( $o['booking']['slots'] ) ? array( 'state' => $o['booking']['state'], 'tries' => $o['booking']['tries'] ?? 0, 'failed' => ! empty( $o['booking']['error'] ), 'times' => 'waiting' === $o['booking']['state'] && ! empty( $o['booking']['times_asked'] ) ? array_map( static function ( $s ) { return array( 'title' => $s['ask']['title'], 'day' => $s['ask']['class_date'], 'start' => $s['ask']['start_time'], 'end' => gmdate( 'H:i', strtotime( '1970-01-01 ' . $s['ask']['start_time'] . ' UTC' ) + 60 * (int) $s['ask']['duration_minutes'] ), 'url' => $s['url'], 'right' => 'right' === ( $s['times'] ?? '' ) ); }, $o['booking']['slots'] ) : array(), 'booked' => wpcg_offer_booked( $o ), 'urls' => array_values( array_filter( array_column( $o['booking']['slots'], 'url' ) ) ) ) : null,
 		) + wpcg_offer_span( $o['answers'] ),
@@ -526,7 +588,15 @@ add_filter( 'wpcg_appr_api_routes', static function ( $routes ) {
 			$b = wpcg_appr_body();
 			$id = (int) ( $b['id'] ?? 0 );
 			$to = (string) ( $b['to'] ?? '' );
+			if ( 'vote_again' === $to ) {
+				$answer( wpcg_appr_vote_again( $id, $uid ), $uid );
+			}
 			if ( 'again' === $to ) {
+				$stop = wpcg_appr_get( $id );
+				$stop = $stop ? (string) apply_filters( 'wpcg_appr_stop', '', $stop, 'put_back' ) : '';
+				if ( '' !== $stop ) {
+					$answer( new WP_Error( 'stop', $stop, array( 'status' => 409 ) ), $uid );
+				}
 				wpcg_offer_again( $id );
 			}
 			$moved = in_array( $to, array( 'take_down', 'put_back' ), true ) ? 'wpcg_appr_move' : 'wpcg_offer_move';
@@ -586,13 +656,14 @@ function wpcg_offer_screen( $id, $base ) {
 		'base'  => $base . '/app/',
 		'nonce' => $uid ? wp_create_nonce( 'wpcg_appr' ) : '',
 		'login' => wp_login_url( wpcg_appr_app_url( 'offers' . ( $id ? '/' . $id : '' ) ) ),
-		'test'  => wpcg_appr_staging(),
+		'test'  => wpcg_appr_config( 'test.marked' ),
 		'today' => wp_date( 'Y-m-d' ),
 	);
 	if ( 'committee' === $role ) {
 		$item          = $id ? wpcg_appr_get( $id ) : null;
 		$boot['lists'] = $item ? null : wpcg_offer_list( $uid );
 		$boot['item']  = $item ? wpcg_offer_detail( $item, $uid ) : null;
+		$boot['gone']  = $id && ! $item;
 	}
 	$dir = WPCG_APPR_DIR . 'offers/';
 	$put = array( '/*TOKENS*/' => 'tokens.css', '/*BRAND*/' => 'wpcg.css', '/*KIT*/' => 'kit.css', '/*KITJS*/' => 'kit.js' );
@@ -639,11 +710,11 @@ add_action( 'init', static function () {
 
 /* ---------- The doors ---------- */
 
-/** Names of keys allowed to submit, each held as a fingerprint only: name => sha256 hex. */
+/** Whether this key may hand in a mail. Only fingerprints are kept (offers.senders). */
 function wpcg_offer_intake_key_ok( $given ) {
 	$ok   = false;
 	$hash = hash( 'sha256', (string) $given );
-	foreach ( (array) get_option( 'wpcg_offer_intake_keys', array() ) as $want ) {
+	foreach ( wpcg_appr_secret( 'offers.senders' ) as $want ) {
 		$ok = hash_equals( (string) $want, $hash ) || $ok;
 	}
 	return $ok && strlen( (string) $given ) >= 32;
@@ -652,11 +723,12 @@ function wpcg_offer_intake_key_ok( $given ) {
 /** Counts a call in an hour window; true while under the limit. */
 function wpcg_offer_under( $what, $limit ) {
 	$k = 'wpcg_offer_n_' . substr( hash( 'sha256', $what . wp_salt( 'nonce' ) ), 0, 32 );
-	$n = (int) get_transient( $k );
-	if ( $n >= $limit ) {
+	$c = get_transient( $k );
+	$c = is_array( $c ) && $c['until'] > time() ? $c : array( 'n' => 0, 'until' => time() + HOUR_IN_SECONDS );
+	if ( $c['n'] >= $limit ) {
 		return false;
 	}
-	set_transient( $k, $n + 1, HOUR_IN_SECONDS );
+	set_transient( $k, array( 'n' => $c['n'] + 1, 'until' => $c['until'] ), max( 1, $c['until'] - time() ) );   // the hour isn't pushed on (AC-K10)
 	return true;
 }
 
@@ -677,6 +749,9 @@ add_action( 'rest_api_init', static function () {
 		'callback'            => static function ( WP_REST_Request $q ) {
 			if ( ! wpcg_offer_intake_key_ok( $q->get_header( 'x_wpcg_intake_key' ) ) ) {
 				return new WP_REST_Response( array( 'error' => 'unauthorised' ), 401 );
+			}
+			if ( ! wpcg_appr_door( 'email' ) ) {
+				return new WP_REST_Response( array( 'error' => 'closed' ), 503 );      // not refused: the mail step keeps it and tries again
 			}
 			if ( ! wpcg_offer_under( 'intake', 120 ) ) {
 				return new WP_REST_Response( array( 'error' => 'too_many' ), 429 );
@@ -758,7 +833,7 @@ function wpcg_offer_form_in( WP_REST_Request $q ) {
 			$a['venue'] = array( 'value' => $text( 'venue' ) ) + ( preg_match( '/\b(hub|wpcg)\b/i', $text( 'venue' ) ) ? array( 'confirmed' => false ) : array() );
 		}
 		$a['description'] = array( 'value' => $text( 'description', 2000 ) );
-		$a['organiser']   = array( 'value' => $text( 'organisation' ) ?: $text( 'name' ) );
+		$a['organiser']   = '' !== $text( 'organisation' ) ? array( 'value' => $text( 'organisation' ) ) : array( 'value' => $text( 'name' ), 'confirmed' => false, 'note' => 'A person, not a group. Anyone can see it there' );
 		if ( '' !== $text( 'cost' ) ) {
 			$a['cost'] = array( 'value' => $text( 'cost' ) );
 		}

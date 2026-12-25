@@ -41,7 +41,7 @@ An outside organiser can offer a class, event or article without an account. Bot
 
 | Step | Where |
 |---|---|
-| Email | n8n posts the labelled mail to `/wp-json/wpcg-offers/v1/intake` with its own key (submit only). The committee mailbox that forwards it sponsors the offer |
+| Email | n8n posts the labelled mail to `/wp-json/wpcg-offers/v1/intake` with its own key (submit only). The mailboxes it takes offers from are in the config (`offers.mailboxes`) |
 | Website | page `/offer-a-class/`, shortcode `[wpcg_offer_form]` |
 | Settle and vote | `/app/offers` on the app's address, committee accounts only. Open details (two dates, is the hub free, wording to check) are settled before a vote counts |
 | Booking | every class, and only classes (`schedulable` in `entry-points.yaml`): one TidyCal page per session, made private; when each offers only its own time, the pages are opened and the class published together, or neither is (F-114, `offer-schedule.php`) |
@@ -56,12 +56,13 @@ An outside organiser can offer a class, event or article without an account. Bot
 - Refined for review, 0.4.0 (#59): a phone number or address shows only when the committee ticks it; how people register is
   set per class; one date can hold several sessions; an offer can be dropped, brought back or changed before it is decided;
   the app's More tab has an Offers tile for the committee. `staging/class-button.php` points the home page's button at the form.
-- Off staging every door but the mail one is closed (`wpcg_appr_door`). The live package and its plan: `live/` (#60).
-- The booking step (option `wpcg_offer_booking`: `url`, `hosts`, `prefix`, `contract` 3, and on staging `fixed_ids`, its two test
-  pages) does one thing a call: look, prepare, list or withdraw. TidyCal can't be told a page's hours, so a committee member
+- What differs between sites is config, never code (F-116): `config/{staging,live,ci}.json`, checked by `config.schema.json`;
+  `php config/check.php` lists what differs and why. Private values are named there (`@president`) and held on the server.
+  Which doors are open is `doors.open`; who approves is `approvers.*`, by what rule is `voting.*`. The live package: `live/` (#60).
+- The booking step (settings `booking.*`; on staging `booking.fixed_pages` are its two test pages) does one thing a call: look, prepare, list or withdraw. TidyCal can't be told a page's hours, so a committee member
   sets them there; the class waits until they are right.
 - Keys: each side makes its own with `wp wpcg-appr key <name>` (or its own tool) and hands over the SHA-256 only
-  (`wp wpcg-appr intake-key <name> <sha256>`). No key is in the repo.
+  (`wp wpcg-appr private <name>`). No key is in the repo.
 - The staging guard lets exactly the addresses in option `fx_staging_guard_http_to` out; read it, add, write it back.
 - Organisers' contact details stay in the engine's table for the committee and never reach the published page or the log.
 

@@ -76,6 +76,31 @@ function wpcg_offer_unsettle( $type, array $answers ) {
 	return $answers;
 }
 
+/** Answers as they stand today: a day that has passed is open again, and says so (AC-K4). $today: YYYY-MM-DD, Sydney. */
+function wpcg_offer_dated( array $answers, $today ) {
+	$d = $answers['date'] ?? array();
+	if ( ! empty( $d['options'] ) ) {
+		$left = array_values( array_filter( $d['options'], static function ( $o ) use ( $today ) { return $o >= $today; } ) );
+		if ( ! $left ) {
+			$answers['date'] = array( 'note' => 'The days they gave have passed' );
+		} elseif ( $left !== $d['options'] ) {
+			$answers['date']['options'] = $left;
+		}
+	} elseif ( ! empty( $d['value'] ) && is_string( $d['value'] ) && $d['value'] < $today ) {
+		$answers['date'] = array( 'note' => ( new DateTimeImmutable( $d['value'] ) )->format( 'D j M' ) . ' has passed' );
+	}
+	return $answers;
+}
+
+/** A text without these words of one person (a name, a number, an address), however a number is spaced (AC-K7). */
+function wpcg_offer_without( $text, array $words ) {
+	foreach ( array_filter( array_map( 'trim', $words ), static function ( $w ) { return mb_strlen( $w ) > 2; } ) as $w ) {
+		$digits = preg_replace( '/\D/', '', $w );
+		$text   = preg_replace( strlen( $digits ) >= 8 && ! preg_match( '/[a-z]/i', $w ) ? '/' . implode( '[\s().-]*', str_split( $digits ) ) . '/' : '/(?<![\w@.-])' . preg_quote( $w, '/' ) . '(?![\w-])/iu', '', (string) $text );
+	}
+	return trim( preg_replace( array( '/[ \t]{2,}/', '/ ([.,;:!?])/', '/\b(or|and)([.,;])/' ), array( ' ', '$1', '$1$2' ), (string) $text ) );
+}
+
 /** What is still open, from the type's needs and the answers so far. The only place that decides it. */
 function wpcg_offer_open( $type, array $answers ) {
 	$c   = wpcg_offer_config();

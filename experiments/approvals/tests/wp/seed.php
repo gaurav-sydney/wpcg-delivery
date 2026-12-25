@@ -4,6 +4,7 @@ $_SERVER['HTTP_HOST'] = '127.0.0.1:' . getenv( 'WPCG_PORT' ); $_SERVER['REQUEST_
 require getenv( 'WPCG_RUN' ) . '/site/wp-load.php';
 wpcg_appr_install(); wpcg_offer_install();
 $u = array();
+update_option( 'wpcg_appr_private', array( 'president' => 'ana@example.test', 'booking_step' => 'https://connector.example.test/book', 'committee_sheet' => 'https://connector.example.test/people' ), false );
 foreach ( array( 'ana', 'ben', 'mia', 'sam' ) as $n ) { $u[ $n ] = wp_insert_user( array( 'user_login' => $n, 'user_pass' => 'pw', 'user_email' => "{$n}@example.test", 'role' => 'subscriber' ) ); }
 foreach ( array( 'ana', 'ben' ) as $n ) { get_userdata( $u[ $n ] )->add_role( WPCG_APPR_ROLE ); }
 $both = static function ( $id, $vote = 'approve' ) use ( $u ) { foreach ( array( 'ana', 'ben' ) as $n ) { $r = wpcg_appr_vote( $id, $u[ $n ], $vote ); if ( is_wp_error( $r ) ) { fwrite( STDERR, $r->get_error_message() ); exit( 1 ); } } return wpcg_appr_get( $id ); };
@@ -16,7 +17,7 @@ $offer = static function ( $title, $mode = 'tidycal', $to = '', $two = false ) u
 	return (int) $r['item']['id'];
 };
 // The booking step is a stand-in (stand-ins.php), so a class goes live the way it does on the site: with its booking page.
-update_option( 'wpcg_offer_booking', array( 'url' => 'https://connector.example.test/book', 'hosts' => array( 'book.example.test' ), 'contract' => 3 ) ); wpcg_appr_key( 'booking', true );
+wpcg_appr_key( 'booking', true );
 wp_set_current_user( 0 );
 $post = static function ( $title, $more = array() ) use ( $u ) { add_filter( 'wpcg_appr_types', $open = static function ( $t ) { $t['guest_post']['who'] = 'signed_in'; return $t; } );
 	$i = wpcg_appr_submit( $u['mia'], 'guest_post', array( 'title' => $title, 'body' => "Body of {$title}." ) + $more, array( 'source' => 'form' ) ); remove_filter( 'wpcg_appr_types', $open ); if ( is_wp_error( $i ) ) { fwrite( STDERR, 'seed: ' . json_encode( $i ) ); exit( 1 ); } return (int) $i['id']; };

@@ -26,6 +26,7 @@ mkdir -p "$run/site/wp-content"; cp "$here/stand-ins.php" "$run/stand-ins.php"
 mkdir -p "$run/site/wp-content/mu-plugins"; cp "$here/stand-ins.php" "$run/site/wp-content/mu-plugins/00-stand-ins.php"
 cp -r "$root/experiments/approvals/wordpress/mu-plugins/." "$run/site/wp-content/mu-plugins/"
 for f in tokens.css wpcg.css kit.css kit.js; do cp "$root/design/community-ops/wireframes/kit/$f" "$run/site/wp-content/mu-plugins/wpcg-approvals/offers/"; done
+cp "$root/experiments/approvals/config/ci.json" "$run/site/wp-content/mu-plugins/wpcg-approvals/config.json"   # its environment, like any other
 export WPCG_RUN="$run" WPCG_PORT=$(( 20000 + RANDOM % 20000 ))
 PHP_CLI_SERVER_WORKERS=4 php -d display_errors=0 -d log_errors=1 -d error_log="$run/php.log" -S "127.0.0.1:$WPCG_PORT" -t "$run/site" "$here/router.php" >/dev/null 2>&1 & pids+=($!)
 for _ in $(seq 50); do curl -s -o /dev/null --noproxy '*' "http://127.0.0.1:$WPCG_PORT/" && break; sleep 0.1; done
