@@ -1,0 +1,44 @@
+# Interest to publish as one ExecutableProcess (FRACTEDGE-platform model/process.py). The entry point (type) is an input;
+# the order is the same for every type. The steps name the community-ops contract tools that run them on WordPress.
+# Design record only: the workflow factory has no WordPress-ability step kind yet, so this is not built to Windmill.
+process_id: interest_to_publish
+domain: content
+outcome: An offer to WPCG is reviewed by the committee and published only if approved.
+workspace: hermes-workspace
+windmill_path: f/wpcg/content/interest_to_publish
+summary: "WPCG Interest to publish (one capability, entry points by configuration)"
+inputs:
+  type: {type: string, description: "an entry point from entry-points.yaml, e.g. event_photo"}
+  submitted_by: {type: string, description: "the signed-in user's login"}
+  title: {type: string}
+  fields: {type: object, description: "the type's own fields; for event_photo: event_id, photos, accept_terms"}
+steps:
+  - step_id: receive
+    kind: capability
+    capability: {capability_id: interest-to-publish, implementation_surface: wordpress, operation: "wpcg/submit | wpcg/submit-photos"}
+    summary: Check eligibility, terms and limits for the type; store the submission in review and any media privately
+  - step_id: committee_vote
+    kind: human
+    capability: {capability_id: interest-to-publish, implementation_surface: wordpress, operation: wpcg/vote}
+    summary: The committee votes in the app; the run waits until more than half of the whole committee has decided
+    continue_on_disapproval: true
+  - step_id: decide
+    kind: decision
+    summary: Approved goes on to the type's publish action; rejected stays private; the sender is told either way
+    branches:
+      - summary: rejected
+        when: {resume.error.name: SuspendedDisapproved}
+        steps:
+          - step_id: keep_private
+            kind: capability
+            capability: {capability_id: interest-to-publish, implementation_surface: wordpress, operation: wpcg_appr_reject}
+            summary: Leave the draft and any media private; send the decided mail
+    otherwise:
+      - step_id: publish
+        kind: capability
+        capability: {capability_id: interest-to-publish, implementation_surface: wordpress, operation: "publish action of the type (event_photo: gallery-publish)"}
+        summary: Publish by the type's action; for event photos move originals to the approved folder and publish web copies
+      - step_id: tell_sender
+        kind: capability
+        capability: {capability_id: interest-to-publish, implementation_surface: wordpress, operation: approvals-mail}
+        summary: Send the decided mail to the sender

@@ -78,7 +78,25 @@ contexts:
         text: Only a signed-in paid member (or committee) submits; a submission is reviewed, never published directly.
       - id: R-S2
         text: Only committee members vote; the decision rule is the approvals engine's (more than half of the whole committee).
+      - id: R-S3
+        text: An entry point may name a wider eligibility in its own configuration (event photos, #39 - any signed-in user); without one, R-S1 holds.
     events: [community.submission.received, community.submission.decided]
+  media:
+    title: Submitted media and event galleries (#39)
+    kind: supporting
+    owns: [Photo, Gallery, MediaStore]
+    tenants: [wpcg]
+    terminal: [media port - local folder (twin), private Google Drive folder (WPCG), S3 or R2 (a standalone shell, later); WordPress media holds only the published web copy]
+    rules:
+      - id: R-M1
+        text: An uploaded original stays in the private store until its submission is decided approved.
+      - id: R-M2
+        text: A rejected or undecided photo never leaves the private store and never shows in a gallery.
+      - id: R-M3
+        text: On approval the original moves to the approved folder and a web-size copy is published; the gallery shows only that copy.
+      - id: R-M4
+        text: Photos open for an event while it is published and until 7 days after it ends.
+    events: [community.photos.published]
   notifications:
     title: Notifications
     kind: supporting

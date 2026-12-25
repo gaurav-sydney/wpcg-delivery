@@ -1,0 +1,24 @@
+/* WPCG brand for the FRACTEDGE app kit (#40). Tokens only: no component rules. Navy from the WPCG app pack
+ * (experiments/pwa/app/pack/wpcg.json "navy": #2E3975); light only, like the WPCG app today. */
+[data-brand="wpcg"] {
+  --fx-scheme: light;
+  --fx-color-bg: #f2f4f9;
+  --fx-color-surface: #ffffff;
+  --fx-color-surface-2: #e9ecf4;
+  --fx-color-ink: #1c2340;
+  --fx-color-ink-2: #5b6b85;
+  --fx-color-line: #dde2ee;
+  --fx-color-scrim: rgb(28 35 64 / 0.4);
+  --fx-color-primary: #2e3975;
+  --fx-color-on-primary: #ffffff;
+  --fx-color-primary-soft: #e4e7f4;
+  --fx-color-on-primary-soft: #232c5e;
+  --fx-color-ok: #2f6b46;
+  --fx-color-ok-soft: #e2f0e7;
+  --fx-color-warn: #7a5600;
+  --fx-color-warn-soft: #fff2cc;
+  --fx-color-danger: #a3352a;
+  --fx-color-danger-soft: #f8e3e0;
+  --fx-color-info: #2558b8;
+  --fx-color-info-soft: #e3ecfb;
+}

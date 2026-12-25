@@ -11,7 +11,7 @@ roles:
     tenants: [wpcg]
     wp_roles: [subscriber]
     surfaces: [website, app, personal-assistant]
-    mcp: wpcg                      # may connect; the only tools offered are submit and my-submissions, which refuse (AC-S3)
+    mcp: wpcg                      # may connect; submit refuses (AC-S3); event photos (#39) accept this role (R-S3)
   wpcg_member:
     title: WPCG member (signed in, paid plan)
     tenants: [wpcg]

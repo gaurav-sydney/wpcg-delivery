@@ -1,0 +1,17 @@
+# J-WPCG-5 (#42, #43): a guest at an event scans the QR code, signs in (any signed-in user, R-S3), picks photos, ticks
+# the terms box and sends them; they wait privately for the committee. AC-M1 to AC-M5, AC-M9, AC-M10.
+# Entry: the event's QR code opens /app/e/<event id>/photos (the event comes from the public app index).
+schema: fractedge.design.flow/1
+id: event-photo-upload
+tenant: wpcg
+actor: [visitor, wpcg_user, wpcg_member]
+surfaces: [qr, app]
+outcome: the guest's photos are with the committee, private until approved, and the guest can see where they stand
+start: event
+states:
+  event:     {view: event, actor: visitor, step: {job: app-index-refresh}, next: pick, exits: {not_signed_in: signin, photos_closed: gallery}}
+  signin:    {view: signin, actor: visitor, end: true}          # leaves for WordPress / Google sign-in; redirect_to brings the guest back to pick
+  gallery:   {view: gallery, actor: visitor, end: true}         # a closed event shows its gallery instead (J-WPCG-7)
+  pick:      {view: picker, actor: wpcg_user, step: {tool: wpcg/submit-photos, confirm: false}, next: submitted, exits: {terms_required: pick, invalid_input: pick, photos_closed: gallery}}
+  submitted: {view: saved, actor: wpcg_user, step: {tool: wpcg/submit-photos, confirm: true}, next: mine, leaf: {event: community.submission.received, alert: none}}
+  mine:      {view: list, actor: wpcg_user, step: {tool: wpcg/my-submissions}, also: [wpcg/list-event-photos], end: true}

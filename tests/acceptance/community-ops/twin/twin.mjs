@@ -20,10 +20,15 @@ const PORT = Number(arg("--port", process.env.TWIN_PORT ?? 8787));
 const DATA = path.resolve(ROOT, arg("--data", "design/community-ops/mock/data.json"));
 const contract = JSON.parse(fs.readFileSync(path.join(HERE, "contract.json"), "utf8"));
 let db;
-const reset = () => { db = JSON.parse(fs.readFileSync(DATA, "utf8")); db.change = db.change ?? []; db.nextId = 20000; };
+const reset = () => { db = JSON.parse(fs.readFileSync(DATA, "utf8")); db.change = db.change ?? []; db.photo = db.photo ?? []; db.nextId = 20000; };
 reset();
 
 const today = () => new Date().toISOString().slice(0, 10);
+// Event photos (#39): the mock data's clock fixes "now" for the photo window (R-M4), so scenarios don't age.
+const now = () => (db.clock ? new Date(db.clock) : new Date());
+const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp", "image/heic"];
+const PHOTO_MAX_BYTES = 10 * 1024 * 1024;
+const COMMITTEE = ["wpcg_admin", "administrator"];
 const yesterday = () => new Date(Date.now() - 864e5).toISOString().slice(0, 10);
 const byServer = (s) => contract.tools.filter((t) => t.server === s);
 const toolByName = (s, mcpName) => byServer(s).find((t) => `${contract.servers[s].category}-${t.name}` === mcpName);
@@ -44,6 +49,9 @@ function validate(tool, input) {
     if (p.type === "integer" && !Number.isInteger(v)) throw new Refused("invalid_input", `${k} must be a whole number`);
     if (p.type === "boolean" && typeof v !== "boolean") throw new Refused("invalid_input", `${k} must be true or false`);
     if (p.type === "string" && typeof v !== "string") throw new Refused("invalid_input", `${k} must be text`);
+    if (p.type === "array" && !Array.isArray(v)) throw new Refused("invalid_input", `${k} must be a list`);
+    if (p.type === "array" && p.minItems !== undefined && v.length < p.minItems) throw new Refused("invalid_input", `${k} needs at least ${p.minItems}`);
+    if (p.type === "array" && p.maxItems !== undefined && v.length > p.maxItems) throw new Refused("invalid_input", `${k} takes at most ${p.maxItems}`);
     if (p.maxLength && String(v).length > p.maxLength) throw new Refused("invalid_input", `${k} is too long`);
   }
 }
@@ -73,6 +81,23 @@ function run(tool, input, role) {
   validate(tool, input);
   const g = new Set(tool.guards);
   if (g.has("member_only") && role === "wpcg_user") throw new Refused("not_member");
+  // Event photos (#39): the entry point's own guards (R-S3, R-M4); the engine's rule is unchanged.
+  if (g.has("signed_in") && (!role || role === "visitor")) throw new Refused("forbidden");
+  if (g.has("terms_accepted") && input.accept_terms !== true) throw new Refused("terms_required");
+  if (g.has("photo_limits")) for (const ph of input.photos ?? []) {
+    if (!PHOTO_TYPES.includes(ph?.type)) throw new Refused("invalid_input", `${ph?.title ?? "a file"} is not a JPEG, PNG, WebP or HEIC photo`);
+    if (!(Number(ph?.size) > 0) || Number(ph.size) > PHOTO_MAX_BYTES) throw new Refused("invalid_input", `${ph?.title ?? "a photo"} is over 10 MB`);
+  }
+  if (g.has("photos_open")) {
+    const ev = (db.event ?? []).find((e) => e.id === input.event_id);
+    const closes = ev && new Date(new Date(ev.end ?? ev.start).getTime() + 7 * 864e5);
+    if (!ev || tenantOf(ev, "event") !== "wpcg" || ev.status !== "publish" || now() > closes) throw new Refused("photos_closed");
+  }
+  if (g.has("committee_or_own")) {
+    const sub = (db.submission ?? []).find((x) => x.id === input.submission_id);
+    if (!sub) throw new Refused("not_found");
+    if (!COMMITTEE.includes(role) && sub.submitted_by !== userOf(role).login) throw new Refused("forbidden");
+  }
   const list = db[tool.item] ?? [];
   const find = (id) => { const it = list.find((x) => x.id === id); if (!it) throw new Refused("not_found"); return it; };
   const confirm = input.confirm === true;
@@ -82,6 +107,11 @@ function run(tool, input, role) {
       if (g.has("tenant_items_only")) items = items.filter((i) => tenantOf(i, tool.item) === tool.server);
       if (g.has("own_items_only")) items = items.filter((i) => i.submitted_by === userOf(role).login);
       if (tool.item === "submission" && tool.name === "list-pending") items = items.filter((i) => i.status === "review");
+      if (tool.item === "photo") {
+        if (input.submission_id) items = items.filter((i) => i.submission_id === input.submission_id);
+        if (input.event_id) items = items.filter((i) => i.event_id === input.event_id);
+        if (g.has("published_only")) items = items.filter((i) => i.status === "published");
+      }
       if (input.search) items = items.filter((i) => JSON.stringify(i).toLowerCase().includes(input.search.toLowerCase()));
       if (input.status && input.status !== "any") items = items.filter((i) => i.status === input.status);
       if (input.status === "any" || !input.status) items = items.filter((i) => i.status !== "trash");
@@ -125,11 +155,21 @@ function run(tool, input, role) {
       return { saved: true, preview: false, record_id: item.id, changes: ch, item, event: tool.emits?.always ?? null };
     }
     case "submit": {
-      const item = { id: db.nextId++, type: input.type, title: input.title, status: "review", submitted_by: userOf(role).login,
+      const type = tool.sets?.type ?? input.type;   // an entry point fixes its type (event photos, #39)
+      const photos = input.photos ?? [];
+      const ev = input.event_id ? (db.event ?? []).find((e) => e.id === input.event_id) : null;
+      const title = input.title ?? (ev ? `${ev.title}: ${photos.length} photo${photos.length === 1 ? "" : "s"}` : undefined);
+      const item = { id: db.nextId++, type, title, status: "review", submitted_by: userOf(role).login,
         submitted_at: new Date().toISOString(), votes_for: 0, votes_against: 0, threshold: 3 };
-      const ch = [{ field: "type", from: null, to: input.type }, { field: "title", from: null, to: input.title }];
+      const ch = [{ field: "type", from: null, to: type }, { field: "title", from: null, to: title }];
+      if (photos.length) ch.push({ field: "photos", from: null, to: photos.length });
       if (!confirm) return { saved: false, preview: true, changes: ch, item, event: null };
       db.submission.push(item);
+      for (const ph of photos) {   // the media port's private store (R-M1): nothing is public yet
+        const n = db.photo.length % 7 + 1;
+        db.photo.push({ id: db.nextId++, submission_id: item.id, event_id: input.event_id, title: ph.title ?? `photo-${db.photo.length + 1}.jpg`,
+          url: `/mock/photos/p${n}.svg`, thumb: `/mock/photos/p${n}.svg`, status: "private", uploaded_by: item.submitted_by });
+      }
       return { saved: true, preview: false, record_id: item.id, changes: ch, item, event: tool.emits?.always ?? null };
     }
     case "vote": {
@@ -137,9 +177,14 @@ function run(tool, input, role) {
       const field = input.vote === "approve" ? "votes_for" : "votes_against";
       const ch = [{ field, from: item[field], to: item[field] + 1 }];
       if (!confirm) return { saved: false, preview: true, changes: ch, item, event: null };
+      if (item.status !== "review") throw new Refused("invalid_input", "this item is already decided");
       item[field] += 1;
       if (item.votes_for >= item.threshold) item.status = "approved";
-      return { saved: true, preview: false, record_id: item.id, changes: ch, item, event: item.status === "approved" ? tool.emits?.decided : null };
+      else if (item.votes_against >= item.threshold) item.status = "rejected";   // the same line both ways (engine AC-R2)
+      // The gallery-publish job (#45), run in place: approved photos are published; rejected ones stay private (R-M2, R-M3).
+      if (item.status === "approved") for (const ph of db.photo.filter((x) => x.submission_id === item.id)) ph.status = "published";
+      const decided = item.status === "approved" || item.status === "rejected";
+      return { saved: true, preview: false, record_id: item.id, changes: ch, item, event: decided ? tool.emits?.decided : null };
     }
   }
   throw new Refused("invalid_input", `kind ${tool.kind}`);
@@ -225,6 +270,27 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, { id: 1, name: userOf(role).login });
     }
     if (url.pathname === "/__reset" && req.method === "POST") { reset(); return send(res, 200, { reset: true }); }
+    // Event photos (#39): the clickthrough screens, their kit and mock photos, and a stand-in for the public app index.
+    if (/^\/app\/(e\/\d+\/(photos|gallery)|committee)\/?$/.test(url.pathname)) {
+      res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+      return res.end(fs.readFileSync(path.join(ROOT, "design/community-ops/wireframes/event-photos.html")));
+    }
+    const asset = url.pathname.match(/^\/(mock\/photos|wireframes\/kit)\/([a-z0-9.-]+)$/);
+    if (asset) {
+      const base = asset[1] === "mock/photos" ? "design/community-ops/mock/photos" : "design/community-ops/wireframes/kit";
+      const file = path.join(ROOT, base, asset[2]);
+      if (!fs.existsSync(file)) return send(res, 404, { code: "not_found" });
+      const type = { svg: "image/svg+xml", css: "text/css", js: "text/javascript" }[asset[2].split(".").pop()] ?? "application/octet-stream";
+      res.writeHead(200, { "content-type": type });
+      return res.end(fs.readFileSync(file));
+    }
+    const pub = url.pathname.match(/^\/app\/api\/events\/(\d+)$/);
+    if (pub && req.method === "GET") {   // what the public index gives a visitor: the event and its published photos only
+      const ev = (db.event ?? []).find((e) => e.id === Number(pub[1]) && e.status === "publish" && tenantOf(e, "event") === "wpcg");
+      if (!ev) return send(res, 404, { code: "not_found" });
+      const closes = new Date(new Date(ev.end ?? ev.start).getTime() + 7 * 864e5);
+      return send(res, 200, { event: ev, photos_open: now() <= closes, photos: db.photo.filter((p) => p.event_id === ev.id && p.status === "published") });
+    }
     if (/^\/(pnc-)?app\/manage\/?$/.test(url.pathname)) {
       res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
       return res.end(fs.readFileSync(path.join(ROOT, "design/community-ops/wireframes/manage.html")));

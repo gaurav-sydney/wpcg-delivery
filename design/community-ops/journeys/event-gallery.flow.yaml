@@ -1,0 +1,12 @@
+# J-WPCG-7 (#45): anyone opens an event's gallery and sees only the approved photos. Visitors read the public app index;
+# signed-in surfaces and the assistant use list-gallery. AC-M8, AC-M9.
+schema: fractedge.design.flow/1
+id: event-gallery
+tenant: wpcg
+actor: [visitor, wpcg_user, wpcg_member, wpcg_assistant]
+surfaces: [app, website, personal-assistant]
+outcome: the event's approved photos are easy to browse and share
+start: gallery
+states:
+  gallery:   {view: gallery, actor: visitor, step: {job: app-index-refresh}, also: [wpcg/list-gallery], next: viewer}
+  viewer:    {view: viewer, actor: visitor, end: true}

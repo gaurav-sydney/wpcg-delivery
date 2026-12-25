@@ -20,6 +20,8 @@ errors:
   not_committee: Only committee members vote.
   invalid_input: An input is missing or has the wrong form.
   already_voted: This member has already voted on the item.
+  terms_required: The terms box must be ticked before photos are sent.
+  photos_closed: Photos can't be sent for this event (not WPCG's, not published, or more than 7 days after it ended).
 
 items:
   post: {wp_type: post, fields: [id, title, content, excerpt, status, date, categories, tenant, link]}
@@ -28,6 +30,9 @@ items:
   deal: {wp_type: wpcg_partner_offer, fields: [id, title, business, discount, details, claim, start_date, end_date, status, current, link]}
   submission: {wp_type: wpcg_appr_item, fields: [id, type, title, status, submitted_by, submitted_at, votes_for, votes_against, threshold]}
   change: {wp_type: fx_admin_log, fields: [id, tool, record, title, tenant, user, at, before, after]}
+  # Event photos (#39): an upload is a submission of type event_photo; each photo is one file in the media port
+  # (private Drive folder on WPCG, local folder on the twin) until the committee approves it.
+  photo: {wp_type: wpcg_appr_media, fields: [id, submission_id, event_id, title, url, thumb, status, uploaded_by]}
   donation: {wp_type: ppress_order, fields: [id, title, plan_id, amount, date, donor, status, tenant]}   # the P&C Donation orders (#35), read only
 
 tools:
@@ -107,10 +112,27 @@ tools:
      input: {type: {type: string, enum: [guest_post, listing, deal, whats_on]}, title: {type: string, maxLength: 200},
              fields: {type: object, description: "The type's own fields, as the approvals engine names them"}},
      required: [type, title], guards: [member_only], delegates: wpcg_appr_submit, emits: {always: community.submission.received}}
+  # ---------------- WPCG server: event photos, a new entry point on the same engine (#39, #42 to #45) ----------------
+  # Additive: submit keeps member_only for its four types (AC-S3); this entry point names its own wider eligibility
+  # (any signed-in user, the free ProfilePress Google sign-in role included) and delegates to the same engine.
+  - {server: wpcg, name: submit-photos, context: submissions, kind: submit, item: submission,
+     access: [wpcg_user, wpcg_member, wpcg_admin, administrator],
+     input: {event_id: {type: integer}, title: {type: string, maxLength: 200},
+             photos: {type: array, minItems: 1, maxItems: 10, description: "Each {name, type, size, data}: JPEG, PNG, WebP or HEIC, up to 10 MB"},
+             accept_terms: {type: boolean, description: "The terms box; must be true"}},
+     required: [event_id, photos, accept_terms], guards: [signed_in, terms_accepted, photos_open, photo_limits],
+     sets: {type: event_photo, media: private}, delegates: wpcg_appr_submit, emits: {always: community.submission.received}}
+  - {server: wpcg, name: list-event-photos, context: media, kind: list, item: photo,
+     access: [wpcg_user, wpcg_member, wpcg_admin, administrator],
+     input: {submission_id: {type: integer}}, required: [submission_id], guards: [committee_or_own]}
+  - {server: wpcg, name: list-gallery, context: media, kind: list, item: photo,
+     access: [wpcg_user, wpcg_member, wpcg_admin, wpcg_assistant, administrator],
+     input: {event_id: {type: integer}}, required: [event_id], guards: [published_only]}
   - {server: wpcg, name: my-submissions, context: submissions, kind: list, item: submission, access: [wpcg_user, wpcg_member, wpcg_admin, administrator],
      input: {}, guards: [own_items_only]}
 
 background:        # work no screen shows (screen contract: background work)
-  - {name: app-index-refresh, trigger: "every 15 minutes and on a stale read", owner: wpcg-app (PR 2/8), reads: [post, event, listing, deal]}
+  - {name: app-index-refresh, trigger: "every 15 minutes and on a stale read", owner: wpcg-app (PR 2/8), reads: [post, event, listing, deal, photo]}
+  - {name: gallery-publish, trigger: "community.submission.decided, approved, type event_photo", owner: wpcg-approvals (event_photo publish action), reads: [photo]}
   - {name: notice-sync, trigger: "domain event, then every 15 minutes", owner: wpcg-app notify.php, reads: [post, event, listing, deal]}
   - {name: approvals-mail, trigger: community.submission.decided, owner: wpcg-approvals (PR 6)}

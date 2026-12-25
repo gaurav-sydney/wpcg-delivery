@@ -3,3 +3,4 @@ __pycache__/
 .pytest_cache/
 capabilities/agentic-web/community-assistant/dist/
 tests/acceptance/community-ops/reports/twin/
+tests/acceptance/community-ops/reports/screens/

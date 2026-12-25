@@ -6,7 +6,8 @@ Feature: A member's assistant sends items to the committee, never straight to th
   Scenario: A member sees only the member tools
     Given I am signed in to the "wpcg" MCP server as "wpcg_member"
     When I list the tools
-    Then the tools are exactly "submit, my-submissions"
+    Then the tools include "submit, my-submissions, submit-photos"
+    And the tools do not include "save-post, list-pending, vote, recent-changes"
 
   @readonly @ac:AC-S4
   Scenario: A member calling an admin tool is refused

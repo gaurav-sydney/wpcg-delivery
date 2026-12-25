@@ -113,8 +113,9 @@ def build() -> dict:
          sources=src("capabilities/community-ops/tenant-admin-mcp/plugin/wpcg-community-ops/src/Application/Engine.php"))
     subs = {"content": "News posts and events, both tenants", "directory": "Listings, tiers, deals (WPCG)",
             "submissions": "Guest author posts, committee vote", "treasury": "Later increment (issue 24)",
-            "donations": "P&C Donation orders, read only (#35)"}
-    for key in ("content", "directory", "submissions", "donations", "treasury"):
+            "donations": "P&C Donation orders, read only (#35)",
+            "media": "Event photos, private until approved (#39)"}
+    for key in ("content", "directory", "submissions", "media", "donations", "treasury"):
         c = ctx[key]
         extra = {"change": "added"} if c.get("status") == "later-increment" else {}
         rules = " ".join(f"{r['id']}: {r['text']}" for r in c.get("rules", []))
@@ -131,6 +132,8 @@ def build() -> dict:
     comp("db_wp", "database", "WordPress database", "Content, directory, log, outbox, ledger", icon="database",
          explanation="One MySQL database: posts, tribe_events, at_biz_dir, wpcg_partner_offer, approvals items, fx_co_changes (change log), fx_co_outbox (domain events) and the app's notice ledger.")
     comp("e_push", "external", "Web Push", "Alerts to subscribed phones", icon="bell")
+    comp("e_drive", "external", "Google Drive (private)", "Event photo originals, pending then approved", icon="database",
+         explanation="The media port's WPCG adapter (#39): originals stay in a private folder until the committee approves; the gallery shows only the web copy in WordPress media.")
 
     C: list[dict] = []
 
@@ -163,6 +166,9 @@ def build() -> dict:
     edge("e_dir", "f_engine", "d_directory", "Listings, deals")
     edge("e_sub", "f_engine", "d_submissions", "Submit, vote")
     edge("e_don", "f_engine", "d_donations", "List donations")
+    edge("e_media", "f_engine", "d_media", "Send photos, gallery")
+    edge("media_drive", "d_media", "e_drive", "Private originals", "security")
+    edge("media_db", "d_media", "db_wp", "Web copies when approved")
     edge("e_tr", "f_engine", "d_treasury", "Later", "dashed")
     edge("content_db", "d_content", "db_wp", "Save, tag owner", "emphasis")
     edge("dir_db", "d_directory", "db_wp", "Save listing, deal")
@@ -218,7 +224,7 @@ def build() -> dict:
         {"kind": "security-group", "label": "Tenancy: route, role, key scope",
          "wraps": ["x_wpcg_mcp", "x_pnc_mcp", "x_abilities", "x_tenancy"]},
         {"kind": "region", "label": "Factory: contract, engine, DDD contexts",
-         "wraps": ["f_contract", "f_engine", "d_content", "d_directory", "d_submissions", "d_donations", "d_treasury", "d_notify"]},
+         "wraps": ["f_contract", "f_engine", "d_content", "d_directory", "d_submissions", "d_media", "d_donations", "d_treasury", "d_notify"]},
     ]
 
     return {
