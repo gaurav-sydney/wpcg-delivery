@@ -21,19 +21,20 @@ const kit = (f) => fs.readFileSync(path.join(ROOT, "design/community-ops/wirefra
 const html = (boot) => fs.readFileSync(path.join(OFFERS, "screen.html"), "utf8").replace("/*TOKENS*/", () => kit("tokens.css")).replace("/*BRAND*/", () => kit("wpcg.css")).replace("/*KIT*/", () => kit("kit.css"))
   .replace("/*KITJS*/", () => kit("kit.js")).replace('"__BOOT__"', () => JSON.stringify({ base: "/app/", nonce: "n", login: "/wp-login.php", test: true, today: "2026-12-24", lists: null, item: null, ...boot }).replace(/</g, "\\u003c"));
 
-const now = { robotics: "settle", yoga: "settle", clay: "settle", pat: "settle", guestpost: "review" };
-const byId = { 41: "robotics", 42: "yoga", 46: "clay", 44: "pat", 45: "guestpost" };
-const item = (n) => snaps[n][now[n]];
+const now = { robotics: "settle", yoga: "settle", clay: "settle", pat: "settle", taichi: "settle", guestpost: "review", late: "over" };
+const byId = { 41: "robotics", 42: "yoga", 46: "clay", 44: "pat", 45: "guestpost", 47: "late", 48: "taichi" };
+const extra = {}, item = (n) => ({ ...snaps[n][now[n]], ...extra[n] });
 const lists = () => { const all = Object.keys(now).map(item); return { settle: all.filter((d) => d.status === "needs_details"), vote: all.filter((d) => d.status === "review"), decided: all.filter((d) => ["approved", "dropped"].includes(d.status)) }; };
 const sent = [];
-let looks = 0;
+let looks = 0, broken = "";
 function answer(route, q, body) {
   if (route === "offers") return lists();
   if (route === "menu") return { tiles: role === "committee" ? [{ title: "Offers", line: "3 waiting for the committee", path: "offers", count: 3 }] : [] };
   if (route === "offer") { const n = byId[q.get("id")]; if (n === "yoga" && now.yoga === "waiting" && ++looks > 1) now.yoga = "times"; return { item: item(n) }; }
   sent.push([route, body]); const n = byId[body.id];
   if (route === "settle") now[n] = "review";
-  if (route === "move") now[n] = { change: "change", drop: "dropped", back: "settle", take_down: "off", put_back: "live" }[body.to];
+  if (route === "move" && body.to === "vote_again") extra[n] = {};
+  else if (route === "move") now[n] = { change: "change", drop: "dropped", back: "settle", take_down: "off", put_back: "live" }[body.to];
   if (route === "rebook") now[n] = "live";
   if (route === "booked") now[n] = "booked";
   if (route === "vote") now[n] = n === "yoga" ? "waiting" : now[n] === "review" ? "voted" : "times";
@@ -46,6 +47,8 @@ page.on("pageerror", (e) => { console.error(e); process.exitCode = 1; });
 let role = "committee"; const forms = []; let formOk = false;
 await page.route("https://staging.test/**", async (r) => {
   const u = new URL(r.request().url());
+  if (broken === "offline" && u.pathname.startsWith("/app/api/")) return r.abort("internetdisconnected");
+  if (broken === "signedout" && u.pathname.startsWith("/app/api/")) return u.pathname.endsWith("session") ? r.fulfill({ json: { signedIn: false, nonce: "" } }) : r.fulfill({ status: 403, json: { error: "Please sign in again." } });
   if (u.pathname.startsWith("/app/api/approvals/")) return r.fulfill({ json: answer(u.pathname.split("/").pop(), u.searchParams, r.request().postDataJSON()) });
   if (u.pathname === "/form-in") { forms.push(r.request().postDataJSON()); return formOk ? r.fulfill({ status: 201, json: { ok: true } }) : r.fulfill({ status: 422, json: { message: "Some answers need a look.", fields: { date: "Needed.", email: "That is not an email address." } } }); }
   if (u.pathname === "/form") return r.fulfill({ contentType: "text/html", body: `<!doctype html><meta name="viewport" content="width=device-width"><body style="margin:0;background:#f7f5ef;font-family:sans-serif;padding:16px 12px">${fs.readFileSync(path.join(OFFERS, "form.html"), "utf8").replace("__ACTION__", "/form-in").replaceAll("__TODAY__", "2026-12-24")}` });
@@ -111,6 +114,13 @@ try {
   await tap("[data-sheet=drop]"); await shot("22-drop-sheet", "Drop this offer?", "Nobody is told"); await tap("[data-move=drop]"); await shot("23-dropped", "Dropped: it won't go ahead", "Bring it back"); assert.deepEqual(sent.at(-1), ["move", { id: 44, to: "drop" }]);
   await tap("[data-move=back]"); assert.deepEqual(sent.at(-1), ["move", { id: 44, to: "back" }]); assert.equal(await page.locator("[data-settle]").count(), 1);
   await back(); await row("Clay"); await shot("24-website-offer", "from the website", "Sat 13 Feb", "Sat 20 Feb", "They ask 1 thing");
+  await back(); await row("Tai chi"); await page.locator('[data-key="organiser"]').scrollIntoViewIfNeeded(); await shot("28-a-persons-name", "Who runs it", "Show Lee Sample on the page", "Anyone can see it there", "Another name");
+  await tap('[data-pick="organiser"]'); broken = "offline"; await tap("[data-settle]"); await shot("29-no-connection", "No connection. Check it, then try again"); assert.equal(await page.locator('[data-pick="organiser"]').getAttribute("aria-checked"), "true", "what was ticked is kept");
+  broken = "signedout"; await tap("[data-settle]"); await shot("30-signed-out", "You're signed out", "Sign in"); broken = "";
+  await back(); await row("Kite making"); await shot("31-its-day-has-passed", "Day passed", "Its day has passed", "Change the details", "Run by", "They wrote again", "Read it in the group's mailbox"); assert.equal(await page.locator("[data-vote=approve]").count(), 0);
+  const alone = { committee: 1, needed: 1, rule: "Your vote decides." }; extra.guestpost = alone; await back(); await row("Five birds"); await tap("[data-vote=approve]"); await shot("32-only-your-vote", "Approve this?", "Your vote decides."); await tap("[data-sheet-close]");
+  extra.guestpost = { stuck: true }; await page.reload(); await settle(); await shot("33-vote-cant-be-finished", "This vote can't be finished", "The committee has changed", "Start the vote again"); assert.equal(await page.locator("[data-vote=approve]").count(), 0);
+  await tap("[data-move=vote_again]"); assert.deepEqual(sent.at(-1), ["move", { id: 45, to: "vote_again" }]); assert.equal(await page.locator("[data-vote=approve]").count(), 1);
   await page.goto("https://staging.test/form"); await settle();
   await tap("[data-more]"); await page.locator("[name=start2]").fill("11:15");
   assert.deepEqual(await page.evaluate(() => { const c = document.querySelector(".wof").getBoundingClientRect(); return [...document.querySelectorAll(".wof input:not([type=radio]),.wof select,.wof textarea")].filter((e) => e.offsetParent && !e.closest("[aria-hidden]") && e.getBoundingClientRect().right > c.right - 10).map((e) => e.name); }), [], "a field sticks out of the form");

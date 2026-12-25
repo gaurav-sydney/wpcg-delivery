@@ -17,6 +17,7 @@
   .of-lab { display: block; margin-top: 10px; font-size: 13px; color: var(--fx-color-ink-2); }
   .fx-appbar a { text-decoration: none; }
   .of-quiet { display: block; width: 100%; min-height: 44px; margin-top: 4px; border: 0; background: none; color: var(--fx-color-ink-2); font: inherit; text-decoration: underline; cursor: pointer; }
+  .of-link { display: inline-block; padding: 10px 0 2px; color: inherit; font-weight: 700; text-decoration: underline; }
   .of-slot + .of-slot { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--fx-color-line); }
 </style>
 </head>
@@ -43,12 +44,20 @@ const API = BOOT.base + "api/approvals/";
 const app = document.getElementById("app");
 const state = { lists: BOOT.lists, item: BOOT.item, picks: {}, flash: null, busy: false, polls: 0 };
 
-async function call(route, body) {
-  const r = await fetch(API + route, body ? { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json", "X-WPCG-Nonce": BOOT.nonce }, body: JSON.stringify(body) } : { credentials: "same-origin", cache: "no-store" });
+/** One request. What can go wrong is said in plain words with a way on (AC-K8): no connection, signed out, or a page left open so long that its proof has run out, which is renewed once by itself. */
+async function call(route, body, again) {
+  const get = { credentials: "same-origin", cache: "no-store" };
+  const r = await fetch(API + route, body ? { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json", "X-WPCG-Nonce": BOOT.nonce }, body: JSON.stringify(body) } : get).catch(() => { throw new Error("No connection. Check it, then try again"); });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error || "That didn't work. Try again.");
-  return j;
+  if (r.ok) return j;
+  if (r.status === 401 || (r.status === 403 && /sign in again/i.test(j.error))) {
+    const s = again ? {} : await fetch(API + "session", get).then((x) => x.json()).catch(() => ({}));
+    if (s.nonce) { BOOT.nonce = s.nonce; return call(route, body, true); }
+    throw Object.assign(new Error("You're signed out. Sign in, then try again here"), { signIn: true });
+  }
+  throw new Error(j.error || "That didn't work. Try again");
 }
+const trouble = (e) => ({ tone: "warn", text: e.message, signIn: e.signIn });
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const icon = (id) => `<svg class="fx-icon" aria-hidden="true"><use href="#${id}"/></svg>`;
@@ -63,7 +72,7 @@ const blocking = (d) => (d.offer?.open || []).filter((n) => n.blocks);
 const appbar = (title, sub, back) => `<header class="fx-appbar fx-appbar--compact">${back ? `<a href="${back[0]}" class="fx-appbar__back" data-go>${icon("i-back")}${back[1]}</a>` : "<span></span>"}
   <h1 class="fx-appbar__title">${esc(title)}${sub ? `<span class="fx-appbar__sub">${esc(sub)}</span>` : ""}</h1><span></span></header>`;
 const nav = () => `<nav class="fx-nav fx-nav--pill">${[["", "Now", "i-home"], ["events", "Events", "i-calendar"], ["ask", "Ask", "i-chat"], ["more", "More", "i-settings"]].map(([p, l, i]) => `<a class="fx-nav__item" ${p === "more" ? 'aria-current="page"' : ""} href="${BOOT.base}${p}">${icon(i)}<span class="fx-nav__label">${l}</span></a>`).join("")}</nav>`;
-const flash = () => (state.flash ? `<div class="fx-banner fx-banner--${state.flash.tone}" role="status">${icon(state.flash.tone === "ok" ? "i-check" : "i-alert")}${esc(state.flash.text)}</div>` : "");
+const flash = () => (state.flash ? `<div class="fx-banner fx-banner--${state.flash.tone}" role="status">${icon(state.flash.tone === "ok" ? "i-check" : "i-alert")}<span>${esc(state.flash.text)}${state.flash.signIn ? `<br><a class="of-link" href="${esc(BOOT.login)}" target="_blank" rel="noopener">Sign in</a>` : ""}</span></div>` : "");
 const section = (t, n) => `<div class="fx-section"><h2 class="fx-section__title">${t}</h2>${n === undefined ? "" : `<span class="fx-section__count">${n}</span>`}</div>`;
 const fact = (label, value, trail = "") => `<div class="fx-row"><span class="fx-row__kicker">${esc(label)}</span><span class="fx-row__main"><span class="fx-row__title">${esc(value)}</span></span>${trail ? `<span class="fx-row__trail">${trail}</span>` : ""}</div>`;
 const badge = (tone, text, i) => `<span class="fx-badge fx-badge--${tone}">${i ? icon(i) : ""}${esc(text)}</span>`;
@@ -88,6 +97,7 @@ function listScreen() {
 
 function stateBadge(d) {
   if (d.status === "needs_details") return badge("warn", `${blocking(d).length} open`);
+  if (d.offer?.over && !d.link) return badge("warn", "Day passed", "i-clock");
   if (d.status === "review") return badge("primary", `${d.approvals}/${d.needed}`);
   if (d.status === "dropped") return badge("neutral", "Dropped");
   if (d.status === "rejected") return badge("neutral", "Not used");
@@ -117,14 +127,15 @@ function askCard(n) {
   let control;
   if (n.options) control = `<div class="fx-options" role="radiogroup" aria-label="${esc(n.ask)}">${n.options.map((o) => `<button type="button" class="fx-option" role="radio" aria-checked="${p === o}" data-pick="${n.key}" data-value="${esc(o)}"><span class="fx-option__key">${p === o ? icon("i-check") : ""}</span><span class="fx-option__title">${esc(n.kind === "date" ? day(o) : o)}</span></button>`).join("")}</div>`;
   else if (n.key === "description" || n.key === "body") control = `<textarea class="of-in" rows="6" data-in="${n.key}" aria-label="${esc(n.ask)}">${esc(val(n.key, n.value || ""))}</textarea>${n.value ? `<div class="fx-options"><button type="button" class="fx-option" role="checkbox" aria-checked="${!!state.picks[`ok_${n.key}`]}" data-ok="${n.key}"><span class="fx-option__key">${state.picks[`ok_${n.key}`] ? icon("i-check") : ""}</span><span class="fx-option__title">Use this wording</span></button></div>` : ""}`;
-  else if (n.value && n.kind === "text") control = `<div class="fx-options"><button type="button" class="fx-option" role="checkbox" aria-checked="${p === n.value}" data-pick="${n.key}" data-value="${esc(n.value)}"><span class="fx-option__key">${p === n.value ? icon("i-check") : ""}</span><span class="fx-option__title">${esc(n.value)} is confirmed</span>${n.note ? `<span class="fx-option__sub">${esc(n.note)}</span>` : ""}</button></div><label class="of-lab">Somewhere else<input class="of-in" data-in="${n.key}" value="${esc(p && p !== n.value ? p : "")}"></label>`;
+  else if (n.value && n.kind === "text") control = `<div class="fx-options"><button type="button" class="fx-option" role="checkbox" aria-checked="${p === n.value}" data-pick="${n.key}" data-value="${esc(n.value)}"><span class="fx-option__key">${p === n.value ? icon("i-check") : ""}</span><span class="fx-option__title">${n.key === "organiser" ? `Show ${esc(n.value)} on the page` : `${esc(n.value)} is confirmed`}</span>${n.note ? `<span class="fx-option__sub">${esc(n.note)}</span>` : ""}</button></div><label class="of-lab">${n.key === "organiser" ? "Another name" : "Somewhere else"}<input class="of-in" data-in="${n.key}" value="${esc(p && p !== n.value ? p : "")}"></label>`;
   else if (n.value && n.kind === "date") control = `<div class="fx-options"><button type="button" class="fx-option" role="checkbox" aria-checked="${p === n.value}" data-pick="${n.key}" data-value="${esc(n.value)}"><span class="fx-option__key">${p === n.value ? icon("i-check") : ""}</span><span class="fx-option__title">${esc(day(n.value))} is confirmed</span></button></div><label class="of-lab">Another day${`<input class="of-in" data-in="date" type="date" min="${BOOT.today}" value="${esc(p && p !== n.value ? p : "")}">`}</label>`;
   else if (n.kind === "date") control = input(n.key, "date", "", `min="${BOOT.today}" aria-label="${esc(n.ask)}"`);
   else if (n.kind === "number") control = input(n.key, "number", n.value || "", `min="1" max="999" inputmode="numeric" aria-label="${esc(n.ask)}"`) + (n.value ? tick(n.key, "This is right") : "");
   else if (n.kind === "sessions") { const l = slots(n); control = l.map((x, i) => `<div class="of-slot">${l.length > 1 ? `<label class="of-lab">Session ${i + 1}, who it's for<input class="of-in" data-slot="${i}.label" value="${esc(x.label)}"></label>` : ""}<div class="of-two"><label class="of-lab">From<input class="of-in" type="time" data-slot="${i}.start" value="${esc(x.start)}"></label><label class="of-lab">To<input class="of-in" type="time" data-slot="${i}.end" value="${esc(x.end)}"></label></div></div>`).join("") + (l.length < 6 ? `<button type="button" class="of-quiet" data-add-slot>Add a session</button>` : "") + (l.length > 1 ? `<button type="button" class="of-quiet" data-cut-slot>Remove the last session</button>` : "") + (n.value ? tick("sessions", l.length > 1 ? "These times are right" : "This time is right") : ""); }
   else if (n.kind === "registration") control = regControl(n);
   else control = input(n.key, "text", "", `aria-label="${esc(n.ask)}"`);
-  return `<section class="fx-card" data-key="${n.key}"><div class="fx-card__head"><div class="fx-card__lead"><h3 class="fx-card__title">${esc(n.ask)}</h3></div>${from}</div>${n.note && (["description", "body"].includes(n.key) || (n.key === "registration" && ["text", "email"].includes(reg(n).mode))) ? `<p class="fx-card__body">${esc(n.note)}.</p>` : ""}${control}</section>`;
+  const why = n.note && (["description", "body"].includes(n.key) || (n.kind === "date" && !n.options && !n.value) || (n.key === "registration" && ["text", "email"].includes(reg(n).mode)));
+  return `<section class="fx-card" data-key="${n.key}"><div class="fx-card__head"><div class="fx-card__lead"><h3 class="fx-card__title">${esc(n.ask)}</h3></div>${from}</div>${why ? `<p class="fx-card__body">${esc(n.note)}.</p>` : ""}${control}</section>`;
 }
 
 /** What the open cards hold right now, as settle's answers. */
@@ -150,6 +161,9 @@ function opened(d) {
   return state.picks.change_reg && r && !l.some((n) => n.key === "registration") ? [...l, { key: "registration", ask: "How people register", kind: "registration", owner: "wpcg", value: r.value }] : l;
 }
 
+/** Its day went by before it was live: the one way on is a new day (AC-K4). */
+const passed = () => `<div class="fx-empty fx-empty--inline"><h3 class="fx-empty__title">Its day has passed</h3><p class="fx-empty__sub">Give it a new day, and it goes to the vote again.</p></div><button type="button" class="fx-button fx-button--primary fx-button--block" data-sheet="change">Change the details</button>`;
+
 const allDone = (open) => { const out = answersOf(open); return open.every((n) => out[n.key] !== undefined); };
 
 function itemScreen() {
@@ -159,16 +173,19 @@ function itemScreen() {
     ${d.status === "review" ? `<div class="fx-pips">${Array.from({ length: d.needed }, (_, i) => `<i class="fx-pips__pip" data-state="${i < d.approvals ? "done" : i === d.approvals ? "current" : ""}"></i>`).join("")}</div>` : ""}</article>`;
   if (open.length) body += section("Settle before the vote", open.length) + open.map(askCard).join("") + `<button type="button" class="fx-button fx-button--primary fx-button--block" data-settle ${ready && !state.busy ? "" : "disabled"}>${ready && !allDone(open) ? "Save" : "Send to the vote"}</button>${a.sessions?.confirmed === false && open.length > 1 ? `<button type="button" class="of-quiet" data-rest>The rest is right</button>` : ""}`;
   if (d.status === "dropped") body += `<div class="fx-empty fx-empty--inline"><h3 class="fx-empty__title">Not going ahead</h3><p class="fx-empty__sub">Nothing was published and nobody was told.</p></div><button type="button" class="fx-button fx-button--secondary fx-button--block" data-move="back">Bring it back</button>`;
-  if (d.status === "taken_down") body += `<div class="fx-empty fx-empty--inline"><h3 class="fx-empty__title">Off the site</h3><p class="fx-empty__sub">${esc(d.takenDown.by)}, ${day(d.takenDown.at.slice(0, 10))}, ${clock(d.takenDown.at.slice(11, 16))}: ${esc(d.takenDown.reason)}</p></div><button type="button" class="fx-button fx-button--secondary fx-button--block" data-move="put_back">Put it back</button>`;
+  const over = o?.over && !d.link && ["review", "approved"].includes(d.status);
+  if (over) body += passed() + (d.status === "review" ? `<button type="button" class="of-quiet" data-vote="reject">Reject it</button>` : "");
+  if (d.status === "taken_down") body += `<div class="fx-empty fx-empty--inline"><h3 class="fx-empty__title">Off the site</h3><p class="fx-empty__sub">${esc(d.takenDown.by)}, ${day(d.takenDown.at.slice(0, 10))}, ${clock(d.takenDown.at.slice(11, 16))}: ${esc(d.takenDown.reason)}</p></div>${o?.over && o.schedulable ? passed() : `<button type="button" class="fx-button fx-button--secondary fx-button--block" data-move="put_back">Put it back</button>${o ? `<button type="button" class="of-quiet" data-sheet="change">Change the details</button>` : ""}`}`;
   if (o) {
     const s = a.sessions?.value || [];
     if (s.length > 1) body += section("Sessions", s.length) + `<div class="fx-list">${s.map((x) => `<div class="fx-row"><span class="fx-row__main"><span class="fx-row__title">${esc(x.label)}</span><span class="fx-row__sub">${esc(clock(x.start))} to ${esc(clock(x.end))}</span></span></div>`).join("")}</div>`;
     const isOpen = (k) => open.some((n) => n.key === k);
     const facts = [o.starts ? fact("When", `${day(o.starts.slice(0, 10))}, ${clock(o.starts.slice(11))} to ${clock(o.ends.slice(11))}`) : s.length === 1 && !isOpen("sessions") ? fact("Time", `${clock(s[0].start)} to ${clock(s[0].end)}`) : "",
-      !isOpen("venue") && a.venue ? fact("Where", a.venue.value) : "", a.cost ? fact("Cost", a.cost.value) : "", a.capacity?.value ? fact("Places", a.capacity.value) : "",
+      !isOpen("venue") && a.venue ? fact("Where", a.venue.value) : "", !isOpen("organiser") && a.organiser?.value ? fact("Run by", a.organiser.value, ["needs_details", "review", "approved"].includes(d.status) ? badge("info", "Shown") : "") : "", a.cost ? fact("Cost", a.cost.value) : "", a.capacity?.value ? fact("Places", a.capacity.value) : "",
       a.registration?.value ? fact("Join", how(a.registration.value, o.schedulable), d.status === "needs_details" && !isOpen("registration") ? `<button type="button" class="fx-button fx-button--ghost" data-change-reg>Change</button>` : ["text", "email"].includes(a.registration.value.mode) ? badge(a.registration.value.show ? "info" : "neutral", a.registration.value.show ? "Shown" : "Not shown") : "") : "",
       a.flyer ? (a.flyer.confirmed === false ? fact("Flyer", "Draft, not shown", badge("neutral", "Final to come")) : fact("Flyer", "Final")) : ""].join("");
     if (facts) body += section(d.source === "email" ? "From the email" : "From the form") + `<div class="fx-list">${facts}</div>`;
+    if (o.updates.length) body += section("They wrote again", o.updates.length) + `<div class="fx-list">${o.updates.map((u) => fact(day(u.at.slice(0, 10)), u.filled.length ? `Filled in: ${u.filled.join(", ")}` : "Read it in the group's mailbox")).join("")}</div>`;
     const by = o.offered_by || {};
     if (by.name || by.reply_to) body += `<details class="fx-more"><summary class="fx-more__summary">Who to talk to (committee only)${icon("i-chev")}</summary><div class="fx-more__body">${[by.name, by.organisation, by.reply_to, by.phone].filter(Boolean).map((x) => `<div class="fx-row fx-row--compact"><span class="fx-row__main"><span class="fx-row__sub">${esc(x)}</span></span></div>`).join("")}</div></details>`;
     if (o.questions.length && ["needs_details", "review"].includes(d.status)) body += `<details class="fx-more"><summary class="fx-more__summary">${o.questions.length === 1 ? "They ask 1 thing" : `They ask ${o.questions.length} things`}${icon("i-chev")}</summary><div class="fx-more__body">${o.questions.map((q) => `<div class="fx-row fx-row--compact"><span class="fx-row__main"><span class="fx-row__sub">${esc(q)}</span></span></div>`).join("")}</div></details>`;
@@ -179,7 +196,10 @@ function itemScreen() {
     body += section("Details") + `<div class="fx-list">${d.fields.map((f) => fact(f.label, f.value)).join("")}</div>`;
     if (d.fileUrl) body += `<a class="fx-button fx-button--secondary fx-button--block" href="${esc(d.fileUrl)}" target="_blank" rel="noopener">Open the file</a>`;
   }
-  if (d.status === "review") body += `<div class="fx-actions"><button type="button" class="fx-button fx-button--secondary" data-vote="reject">Reject</button><button type="button" class="fx-button fx-button--primary" data-vote="approve">Approve</button></div>${d.myVote ? `<p class="fx-card__foot">You voted to ${esc(d.myVote)}. You can change it until it's decided.</p>` : ""}${o ? `<button type="button" class="of-quiet" data-sheet="change">Change the details</button>` : ""}`;
+  if (over) { /* said above, with the way on */ }
+  else if (d.status === "review" && d.stuck) body += `<div class="fx-empty fx-empty--inline"><h3 class="fx-empty__title">This vote can't be finished</h3><p class="fx-empty__sub">The committee has changed, and too few of the people it opened with can still vote.</p></div><button type="button" class="fx-button fx-button--primary fx-button--block" data-move="vote_again">Start the vote again</button>`;
+  else if (d.status === "review" && d.mayVote === false) body += `<div class="fx-empty fx-empty--inline"><h3 class="fx-empty__title">Opened before you joined</h3><p class="fx-empty__sub">The others decide this one. You vote on what comes in from now on.</p></div>`;
+  else if (d.status === "review") body += `<div class="fx-actions"><button type="button" class="fx-button fx-button--secondary" data-vote="reject">Reject</button><button type="button" class="fx-button fx-button--primary" data-vote="approve">Approve</button></div>${d.myVote ? `<p class="fx-card__foot">You voted to ${esc(d.myVote)}. You can change it until it's decided.</p>` : ""}${o ? `<button type="button" class="of-quiet" data-sheet="change">Change the details</button>` : ""}`;
   else if (d.status === "needs_details") body += `<button type="button" class="of-quiet" data-sheet="drop">This isn't going ahead</button>`;
   else if (d.link) body += (o?.booking?.urls || []).length ? `<div class="fx-list">${fact("On", "Website and TidyCal", o.booking.failed ? badge("warn", "Out of step") : badge("ok", "Together", "i-check"))}${o.booking.booked === null ? "" : fact("Booked", people(o.booking.booked))}</div><a class="fx-button fx-button--primary fx-button--block" href="${esc(d.link)}">See it live</a>` : `<a class="fx-button fx-button--primary fx-button--block" href="${esc(d.link)}">See it live</a>`;
   else if (d.scheduled) body += `<div class="fx-empty fx-empty--inline"><h3 class="fx-empty__title">Scheduled</h3><p class="fx-empty__sub">It goes live on ${day(d.scheduled)}.</p></div>`;
@@ -212,7 +232,7 @@ async function open(path, push = true) {
   Object.assign(state, { picks: {}, polls: 0 });
   try {
     if (m) state.item = (await call(`offer?id=${m[1]}`)).item; else { state.lists = await call("offers"); state.item = null; }
-  } catch (e) { state.flash = { tone: "warn", text: e.message }; }
+  } catch (e) { state.flash = trouble(e); }
   if (push) history.pushState(null, "", path);
   draw(); scrollTo(0, 0);
 }
@@ -254,14 +274,15 @@ app.addEventListener("click", async (e) => {
     try {
       const sub = await (await navigator.serviceWorker?.getRegistration(BOOT.base))?.pushManager?.getSubscription();
       if (!sub) throw new Error("First turn on alerts in the app: tap the bell, then come back here");
-      await call("link-push", { endpoint: sub.endpoint }); state.flash = { tone: "ok", text: "Alerts for new offers come to this phone" };
-    } catch (err) { state.flash = { tone: "warn", text: err.message }; }
+      const { sent } = await call("link-push", { endpoint: sub.endpoint });
+      state.flash = sent ? { tone: "ok", text: "Alerts for new offers come here. A test alert is on its way" } : { tone: "warn", text: "Linked, but the test alert didn't get through. Turn alerts off and on in the app, then try again" };
+    } catch (err) { state.flash = trouble(err); }
     draw(); return scrollTo(0, 0);
   }
   const act = async (route, body, said) => {
     state.busy = true; app.querySelectorAll("button").forEach((b) => { b.disabled = true; });
-    try { state.item = (await call(route, body)).item; state.picks = {}; state.polls = 0; if (route === "vote") state.item = (await call(`offer?id=${state.item.id}`)).item; state.flash = said(state.item); }
-    catch (err) { state.flash = { tone: "warn", text: err.message }; }
+    try { state.item = (await call(route, body)).item; state.picks = {}; state.polls = 0; if (route === "vote") state.item = (await call(`offer?id=${state.item.id}`).catch(() => ({ item: state.item }))).item; state.flash = said(state.item); }
+    catch (err) { state.flash = trouble(err); }
     state.busy = false; draw(); scrollTo(0, 0);
   };
   if (el.closest("[data-settle]")) return act("settle", { id: state.item.id, answers: answersOf(opened(state.item)) }, (i) => ({ tone: "ok", text: i.status === "review" ? "Settled: ready to vote" : "Saved" }));
@@ -282,11 +303,11 @@ app.addEventListener("click", async (e) => {
   if (s?.dataset.sheet === "change") return sheet("Change the details?", "Votes so far are cleared, and it goes to the vote again once settled.", ['data-move="change"', "Change"]);
   if (s?.dataset.sheet === "take_down") { const who = await booked(); return sheet("Take it off the site?", `${who ? `It comes off the website and TidyCal, and you can put it back.</p>${who}<p class="fx-card__body">` : "Its page goes back to draft, and you can put it back."} No message goes out; a member who sent it sees that it is off, not why.<label class="of-lab">Reason<textarea class="of-in" rows="3" maxlength="500" data-in="reason">${esc(val("reason"))}</textarea></label>`, [`data-move="take_down" ${val("reason").trim() ? "" : "disabled"}`, "Take it off"], "danger"); }
   const mv = el.closest("[data-move]");
-  if (mv) return act("move", { id: state.item.id, to: mv.dataset.move, ...(mv.dataset.move === "take_down" ? { reason: val("reason") } : {}) }, (i) => ({ tone: "info", text: { drop: "Dropped: it won't go ahead", back: "It's back", change: "Open again: check each detail", take_down: "It's off the site", again: "Putting it back on both", put_back: i.scheduled ? `Back on for ${day(i.scheduled)}` : i.link ? "It's live again" : "Putting it back on the website and TidyCal" }[mv.dataset.move] }));
+  if (mv) return act("move", { id: state.item.id, to: mv.dataset.move, ...(mv.dataset.move === "take_down" ? { reason: val("reason") } : {}) }, (i) => ({ tone: "info", text: { drop: "Dropped: it won't go ahead", back: "It's back", change: "Open again: check each detail", take_down: "It's off the site", again: "Putting it back on both", vote_again: "The vote is open again", put_back: i.scheduled ? `Back on for ${day(i.scheduled)}` : i.link ? "It's live again" : "Putting it back on the website and TidyCal" }[mv.dataset.move] }));
   const v = el.closest("[data-vote]");
   if (v) {
     const yes = v.dataset.vote === "approve"; const join = state.item.offer?.answers?.registration?.value; const books = state.item.offer?.schedulable; const shown = join?.show ? ` ${esc(join.to)} will be on the public page.` : "";
-    document.getElementById("vote-body").innerHTML = `<h3 class="fx-sheet__title">${yes ? "Approve this?" : "Reject this?"}</h3><p class="fx-card__body">${yes ? `${books ? "It goes on the website and TidyCal together" : "It's published"} when more than half of the committee approves.${shown}` : "Rejected items stay private."}</p>
+    document.getElementById("vote-body").innerHTML = `<h3 class="fx-sheet__title">${yes ? "Approve this?" : "Reject this?"}</h3><p class="fx-card__body">${yes ? `${books ? "It goes on the website and TidyCal together" : "It's published"} as soon as it has enough votes. ${esc(state.item.rule || "")}${shown}` : `Rejected items stay private.${VIA[state.item.source] ? " Nobody tells the organiser, so write to them." : ""}`}</p>
       <div class="fx-actions"><button type="button" class="fx-button fx-button--secondary" data-sheet-close>Back</button><button type="button" class="fx-button ${yes ? "fx-button--primary" : "fx-button--danger"}" data-cast="${v.dataset.vote}">${yes ? "Approve" : "Reject"}</button></div>`;
     return window.FXKit.openSheet("vote");
   }
@@ -295,6 +316,6 @@ app.addEventListener("click", async (e) => {
 });
 </script>
 <script>/*KITJS*/</script>
-<script>draw();</script>
+<script>if (BOOT.gone) state.flash = { tone: "warn", text: "That offer isn't here any more" }; draw();</script>
 </body>
 </html>

@@ -1,12 +1,12 @@
 <?php
 /**
- * The home page's "Offer a class" button opens the new form (AC-V1). The other buttons stay as they are. WPCG STAGING only.
+ * The home page's "Offer a class" button opens the new form (AC-V1). The other buttons stay as they are. Only where the form's door is open.
  *   wp eval-file class-button.php          say what it would do
  *   wp eval-file class-button.php apply    change it, keeping a revision of the page
  *   wp eval-file class-button.php undo     put the older form's address back
  */
-if ( ! function_exists( 'wpcg_appr_staging' ) || ! wpcg_appr_staging() ) {
-	exit( "REFUSING: not WPCG staging\n" );
+if ( ! function_exists( 'wpcg_appr_door' ) || ! wpcg_appr_door( 'form' ) ) {
+	exit( "REFUSING: the website form is not open on this site (doors.open)\n" );
 }
 global $wpdb;
 $do   = $args[0] ?? '';

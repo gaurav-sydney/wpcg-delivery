@@ -7,6 +7,11 @@ add_action( 'init', static function () {
 }, 1 );
 function fx_note( $what, $row ) { file_put_contents( getenv( 'WPCG_RUN' ) . "/{$what}.jsonl", json_encode( $row ) . "\n", FILE_APPEND | LOCK_EX ); }
 add_filter( 'pre_wp_mail', static function ( $r, $m ) { fx_note( 'mail', array( 'to' => $m['to'], 'subject' => $m['subject'], 'message' => $m['message'] ) ); return true; }, 10, 2 );
+// The app's phone alerts: its table, and a push service that takes everything unless push-is-down is there.
+function wpcg_notice_push_table() { global $wpdb; return $wpdb->prefix . 'wpcg_app_push'; }
+function wpcg_notice_vapid() { return array( 'public' => 'x', 'private' => 'x', 'subject' => 'x' ); }
+function wpcg_notice_push_one( $sub, $payload, $vapid ) { if ( is_file( getenv( 'WPCG_RUN' ) . '/push-is-down' ) ) { return false; } fx_note( 'push', json_decode( $payload, true ) ); return true; }
+add_action( 'init', static function () { global $wpdb; if ( ! get_option( 'fx_push' ) ) { $wpdb->query( 'CREATE TABLE IF NOT EXISTS ' . wpcg_notice_push_table() . ' (id bigint(20) NOT NULL AUTO_INCREMENT, endpoint_hash char(40) NOT NULL, endpoint varchar(1000) NOT NULL, fails int(11) NOT NULL DEFAULT 0, PRIMARY KEY (id), UNIQUE KEY endpoint_hash (endpoint_hash))' ); update_option( 'fx_push', 1 ); } }, 1 );
 // A no-theme page: the post's own words, or a 404, which is what a visitor's status depends on.
 add_filter( 'template_include', static function () { return getenv( 'WPCG_RUN' ) . '/page.php'; } );
 if ( ! is_file( getenv( 'WPCG_RUN' ) . '/page.php' ) ) { file_put_contents( getenv( 'WPCG_RUN' ) . '/page.php', '<?php if ( is_404() ) { echo "not found"; } else { while ( have_posts() ) { the_post(); echo "<h1>"; the_title(); echo "</h1>"; echo get_the_content(); } }' ); }
@@ -17,6 +22,12 @@ function fx_tidycal( $set = null ) {
 	if ( null !== $set ) { file_put_contents( $f, json_encode( $set ), LOCK_EX ); }
 	return is_file( $f ) ? json_decode( file_get_contents( $f ), true ) : array();
 }
+// The committee sheet behind its connector step: people.json is what it answers (invented people); "down" is no answer.
+add_filter( 'pre_http_request', static function ( $r, $a, $url ) {
+	if ( 'https://connector.example.test/people' !== $url ) { return $r; }
+	$f = getenv( 'WPCG_RUN' ) . '/people.json'; $say = is_file( $f ) ? file_get_contents( $f ) : 'down';
+	return 'down' === $say ? new WP_Error( 'http', 'timed out' ) : array( 'response' => array( 'code' => empty( $a['headers']['X-WPCG-Key'] ) ? 401 : 200 ), 'headers' => array(), 'cookies' => array(), 'body' => $say );
+}, 10, 3 );
 add_filter( 'pre_http_request', static function ( $r, $a, $url ) {
 	if ( 'https://connector.example.test/book' !== $url ) { return $r; }
 	$is = array( 'times' => 'right', 'refuse' => '' ); $f = getenv( 'WPCG_RUN' ) . '/tidycal-is.json'; if ( is_file( $f ) ) { $is = json_decode( file_get_contents( $f ), true ) + $is; }

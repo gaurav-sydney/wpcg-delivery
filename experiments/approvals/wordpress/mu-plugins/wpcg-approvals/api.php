@@ -51,9 +51,9 @@ function wpcg_appr_same_origin() {
 
 function wpcg_appr_join_plans() {
 	$out = array();
-	foreach ( wpcg_appr_settings()['member_plans'] as $id => $label ) {
+	foreach ( wpcg_appr_config( 'members.plans' ) as $id => $plan ) {
 		$url = function_exists( 'ppress_plan_checkout_url' ) ? (string) ppress_plan_checkout_url( (int) $id ) : '';
-		$out[] = array( 'id' => (int) $id, 'label' => $label, 'price' => 1 === (int) $id ? '$20 a year' : '$99 a year', 'url' => $url ?: home_url( '/join-wpcg/' ) );
+		$out[] = array( 'id' => (int) $id, 'label' => $plan['label'], 'price' => $plan['price'], 'url' => $url ?: home_url( '/join-wpcg/' ) );
 	}
 	return $out;
 }
@@ -85,9 +85,9 @@ function wpcg_appr_take_file( $user_id ) {
 	if ( UPLOAD_ERR_OK !== (int) $file['error'] ) {
 		return new WP_Error( 'file', 'The file did not upload. Try a smaller one.', array( 'status' => 400 ) );
 	}
-	$max = (int) wpcg_appr_settings()['file_max_mb'] * MB_IN_BYTES;
+	$max = (int) wpcg_appr_config( 'members.file_mb' ) * MB_IN_BYTES;
 	if ( (int) $file['size'] > $max ) {
-		return new WP_Error( 'file', 'Files can be up to ' . wpcg_appr_settings()['file_max_mb'] . ' MB.', array( 'status' => 400 ) );
+		return new WP_Error( 'file', 'Files can be up to ' . wpcg_appr_config( 'members.file_mb' ) . ' MB.', array( 'status' => 400 ) );
 	}
 	$allowed = array(
 		'jpg|jpeg' => 'image/jpeg',
@@ -142,9 +142,9 @@ function wpcg_appr_route( $route ) {
 					'loginUrl'  => wp_login_url( wpcg_appr_app_url( 'submit' ) ),
 					'loginCommitteeUrl' => wp_login_url( wpcg_appr_app_url( 'approvals' ) ),
 					'plans'     => wpcg_appr_door( 'members' ) ? wpcg_appr_join_plans() : array(),
-					'fileMaxMb' => (int) wpcg_appr_settings()['file_max_mb'],
+					'fileMaxMb' => (int) wpcg_appr_config( 'members.file_mb' ),
 					'agent'     => wpcg_appr_door( 'members' ) && wpcg_appr_agent_available(),
-					'staging'   => wpcg_appr_staging(),
+					'staging'   => wpcg_appr_config( 'test.marked' ),
 				)
 			);
 		case 'submit':
@@ -160,7 +160,7 @@ function wpcg_appr_route( $route ) {
 			if ( is_wp_error( $file ) ) {
 				wpcg_appr_error( $file );
 			}
-			$item = wpcg_appr_submit( $uid, $type, (array) ( $data['fields'] ?? array() ), array( 'source' => 'agent' === ( $data['source'] ?? '' ) ? 'agent' : 'form', 'file_id' => $file, 'is_test' => ! empty( $data['test'] ) && wpcg_appr_staging() ) );
+			$item = wpcg_appr_submit( $uid, $type, (array) ( $data['fields'] ?? array() ), array( 'source' => 'agent' === ( $data['source'] ?? '' ) ? 'agent' : 'form', 'file_id' => $file, 'is_test' => ! empty( $data['test'] ) && wpcg_appr_config( 'test.marked' ) ) );
 			if ( is_wp_error( $item ) ) {
 				if ( $file ) {
 					wp_delete_attachment( $file, true );
@@ -223,7 +223,7 @@ function wpcg_appr_route( $route ) {
 				wpcg_appr_json( array( 'error' => 'Turn on alerts for this phone first.' ), 404 );
 			}
 			$wpdb->replace( wpcg_appr_table( 'push' ), array( 'endpoint_hash' => $hash, 'user_id' => $uid, 'linked_at' => current_time( 'mysql' ) ) );
-			wpcg_appr_json( array( 'ok' => true ) );
+			wpcg_appr_json( array( 'ok' => true, 'sent' => (bool) wpcg_appr_push_hello( $hash ) ) );
 		case 'agent':
 			if ( 'POST' !== $method ) {
 				break;
