@@ -34,8 +34,8 @@ jobs:
           fi
       - name: The delivery memory is valid, lean, current and holds nothing private
         run: python3 -m pytest -q ci/tests/test_delivery_memory.py
-      - name: The public repo check is in place (must pass)
-        run: python3 -m pytest -q ci/tests/test_public_check.py
+      - name: The repo's own rules hold (must pass)
+        run: python3 -m pytest -q ci/tests
       - uses: shivammathur/setup-php@v2
         with:
           php-version: "8.2"
