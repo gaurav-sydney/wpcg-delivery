@@ -79,7 +79,7 @@ class WPCG_Photos_Private_Store {
 
 	/** A JPEG preview for the owner and the committee (480 or 1600 px), cached in thumbs/. Returns a path or ''. */
 	public function preview( $key, $size ) {
-		$px  = 'large' === $size ? 1600 : 480;
+		$px  = 'large' === $size ? max( 320, (int) wpcg_photos_settings()['web_px'] ) : 480;
 		$out = $this->dir( 'thumbs' ) . '/' . basename( (string) $key ) . '-' . $px . '.jpg';
 		if ( is_file( $out ) ) {
 			return $out;
@@ -108,7 +108,7 @@ function wpcg_photos_store() {
 function wpcg_photos_n8n( array $body ) {
 	// The workflow address is private configuration (constant WPCG_PHOTOS_N8N_URL in wp-config.php, or option
 	// wpcg_photos_n8n_url set on the server), never in this public repo. Without it, copies wait as queued.
-	$url = defined( 'WPCG_PHOTOS_N8N_URL' ) ? (string) WPCG_PHOTOS_N8N_URL : (string) get_option( 'wpcg_photos_n8n_url', '' );
+	$url = defined( 'WPCG_PHOTOS_N8N_URL' ) ? (string) WPCG_PHOTOS_N8N_URL : (string) ( wpcg_photos_settings()['workflow_url'] ?: get_option( 'wpcg_photos_n8n_url', '' ) );
 	if ( ! $url ) {
 		return new WP_Error( 'drive', 'no workflow address set' );
 	}

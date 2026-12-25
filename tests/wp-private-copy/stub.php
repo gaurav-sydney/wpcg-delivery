@@ -53,10 +53,9 @@ add_filter(
 	2
 );
 
-/** Option pc_staging makes the private copy act as staging (test items, [TEST] mail); pc_live as live. */
+/** Option pc_staging makes the private copy act as staging (test items, [TEST] mail, every door open). */
 if ( get_option( 'pc_staging' ) && ! function_exists( 'fx_staging_guard_active' ) ) {
 	function fx_staging_guard_active() {
 		return true;
 	}
 }
-add_filter( 'wpcg_photos_is_live', static fn( $live ) => get_option( 'pc_live' ) ? true : $live );

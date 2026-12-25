@@ -92,7 +92,8 @@ function wpcg_photos_api( $route ) {
 					'name'     => $u ? ( $u->first_name ?: $u->display_name ) : '',
 					'nonce'    => $uid ? wp_create_nonce( 'wpcg_photos' ) : '',
 					'loginUrl' => wp_login_url( isset( $_GET['back'] ) ? esc_url_raw( home_url( (string) wp_unslash( $_GET['back'] ) ) ) : home_url( '/app/photos/committee' ) ), // phpcs:ignore
-					'limits'   => array( 'max' => WPCG_PHOTOS_MAX, 'bytes' => WPCG_PHOTOS_MAX_BYTES, 'types' => WPCG_PHOTOS_TYPES ),
+					'limits'   => wpcg_photos_limits(),
+					'rule'     => (string) wpcg_photos_settings()['children_rule'],   // shown to the committee on each upload
 				)
 			);
 			// no break: json exits
@@ -102,7 +103,7 @@ function wpcg_photos_api( $route ) {
 			if ( ! $ev ) {
 				wpcg_photos_json( array( 'code' => 'not_found', 'message' => 'No such event.' ), 404 );
 			}
-			wpcg_photos_json( array( 'event' => $ev, 'photos_open' => $ev['open'], 'terms' => wpcg_photos_terms(), 'photos' => wpcg_photos_rows( "event_id = %d AND status = 'published'", array( $ev['id'] ) ) ) );
+			wpcg_photos_json( array( 'event' => $ev, 'photos_open' => $ev['open'], 'terms' => wpcg_photos_terms() + array( 'children_rule' => (string) wpcg_photos_settings()['children_rule'] ), 'site_open' => wpcg_photos_site_open(), 'photos' => wpcg_photos_rows( "event_id = %d AND status = 'published'", array( $ev['id'] ) ) ) );
 		case 'check':      // the preview (contract: submit-photos without confirm); stores nothing
 			if ( 'POST' !== $method ) {
 				break;

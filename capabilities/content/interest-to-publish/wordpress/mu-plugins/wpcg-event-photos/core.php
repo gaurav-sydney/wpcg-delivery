@@ -10,6 +10,53 @@ const WPCG_PHOTOS_MAX_BYTES = 10485760;            // 10 MB
 const WPCG_PHOTOS_TYPES     = array( 'image/jpeg', 'image/png', 'image/webp', 'image/heic' );
 const WPCG_PHOTOS_OPEN_DAYS = 7;                   // R-M4: open until 7 days after the event ends
 
+/* ---------- Settings (P10 #94): the same code on staging and live; what differs is configuration ---------- */
+
+/**
+ * Event photo settings, kept inside the approvals engine's own settings (option wpcg_appr_settings, key 'photos'), so
+ * there is one settings store. Unset keys take these defaults. Going to production is a settings change:
+ *   terms          array( version, text ) — empty means the draft proposal (staging only; elsewhere uploads wait)
+ *   children_rule  a line the committee sees on each upload, e.g. the rule for photos of children ('' = none)
+ *   who_may_send   'signed_in' (any account) or 'members' (paid members and the committee)
+ *   who_may_ask    'signed_in' (anyone signed in may ask for a take-down) or 'nobody' (the committee acts alone)
+ *   max_photos, max_mb, open_days, web_px, phone_px, asks_per_day
+ *   workflow_url   the Drive workflow's address (or constant WPCG_PHOTOS_N8N_URL in wp-config.php, which wins)
+ * The engine's door 'photos' says whether this site takes photos at all (open on staging; elsewhere when listed).
+ */
+function wpcg_photos_settings() {
+	$defaults = array(
+		'terms'         => array(),
+		'children_rule' => '',
+		'who_may_send'  => 'signed_in',
+		'who_may_ask'   => 'signed_in',
+		'max_photos'    => WPCG_PHOTOS_MAX,
+		'max_mb'        => (int) ( WPCG_PHOTOS_MAX_BYTES / 1048576 ),
+		'open_days'     => WPCG_PHOTOS_OPEN_DAYS,
+		'web_px'        => 1600,
+		'phone_px'      => 2560,
+		'asks_per_day'  => 5,
+		'workflow_url'  => '',
+	);
+	$engine = function_exists( 'wpcg_appr_settings' ) ? wpcg_appr_settings() : (array) get_option( 'wpcg_appr_settings', array() );
+	$mine   = isset( $engine['photos'] ) && is_array( $engine['photos'] ) ? $engine['photos'] : array();
+	return array_merge( $defaults, $mine );
+}
+
+/** Whether this site takes photos: the engine's door 'photos' (open on staging, elsewhere only when the settings list it). */
+function wpcg_photos_site_open() {
+	if ( function_exists( 'wpcg_appr_door' ) ) {
+		return (bool) wpcg_appr_door( 'photos' );
+	}
+	$staging = function_exists( 'wpcg_appr_staging' ) && wpcg_appr_staging();
+	$s       = (array) get_option( 'wpcg_appr_settings', array() );
+	return $staging || in_array( 'photos', (array) ( $s['doors'] ?? array() ), true );
+}
+
+function wpcg_photos_limits() {
+	$s = wpcg_photos_settings();
+	return array( 'max' => max( 1, (int) $s['max_photos'] ), 'bytes' => max( 1, (int) $s['max_mb'] ) * 1048576, 'types' => WPCG_PHOTOS_TYPES, 'edge' => (int) $s['phone_px'] );
+}
+
 function wpcg_photos_table() {
 	global $wpdb;
 	return $wpdb->prefix . 'wpcg_photos';
@@ -53,7 +100,7 @@ add_filter(
 		$types['event_photo'] = array(
 			'label'   => 'Event photos',
 			'blurb'   => 'Photos from a WPCG event, for its gallery.',
-			'who'     => 'signed_in',      // entry-points.yaml; engine 0.2.0 knows it (any signed-in user)
+			'who'     => 'members' === wpcg_photos_settings()['who_may_send'] ? 'members' : 'signed_in',   // a setting (P10)
 			'publish' => 'gallery',        // engine 0.2.0 calls wpcg_appr_publish_gallery / wpcg_appr_reject_gallery below
 			'fields'  => array(
 				array( 'key' => 'title', 'label' => 'Upload', 'kind' => 'text' ),
@@ -91,7 +138,7 @@ function wpcg_photos_event( $id ) {
 		return $d ? $d->format( DATE_ATOM ) : '';
 	};
 	$closes = $end ? date_create_immutable( $end, $tz ) : null;
-	$open   = $closes && ( current_datetime() <= $closes->modify( '+' . WPCG_PHOTOS_OPEN_DAYS . ' days' ) );
+	$open   = $closes && ( current_datetime() <= $closes->modify( '+' . (int) wpcg_photos_settings()['open_days'] . ' days' ) );
 	return array(
 		'id'     => $p->ID,
 		'title'  => get_the_title( $p ),
@@ -115,22 +162,27 @@ const WPCG_PHOTOS_TERMS_DRAFT = array(
 
 /** The terms in force: array( version, text, draft ). Draft is true until WPCG sets its own. */
 function wpcg_photos_terms() {
-	$t = get_option( 'wpcg_photos_terms', array() );
+	$t = wpcg_photos_settings()['terms'];
 	if ( is_array( $t ) && ! empty( $t['version'] ) && ! empty( $t['text'] ) ) {
 		return array( 'version' => (string) $t['version'], 'text' => (string) $t['text'], 'draft' => false );
 	}
 	return WPCG_PHOTOS_TERMS_DRAFT + array( 'draft' => true );
 }
 
-/** The live site: production and not staging. Live takes no uploads until real terms are set. */
-function wpcg_photos_is_live() {
-	$staging = function_exists( 'wpcg_appr_staging' ) && wpcg_appr_staging();
-	return (bool) apply_filters( 'wpcg_photos_is_live', 'production' === wp_get_environment_type() && ! $staging );
+/** Staging takes uploads under the draft terms; any other site waits for real terms in its settings. */
+function wpcg_photos_staging() {
+	return function_exists( 'wpcg_appr_staging' ) && wpcg_appr_staging();
 }
 
 /** R-S3: event photos accept any signed-in user. */
 function wpcg_photos_can_send( $user_id ) {
-	return (int) $user_id > 0;
+	if ( (int) $user_id < 1 ) {
+		return false;
+	}
+	if ( 'members' !== wpcg_photos_settings()['who_may_send'] ) {
+		return true;
+	}
+	return ( function_exists( 'wpcg_appr_is_committee' ) && wpcg_appr_is_committee( $user_id ) ) || ( function_exists( 'wpcg_appr_member_plan' ) && wpcg_appr_member_plan( $user_id ) );
 }
 
 /**
@@ -138,21 +190,25 @@ function wpcg_photos_can_send( $user_id ) {
  * Returns true or WP_Error with the contract's error code.
  */
 function wpcg_photos_check( $user_id, $event_id, array $photos, $terms ) {
+	if ( ! wpcg_photos_site_open() ) {
+		return new WP_Error( 'not_open', 'Photos are not open on this site yet.', array( 'status' => 403 ) );
+	}
 	if ( ! wpcg_photos_can_send( $user_id ) ) {
-		return new WP_Error( 'forbidden', 'Sign in to send photos.', array( 'status' => 401 ) );
+		return new WP_Error( 'forbidden', $user_id ? 'Photos are for WPCG members.' : 'Sign in to send photos.', array( 'status' => $user_id ? 403 : 401 ) );
 	}
 	if ( true !== $terms ) {
 		return new WP_Error( 'terms_required', 'Tick the photo terms first.', array( 'status' => 400 ) );
 	}
-	if ( wpcg_photos_terms()['draft'] && wpcg_photos_is_live() ) {
+	if ( wpcg_photos_terms()['draft'] && ! wpcg_photos_staging() ) {
 		return new WP_Error( 'terms_not_set', 'Photos open once WPCG has set its photo terms.', array( 'status' => 503 ) );
 	}
-	if ( count( $photos ) < 1 || count( $photos ) > WPCG_PHOTOS_MAX ) {
-		return new WP_Error( 'invalid_input', 'Send 1 to ' . WPCG_PHOTOS_MAX . ' photos.', array( 'status' => 400 ) );
+	$lim = wpcg_photos_limits();
+	if ( count( $photos ) < 1 || count( $photos ) > $lim['max'] ) {
+		return new WP_Error( 'invalid_input', 'Send 1 to ' . $lim['max'] . ' photos.', array( 'status' => 400 ) );
 	}
 	foreach ( $photos as $p ) {
-		if ( ! in_array( (string) ( $p['type'] ?? '' ), WPCG_PHOTOS_TYPES, true ) || (int) ( $p['size'] ?? 0 ) < 1 || (int) $p['size'] > WPCG_PHOTOS_MAX_BYTES ) {
-			return new WP_Error( 'invalid_input', 'Photos must be JPEG, PNG, WebP or HEIC, up to 10 MB each.', array( 'status' => 400 ) );
+		if ( ! in_array( (string) ( $p['type'] ?? '' ), $lim['types'], true ) || (int) ( $p['size'] ?? 0 ) < 1 || (int) $p['size'] > $lim['bytes'] ) {
+			return new WP_Error( 'invalid_input', 'Photos must be JPEG, PNG, WebP or HEIC, up to ' . (int) ( $lim['bytes'] / 1048576 ) . ' MB each.', array( 'status' => 400 ) );
 		}
 	}
 	$ev = wpcg_photos_event( $event_id );
@@ -362,7 +418,8 @@ function wpcg_photos_publish_copy( array $p ) {
 	if ( is_wp_error( $ed ) ) {
 		return $ed;
 	}
-	$ed->resize( 1600, 1600, false );
+	$px = max( 320, (int) wpcg_photos_settings()['web_px'] );
+	$ed->resize( $px, $px, false );
 	$up   = wp_upload_dir();
 	$name = wp_unique_filename( $up['path'], 'event-' . (int) $p['event_id'] . '-photo-' . (int) $p['id'] . '.jpg' );
 	$out  = $ed->save( trailingslashit( $up['path'] ) . $name, 'image/jpeg' );
@@ -495,6 +552,9 @@ function wpcg_photos_report( $photo_id, $user_id, $reason ) {
 	if ( ! $user_id ) {
 		return new WP_Error( 'forbidden', 'Sign in to ask for a photo to come down.', array( 'status' => 401 ) );
 	}
+	if ( 'nobody' === wpcg_photos_settings()['who_may_ask'] && ! ( function_exists( 'wpcg_appr_is_committee' ) && wpcg_appr_is_committee( $user_id ) ) ) {
+		return new WP_Error( 'forbidden', 'Ask the committee directly about this photo.', array( 'status' => 403 ) );
+	}
 	$p = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . wpcg_photos_table() . " WHERE id = %d AND status = 'published'", (int) $photo_id ), ARRAY_A ); // phpcs:ignore
 	if ( ! $p ) {
 		return new WP_Error( 'not_found', 'No such photo in the gallery.', array( 'status' => 404 ) );
@@ -504,8 +564,9 @@ function wpcg_photos_report( $photo_id, $user_id, $reason ) {
 		return new WP_Error( 'invalid_input', 'Say why it should come down.', array( 'status' => 422 ) );
 	}
 	$count = 'wpcg_photos_asks_' . (int) $user_id;
-	if ( (int) get_transient( $count ) >= 5 ) {
-		return new WP_Error( 'too_many', 'You have asked five times today. The committee will reply.', array( 'status' => 429 ) );
+	$cap   = max( 1, (int) wpcg_photos_settings()['asks_per_day'] );
+	if ( (int) get_transient( $count ) >= $cap ) {
+		return new WP_Error( 'too_many', 'You have asked ' . $cap . ' times today. The committee will reply.', array( 'status' => 429 ) );
 	}
 	set_transient( $count, (int) get_transient( $count ) + 1, DAY_IN_SECONDS );
 	$u = get_userdata( (int) $user_id );

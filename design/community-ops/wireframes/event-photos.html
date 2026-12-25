@@ -285,7 +285,9 @@ async function photosScreen(id, role) {
     <div class="fx-actions">${data.photos_open ? `<span class="fx-badge fx-badge--ok">Photos open until ${esc(closesOn(ev))}</span>` : `<span class="fx-badge fx-badge--neutral">Photos closed ${esc(closesOn(ev))}</span>`}</div></article>`;
   if (state.flash) body += `<div class="fx-banner fx-banner--${state.flash.tone}">${icon("i-alert")}${esc(state.flash.text)}</div>`;
 
-  if (!data.photos_open) {
+  if (data.site_open === false) {   // P10: this site has not switched photos on yet
+    body += `<div class="fx-empty fx-empty--inline"><span class="fx-empty__art">${icon("i-clock")}</span><h3 class="fx-empty__title">Photos open soon</h3><p class="fx-empty__sub">WPCG has not switched on photo uploads here yet.</p></div>`;
+  } else if (!data.photos_open) {
     body += `<div class="fx-empty fx-empty--inline"><h3 class="fx-empty__title">Photos have closed for this event</h3><p class="fx-empty__sub">See what guests shared.</p></div>
       <button class="fx-button fx-button--secondary fx-button--block" data-go="gallery">See the gallery (${data.photos.length})</button>`;
   } else if (!signedIn) {
@@ -297,7 +299,7 @@ async function photosScreen(id, role) {
   } else {
     const n = state.picked.length;
     body += `<div class="fx-section"><h2 class="fx-section__title">Add photos</h2><span class="fx-section__count">${n} of ${LIMITS.max}</span></div>
-      <div class="fx-tiles"><button class="fx-tile" data-hue="1" data-pick><span class="fx-tile__icon">${icon("i-camera")}</span><span class="fx-tile__label">Choose photos</span><span class="fx-tile__count">up to 10 MB each</span></button></div>
+      <div class="fx-tiles"><button class="fx-tile" data-hue="1" data-pick><span class="fx-tile__icon">${icon("i-camera")}</span><span class="fx-tile__label">Choose photos</span><span class="fx-tile__count">up to ${Math.round(LIMITS.bytes / 1048576)} MB each</span></button></div>
       ${n ? thumbs(state.picked.map((p) => ({ title: p.title, thumb: p.preview }))) + `<button class="fx-button fx-button--ghost fx-button--sm" data-clear>${icon("i-x")}Clear</button>` : ""}
       <div class="fx-options" role="group"><button class="fx-option" role="checkbox" aria-checked="${state.terms}" data-terms><span class="fx-option__key">${state.terms ? icon("i-check") : ""}</span><span class="fx-option__title">I agree to the photo terms</span><span class="fx-option__sub" data-sheet-open="terms">Read the terms</span></button></div>`;
     const ready = n > 0 && state.terms;   // the send bar sits right under the terms, the action of this moment (#79: margin 0, so nothing slides under it)
@@ -365,6 +367,7 @@ async function committeeScreen(role) {
     cards += `<article class="fx-card" data-slot="vote" data-id="${s.id}"><div class="fx-card__head"><div class="fx-card__lead"><span class="fx-kicker">${esc(evTitle)}</span>
       <h3 class="fx-card__title">${ph.length} photo${ph.length === 1 ? "" : "s"} · ${esc(s.submitter ? `${s.submitter} (${(s.plan || "free account").toLowerCase()})` : PEOPLE[s.submitted_by] || s.submitted_by)}</h3></div><span class="fx-card__value">${s.votes_for}<small>/${s.threshold}</small></span></div>
       ${thumbs(ph)}
+      ${session.rule ? `<p class="fx-card__body">${icon("i-alert")} Check: ${esc(session.rule)}</p>` : ""}
       <div class="fx-pips">${Array.from({ length: s.threshold }, (_, i) => `<i class="fx-pips__pip" data-state="${i < s.votes_for ? "done" : i === s.votes_for ? "current" : ""}"></i>`).join("")}</div>
       <div class="fx-actions"><button class="fx-button fx-button--secondary" data-vote="reject" data-id="${s.id}" data-n="${ph.length}">Reject</button><button class="fx-button fx-button--primary" data-vote="approve" data-id="${s.id}" data-n="${ph.length}">Approve</button></div></article>`;
   }
@@ -420,11 +423,11 @@ function sample() {
 
 /* #71: a phone photo is made smaller on the phone (longest side 2560 px, JPEG) before it is sent; one still over the
    limit is refused here, by name, before anything is sent. HEIC goes as it is (iPhones send JPEG to the web anyway). */
-const EDGE = 2560;
+const EDGE = () => LIMITS.edge || 2560;   // the site's setting (P10), 2560 px by default
 async function shrink(f) {
   if (!/^image\/(jpeg|png|webp)$/.test(f.type) || typeof createImageBitmap !== "function") return f;
   let bmp; try { bmp = await createImageBitmap(f); } catch { return f; }
-  const scale = Math.min(1, EDGE / Math.max(bmp.width, bmp.height));
+  const scale = Math.min(1, EDGE() / Math.max(bmp.width, bmp.height));
   if (scale === 1 && f.size <= 3 * 1024 * 1024) return f;
   const c = document.createElement("canvas"); c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
   c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
@@ -441,7 +444,7 @@ document.getElementById("picker").addEventListener("change", async (e) => {
     const f = await shrink(raw);
     const type = /\.hei[cf]$/i.test(f.name) ? "image/heic" : f.type;   // phones often give HEIC no type, or a generic one
     if (!LIMITS.types.includes(type)) { refused.push(`${raw.name} (not a photo)`); continue; }
-    if (f.size > LIMITS.bytes) { refused.push(`${raw.name} (over 10 MB)`); continue; }
+    if (f.size > LIMITS.bytes) { refused.push(`${raw.name} (over ${Math.round(LIMITS.bytes / 1048576)} MB)`); continue; }
     const url = await read(f);
     state.picked.push({ title: f.name, type, size: f.size, data: WP ? "" : String(url).split(",")[1] || "", preview: url, file: f });
   }
@@ -553,7 +556,7 @@ app.addEventListener("click", async (e) => {
 });
 
 function fail(err) {
-  const msg = { terms_required: "Tick the photo terms first", invalid_input: "Photos must be JPEG, PNG, WebP or HEIC, up to 10 MB each, 10 at most",
+  const msg = { terms_required: "Tick the photo terms first", invalid_input: `Photos must be JPEG, PNG, WebP or HEIC, up to ${Math.round(LIMITS.bytes / 1048576)} MB each, ${LIMITS.max} at most`, not_open: "Photos are not open on this site yet.",
     photos_closed: "Photos have closed for this event", forbidden: "Please sign in again",
     network: "No connection. Your photos are still here: try again when you have signal.", server: "The site had a problem. Your photos are still here: try again.",
     terms_not_set: "Photos open once WPCG has set its photo terms.", too_many: "You have asked five times today. The committee will reply.",
@@ -566,6 +569,7 @@ function fail(err) {
     document.body.classList.add("wp");
     const back = location.pathname.replace(/^.*?(\/app\/)/, "/app/");
     try { Object.assign(session, await (await fetch(`${WP.api}/session?back=${encodeURIComponent(back)}`, { credentials: "same-origin" })).json()); } catch { /* visitor */ }
+    if (session.limits) Object.assign(LIMITS, session.limits);   // the site's own limits (P10)
   }
   await render();
 })();
