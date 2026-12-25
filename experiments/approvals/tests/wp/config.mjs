@@ -1,7 +1,7 @@
 // F-116 (#95, #96): the settings decide who approves, by what rule and what is open, on a real throwaway WordPress. The code
 // is never changed between steps, only config.json and the committee sheet (a stand-in, invented people).
 import fs from "node:fs";
-import { RUN, SITE, api, config, done, log, mails, ok, php, screen, seed, sql, step, visit } from "./lib.mjs";
+import { RUN, SITE, api, config, done, log, mails, ok, php, screen, seed, sql, step } from "./lib.mjs";
 const { ana, ben, mia, sam } = seed.users;
 const can = () => php(`echo implode(",", wpcg_appr_committee_ids());`);
 const vote = (who, id, v = "approve") => api(who, "vote", { id, vote: v });
@@ -13,13 +13,16 @@ const row = (n) => [`${n}@example.test`];
 const offer = (title) => Number(php(`$d=wp_date("Y-m-d", time()+40*DAY_IN_SECONDS); $r=wpcg_offer_create("website", sha1("${title}"), array("type"=>"class","title"=>"${title}","offered_by"=>array("name"=>"Olive Organiser","reply_to"=>"olive@example.test"),"questions"=>array(),"answers"=>array("date"=>array("value"=>$d),"sessions"=>array("value"=>array(array("label"=>"${title}","start"=>"10:00","end"=>"11:00","about"=>""))),"venue"=>array("value"=>"Library room"),"description"=>array("value"=>"About it."),"organiser"=>array("value"=>"Bay Makers"),"capacity"=>array("value"=>12),"registration"=>array("value"=>array("mode"=>"tidycal","to"=>"")))), 0, "${title}"); echo $r["item"]["id"];`));
 
 await step("AC-C1", async () => {
-  const open = async () => [(await visit(`${SITE}/offer-a-class/`)).status, (await api("ana", "session")).body.committee, php(`echo implode(",", array_filter(array("email","form","members","views","announce"), "wpcg_appr_door"));`)];
-  ok("AC-C1 with its own file the site is open as the file says", JSON.stringify(await open()) === '[200,true,"email,form,members,views,announce"]', await open());
+  const open = async () => [(await fetch(`${SITE}/?rest_route=/wpcg-offers/v1/form`, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" })).status, (await api("ana", "session")).body.committee, php(`echo implode(",", array_filter(array("email","form","members","views","announce"), "wpcg_appr_door"));`)];
+  ok("AC-C1 with its own file the site is open as the file says", JSON.stringify(await open()) === '[403,true,"email,form,members,views,announce"]', await open());
   for (const [what, more, less] of [["a file made for another site", { "site.host": "wentworthpointcommunitygroup.com.au" }], ["a setting missing", {}, ["voting.rule"]], ["a wrong value", { "approvers.from": "whoever" }]]) {
     config(more, less); const o = await open();
     ok(`AC-C1 ${what}: every door is closed and nobody can vote`, o[0] === 404 && o[1] === false && o[2] === "" && (await vote("ana", seed.waiting)).status === 403, o);
   }
   config({ "doors.open": ["email"] }); const o = await open(); ok("AC-C1 the same code with live's doors opens only the mail door", o[0] === 404 && o[1] === true && o[2] === "email", o);
+  const key = "k".repeat(40); php(`$p=get_option("wpcg_appr_private"); $p["mail_step"]=hash("sha256","${key}"); update_option("wpcg_appr_private",$p,false);`);
+  const mail = async (k) => (await fetch(`${SITE}/?rest_route=/wpcg-offers/v1/intake`, { method: "POST", headers: { "content-type": "application/json", "x-wpcg-intake-key": k }, body: "{}" })).status;
+  const was = [await mail(key), await mail("w".repeat(40))]; config({ "doors.open": ["form"] }); ok("AC-C1 with the mail door closed a mail is neither taken nor lost", was.join() === "422,401" && (await mail(key)) === 503, was);
   config({ "test.marked": false, "mail.subject_prefix": "" }); const id = offer("Pottery"); const m = mails().at(-1);
   ok("AC-C1 and without the test marks, nothing says test", !/test/i.test(m.subject) && sql(`select is_test from wp_wpcg_appr_items where id=${id}`) === "0", m.subject);
   config();

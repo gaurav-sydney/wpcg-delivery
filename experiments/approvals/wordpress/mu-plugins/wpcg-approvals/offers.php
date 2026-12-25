@@ -750,6 +750,9 @@ add_action( 'rest_api_init', static function () {
 			if ( ! wpcg_offer_intake_key_ok( $q->get_header( 'x_wpcg_intake_key' ) ) ) {
 				return new WP_REST_Response( array( 'error' => 'unauthorised' ), 401 );
 			}
+			if ( ! wpcg_appr_door( 'email' ) ) {
+				return new WP_REST_Response( array( 'error' => 'closed' ), 503 );      // not refused: the mail step keeps it and tries again
+			}
 			if ( ! wpcg_offer_under( 'intake', 120 ) ) {
 				return new WP_REST_Response( array( 'error' => 'too_many' ), 429 );
 			}
