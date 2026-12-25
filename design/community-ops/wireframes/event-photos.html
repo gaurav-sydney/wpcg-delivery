@@ -26,6 +26,7 @@
   .demo button { display: block; width: 100%; margin: 4px 0; padding: 8px; border: 1px solid #ccd; border-radius: 8px; background: #f7f8fb; text-align: left; cursor: pointer; font: inherit; }
   .demo button[aria-pressed="true"] { background: #2e3975; color: #fff; border-color: #2e3975; }
   .demo hr { border: 0; border-top: 1px solid #eee; margin: 10px 0; }
+  body.wp { background: #fff; } .wp .stage { padding: 0; display: block; } .wp .phone { width: 100%; max-width: 560px; height: 100dvh; margin: 0 auto; border-radius: 0; box-shadow: none; } .wp .demo { display: none; }
   @media (max-width: 700px) { .stage { padding: 0; } .phone { border-radius: 0; box-shadow: none; width: 100vw; height: 100dvh; } .demo { width: 100%; border-radius: 0; } }
   .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 </style>
@@ -60,6 +61,7 @@
     <button id="demo-reset" type="button">Start again</button>
   </aside>
 </div>
+<!--WPCG_PHOTOS_CONFIG-->
 <input type="file" id="picker" class="vh" accept="image/jpeg,image/png,image/webp,image/heic" multiple>
 
 <script>
@@ -71,10 +73,13 @@ const LIMITS = { max: 10, bytes: 10 * 1024 * 1024, types: ["image/jpeg", "image/
 const PEOPLE = { "twin-nonmember": "Sam (free account)", "twin-member": "Alex (member)", "twin-committee": "Committee" };
 const WRITES = new Set(["submit-photos", "vote"]);
 
-const SERVED = /\/app\//.test(location.pathname);   // served by the contract twin (or the WordPress app later)
+const WP = window.__WP__ || null;                     // served by WordPress (wpcg-event-photos): the real back end
+const SERVED = !WP && /\/app\//.test(location.pathname);   // served by the contract twin
+const session = { role: "visitor", nonce: "", loginUrl: "" };
 // Standalone (a hosted page or a file), the route lives in memory: no pushState, no hash paths.
 const mem = { screen: "photos", event: EVENT_ID, role: "visitor" };
 function routeOf() {
+  if (WP) return { screen: WP.screen, event: WP.event };
   if (!SERVED) return { screen: mem.screen, event: mem.event };
   const path = location.pathname.match(/\/app\/(e\/\d+\/(?:photos|gallery)|committee)\/?$/);
   const hash = location.hash.match(/^#\/(e\/\d+\/(?:photos|gallery)|committee)/);
@@ -83,6 +88,7 @@ function routeOf() {
   return m ? { screen: m[2], event: Number(m[1]) } : { screen: "committee", event: EVENT_ID };
 }
 function roleOf() {
+  if (WP) return session.role;
   if (!SERVED) return mem.role;
   const q = new URLSearchParams(location.search).get("as") || new URLSearchParams(location.hash.split("?")[1] || "").get("as");
   return q || "visitor";
@@ -169,7 +175,33 @@ const LocalAdapter = (() => {
     async reset() { reset(); },
   };
 })();
-const api = SERVED ? TwinAdapter : LocalAdapter;
+/* WordPress adapter: the plugin's routes, same tool names and answers as the contract (design/community-ops). */
+const WpAdapter = {
+  async req(path, opts = {}) {
+    const r = await fetch(WP.api + path, { credentials: "same-origin", ...opts, headers: { ...(opts.headers || {}), ...(session.nonce ? { "X-WPCG-Nonce": session.nonce } : {}) } });
+    const body = await r.json().catch(() => ({}));
+    if (!r.ok) throw Object.assign(new Error(body.message || body.code), { code: body.code });
+    return body;
+  },
+  async call(tool, input) {
+    if (tool === "submit-photos") {
+      if (!input.confirm) return this.req("/check", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ event_id: input.event_id, accept_terms: input.accept_terms, photos: input.photos.map(({ title, type, size }) => ({ title, type, size })) }) });
+      const fd = new FormData();
+      fd.append("event_id", String(input.event_id)); fd.append("accept_terms", input.accept_terms ? "true" : "false");
+      for (const p of input.files || []) fd.append("photos[]", p, p.name);
+      return this.req("/submit", { method: "POST", body: fd });
+    }
+    if (tool === "my-submissions") return this.req("/mine");
+    if (tool === "list-event-photos") return this.req(`/list?submission_id=${input.submission_id}`);
+    if (tool === "list-gallery") return this.req(`/gallery?event_id=${input.event_id}`);
+    if (tool === "list-pending") return this.req("/pending");
+    if (tool === "vote") return this.req("/vote", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: input.id, vote: input.vote }) });
+    throw Object.assign(new Error("no tool"), { code: "invalid_input" });
+  },
+  async event(id) { return this.req(`/event/${id}`); },
+  async reset() {},
+};
+const api = WP ? WpAdapter : SERVED ? TwinAdapter : LocalAdapter;
 const asset = (u) => (window.__ASSETS__ && window.__ASSETS__[u]) || u;
 
 /* ---------- State ---------- */
@@ -182,6 +214,7 @@ const closesOn = (ev) => day(new Date(new Date(ev.end || ev.start).getTime() + 7
 
 function go(screen, event, role) {
   const r = role ?? roleOf();
+  if (WP) { location.href = screen === "committee" ? `${WP.pages}/committee` : `${WP.pages}/e/${event}${screen === "gallery" ? "/gallery" : ""}`; return; }
   if (!SERVED) { Object.assign(mem, { screen, event, role: r }); return render(); }
   const path = screen === "committee" ? "committee" : `e/${event}/${screen}`;
   history.pushState(null, "", `/app/${path}${r !== "visitor" ? `?as=${r}` : ""}`);
@@ -286,7 +319,7 @@ async function committeeScreen(role) {
     const ph = (await api.call("list-event-photos", { submission_id: s.id }, role)).items;
     const evTitle = s.title.split(":")[0];
     cards += `<article class="fx-card" data-slot="vote" data-id="${s.id}"><div class="fx-card__head"><div class="fx-card__lead"><span class="fx-kicker">${esc(evTitle)}</span>
-      <h3 class="fx-card__title">${ph.length} photo${ph.length === 1 ? "" : "s"} · ${esc(PEOPLE[s.submitted_by] || s.submitted_by)}</h3></div><span class="fx-card__value">${s.votes_for}<small>/${s.threshold}</small></span></div>
+      <h3 class="fx-card__title">${ph.length} photo${ph.length === 1 ? "" : "s"} · ${esc(s.submitter ? `${s.submitter} (${(s.plan || "free account").toLowerCase()})` : PEOPLE[s.submitted_by] || s.submitted_by)}</h3></div><span class="fx-card__value">${s.votes_for}<small>/${s.threshold}</small></span></div>
       ${thumbs(ph)}
       <div class="fx-pips">${Array.from({ length: s.threshold }, (_, i) => `<i class="fx-pips__pip" data-state="${i < s.votes_for ? "done" : i === s.votes_for ? "current" : ""}"></i>`).join("")}</div>
       <div class="fx-actions"><button class="fx-button fx-button--secondary" data-vote="reject" data-id="${s.id}" data-n="${ph.length}">Reject</button><button class="fx-button fx-button--primary" data-vote="approve" data-id="${s.id}" data-n="${ph.length}">Approve</button></div></article>`;
@@ -346,7 +379,7 @@ document.getElementById("picker").addEventListener("change", async (e) => {
   const read = (f) => new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(f); });
   for (const f of files) {
     const url = await read(f);
-    state.picked.push({ title: f.name, type: f.type, size: f.size, data: String(url).split(",")[1] || "", preview: url });
+    state.picked.push({ title: f.name, type: f.type || (/\.heic$/i.test(f.name) ? "image/heic" : ""), size: f.size, data: WP ? "" : String(url).split(",")[1] || "", preview: url, file: f });
   }
   e.target.value = "";
   state.flash = null; render();
@@ -359,7 +392,7 @@ app.addEventListener("click", async (e) => {
   if (el.closest("[data-tab]")) { e.preventDefault(); return; }
   const g = el.closest("[data-go]");
   if (g) { e.preventDefault(); state.flash = null; state.sent = null; return go(g.dataset.go === "events" ? "photos" : g.dataset.go, r.event, role); }
-  if (el.closest("[data-signin]")) { state.flash = null; return go("photos", r.event, "wpcg_user"); }   // WordPress / Google sign-in, then redirect_to here
+  if (el.closest("[data-signin]")) { state.flash = null; if (WP) { location.href = session.loginUrl; return; } return go("photos", r.event, "wpcg_user"); }   // WordPress / Google sign-in, then redirect_to here
   if (el.closest("[data-pick]")) return document.getElementById("picker").click();
   if (el.closest("[data-clear]")) { state.picked = []; return render(); }
   if (el.closest("[data-again]")) { state.sent = null; return render(); }
@@ -373,7 +406,7 @@ app.addEventListener("click", async (e) => {
   }
   if (el.closest("[data-share]")) { FXKit.closeSheet("viewer"); return FXKit.toast(app, "Link copied"); }
   if (el.closest("[data-send]")) {
-    const input = { event_id: r.event, photos: state.picked.map(({ title, type, size, data }) => ({ title, type, size, data })), accept_terms: state.terms };
+    const input = { event_id: r.event, photos: state.picked.map(({ title, type, size, data }) => ({ title, type, size, data })), accept_terms: state.terms, ...(WP ? { files: state.picked.map((p) => p.file).filter(Boolean) } : {}) };
     try {
       const pre = await api.call("submit-photos", input, role);
       document.getElementById("confirm-body").innerHTML = `<h3 class="fx-sheet__title">Send ${state.picked.length} photo${state.picked.length === 1 ? "" : "s"}?</h3>
@@ -387,7 +420,9 @@ app.addEventListener("click", async (e) => {
   }
   if (el.closest("[data-confirm]")) {
     try {
+      const btn = el.closest("[data-confirm]"); btn.disabled = true; btn.textContent = "Sending…";
       await api.call("submit-photos", { ...window.__pending, confirm: true }, role);
+      FXKit.closeSheet("confirm");
       state.sent = state.picked.length; state.picked = []; state.terms = false;
       return render();
     } catch (err) { FXKit.closeSheet("confirm"); return fail(err); }
@@ -416,7 +451,14 @@ function fail(err) {
   state.flash = { tone: "warn", text: msg }; render();
 }
 
-render();
+(async () => {
+  if (WP) {
+    document.body.classList.add("wp");
+    const back = location.pathname.replace(/^.*?(\/app\/)/, "/app/");
+    try { Object.assign(session, await (await fetch(`${WP.api}/session?back=${encodeURIComponent(back)}`, { credentials: "same-origin" })).json()); } catch { /* visitor */ }
+  }
+  await render();
+})();
 </script>
 <script src="/wireframes/kit/kit.js" data-inline></script>
 </body>
