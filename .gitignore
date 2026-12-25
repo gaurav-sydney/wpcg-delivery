@@ -4,3 +4,4 @@ __pycache__/
 capabilities/agentic-web/community-assistant/dist/
 tests/acceptance/community-ops/reports/twin/
 tests/acceptance/community-ops/reports/screens/
+tests/acceptance/event-photos-wp/reports/
