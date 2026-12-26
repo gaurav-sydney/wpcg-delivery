@@ -1,0 +1,368 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "WPCG features as built: where a domain core exists and where it leaks",
+    "locale": "en",
+    "output": "wpcg-ddd.html",
+    "quality_profile": "showcase"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "pwa",
+      "type": "frontend",
+      "label": "WPCG and P&C apps",
+      "sublabel": "PWA screens, Ask, bell",
+      "tag": "live",
+      "icon": "mobile",
+      "detail": "Astro PWA served by mu-plugin wpcg-app at /app/, app. and pnc. Screen rules (upcoming, past, current offers) run on the phone over the downloaded index (localScreens.ts + SCREEN_FUNCTIONS). Unread and saved items live in the browser only.",
+      "explanation": "Surface. In the reference design a surface only sends commands and reads projections. Here the phone also holds screen rules and device state, so the surface is doing core work."
+    },
+    {
+      "id": "site",
+      "type": "frontend",
+      "label": "Site pages",
+      "sublabel": "Premium page, P&C replica",
+      "tag": "live+stg",
+      "icon": "globe",
+      "detail": "Premium listing template and hooks (PR 7) and the P&C site replica on pnc. (PR 8, pre_get_posts filter, redirects, event cards)."
+    },
+    {
+      "id": "ops",
+      "type": "frontend",
+      "label": "Listing tier operations",
+      "sublabel": "REST + Abilities (MCP)",
+      "tag": "staging",
+      "icon": "tool",
+      "detail": "wpcg_lt_operations() is one list of commands and queries; REST routes under wpcg/v1 and WP Abilities wpcg-listings/* are both generated from it.",
+      "explanation": "The one surface that behaves like an adapter in the reference design: one contract, two transports, no rules of its own."
+    },
+    {
+      "id": "apprapi",
+      "type": "frontend",
+      "label": "Approvals API and CLI",
+      "sublabel": "/app/api/approvals/*, wp wpcg-appr",
+      "tag": "staging",
+      "icon": "terminal",
+      "detail": "Custom router claimed on init. submit, vote, item and agent call core; mine, pending, link-push and file intake run their own SQL and rules."
+    },
+    {
+      "id": "tenant",
+      "type": "security",
+      "label": "Tenant by host",
+      "sublabel": "wpcg_app_instances, wpcg_pnc_owned",
+      "tag": "live",
+      "icon": "filter",
+      "detail": "Instance chosen from host and path (/app/, app., pnc./app/). One P&C ownership rule (organiser, venue, title LIKE, wpcg_owner tag) enforced in four places: app index cut, site replica query, site chatbot (reuses index) and alerts filter.",
+      "explanation": "Tenancy lives in the surface layer. No tenant id reaches the approvals or listing-tier logic, and there is no delegate registry per tenant."
+    },
+    {
+      "id": "tiers",
+      "type": "backend",
+      "label": "Listing tier core",
+      "sublabel": "Pure state machine + run()",
+      "tag": "PR 12",
+      "icon": "brain",
+      "emphasis": true,
+      "detail": "wpcg_lt_state() and wpcg_lt_apply() are pure and unit tested (basic, featured, premium pending, active, ending, expired, manual). wpcg_lt_run() loads flags, applies, writes, logs and fires wpcg_lt_changed.",
+      "explanation": "Closest thing to a domain core in the codebase: invariants in pure functions, an application service, a change log and one domain event."
+    },
+    {
+      "id": "appr",
+      "type": "backend",
+      "label": "Approval engine",
+      "sublabel": "Pure vote rule in a WP-bound service",
+      "tag": "PR 6",
+      "icon": "decision",
+      "detail": "wpcg_appr_submit, wpcg_appr_vote, wpcg_appr_check. Pure: wpcg_appr_threshold = floor(n/2)+1 and wpcg_appr_outcome. Membership check, ProfilePress, roles, posts and notifications are called directly inside the same functions. No events (audit log only), no transactions, submit not idempotent."
+    },
+    {
+      "id": "index",
+      "type": "backend",
+      "label": "Content projection",
+      "sublabel": "Filtered index, every 15 min",
+      "tag": "live",
+      "icon": "sync",
+      "detail": "wpcg_app_build() builds uploads/wpcg-app/index.json (and <brand>-index.json) from the assistant index, Events Calendar, Directorist and offers. Served with ETag at /app/api/index. contracts.ts envelopes, Command and outbox from the factory template are not used on WordPress."
+    },
+    {
+      "id": "notify",
+      "type": "backend",
+      "label": "Notifications",
+      "sublabel": "Ledger, schedule, quiet hours",
+      "tag": "live",
+      "icon": "bell",
+      "detail": "notify.php: wpcg_notice_sync diffs published ids against a stored snapshot, wpcg_notice_send_due sends every 15 min outside 9 PM to 8 AM Sydney. Subscribe rules (allow-list, rate limit, cap) sit inside the route callback."
+    },
+    {
+      "id": "ports",
+      "type": "messagebus",
+      "label": "Declared listing ports",
+      "sublabel": "directory-listing, approval, invoicing",
+      "tag": "main",
+      "icon": "gateway",
+      "detail": "capabilities/directory/*/process.yaml name port operations; bindings/hermes-workspace.yaml picks the adapter. Evidence DOCUMENTED or UNAVAILABLE: not proven running, and none of the built PHP code calls these ports.",
+      "explanation": "The ports and adapters exist on paper for the directory, but there is no core behind them and the built features bypass them."
+    },
+    {
+      "id": "n8n",
+      "type": "external",
+      "label": "Windmill + n8n adapters",
+      "sublabel": "Generated from directorist.adapter.yaml",
+      "tag": "declared",
+      "icon": "webhook"
+    },
+    {
+      "id": "directorist",
+      "type": "external",
+      "label": "Directorist",
+      "sublabel": "at_biz_dir listings and meta",
+      "icon": "database"
+    },
+    {
+      "id": "profilepress",
+      "type": "external",
+      "label": "ProfilePress",
+      "sublabel": "Membership plans, orders",
+      "icon": "key"
+    },
+    {
+      "id": "wpcontent",
+      "type": "external",
+      "label": "Events Calendar, posts, offers",
+      "sublabel": "tribe_events, post, wpcg_partner_offer",
+      "icon": "calendar"
+    },
+    {
+      "id": "channels",
+      "type": "external",
+      "label": "Push, mail, Slack, Stripe",
+      "sublabel": "VAPID, wp_mail; Slack and Stripe declared only",
+      "icon": "mail"
+    },
+    {
+      "id": "wpdt",
+      "type": "external",
+      "label": "wpDataTables",
+      "sublabel": "Reporting views",
+      "icon": "chart"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Surfaces (adapters in the reference design)",
+      "wraps": [
+        "pwa",
+        "site",
+        "ops",
+        "apprapi",
+        "tenant"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Would-be core: rules, state, events",
+      "wraps": [
+        "tiers",
+        "appr",
+        "index",
+        "notify"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Ports and adapters (declared on main)",
+      "wraps": [
+        "ports",
+        "n8n"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Terminal calls",
+      "wraps": [
+        "directorist",
+        "profilepress",
+        "wpcontent",
+        "channels",
+        "wpdt"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "c-ops",
+      "from": "ops",
+      "to": "tiers",
+      "label": "Commands via run()",
+      "variant": "emphasis",
+      "detail": "featured-set, premium-request, premium-record-payment, premium-cancel all go through wpcg_lt_run() and wpcg_lt_apply()."
+    },
+    {
+      "id": "c-tiers-pp",
+      "from": "tiers",
+      "to": "profilepress",
+      "label": "LEAK: no payment port",
+      "variant": "dashed",
+      "detail": "journey.php calls ProfilePress classes directly; plan hooks (ppress_subscription_activated, expired, cancelled) write premium state without wpcg_lt_apply()."
+    },
+    {
+      "id": "c-tiers-dir",
+      "from": "tiers",
+      "to": "directorist",
+      "label": "LEAK: writes _featured meta",
+      "variant": "dashed",
+      "detail": "wpcg_lt_write_featured() writes Directorist's _featured meta, then reads back through Directorist REST."
+    },
+    {
+      "id": "c-site-dir",
+      "from": "site",
+      "to": "directorist",
+      "label": "LEAK: own premium check",
+      "variant": "dashed",
+      "detail": "wpcg_pl_is_premium() checks only the _wpcg_premium flag, not the tier state, and reads Directorist meta keys directly."
+    },
+    {
+      "id": "c-appr-api",
+      "from": "apprapi",
+      "to": "appr",
+      "label": "Submit, vote",
+      "variant": "emphasis",
+      "detail": "submit, vote, item and agent call core. mine and pending run SQL in the surface; plan prices and file limits are hard-coded there."
+    },
+    {
+      "id": "c-pwa-appr",
+      "from": "pwa",
+      "to": "apprapi",
+      "label": "Submit and Approvals screens"
+    },
+    {
+      "id": "c-appr-dir",
+      "from": "appr",
+      "to": "directorist",
+      "label": "LEAK: wp_insert_post, skips port",
+      "variant": "dashed",
+      "detail": "An approved business listing is created with wp_insert_post into at_biz_dir, bypassing the directory-listing port declared on main for the same journey."
+    },
+    {
+      "id": "c-appr-pp",
+      "from": "appr",
+      "to": "profilepress",
+      "label": "Paid-member check",
+      "detail": "wpcg_appr_can_submit uses CustomerFactory::has_active_subscription directly (no membership port)."
+    },
+    {
+      "id": "c-appr-wp",
+      "from": "appr",
+      "to": "wpcontent",
+      "label": "Publish on approve",
+      "detail": "wpcg_appr_on_approve switches on type: event, post, offer, role or none."
+    },
+    {
+      "id": "c-appr-ch",
+      "from": "appr",
+      "to": "channels",
+      "label": "LEAK: notify called directly",
+      "variant": "dashed",
+      "detail": "wpcg_appr_notify_submitted and _decided are called from core functions; no event drives them."
+    },
+    {
+      "id": "c-pwa-index",
+      "from": "pwa",
+      "to": "index",
+      "label": "LEAK: screen rules on phone",
+      "variant": "dashed",
+      "detail": "GET /app/api/index; then upcoming, past and current-offer rules run in the browser. Event ordering is written four times (TS, home.php, pnc.php, pnc-site.php)."
+    },
+    {
+      "id": "c-tenant",
+      "from": "tenant",
+      "to": "index",
+      "label": "Cut index per brand",
+      "detail": "wpcg_brand_cut() trims the index to P&C-owned items. The same rule is applied again in the site replica and in the alerts filter."
+    },
+    {
+      "id": "c-site-tenant",
+      "from": "site",
+      "to": "tenant",
+      "label": "LEAK: filter in pre_get_posts",
+      "variant": "dashed"
+    },
+    {
+      "id": "c-index-wp",
+      "from": "index",
+      "to": "wpcontent",
+      "label": "Read every 15 min"
+    },
+    {
+      "id": "c-notify-wp",
+      "from": "notify",
+      "to": "wpcontent",
+      "label": "LEAK: snapshot diff, no events",
+      "variant": "dashed",
+      "detail": "wpcg_notice_sync compares published ids with a stored list instead of reacting to domain events."
+    },
+    {
+      "id": "c-notify-ch",
+      "from": "notify",
+      "to": "channels",
+      "label": "Send outside quiet hours"
+    },
+    {
+      "id": "c-pwa-notify",
+      "from": "pwa",
+      "to": "notify",
+      "label": "Subscribe, bell"
+    },
+    {
+      "id": "c-notify-wpdt",
+      "from": "notify",
+      "to": "wpdt",
+      "label": "LEAK: writes plugin tables",
+      "variant": "dashed",
+      "detail": "wpcg_notice_register_wpdatatables and wpcg_appr_register_wpdatatables insert rows into wpDataTables' own tables."
+    },
+    {
+      "id": "c-ports-n8n",
+      "from": "ports",
+      "to": "n8n",
+      "label": "Bound per environment"
+    },
+    {
+      "id": "c-n8n-dir",
+      "from": "n8n",
+      "to": "directorist",
+      "label": "Directorist REST"
+    },
+    {
+      "id": "c-n8n-ch",
+      "from": "n8n",
+      "to": "channels",
+      "label": "Slack approval, Stripe invoice"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Where DDD holds",
+      "items": [
+        "Listing tiers: pure rules, one operation list served as REST and MCP abilities, a change log and the wpcg_lt_changed event.",
+        "Approvals: the more-than-half rule is a pure, tested function.",
+        "Main declares directory ports and per-environment bindings."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Where it leaks",
+      "items": [
+        "Built code never calls the declared ports; three different paths write to Directorist.",
+        "No CloudEvents or outbox: notifications are direct calls or snapshot diffs.",
+        "Tenant is decided by host in surfaces; the P&C rule is enforced in four places."
+      ]
+    }
+  ]
+}
