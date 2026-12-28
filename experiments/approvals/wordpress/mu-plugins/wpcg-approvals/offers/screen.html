@@ -9,9 +9,36 @@
      the few rules below are the form controls the kit doesn't have yet. offers.php fills in the marks and the data. -->
 <style>/*TOKENS*/</style><style>/*BRAND*/</style><style>/*KIT*/</style>
 <style>
-  body { margin: 0; background: var(--fx-color-bg, #f2f4f9); }
-  .fx-app { max-width: 560px; margin: 0 auto; min-height: 100dvh; }
-  .of-in { display: block; width: 100%; box-sizing: border-box; margin-top: 8px; padding: 12px; border: 1px solid var(--fx-color-line); border-radius: 12px; background: var(--fx-color-surface); color: var(--fx-color-ink); font: inherit; min-height: 48px; }
+  /* The app's own look (AC-B15): colours and font from experiments/pwa/app/pack/wpcg.json, shapes and sizes from its
+     styles.css. tests/look.mjs opens the app beside this screen and compares them. */
+  [data-brand="wpcg"] {
+    --of-yellow: #ede1a0; --fx-color-bg: #f5f8fc; --fx-color-ink: #11223d; --fx-color-line: #e5eaf1; --fx-color-primary-soft: #e6ebf7;
+    --fx-font-sans: "Open Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; --fx-font-display: var(--fx-font-sans); --fx-font-mono: var(--fx-font-sans);
+    --fx-text-sm: 13px; --fx-text-md: 15px; --fx-text-lg: 17px; --fx-weight-display: 600; --fx-tracking-display: 0;
+    --fx-radius-md: 12px; --fx-radius-lg: 16px; --fx-shadow-1: 0 1px 2px rgba(46, 57, 117, .06), 0 4px 14px rgba(46, 57, 117, .07);
+    --fx-appbar-h: 56px;
+  }
+  .fx-app .fx-sheet .fx-actions { margin-top: 12px; }
+  body { margin: 0; background: #f5f8fc; }
+  .fx-app { min-height: 100dvh; }
+  .fx-app .fx-appbar { background: var(--fx-color-primary); color: #fff; border: 0; box-shadow: 0 2px 10px rgba(17, 34, 61, .18); }
+  .fx-app .fx-appbar img { width: 32px; height: 32px; border-radius: 50%; background: #fff; }
+  .fx-app .fx-appbar__title { font-size: 17px; font-weight: 700; text-align: start; }
+  .fx-appbar .fx-appbar__sub, .fx-appbar .fx-appbar__back, .fx-appbar .fx-appbar__action { color: #fff; }
+  .fx-appbar .fx-appbar__back { min-width: var(--fx-touch); justify-content: center; margin-inline-end: calc(var(--fx-space-3) * -1); }
+  .fx-appbar__action .fx-icon { width: 24px; height: 24px; }
+  .fx-app .fx-nav__item { min-height: 56px; font-size: 11px; letter-spacing: .01em; }
+  .fx-app .fx-nav .fx-icon { width: 52px; height: 28px; padding: 2px 14px; stroke-width: 1.8; }
+  .fx-app .fx-nav__item[aria-current="page"] .fx-icon { background: var(--of-yellow); padding: 2px 14px; stroke-width: 1.8; border-radius: 999px; }
+  .fx-app .fx-section__title { font-size: 17px; color: var(--fx-color-primary); }
+  .fx-app .fx-button { font-size: 15px; }
+  .fx-app .fx-button--sm { font-size: 13px; }
+  .fx-app :is(.fx-card, .fx-list) { border-color: transparent; box-shadow: var(--fx-shadow-1); }
+  .fx-app .fx-card > .fx-list { box-shadow: none; }
+  .fx-app .fx-empty { flex-direction: column; align-items: flex-start; text-align: start; gap: 4px; padding: 24px 16px; border: 1.5px dashed var(--fx-color-line); border-radius: 16px; background: rgba(255, 255, 255, .6); }
+  .fx-app .fx-empty__title { font-size: 15px; }
+  .fx-app .fx-empty__sub { font-size: 15px; max-width: none; }
+  .of-in { display: block; width: 100%; box-sizing: border-box; margin-top: 8px; padding: 12px; border: 1px solid var(--fx-color-line); border-radius: 12px; background: var(--fx-color-surface); color: var(--fx-color-ink); font: inherit; font-size: 16px; min-height: 48px; }
   .of-in:focus-visible { outline: 2px solid var(--fx-color-primary); outline-offset: 1px; }
   .of-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .of-lab { display: block; margin-top: 10px; font-size: 13px; color: var(--fx-color-ink-2); }
@@ -23,18 +50,22 @@
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
   <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
-  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
-  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5.5h16v11H9l-5 4z"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
   <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4l9 16H3zM12 10v4.5M12 17.5h.01"/></symbol>
   <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3.5l8.5 4.5-8.5 4.5L3.5 8zM3.5 12.5l8.5 4.5 8.5-4.5M3.5 16.5l8.5 4.5 8.5-4.5"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
-  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></symbol>
   <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/></symbol>
   <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3 3 14 0 17M12 3.5c-3 3-3 14 0 17"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="t-now" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="t-events" viewBox="0 0 24 24"><path d="M7 3v3M17 3v3M4 8h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></symbol>
+  <symbol id="t-directory" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></symbol>
+  <symbol id="t-deals" viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01"/></symbol>
+  <symbol id="t-ask" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-5A8 8 0 1 1 21 12zM8.5 12h.01M12 12h.01M15.5 12h.01"/></symbol>
+  <symbol id="t-more" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="t-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
 </svg>
 <div class="fx-app" data-brand="wpcg" id="app"></div>
 <script>
@@ -69,9 +100,10 @@ const VIA = { email: ["i-mail", "by email"], website: ["i-globe", "from the webs
 const words = (s) => String(s ?? "").replace(/^\[TEST\] /, "");
 const blocking = (d) => (d.offer?.open || []).filter((n) => n.blocks);
 
-const appbar = (title, sub, back) => `<header class="fx-appbar fx-appbar--compact">${back ? `<a href="${back[0]}" class="fx-appbar__back" data-go>${icon("i-back")}${back[1]}</a>` : "<span></span>"}
-  <h1 class="fx-appbar__title">${esc(title)}${sub ? `<span class="fx-appbar__sub">${esc(sub)}</span>` : ""}</h1><span></span></header>`;
-const nav = () => `<nav class="fx-nav fx-nav--pill">${[["", "Now", "i-home"], ["events", "Events", "i-calendar"], ["ask", "Ask", "i-chat"], ["more", "More", "i-settings"]].map(([p, l, i]) => `<a class="fx-nav__item" ${p === "more" ? 'aria-current="page"' : ""} href="${BOOT.base}${p}">${icon(i)}<span class="fx-nav__label">${l}</span></a>`).join("")}</nav>`;
+const appbar = (title, sub, back) => `<header class="fx-appbar">${back ? `<a href="${back[0]}" class="fx-appbar__back" data-go aria-label="Back to ${back[1]}">${icon("i-back")}</a>` : ""}<img src="${BOOT.base}icon-192.png" alt="" width="32" height="32">
+  <h1 class="fx-appbar__title">${esc(title)}${sub ? `<span class="fx-appbar__sub">${esc(sub)}</span>` : ""}</h1><a class="fx-appbar__action" href="${BOOT.base}alerts" aria-label="Alerts">${icon("t-bell")}</a></header>`;
+const TABS = [["", "Now", "now"], ["events", "Events", "events"], ["find", "Find local", "directory"], ["deals", "Deals", "deals"], ["ask", "Ask", "ask"], ["more", "More", "more"]];
+const nav = () => `<nav class="fx-nav fx-nav--pill" aria-label="Main">${TABS.map(([p, l, i]) => `<a class="fx-nav__item" ${p === "more" ? 'aria-current="page"' : ""} href="${BOOT.base}${p}">${icon(`t-${i}`)}<span class="fx-nav__label">${l}</span></a>`).join("")}</nav>`;
 const flash = () => (state.flash ? `<div class="fx-banner fx-banner--${state.flash.tone}" role="status">${icon(state.flash.tone === "ok" ? "i-check" : "i-alert")}<span>${esc(state.flash.text)}${state.flash.signIn ? `<br><a class="of-link" href="${esc(BOOT.login)}" target="_blank" rel="noopener">Sign in</a>` : ""}</span></div>` : "");
 const section = (t, n) => `<div class="fx-section"><h2 class="fx-section__title">${t}</h2>${n === undefined ? "" : `<span class="fx-section__count">${n}</span>`}</div>`;
 const fact = (label, value, trail = "") => `<div class="fx-row"><span class="fx-row__kicker">${esc(label)}</span><span class="fx-row__main"><span class="fx-row__title">${esc(value)}</span></span>${trail ? `<span class="fx-row__trail">${trail}</span>` : ""}</div>`;
