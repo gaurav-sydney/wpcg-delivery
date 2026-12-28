@@ -37,3 +37,31 @@ Feature: An offer by email or website form reaches the committee, and is publish
   @kind:integration @readonly @targets:twin @ac:AC-F1 @ac:AC-F4 @ac:AC-F5 @ac:AC-F6 @ac:AC-F7 @ac:AC-F8 @ac:AC-F9 @ac:AC-F11
   Scenario: On a real throwaway WordPress, the settings alone decide who approves, by what rule and what is open
     Then the command "bash experiments/approvals/tests/wp/run.sh config" passes
+
+  @kind:integration @readonly @targets:twin @ac:AC-H1 @ac:AC-H2 @ac:AC-H3 @ac:AC-H4
+  Scenario: On a real throwaway WordPress, everything approved is kept a private draft while the setting says draft
+    Then the command "bash experiments/approvals/tests/wp/run.sh held" passes
+
+  @kind:integration @readonly @targets:twin @ac:AC-B11 @ac:AC-B12 @ac:AC-B13 @ac:AC-B14
+  Scenario: On a real throwaway WordPress, the named administrator undoes anything the committee approved, alone
+    Then the command "bash experiments/approvals/tests/wp/run.sh undo" passes
+
+  @kind:unit @readonly @targets:twin @ac:AC-L6
+  Scenario: The look at what a visitor sees finds a change, and only a change
+    Then the command "sh experiments/approvals/tests/visitor-view.sh" passes
+
+  @kind:unit @readonly @targets:twin @ac:AC-L7
+  Scenario: One release puts every part on live and one command takes all of it back
+    Then the command "sh experiments/approvals/tests/live-parts.sh" passes
+
+  @kind:unit @readonly @targets:twin @ac:AC-I3
+  Scenario: Who may send from the app is a setting
+    Then the command "php experiments/approvals/tests/sends.php" passes
+
+  @kind:unit @readonly @targets:twin @ac:AC-I2
+  Scenario: The send and vote screens are in the app that main serves
+    Then the command "cd experiments/pwa/app && npm run evals -- approvals" passes
+
+  @kind:unit @readonly @targets:twin @ac:AC-G7 @ac:AC-G8
+  Scenario: On live the admin tools answer the named account only, and never publish while publishing is held
+    Then the command "php capabilities/community-ops/tenant-admin-mcp/tests/live-rules.php" passes
