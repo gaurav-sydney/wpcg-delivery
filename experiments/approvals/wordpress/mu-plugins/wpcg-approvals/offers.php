@@ -634,7 +634,9 @@ add_filter( 'wpcg_appr_api_routes', static function ( $routes ) {
 			$answer( 'again' === $to ? ( wpcg_appr_get( $id ) ?: new WP_Error( 'item', 'Not found.', array( 'status' => 404 ) ) ) : $moved( $id, $to, $uid, (string) ( $b['reason'] ?? '' ) ), $uid );
 		},
 		'menu'   => static function ( $method, $uid ) {
-			wpcg_appr_json( array( 'tiles' => $uid && wpcg_appr_is_committee( $uid ) ? array_values( (array) apply_filters( 'wpcg_appr_menu', wpcg_offer_menu(), $uid ) ) : ( $uid && wpcg_appr_undoes_alone( $uid ) ? array( array( 'title' => 'Offers', 'line' => 'Undo something approved', 'path' => 'offers', 'count' => 0 ) ) : array() ) ) );
+			// 'me' is what the app's More tab goes by: whether this person may send, and may vote (AC-I3).
+			$me = $uid ? array( 'me' => array( 'signedIn' => true, 'committee' => wpcg_appr_is_committee( $uid ), 'types' => wpcg_appr_door( 'members' ) ? array_map( static function ( $t ) { return array( 'id' => $t['id'] ); }, wpcg_appr_types_for( $uid ) ) : array() ) ) : array();
+			wpcg_appr_json( $me + array( 'tiles' => $uid && wpcg_appr_is_committee( $uid ) ? array_values( (array) apply_filters( 'wpcg_appr_menu', wpcg_offer_menu(), $uid ) ) : ( $uid && wpcg_appr_undoes_alone( $uid ) ? array( array( 'title' => 'Offers', 'line' => 'Undo something approved', 'path' => 'offers', 'count' => 0 ) ) : array() ) ) );
 		},
 		'amend'  => static function ( $method, $uid ) use ( $need, $answer ) {
 			$need( $uid );

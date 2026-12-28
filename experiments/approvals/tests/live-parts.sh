@@ -23,4 +23,8 @@ cmp -s "$C/mu-plugins/wpcg-app/app/index.html" "$R/experiments/pwa/app/wordpress
 [ "$(cat "$C/mu-plugins/other.php" "$C/plugins/other/other.php")" = "keep
 keep" ] && ! grep -Eq "(^| )(theme|post|page) (install|update|activate|create|delete)|plugin (install|update|delete|deactivate) |plugin activate [^w]" "$CALLS" && ok "no other plugin, theme or page is touched" || no "touched something else"
 sh "$D" --rollback >/dev/null; [ "$(files)" = "$WAS" ] && ok "one command puts every part back" || no "rollback"
+# The new code stops WordPress from starting: wp answers nothing while the new loader is there.
+sed -i '2i [ -z "${BROKEN:-}" ] || [ ! -f "$HOME/domains/wentworthpointcommunitygroup.com.au/public_html/wp-content/mu-plugins/wpcg-approvals.php" ] || exit 255' "$T/bin/wp"; touch "$C/../wp-config.php"
+BROKEN=1 SUBMIT=403 sh "$D" --apply >/dev/null 2>&1 && no "a broken release was called good" || { [ "$(files)" = "$WAS" ] && ok "a release that breaks WordPress puts every part back by itself" || no "a broken release stayed"; }
+SUBMIT=403 sh "$D" --apply >/dev/null 2>&1; BROKEN=1 sh "$D" --rollback >/dev/null 2>&1; [ "$(files)" = "$WAS" ] && ok "the one command works while WordPress doesn't start" || no "rollback on a broken site"
 echo "$N passed"

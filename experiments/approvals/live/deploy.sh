@@ -31,7 +31,9 @@ COMMIT="$(git -C "$SRC" rev-parse --short HEAD)"
 VERSION="$(sed -n "s/^ \* Version: //p" "$SRC/experiments/approvals/wordpress/mu-plugins/wpcg-approvals.php")"
 w() { wp --path="$WP" "$@"; }
 
-SITE="$(w --skip-plugins --skip-themes option get home)"
+SITE="$(w --skip-plugins --skip-themes option get home || true)"
+# When WordPress itself doesn't start any more, taking the last release back must still work: it goes by the folder then.
+if [ -z "$SITE" ] && [ "$MODE" = --rollback ] && [ -f "$STATE/last/parts" ] && [ -f "$WP/wp-config.php" ]; then echo "WordPress doesn't start: putting the files back"; SITE="https://$LIVE_HOST"; fi
 [ "$SITE" = "https://$LIVE_HOST" ] || { echo "REFUSING: $SITE is not the live WPCG site"; exit 1; }
 [ ! -f "$MU/fx-staging-guard.php" ] || { echo "REFUSING: this site has the staging guard, so it is not live"; exit 1; }
 
@@ -78,10 +80,14 @@ swap() { # swap <folder> <path>: that path becomes what the folder holds for it,
 put() { # put <kept folder>: everything it was kept for is as it was then
 	[ -f "$1/parts" ] || { echo "nothing was kept to put back"; return 1; }
 	read -r were < "$1/parts"
-	case " $were " in *" tools "*) if [ ! -f "$1/tools-were-on" ] && [ -d "$PLUG/wpcg-community-ops" ]; then w plugin deactivate wpcg-community-ops; fi;; esac
 	# What wasn't there goes with its loader first, so no request finds a loader without its folder.
 	for p in $were; do for f in $(own "$p"); do case "$f" in *.php) [ -e "$1/$f" ] || rm -f "$WP/wp-content/$f";; esac; done; done
-	for p in $were; do for f in $(own "$p"); do swap "$1" "$f"; done; done
+	for p in $were; do [ "$p" = tools ] || for f in $(own "$p"); do swap "$1" "$f"; done; done
+	# The files that load by themselves are back, so WordPress starts again and can switch the plugin off. Its files go either way.
+	case " $were " in *" tools "*)
+		if [ ! -f "$1/tools-were-on" ] && [ -d "$PLUG/wpcg-community-ops" ]; then w --skip-plugins --skip-themes plugin deactivate wpcg-community-ops || echo "the admin tools could not be switched off by name; their files are gone"; fi
+		for f in $(own tools); do swap "$1" "$f"; done;;
+	esac
 }
 back() { put "$STATE/last"; }
 keep() {

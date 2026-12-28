@@ -38,5 +38,8 @@ await step("AC-B13", async () => {
 await step("AC-B14", async () => {
   config({ ...on, "publish.to": "draft" }); const s = await screen("ada", seed.class); await s.tap("Put it back"); if (s.has("Put it back on the site")) await s.tap("Put it back on the site"); s.close(); later();
   ok("AC-B14 put back while the setting says draft: approved again, and still a draft", postOf(seed.posts.class).status === "draft" && states(seed.class) !== "listed" && (await api("ana", `offer?id=${seed.class}`)).body.item.held === true, [postOf(seed.posts.class).status, states(seed.class)]);
+  const day = new Date(Date.now() + 9 * 864e5).toISOString().slice(0, 10), d = JSON.parse(php(`add_filter("wpcg_appr_types", function($t){ $t["guest_post"]["who"]="signed_in"; return $t; }); $i=wpcg_appr_submit(${seed.users.sam},"guest_post",array("title"=>"Garden notes","body"=>"Notes.","publish_on"=>"${day}"),array("source"=>"form")); echo json_encode(array((int)$i["id"],(int)$i["post_id"]));`));
+  await both(d[0]); await api("ada", door.route, to(d[0])); config(on); const r = await api("ada", "move", { id: d[0], to: "put_back" });
+  ok("AC-B14 one that was only ever a draft, put back once the setting says site, still waits for its day", r.status === 200 && postOf(d[1]).status === "future", [r.status, r.body.error, postOf(d[1]).status]);
 });
 done();

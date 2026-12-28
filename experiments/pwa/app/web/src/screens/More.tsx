@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { session, tiles } from "../approvals";
+import { tiles, who } from "../approvals";
 import type { JoinScreen, MoreScreen } from "../types";
 import { at } from "../base";
 import { useScreen } from "../useScreen";
@@ -93,7 +93,7 @@ const OWN = {
 export function More({ go, openExtra }: { go: (tab: string) => void; openExtra: (id: keyof typeof OWN) => void }) {
   const [own, setOwn] = useState<(keyof typeof OWN)[]>([]);
   useEffect(() => {
-    if (!pack.routes.unknownToNow) session().then((s) => setOwn(tiles(s)), () => undefined);
+    if (!pack.routes.unknownToNow) who().then((me) => setOwn(tiles(me)), () => undefined);
   }, []);
   const open = useOpen();
   const more = useScreen<MoreScreen>("more");

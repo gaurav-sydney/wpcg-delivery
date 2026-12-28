@@ -175,10 +175,14 @@ function wpcg_appr_undo( array $item, $user_id, $reason ) {
 	if ( ! $wpdb->update( wpcg_appr_table( 'items' ), array( 'status' => 'taken_down', 'held' => 0 ), array( 'id' => $id, 'status' => 'approved' ) ) ) {
 		return new WP_Error( 'moved', 'There is nothing approved here to undo.', array( 'status' => 409 ) );
 	}
-	$p = (int) $item['post_id'];
-	if ( $p && in_array( get_post_status( $p ), array( 'publish', 'future', 'pending', 'private' ), true ) && is_wp_error( wpcg_appr_page_status( $p, 'draft' ) ) ) {
+	$p   = (int) $item['post_id'];
+	$was = $p ? get_post_status( $p ) : '';
+	if ( $p && in_array( $was, array( 'publish', 'future', 'pending', 'private' ), true ) && is_wp_error( wpcg_appr_page_status( $p, 'draft' ) ) ) {
 		$wpdb->update( wpcg_appr_table( 'items' ), array( 'status' => 'approved', 'held' => (int) $item['held'] ), array( 'id' => $id ) );
 		return new WP_Error( 'page', 'The page could not be changed. Try again.', array( 'status' => 500 ) );
+	}
+	if ( $p ) {        // a page that never went out has its rules still ahead of it when it is put back
+		in_array( $was, array( 'publish', 'future' ), true ) ? delete_post_meta( $p, '_wpcg_appr_never_out' ) : update_post_meta( $p, '_wpcg_appr_never_out', 1 );
 	}
 	wpcg_appr_log( $id, 'taken down', $reason, $user_id );
 	if ( '' !== (string) $item['gave'] ) {
@@ -211,13 +215,14 @@ function wpcg_appr_put_back( array $item, $user_id ) {
 		wpcg_appr_keep_draft( $item );
 		wpcg_appr_log( $id, 'put back', 'kept as a draft', $user_id );
 	} else {
-		// A page goes back as it is, with its date; only what has no page of its own runs its approval again.
-		$done = $p ? wpcg_appr_page_status( $p, 'publish' ) : wpcg_appr_on_approve( $item );
+		// A page that was out goes back as it is, with its date. One that never was goes out by its rules, as if just approved.
+		$new  = ! $p || get_post_meta( $p, '_wpcg_appr_never_out', true );
+		$done = $new ? wpcg_appr_go_out( $item ) : wpcg_appr_page_status( $p, 'publish' );
 		if ( is_wp_error( $done ) ) {
 			$wpdb->update( wpcg_appr_table( 'items' ), array( 'status' => 'taken_down' ), array( 'id' => $id ) );
 			return new WP_Error( 'page', 'The page could not be changed. Try again.', array( 'status' => 500 ) );
 		}
-		if ( $p ) {
+		if ( ! $new ) {
 			wpcg_appr_sync_event( $p );
 		}
 		wpcg_appr_log( $id, 'put back', '', $user_id );

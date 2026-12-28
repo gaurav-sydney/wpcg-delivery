@@ -60,8 +60,12 @@ export function stateWord(i: { status: string; held?: boolean }): string {
   return i.status === "rejected" ? "Not accepted" : "With the committee";
 }
 
+/** Who is looking, in short; nothing for a stranger. */
+export interface Who { signedIn: boolean; committee: boolean; types: { id: string }[] }
+export const who = () => get<{ me?: Who }>("menu").then((r) => r.me);
+
 /** The screens this person may open from More: only who may send, and only who may vote (AC-I3). */
-export function tiles(s: Pick<Session, "signedIn" | "committee" | "types"> | null): ("submit" | "approvals")[] {
+export function tiles(s: Who | null | undefined): ("submit" | "approvals")[] {
   if (!s?.signedIn) return [];
   return [...(s.types.length ? (["submit"] as const) : []), ...(s.committee ? (["approvals"] as const) : [])];
 }
