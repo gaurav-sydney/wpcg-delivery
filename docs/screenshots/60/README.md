@@ -4,3 +4,5 @@ Taken at 390 px on the made-up site the tests use; every name and number is inve
 reason (03, 04, 06), put back (05), the list (07), an account that may not (08), put on the site once the setting says site (09),
 the app's More tab for the committee and for a stranger (10, 11), Send something (12, 13), Committee votes (14), and sending for
 a stranger and for a signed-in person while it is open to approvers only (15, 16).
+
+On staging, as a visitor who is not signed in: More, Send something, Committee votes and Offers (17 to 20).
