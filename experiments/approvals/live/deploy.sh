@@ -90,11 +90,20 @@ put() { # put <kept folder>: everything it was kept for is as it was then
 	esac
 }
 back() { put "$STATE/last"; }
+conf() { w --skip-plugins --skip-themes config get "$1"; }
+dump() { # the database by mysqldump, whole or not at all; the password is in a file only this account reads, for as long as it runs
+	C="$(mktemp)"; chmod 600 "$C"; printf '[client]\nuser="%s"\npassword="%s"\nhost="%s"\n' "$(conf DB_USER)" "$(conf DB_PASSWORD)" "$(conf DB_HOST)" > "$C"
+	mysqldump --defaults-extra-file="$C" --single-transaction --no-tablespaces "$(conf DB_NAME)" > "$1/db.sql" || { rm -f "$C"; echo "the database could not be copied"; return 1; }
+	rm -f "$C"; tail -n 3 "$1/db.sql" | grep -q "Dump completed" || { echo "the copy of the database is not whole"; return 1; }
+	gzip -c "$1/db.sql" > "$1/db.sql.gz"; rm -f "$1/db.sql"
+}
 keep() {
 	umask 077; KEEP="$HOME/backups/wpcg-live-$(date -u +%Y%m%dT%H%M%SZ)-before-offers"; mkdir -p "$KEEP"
 	tar czf "$KEEP/mu-plugins.tgz" -C "$WP/wp-content" mu-plugins; KEPT="mu-plugins.tgz db.sql.gz"
 	if [ -d "$PLUG" ] && [ -d "$WP/wp-content/themes" ]; then tar czf "$KEEP/plugins-themes.tgz" -C "$WP/wp-content" plugins themes; gzip -t "$KEEP/plugins-themes.tgz"; KEPT="$KEPT plugins-themes.tgz"; fi
-	w db export - --skip-plugins --skip-themes | gzip > "$KEEP/db.sql.gz"; gzip -t "$KEEP/db.sql.gz"; [ "$(wc -c < "$KEEP/db.sql.gz")" -gt 10000 ]
+	w db export - --skip-plugins --skip-themes 2>/dev/null | gzip > "$KEEP/db.sql.gz"
+	[ "$(wc -c < "$KEEP/db.sql.gz")" -gt 10000 ] || dump "$KEEP"        # this host's wp writes an empty one and says nothing
+	gzip -t "$KEEP/db.sql.gz"; [ "$(wc -c < "$KEEP/db.sql.gz")" -gt 10000 ]
 	( cd "$KEEP" && sha256sum $KEPT > SHA256SUMS ); echo "kept a copy: $KEEP"
 }
 

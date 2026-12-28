@@ -168,10 +168,14 @@ function wpcg_appr_config_noted() {
 
 /* ---------- Old names, for the event photo code until it reads settings by name ---------- */
 
+// Each only when it isn't there: before an upgrade from 0.7.0 this file is read beside the old engine, which has them.
+if ( ! function_exists( 'wpcg_appr_staging' ) ) {
 function wpcg_appr_staging() {
 	return (bool) wpcg_appr_config( 'test.tools' );
 }
+}
 
+if ( ! function_exists( 'wpcg_appr_settings' ) ) {
 function wpcg_appr_settings() {
 	return array_intersect_key( (array) get_option( 'wpcg_appr_settings', array() ), array( 'photos' => 1 ) ) + array(
 		'doors'                 => wpcg_appr_config( 'doors.open' ),
@@ -181,4 +185,5 @@ function wpcg_appr_settings() {
 		'from_name'             => wpcg_appr_config( 'mail.from_name' ),
 		'reply_to'              => wpcg_appr_secret( 'mail.reply_to' ),
 	);
+}
 }
