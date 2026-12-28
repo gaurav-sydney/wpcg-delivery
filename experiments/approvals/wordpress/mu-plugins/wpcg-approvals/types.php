@@ -112,6 +112,8 @@ function wpcg_appr_types() {
 				array( 'key' => 'title', 'label' => 'Your name as it should appear', 'kind' => 'text', 'required' => true ),
 				array( 'key' => 'why', 'label' => 'Why you would like to help', 'kind' => 'textarea', 'required' => true ),
 				array( 'key' => 'experience', 'label' => 'Anything relevant you have done (optional)', 'kind' => 'textarea' ),
+				// Whose offer it is, when somebody else sends it (AC-A19). Not on a member's own form (AC-A20).
+				array( 'key' => 'for_email', 'label' => "The volunteer's email, if it isn't you (optional)", 'kind' => 'email', 'for_others' => true, 'hint' => 'The role goes to the account with this email. Leave it empty when you offer to help yourself.' ),
 			),
 		),
 		'proposal'   => array(
@@ -140,6 +142,16 @@ function wpcg_appr_eoi_roles() {
 	);
 }
 
+/**
+ * Whose account an approved volunteer offer is about: the one with the volunteer's email when somebody else sent it, or
+ * null when there is none; otherwise the sender's own (AC-A19, AC-A20). Whatever gives or takes back the role asks here.
+ */
+function wpcg_appr_role_account( array $item ) {
+	$f   = json_decode( (string) $item['fields'], true ) ?: array();
+	$for = (string) ( $f['for_email'] ?? '' );
+	return ( '' !== $for ? get_user_by( 'email', $for ) : get_user_by( 'id', (int) $item['submitter_id'] ) ) ?: null;
+}
+
 /** Cleans the answers for a type. Returns array( $clean, $errors ). Files are handled separately. */
 function wpcg_appr_clean_fields( $type, array $in ) {
 	$def    = wpcg_appr_types()[ $type ] ?? null;
@@ -165,7 +177,11 @@ function wpcg_appr_clean_fields( $type, array $in ) {
 				}
 				break;
 			case 'email':
-				$v = sanitize_email( $v );
+				$v = trim( $v );
+				if ( '' !== $v && ! is_email( $v ) ) {
+					$errors[ $f['key'] ] = 'That is not an email address.';
+				}
+				$v = is_email( $v ) ? sanitize_email( $v ) : '';
 				break;
 			case 'date':
 				$v = preg_match( '/^\d{4}-\d{2}-\d{2}$/', trim( $v ) ) ? trim( $v ) : ( '' === trim( $v ) ? '' : '!' );
@@ -423,7 +439,10 @@ function wpcg_appr_on_approve( array $item ) {
 			return 'test item: would give role ' . ( $map['role'] ?: 'none (Drive folder only)' ) . ' / ' . ( $map['category'] ?: '-' ) . '; nothing changed';
 		}
 		if ( $map && $map['role'] ) {
-			$u = get_user_by( 'id', (int) $item['submitter_id'] );
+			$u = wpcg_appr_role_account( $item );
+			if ( ! $u ) {
+				return 'no role given: the volunteer has no account here yet';
+			}
 			if ( $u && ! user_can( $u, 'edit_posts' ) ) {
 				$u->add_role( $map['role'] );
 			}

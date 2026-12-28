@@ -30,6 +30,10 @@ Feature: An offer by email or website form reaches the committee, and is publish
   Scenario: On a real throwaway WordPress, what goes wrong in daily use is seen, said plainly and can be put right
     Then the command "bash experiments/approvals/tests/wp/run.sh production" passes
 
+  @kind:integration @readonly @targets:twin @ac:AC-A19 @ac:AC-A20
+  Scenario: On a real throwaway WordPress, a volunteer's role goes to the volunteer, whoever sent the offer in
+    Then the command "bash experiments/approvals/tests/wp/run.sh volunteer" passes
+
   @kind:unit @readonly @targets:twin @ac:AC-F2 @ac:AC-F3
   Scenario: Every site's settings are right, and staging and live differ only where the schema says why
     Then the command "php experiments/approvals/config/check.php" passes

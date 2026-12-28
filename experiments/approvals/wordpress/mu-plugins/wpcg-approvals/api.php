@@ -65,7 +65,9 @@ function wpcg_appr_types_for( $user_id ) {
 		if ( ! wpcg_appr_can_submit( $user_id, $key ) ) {
 			continue;
 		}
-		$out[] = array( 'id' => $key, 'label' => $t['label'], 'blurb' => $t['blurb'], 'fields' => $t['fields'] );
+		// Whose offer it is, is asked of the committee only: a member's own form is about the member (AC-A20).
+		$fields = wpcg_appr_is_committee( $user_id ) ? $t['fields'] : array_values( array_filter( $t['fields'], static function ( $f ) { return empty( $f['for_others'] ); } ) );
+		$out[]  = array( 'id' => $key, 'label' => $t['label'], 'blurb' => $t['blurb'], 'fields' => $fields );
 	}
 	return $out;
 }

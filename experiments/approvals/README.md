@@ -85,6 +85,7 @@ itself, and telling people who booked that a class moved.
 | Reminder | Once, 48 hours after submission |
 | Mail wording | Plain test wording; the Email Template Index wording waits for his approval |
 | EOI approved | Test items give no role; logs "would give" |
+| EOI sent for somebody | `for_email` says whose offer it is; the role goes to that account, or to nobody when there is none yet (#127) |
 
 ## Acceptance criteria and checks
 
