@@ -426,6 +426,9 @@ function wpcg_appr_on_approve( array $item ) {
 			$u = get_user_by( 'id', (int) $item['submitter_id'] );
 			if ( $u && ! user_can( $u, 'edit_posts' ) ) {
 				$u->add_role( $map['role'] );
+				$GLOBALS['wpdb']->update( wpcg_appr_table( 'items' ), array( 'gave' => $map['role'] ), array( 'id' => (int) $item['id'] ) );   // so undo takes back this one and no other
+			} else {
+				return 'no role given: they can write here already';
 			}
 			return 'gave role ' . $map['role'];
 		}

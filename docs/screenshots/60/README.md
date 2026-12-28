@@ -1,0 +1,6 @@
+# 0.9.0 on a phone (#60, #130, #62, #41)
+
+Taken at 390 px on the made-up site the tests use; every name and number is invented. Kept as a draft (01, 02), undone with a
+reason (03, 04, 06), put back (05), the list (07), an account that may not (08), put on the site once the setting says site (09),
+the app's More tab for the committee and for a stranger (10, 11), Send something (12, 13), Committee votes (14), and sending for
+a stranger and for a signed-in person while it is open to approvers only (15, 16).

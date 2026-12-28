@@ -85,11 +85,11 @@ function listScreen() {
   const { settle, vote, decided } = state.lists;
   const line = (d, sub, b) => `<a class="fx-row fx-row--nav" href="${url(d.id)}" data-go><span class="fx-row__lead">${icon((VIA[d.source] || ["i-layers"])[0])}</span><span class="fx-row__main"><span class="fx-row__title">${esc(words(d.title))}</span><span class="fx-row__sub">${esc(sub)}</span></span><span class="fx-row__trail">${b}${icon("i-chev")}</span></a>`;
   const asks = (d) => blocking(d).map((n) => n.ask);
-  return `${appbar("Offers", `${settle.length + vote.length} waiting`)}<main class="fx-content">${flash()}
-    ${section("Details to settle", settle.length)}
+  return `${appbar("Offers", votes() ? `${settle.length + vote.length} waiting` : "")}<main class="fx-content">${flash()}
+    ${votes() ? `${section("Details to settle", settle.length)}
     ${settle.length ? `<div class="fx-list">${settle.map((d) => line(d, asks(d).slice(0, 3).join(", ") + (asks(d).length > 3 ? "…" : ""), badge("warn", `${asks(d).length} open`))).join("")}</div>` : `<div class="fx-empty fx-empty--inline"><h3 class="fx-empty__title">Nothing to settle</h3></div>`}
     ${section("Ready to vote", vote.length)}
-    ${vote.length ? `<div class="fx-list">${vote.map((d) => line(d, `${d.typeLabel}${VIA[d.source] ? `, ${VIA[d.source][1]}` : ""}`, badge("primary", `${d.approvals}/${d.needed}`))).join("")}</div>` : `<div class="fx-empty fx-empty--inline"><h3 class="fx-empty__title">All caught up</h3></div>`}
+    ${vote.length ? `<div class="fx-list">${vote.map((d) => line(d, `${d.typeLabel}${VIA[d.source] ? `, ${VIA[d.source][1]}` : ""}`, badge("primary", `${d.approvals}/${d.needed}`))).join("")}</div>` : `<div class="fx-empty fx-empty--inline"><h3 class="fx-empty__title">All caught up</h3></div>`}` : ""}
     ${decided.length ? section("Decided", decided.length) + `<div class="fx-list">${decided.map((d) => line(d, d.typeLabel, stateBadge(d))).join("")}</div>` : ""}
     <button type="button" class="of-quiet" data-link-phone>Send alerts to this phone</button>
   </main>${nav()}`;
@@ -97,7 +97,8 @@ function listScreen() {
 
 function stateBadge(d) {
   if (d.status === "needs_details") return badge("warn", `${blocking(d).length} open`);
-  if (d.offer?.over && !d.link) return badge("warn", "Day passed", "i-clock");
+  if (d.held) return badge("neutral", "Kept as a draft");
+  if (d.offer?.over && !d.link && d.status !== "taken_down") return badge("warn", "Day passed", "i-clock");
   if (d.status === "review") return badge("primary", `${d.approvals}/${d.needed}`);
   if (d.status === "dropped") return badge("neutral", "Dropped");
   if (d.status === "rejected") return badge("neutral", "Not used");
@@ -164,6 +165,11 @@ function opened(d) {
 /** Its day went by before it was live: the one way on is a new day (AC-K4). */
 const passed = () => `<div class="fx-empty fx-empty--inline"><h3 class="fx-empty__title">Its day has passed</h3><p class="fx-empty__sub">Give it a new day, and it goes to the vote again.</p></div><button type="button" class="fx-button fx-button--primary fx-button--block" data-sheet="change">Change the details</button>`;
 
+/** Whoever only undoes sees no other action. */
+const votes = () => BOOT.role === "committee";
+/** Approved, and kept a draft: what is so now, and the one way on (AC-H3, AC-H4). */
+const kept = (d) => `<div class="fx-empty fx-empty--inline"><h3 class="fx-empty__title">Kept as a draft</h3><p class="fx-empty__sub">It's approved, and nobody outside can see it.${BOOT.holds ? " Everything approved is kept as a draft for now." : ""}${d.offer?.booking?.failed ? " Its booking page could not be made." : ""}</p></div>${d.mayPut ? `<button type="button" class="fx-button fx-button--primary fx-button--block" data-move="put_on_site">Put it on the site</button>` : ""}${votes() && d.offer?.booking?.failed ? `<button type="button" class="fx-button fx-button--secondary fx-button--block" data-rebook>Try the booking page again</button>` : ""}`;
+
 const allDone = (open) => { const out = answersOf(open); return open.every((n) => out[n.key] !== undefined); };
 
 function itemScreen() {
@@ -174,8 +180,8 @@ function itemScreen() {
   if (open.length) body += section("Settle before the vote", open.length) + open.map(askCard).join("") + `<button type="button" class="fx-button fx-button--primary fx-button--block" data-settle ${ready && !state.busy ? "" : "disabled"}>${ready && !allDone(open) ? "Save" : "Send to the vote"}</button>${a.sessions?.confirmed === false && open.length > 1 ? `<button type="button" class="of-quiet" data-rest>The rest is right</button>` : ""}`;
   if (d.status === "dropped") body += `<div class="fx-empty fx-empty--inline"><h3 class="fx-empty__title">Not going ahead</h3><p class="fx-empty__sub">Nothing was published and nobody was told.</p></div><button type="button" class="fx-button fx-button--secondary fx-button--block" data-move="back">Bring it back</button>`;
   const over = o?.over && !d.link && ["review", "approved"].includes(d.status);
-  if (over) body += passed() + (d.status === "review" ? `<button type="button" class="of-quiet" data-vote="reject">Reject it</button>` : "");
-  if (d.status === "taken_down") body += `<div class="fx-empty fx-empty--inline"><h3 class="fx-empty__title">Off the site</h3><p class="fx-empty__sub">${esc(d.takenDown.by)}, ${day(d.takenDown.at.slice(0, 10))}, ${clock(d.takenDown.at.slice(11, 16))}: ${esc(d.takenDown.reason)}</p></div>${o?.over && o.schedulable ? passed() : `<button type="button" class="fx-button fx-button--secondary fx-button--block" data-move="put_back">Put it back</button>${o ? `<button type="button" class="of-quiet" data-sheet="change">Change the details</button>` : ""}`}`;
+  if (over && votes()) body += passed() + (d.status === "review" ? `<button type="button" class="of-quiet" data-vote="reject">Reject it</button>` : "");
+  if (d.status === "taken_down") body += `<div class="fx-empty fx-empty--inline"><h3 class="fx-empty__title">Off the site</h3><p class="fx-empty__sub">${esc(d.takenDown.by)}, ${day(d.takenDown.at.slice(0, 10))}, ${clock(d.takenDown.at.slice(11, 16))}: ${esc(d.takenDown.reason)}${d.takenDown.bookings ? `. ${people(d.takenDown.bookings)} had booked: their bookings stay in TidyCal, so let them know` : ""}</p></div>${o?.over && o.schedulable ? (votes() ? passed() : "") : `<button type="button" class="fx-button fx-button--secondary fx-button--block" data-move="put_back">Put it back</button>${o && votes() ? `<button type="button" class="of-quiet" data-sheet="change">Change the details</button>` : ""}`}`;
   if (o) {
     const s = a.sessions?.value || [];
     if (s.length > 1) body += section("Sessions", s.length) + `<div class="fx-list">${s.map((x) => `<div class="fx-row"><span class="fx-row__main"><span class="fx-row__title">${esc(x.label)}</span><span class="fx-row__sub">${esc(clock(x.start))} to ${esc(clock(x.end))}</span></span></div>`).join("")}</div>`;
@@ -197,6 +203,7 @@ function itemScreen() {
     if (d.fileUrl) body += `<a class="fx-button fx-button--secondary fx-button--block" href="${esc(d.fileUrl)}" target="_blank" rel="noopener">Open the file</a>`;
   }
   if (over) { /* said above, with the way on */ }
+  else if (d.held) body += kept(d);
   else if (d.status === "review" && d.stuck) body += `<div class="fx-empty fx-empty--inline"><h3 class="fx-empty__title">This vote can't be finished</h3><p class="fx-empty__sub">The committee has changed, and too few of the people it opened with can still vote.</p></div><button type="button" class="fx-button fx-button--primary fx-button--block" data-move="vote_again">Start the vote again</button>`;
   else if (d.status === "review" && d.mayVote === false) body += `<div class="fx-empty fx-empty--inline"><h3 class="fx-empty__title">Opened before you joined</h3><p class="fx-empty__sub">The others decide this one. You vote on what comes in from now on.</p></div>`;
   else if (d.status === "review") body += `<div class="fx-actions"><button type="button" class="fx-button fx-button--secondary" data-vote="reject">Reject</button><button type="button" class="fx-button fx-button--primary" data-vote="approve">Approve</button></div>${d.myVote ? `<p class="fx-card__foot">You voted to ${esc(d.myVote)}. You can change it until it's decided.</p>` : ""}${o ? `<button type="button" class="of-quiet" data-sheet="change">Change the details</button>` : ""}`;
@@ -205,15 +212,15 @@ function itemScreen() {
   else if (d.scheduled) body += `<div class="fx-empty fx-empty--inline"><h3 class="fx-empty__title">Scheduled</h3><p class="fx-empty__sub">It goes live on ${day(d.scheduled)}.</p></div>`;
   else if (o?.booking?.times?.length) body += section("Set the booking time") + `<p class="fx-card__body">It's approved, and goes on the website and TidyCal together once this is set. In TidyCal open the booking type, then Availability, Set custom hours, Specific dates. Offer only this:</p><div class="fx-list">${o.booking.times.map((t) => `<a class="fx-row fx-row--nav" href="${esc(t.url)}" target="_blank" rel="noopener"><span class="fx-row__main"><span class="fx-row__title">${esc(day(t.day))}, ${esc(clock(t.start))} to ${esc(clock(t.end))}</span><span class="fx-row__sub">${esc(t.title)}</span></span><span class="fx-row__trail">${t.right ? badge("ok", "Right", "i-check") : badge("warn", "To set")}</span></a>`).join("")}</div><button type="button" class="fx-button fx-button--primary fx-button--block" data-rebook>Check again</button>`;
   else if (o?.booking?.state === "waiting") body += o.booking.failed || state.polls > 15 ? `<div class="fx-empty fx-empty--inline"><h3 class="fx-empty__title">No booking page yet</h3><p class="fx-empty__sub">It's approved, and on neither the website nor TidyCal until both are ready.</p></div><button type="button" class="fx-button fx-button--secondary fx-button--block" data-rebook>Try again</button>` : `<div class="fx-empty fx-empty--inline"><h3 class="fx-empty__title">Making the booking page</h3><p class="fx-empty__sub">It goes on the website and TidyCal together.</p></div>`;
-  else if (d.status === "approved" && o?.booking) body += `<div class="fx-empty fx-empty--inline"><h3 class="fx-empty__title">Off the website and TidyCal</h3><p class="fx-empty__sub">Its page was taken off in WordPress.</p></div><button type="button" class="fx-button fx-button--secondary fx-button--block" data-move="again">Put it back on both</button>`;
-  if (d.status === "approved" && (d.link || d.scheduled)) body += `<button type="button" class="of-quiet" data-sheet="take_down">Take it off the site</button>${d.link && o?.booking ? `<button type="button" class="of-quiet" data-sheet="amend">Correct the name or places</button><button type="button" class="of-quiet" data-sheet="change">Change anything else</button>` : ""}`;
+  else if (d.status === "approved" && o?.booking) body += `<div class="fx-empty fx-empty--inline"><h3 class="fx-empty__title">Off the website and TidyCal</h3><p class="fx-empty__sub">Its page was taken off in WordPress.</p></div>${votes() ? `<button type="button" class="fx-button fx-button--secondary fx-button--block" data-move="again">Put it back on both</button>` : ""}`;
+  if (d.mayUndo) body += `<button type="button" class="of-quiet" data-sheet="take_down">${d.undoAlone ? "Undo" : d.link || d.scheduled ? "Take it off the site" : "Take the approval back"}</button>${d.link && o?.booking && votes() ? `<button type="button" class="of-quiet" data-sheet="amend">Correct the name or places</button><button type="button" class="of-quiet" data-sheet="change">Change anything else</button>` : ""}`;
   return `${appbar(d.test ? "Offer (test)" : "Offer", "", [url(), "Offers"])}<main class="fx-content">${body}</main>${nav()}
     <div class="fx-sheet" id="vote" data-state="closed" aria-hidden="true"><div class="fx-sheet__scrim"></div><div class="fx-sheet__panel" role="dialog" aria-label="Vote"><div class="fx-sheet__handle"></div><div id="vote-body"></div></div></div>`;
 }
 
 function draw() {
   if (BOOT.role === "visitor") app.innerHTML = `${appbar("Offers")}<main class="fx-content">${empty("Committee sign-in", "Sign in with your WPCG website account to settle and vote.", `<a class="fx-button fx-button--primary" href="${esc(BOOT.login)}">Sign in</a>`)}</main>${nav()}`;
-  else if (BOOT.role !== "committee") app.innerHTML = `${appbar("Offers")}<main class="fx-content">${empty("Committee only", "Your account isn't on the committee.")}</main>${nav()}`;
+  else if (!["committee", "undo"].includes(BOOT.role)) app.innerHTML = `${appbar("Offers")}<main class="fx-content">${empty("Committee only", "Your account isn't on the committee.")}</main>${nav()}`;
   else app.innerHTML = state.item ? itemScreen() : listScreen();
   poll();
 }
@@ -286,7 +293,7 @@ app.addEventListener("click", async (e) => {
     state.busy = false; draw(); scrollTo(0, 0);
   };
   if (el.closest("[data-settle]")) return act("settle", { id: state.item.id, answers: answersOf(opened(state.item)) }, (i) => ({ tone: "ok", text: i.status === "review" ? "Settled: ready to vote" : "Saved" }));
-  if (el.closest("[data-rebook]")) return act("rebook", { id: state.item.id }, (i) => (i.link ? { tone: "ok", text: "It's live on the website and TidyCal" } : i.offer?.booking?.times?.length ? { tone: "warn", text: "TidyCal still offers other times" } : { tone: "warn", text: "Still no booking page" }));
+  if (el.closest("[data-rebook]")) return act("rebook", { id: state.item.id }, (i) => (i.link ? { tone: "ok", text: "It's live on the website and TidyCal" } : i.held && !i.offer?.booking?.failed ? { tone: "ok", text: "Its booking page is made, and private" } : i.offer?.booking?.times?.length ? { tone: "warn", text: "TidyCal still offers other times" } : { tone: "warn", text: "Still no booking page" }));
   const sheet = (title, text, yes, tone = "primary") => { document.getElementById("vote-body").innerHTML = `<h3 class="fx-sheet__title">${title}</h3><p class="fx-card__body">${text}</p><div class="fx-actions"><button type="button" class="fx-button fx-button--secondary" data-sheet-close>Back</button><button type="button" class="fx-button fx-button--${tone}" ${yes[0]}>${yes[1]}</button></div>`; window.FXKit.openSheet("vote"); };
   const s = el.closest("[data-sheet]");
   if (s?.dataset.sheet === "drop") return sheet("Drop this offer?", "It leaves the list. Nobody is told, and you can bring it back.", ['data-move="drop"', "Drop it"], "danger");
@@ -301,18 +308,18 @@ app.addEventListener("click", async (e) => {
   if (el.closest("[data-amend]")) return act("amend", { id: state.item.id, title: val("a_title", words(state.item.title)), capacity: Number(val("a_places", state.item.offer.answers.capacity?.value)) }, () => ({ tone: "ok", text: "Changed on the website and TidyCal" }));
   if (s?.dataset.sheet === "change" && state.item.link) { const who = await booked(); return sheet("Change this class?", `It comes off the website and TidyCal now, and goes to the vote again once settled.</p>${who}<p hidden>`, ['data-move="change"', "Change"]); }
   if (s?.dataset.sheet === "change") return sheet("Change the details?", "Votes so far are cleared, and it goes to the vote again once settled.", ['data-move="change"', "Change"]);
-  if (s?.dataset.sheet === "take_down") { const who = await booked(); return sheet("Take it off the site?", `${who ? `It comes off the website and TidyCal, and you can put it back.</p>${who}<p class="fx-card__body">` : "Its page goes back to draft, and you can put it back."} No message goes out; a member who sent it sees that it is off, not why.<label class="of-lab">Reason<textarea class="of-in" rows="3" maxlength="500" data-in="reason">${esc(val("reason"))}</textarea></label>`, [`data-move="take_down" ${val("reason").trim() ? "" : "disabled"}`, "Take it off"], "danger"); }
+  if (s?.dataset.sheet === "take_down") { const who = await booked(); const alone = state.item.undoAlone, out = state.item.link || state.item.scheduled; return sheet(alone ? "Undo this?" : out ? "Take it off the site?" : "Take the approval back?", `${!out ? "It isn't on the site. It stays a draft, and you can put it back." : who ? `It comes off the website and TidyCal, and you can put it back.</p>${who}<p class="fx-card__body">` : "Its page goes back to draft, and you can put it back."} No message goes out; a member who sent it sees that it is off, not why.<label class="of-lab">Reason<textarea class="of-in" rows="3" maxlength="500" data-in="reason">${esc(val("reason"))}</textarea></label>`, [`data-move="take_down" ${val("reason").trim() ? "" : "disabled"}`, alone ? "Undo it" : out ? "Take it off" : "Take it back"], "danger"); }
   const mv = el.closest("[data-move]");
-  if (mv) return act("move", { id: state.item.id, to: mv.dataset.move, ...(mv.dataset.move === "take_down" ? { reason: val("reason") } : {}) }, (i) => ({ tone: "info", text: { drop: "Dropped: it won't go ahead", back: "It's back", change: "Open again: check each detail", take_down: "It's off the site", again: "Putting it back on both", vote_again: "The vote is open again", put_back: i.scheduled ? `Back on for ${day(i.scheduled)}` : i.link ? "It's live again" : "Putting it back on the website and TidyCal" }[mv.dataset.move] }));
+  if (mv) return act("move", { id: state.item.id, to: mv.dataset.move, ...(mv.dataset.move === "take_down" ? { reason: val("reason") } : {}) }, (i) => ({ tone: "info", text: { drop: "Dropped: it won't go ahead", back: "It's back", change: "Open again: check each detail", take_down: i.undoAlone ? "Undone" : "It's off the site", again: "Putting it back on both", vote_again: "The vote is open again", put_on_site: i.scheduled ? `It goes live on ${day(i.scheduled)}` : i.link ? "It's live" : i.offer?.booking ? "Putting it on the website and TidyCal" : "Done", put_back: i.held ? "Approved again, and kept as a draft" : i.scheduled ? `Back on for ${day(i.scheduled)}` : i.link ? "It's live again" : i.offer?.booking ? "Putting it back on the website and TidyCal" : "Approved again" }[mv.dataset.move] }));
   const v = el.closest("[data-vote]");
   if (v) {
     const yes = v.dataset.vote === "approve"; const join = state.item.offer?.answers?.registration?.value; const books = state.item.offer?.schedulable; const shown = join?.show ? ` ${esc(join.to)} will be on the public page.` : "";
-    document.getElementById("vote-body").innerHTML = `<h3 class="fx-sheet__title">${yes ? "Approve this?" : "Reject this?"}</h3><p class="fx-card__body">${yes ? `${books ? "It goes on the website and TidyCal together" : "It's published"} as soon as it has enough votes. ${esc(state.item.rule || "")}${shown}` : `Rejected items stay private.${VIA[state.item.source] ? " Nobody tells the organiser, so write to them." : ""}`}</p>
+    document.getElementById("vote-body").innerHTML = `<h3 class="fx-sheet__title">${yes ? "Approve this?" : "Reject this?"}</h3><p class="fx-card__body">${yes ? (BOOT.holds ? `It's kept as a draft once it has enough votes. Nothing goes on the website for now. ${esc(state.item.rule || "")}` : `${books ? "It goes on the website and TidyCal together" : "It's published"} as soon as it has enough votes. ${esc(state.item.rule || "")}${shown}`) : `Rejected items stay private.${VIA[state.item.source] ? " Nobody tells the organiser, so write to them." : ""}`}</p>
       <div class="fx-actions"><button type="button" class="fx-button fx-button--secondary" data-sheet-close>Back</button><button type="button" class="fx-button ${yes ? "fx-button--primary" : "fx-button--danger"}" data-cast="${v.dataset.vote}">${yes ? "Approve" : "Reject"}</button></div>`;
     return window.FXKit.openSheet("vote");
   }
   const c = el.closest("[data-cast]");
-  if (c) return act("vote", { id: state.item.id, vote: c.dataset.cast }, (i) => (i.status === "approved" ? { tone: "ok", text: i.link ? "Approved: it's live" : i.offer?.booking?.times?.length ? "Approved: set its booking time" : i.offer?.booking ? "Approved: making its booking page" : "Approved" } : i.status === "rejected" ? { tone: "info", text: "Rejected: it stays private" } : { tone: "info", text: `Vote saved: ${i.approvals} of ${i.needed}` }));
+  if (c) return act("vote", { id: state.item.id, vote: c.dataset.cast }, (i) => (i.status === "approved" ? { tone: "ok", text: i.held ? "Approved: kept as a draft" : i.link ? "Approved: it's live" : i.offer?.booking?.times?.length ? "Approved: set its booking time" : i.offer?.booking ? "Approved: making its booking page" : "Approved" } : i.status === "rejected" ? { tone: "info", text: "Rejected: it stays private" } : { tone: "info", text: `Vote saved: ${i.approvals} of ${i.needed}` }));
 });
 </script>
 <script>/*KITJS*/</script>

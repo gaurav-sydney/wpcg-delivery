@@ -105,6 +105,30 @@ function wpcg_offer_row_or_made( array $item ) {
 	return $o;
 }
 
+// Undone: every page it has, open or still private, goes out of use. The hourly look repeats it until TidyCal has done it (AC-B12).
+add_action( 'wpcg_appr_undone', static function ( $item ) {
+	$o = wpcg_offer_schedulable( $item['type'] ) ? wpcg_offer_row( $item['id'] ) : null;
+	if ( ! $o || empty( $o['booking']['slots'] ) ) {
+		return;
+	}
+	foreach ( $o['booking']['slots'] as $k => $s ) {
+		if ( 'withdrawn' !== $s['state'] && '' !== $s['url'] ) {
+			$o['booking']['slots'][ $k ]['state'] = 'listed';      // counts as open until it is closed
+		}
+	}
+	$o['booking']['state'] = 'attached';
+	unset( $o['booking']['times_asked'], $o['booking']['error'] );
+	wpcg_offer_save( $item['id'], $item['type'], $item['status'], $o );
+	wpcg_offer_later( 'wpcg_offer_sync', $item['id'] );
+} );
+// Put back while this site keeps drafts: its booking page is looked at again, and stays private.
+add_action( 'wpcg_appr_was_put_back', static function ( $item ) {
+	if ( wpcg_appr_is_held( $item ) && wpcg_offer_schedulable( $item['type'] ) ) {
+		wpcg_offer_start( $item );
+		wpcg_offer_later( 'wpcg_offer_book', $item['id'] );
+	}
+} );
+
 add_filter( 'wpcg_appr_hold_publish', static function ( $why, $item ) {
 	return '' !== $why || ! wpcg_offer_schedulable( $item['type'] ) ? $why : wpcg_offer_start( $item );
 }, 10, 2 );
@@ -167,6 +191,10 @@ function wpcg_offer_book( $id ) {
 			$save();
 			return false;
 		}
+		if ( wpcg_appr_holding() && ! wpcg_appr_is_held( $item ) ) {     // approved before the setting said draft
+			wpcg_appr_keep_draft( $item );
+			$item['held'] = 1;
+		}
 		++$o['booking']['tries'];
 		$wait = false;
 		$fail = wpcg_offer_close( $id, $o );             // a page left open by an earlier round closes first
@@ -177,6 +205,12 @@ function wpcg_offer_book( $id ) {
 			$new  = '' === $s['url'] || sha1( wp_json_encode( $s['ask'] ) ) !== ( $s['asked'] ?? '' );
 			$fail = wpcg_offer_page( $id, $o['booking']['slots'][ $k ], $new ? 'prepare' : 'look' );
 			$wait = $wait || 'right' !== ( $o['booking']['slots'][ $k ]['times'] ?? '' );
+		}
+		if ( '' === $fail && wpcg_appr_is_held( $item ) ) {              // made and private; a person puts both out later (AC-H1)
+			$o['booking']['state'] = 'held';
+			unset( $o['booking']['error'], $o['booking']['times_asked'] );
+			$save();
+			return false;
 		}
 		if ( '' === $fail && $wait ) {
 			// Nobody can set a page's hours from outside, so a committee member does, then presses Check again (AC-V8).
@@ -205,7 +239,7 @@ function wpcg_offer_book( $id ) {
 				wp_schedule_single_event( time() + min( 3600, 120 * $o['booking']['tries'] ), 'wpcg_offer_book', array( (int) $id ) );
 			}
 			if ( 3 === $o['booking']['tries'] ) {
-				wpcg_offer_tell( $item, 'Not published yet: ', 'It is approved, but its booking page is not ready, so it is not on the website either. Open it to try again.' );
+				wpcg_offer_tell( $item, wpcg_appr_is_held( $item ) ? 'Its booking page is not ready: ' : 'Not published yet: ', wpcg_appr_is_held( $item ) ? 'It is approved and kept as a draft, but its booking page could not be made. Open it to try again.' : 'It is approved, but its booking page is not ready, so it is not on the website either. Open it to try again.' );
 			}
 			return false;
 		}
@@ -304,7 +338,7 @@ add_action( 'wpcg_appr_hourly', static function () {
 function wpcg_offer_again( $id ) {
 	$ready = wpcg_offer_locked( 'item' . (int) $id, static function () use ( $id ) {
 		$item = wpcg_appr_get( $id );
-		if ( ! $item || 'approved' !== $item['status'] || ! wpcg_offer_schedulable( $item['type'] ) || 'publish' === get_post_status( (int) $item['post_id'] ) || 'waiting' === ( wpcg_offer_row( $id )['booking']['state'] ?? '' ) ) {
+		if ( ! $item || 'approved' !== $item['status'] || wpcg_appr_is_held( $item ) || ! wpcg_offer_schedulable( $item['type'] ) || 'publish' === get_post_status( (int) $item['post_id'] ) || 'waiting' === ( wpcg_offer_row( $id )['booking']['state'] ?? '' ) ) {
 			return false;
 		}
 		wpcg_offer_start( $item );
@@ -355,7 +389,7 @@ function wpcg_offer_sync( $id ) {
 		}
 		$fail = wpcg_offer_close( $id, $o );
 		if ( '' === $fail ) {
-			$b['state'] = 'withdrawn';
+			$b['state'] = wpcg_appr_is_held( $item ) ? 'held' : 'withdrawn';
 			unset( $b['error'], $b['closing'] );
 		} else {
 			$b['state']   = 'attached';                  // so the hourly look keeps trying

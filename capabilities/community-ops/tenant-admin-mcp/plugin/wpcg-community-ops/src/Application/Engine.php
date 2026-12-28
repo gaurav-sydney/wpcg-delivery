@@ -22,8 +22,9 @@ final class Engine {
 	private $outbox;
 	private $delegates;
 	private $today;
+	private $publish_to;
 
-	public function __construct( Contract $contract, array $stores, Submissions $subs, ChangeLog $log, Outbox $outbox, Delegates $delegates, callable $today ) {
+	public function __construct( Contract $contract, array $stores, Submissions $subs, ChangeLog $log, Outbox $outbox, Delegates $delegates, callable $today, string $publish_to = 'site' ) {
 		$this->contract  = $contract;
 		$this->stores    = $stores;
 		$this->subs      = $subs;
@@ -31,6 +32,7 @@ final class Engine {
 		$this->outbox    = $outbox;
 		$this->delegates = $delegates;
 		$this->today     = $today;
+		$this->publish_to = $publish_to;
 	}
 
 	/** Run one call. Throws Refused for every refusal the contract names. */
@@ -131,6 +133,10 @@ final class Engine {
 		}
 		$given = $input;
 		unset( $given['confirm'], $given['id'] );
+		// Said at the preview already. What is public now stays so, and can still be corrected.
+		if ( 'publish' !== ( $before['status'] ?? '' ) && ! Rules::may_be_public( $given, $this->publish_to ) ) {
+			throw new Refused( 'invalid_input', 'this site keeps everything as a draft for now, so nothing can be published' );
+		}
 		$sets = array( 'tenant' => $tool['sets']['tenant_tag'] ?? ( in_array( $tool['item'], array( 'post', 'event' ), true ) ? $tool['server'] : null ) );
 		if ( in_array( $tool['item'], array( 'post' ), true ) ) {
 			$cat = Rules::category( $tool, $this->contract->tenant( $tool['server'] ), $given['category'] ?? null );

@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       WPCG community operations (tenants, abilities, MCP servers, Manage screen)
  * Description:       One contract, two tenants: WPCG and the P&C. Every tool is a WordPress ability from design/community-ops/contract.yaml, served by one MCP server per tenant (/wp-json/wpcg/mcp, /wp-json/pnc/mcp) and by the app's Manage screen. Role and tenant are checked in every call; every write previews first. Staging first (wpcg-delivery #15).
- * Version:           0.1.3
+ * Version:           0.1.4
  * Requires at least: 6.9
  * Requires PHP:      8.1
  * Author:            FRACTEDGE
@@ -29,7 +29,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const VERSION = '0.1.3';
+const VERSION = '0.1.4';
 const ROLES_VERSION = '1';
 define( __NAMESPACE__ . '\DIR', __DIR__ );
 
@@ -49,7 +49,8 @@ function engine(): Engine {
 		Tables::install();
 		$e = new Engine( contract(), array( 'post' => new ContentStore( 'post' ), 'event' => new ContentStore( 'event' ), 'listing' => new ListingStore(), 'deal' => new DealStore(), 'donation' => new DonationStore() ),
 			new ApprovalsSubmissions(), new WpChangeLog(), new WpOutbox( contract()->c['alerts'] ), new Tables(),
-			static function () { return current_time( 'Y-m-d' ); } );
+			static function () { return current_time( 'Y-m-d' ); },
+			function_exists( 'wpcg_appr_config' ) && 'site' !== wpcg_appr_config( 'publish.to' ) ? 'draft' : 'site' );
 	}
 	return $e;
 }
@@ -86,9 +87,20 @@ function design_roles( ?\WP_User $u = null ): array {
 	return array_values( array_filter( array_unique( $out ) ) );
 }
 
+/** The roles that open tools: none for an account the site's settings don't name (tools.accounts, AC-G7). */
+function tool_roles( ?\WP_User $u = null ): array {
+	$u = $u ?? wp_get_current_user();
+	$named = function_exists( 'wpcg_appr_config' ) ? (array) wpcg_appr_config( 'tools.accounts' ) : array();
+	if ( $named ) {
+		$named = (array) wpcg_appr_secret( 'tools.accounts' );
+		$named = $named ? $named : array( '@nobody' );       // named, and no value here: nobody, not everybody
+	}
+	return Access::named( design_roles( $u ), $u ? (string) $u->user_email : '', $named );
+}
+
 function caller(): Caller {
 	$u = wp_get_current_user();
-	return new Caller( (int) $u->ID, (string) $u->user_login, design_roles( $u ) );
+	return new Caller( (int) $u->ID, (string) $u->user_login, tool_roles( $u ) );
 }
 
 /* ---------------- Roles, the P&C tag and tables ---------------- */
@@ -206,7 +218,7 @@ add_action( 'wp_abilities_api_init', static function () {
 				},
 				'permission_callback' => static function ( $input = null ) use ( $tool ) {
 					try {
-						return Access::check( $tool, design_roles(), route_tenant() );
+						return Access::check( $tool, tool_roles(), route_tenant() );
 					} catch ( Refused $e ) {
 						return to_error( $e );
 					}
@@ -246,7 +258,7 @@ add_filter( 'mcp_adapter_tools_list', static function ( $tools, $server ) {
 		return $tools;
 	}
 	$tenant = substr( $id, 6 );
-	$roles  = design_roles();
+	$roles  = tool_roles();
 	return array_values( array_filter( (array) $tools, static function ( $t ) use ( $tenant, $roles ) {
 		$name = is_object( $t ) && method_exists( $t, 'getName' ) ? $t->getName() : ( is_array( $t ) ? ( $t['name'] ?? '' ) : '' );
 		foreach ( contract()->tools() as $tool ) {
@@ -270,6 +282,9 @@ add_action( 'init', static function () {
 	if ( ! is_user_logged_in() ) {
 		wp_safe_redirect( wp_login_url( home_url( $path ) ) );
 		exit;
+	}
+	if ( ! tool_roles() ) {
+		return;       // the screen isn't theirs: the address answers as it does without this plugin
 	}
 	nocache_headers();
 	header( 'Content-Type: text/html; charset=utf-8' );

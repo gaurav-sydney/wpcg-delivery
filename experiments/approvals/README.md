@@ -68,6 +68,9 @@ An outside organiser can offer a class, event or article without an account. Bot
 
 Checks: unit as below; `tests/wp/run.sh take-down scheduled together` (a throwaway WordPress, in CI); `tests/staging-check.php` (on the host, over HTTP, clears up after itself); `tests/screens.mjs`
 (the screens in Chrome at 390 px on the engine's own data, in CI). Screenshots: `docs/screenshots/52/`.
+Kept as a draft (`publish.to`), put on the site, undone (`undo.who`) and put back: `hold.php`, checked by `run.sh held` and
+`run.sh undo`.
+
 Put on staging and take off: `staging/deploy.sh --apply`, `--rollback`.
 
 Not here yet: a model reading the mail (#55), flyers and logos (named, not fetched), an offer that is never settled closing by
