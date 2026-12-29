@@ -126,8 +126,8 @@ function wpcg_appr_model_fill( $type, $text, array $known ) {
 	$def   = wpcg_appr_types()[ $type ];
 	$props = array();
 	foreach ( $def['fields'] as $f ) {
-		if ( 'file' === $f['kind'] ) {
-			continue;
+		if ( 'file' === $f['kind'] || ! empty( $f['for_others'] ) ) {
+			continue;       // who a role goes to is typed by a person, never guessed from a text
 		}
 		$p = array( 'type' => 'string', 'description' => $f['label'] );
 		if ( 'datetime' === $f['kind'] ) {

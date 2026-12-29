@@ -27,6 +27,9 @@ await step("AC-B12", async () => {
   later(); ok("AC-B12 every booking page is out of use, and nothing opens one again", states(seed.class) === "withdrawn" && states(seed.clay) === "withdrawn" && postOf(seed.posts.clay).status === "draft", [states(seed.class), states(seed.clay)]);
   ok("AC-B12 people who booked are kept, and counted for him", of(seed.class).every(([, p]) => p.bookings === 3) && (await api("ada", `offer?id=${seed.class}`)).body.item.takenDown?.bookings === 3, (await api("ada", `offer?id=${seed.class}`)).body.item?.takenDown);
   const a = helper("sam"); await both(a); const got = has("sam"); await api("ada", door.route, to(a)); ok("AC-B12 a role this approval gave is taken back", got === "yes" && has("sam") === "no", [got, has("sam")]);
+  php(`wp_insert_user(array("user_login"=>"vera","user_pass"=>"pw","user_email"=>"vera@example.test","role"=>"subscriber"));`); const vera = () => php(`echo in_array("contributor",(array)get_user_by("login","vera")->roles,true)?"yes":"no";`);
+  const v = Number(php(`add_filter("wpcg_appr_types", function($t){ $t["eoi"]["who"]="signed_in"; return $t; }); echo (int)wpcg_appr_submit(${seed.users.ana},"eoi",array("role"=>"Guest Author","title"=>"Vera","why"=>"To help","for_email"=>"vera@example.test"),array("source"=>"form"))["id"];`));
+  await both(v); const gave = vera(); php(`get_userdata(${seed.users.ana})->add_role("contributor");`); await api("ada", door.route, to(v)); ok("AC-B12 sent for somebody else: taken back from the volunteer, and the sender keeps their own", gave === "yes" && vera() === "no" && has("ana") === "yes", [gave, vera(), has("ana")]);
   php(`get_userdata(${seed.users.mia})->add_role("contributor");`); const b = helper("mia"); await both(b); await api("ada", door.route, to(b)); ok("AC-B12 a role the person had before stays", has("mia") === "yes");
 });
 await step("AC-B13", async () => {
