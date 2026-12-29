@@ -186,7 +186,7 @@ function wpcg_appr_undo( array $item, $user_id, $reason ) {
 	}
 	wpcg_appr_log( $id, 'taken down', $reason, $user_id );
 	if ( '' !== (string) $item['gave'] ) {
-		$u = get_userdata( (int) $item['submitter_id'] );
+		$u = wpcg_appr_role_account( $item );
 		if ( $u ) {
 			$u->remove_role( $item['gave'] );
 		}
