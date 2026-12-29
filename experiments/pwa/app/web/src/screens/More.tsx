@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+import { tiles, who } from "../approvals";
 import type { JoinScreen, MoreScreen } from "../types";
 import { at } from "../base";
 import { useScreen } from "../useScreen";
@@ -82,7 +84,17 @@ function ActionTile({ href, icon, title, line, open, go }: { href: string; icon:
 }
 
 
-export function More({ go }: { go: (tab: string) => void }) {
+/** Send something and Committee votes, only for who may use them (AC-I3): anyone else sees More as it was. */
+const OWN = {
+  submit: { icon: "calendar", title: "Send something", line: "Events, classes, posts, listings and deals, for the committee to approve" },
+  approvals: { icon: "share", title: "Committee votes", line: "Approve or reject what is sent in" },
+} as const;
+
+export function More({ go, openExtra }: { go: (tab: string) => void; openExtra: (id: keyof typeof OWN) => void }) {
+  const [own, setOwn] = useState<(keyof typeof OWN)[]>([]);
+  useEffect(() => {
+    if (!pack.routes.unknownToNow) who().then((me) => setOwn(tiles(me)), () => undefined);
+  }, []);
   const open = useOpen();
   const more = useScreen<MoreScreen>("more");
   const join = useScreen<JoinScreen>("join");
@@ -137,6 +149,19 @@ export function More({ go }: { go: (tab: string) => void }) {
         <Section title={homeActions.length ? "What would you like to do?" : "Get involved"}>
           <div className="grid2">
             {actions.map((g) => <ActionTile key={g.label} href={g.url} icon={homeActions.length ? iconFor(g.label) : actionIcon(g.label)} title={g.label} line={g.blurb} open={open} go={go} />)}
+          </div>
+        </Section>
+      ) : null}
+      {own.length ? (
+        <Section title="Members and committee">
+          <div className="grid2">
+            {own.map((id) => (
+              <a key={id} className="action-tile action-more" href={at(id)} onClick={(e) => { e.preventDefault(); openExtra(id); }}>
+                <span className="action-icon"><TabIcon id={OWN[id].icon} /></span>
+                <strong>{OWN[id].title}</strong>
+                <span className="action-line">{OWN[id].line}</span>
+              </a>
+            ))}
           </div>
         </Section>
       ) : null}

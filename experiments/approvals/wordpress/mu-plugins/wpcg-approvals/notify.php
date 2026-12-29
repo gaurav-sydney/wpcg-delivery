@@ -162,7 +162,9 @@ function wpcg_appr_notify_decided( array $item ) {
 		$s = ! $item['submitter_id'] || wpcg_appr_notify_forwarder( $item, $p );
 	} elseif ( 'approved' === $item['status'] ) {
 		$lines = array( "Good news: the committee approved \"{$p['title']}\"." );
-		if ( $p['link'] ) {
+		if ( $p['held'] ) {
+			$lines[] = 'It is kept as a draft for now, and nobody else can see it.';
+		} elseif ( $p['link'] ) {
 			$lines[] = 'It is live now: ' . $p['link'];
 		} elseif ( false !== strpos( (string) $item['outcome'], 'scheduled' ) ) {
 			$lines[] = 'It will go live on the date you asked for.';
@@ -172,8 +174,8 @@ function wpcg_appr_notify_decided( array $item ) {
 		$s = ! $item['submitter_id'] || wpcg_appr_mail( $item['submitter_id'], 'About your ' . strtolower( $p['typeLabel'] ) . ': ' . $p['title'], array( "Thank you for sending \"{$p['title']}\". The committee decided not to publish it this time.", is_email( wpcg_appr_secret( 'mail.reply_to' ) ) ? 'If you would like to talk about it, reply to this email.' : 'If you would like to talk about it, use the contact page on the WPCG website.' ) );
 	}
 	$word  = 'approved' === $item['status'] ? 'Approved' : 'Not accepted';
-	$phone = wpcg_appr_push_users( wpcg_appr_committee_ids(), $word . ': ' . $test . $p['title'], $p['approvals'] . ' approve, ' . $p['rejections'] . ' reject', wpcg_appr_item_path( $item ), 'wpcg-appr-' . $p['id'] );
-	$phone += wpcg_appr_push_users( array( (int) $item['submitter_id'] ), $word . ': ' . $p['title'], 'approved' === $item['status'] ? 'The committee approved it.' : 'The committee decided not to publish it this time.', 'submit', 'wpcg-appr-mine-' . $p['id'] );
+	$phone = wpcg_appr_push_users( wpcg_appr_committee_ids(), $word . ': ' . $test . $p['title'], $p['approvals'] . ' approve, ' . $p['rejections'] . ' reject' . ( $p['held'] ? '. Kept as a draft' : '' ), wpcg_appr_item_path( $item ), 'wpcg-appr-' . $p['id'] );
+	$phone += wpcg_appr_push_users( array( (int) $item['submitter_id'] ), $word . ': ' . $p['title'], 'approved' === $item['status'] ? 'The committee approved it.' . ( $p['held'] ? ' It is kept as a draft for now.' : '' ) : 'The committee decided not to publish it this time.', 'submit', 'wpcg-appr-mine-' . $p['id'] );
 	wpcg_appr_log( $item['id'], 'notified', 'decision: submitter mail ' . ( $s ? 'sent' : ( empty( $GLOBALS['wpcg_appr_mail_refused'] ) ? 'queued to retry' : 'refused by the host' ) ) . ", phones {$phone}", 0 );
 }
 
@@ -183,7 +185,7 @@ function wpcg_appr_notify_decided( array $item ) {
  */
 function wpcg_appr_notify_forwarder( array $item, array $p ) {
 	$yes  = 'approved' === $item['status'];
-	$next = $p['link'] ? 'It is live now: ' . $p['link'] : 'It goes live once its booking page is ready. Open it in the app: ' . wpcg_appr_app_url( wpcg_appr_item_path( $item ) );
+	$next = $p['held'] ? 'It is kept as a draft, and nobody outside can see it. Open it in the app: ' . wpcg_appr_app_url( wpcg_appr_item_path( $item ) ) : ( $p['link'] ? 'It is live now: ' . $p['link'] : 'It goes live once its booking page is ready. Open it in the app: ' . wpcg_appr_app_url( wpcg_appr_item_path( $item ) ) );
 	return wpcg_appr_mail( $item['submitter_id'], ( $yes ? 'Approved: ' : 'Not going ahead: ' ) . ( $p['test'] ? '[TEST] ' : '' ) . $p['title'], array_filter( array( 'The committee ' . ( $yes ? 'approved' : 'decided not to publish' ) . " \"{$p['title']}\", which came in by email.", $yes ? $next : '', wpcg_appr_not_told() ) ) );
 }
 

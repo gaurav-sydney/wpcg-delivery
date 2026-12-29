@@ -4,7 +4,7 @@
  * Description: Committee approval journey for member submissions (What's On, guest post, business listing, deal,
  *              class, EOI, proposal). Paid ProfilePress members submit from the app; the committee votes on the phone;
  *              the named voting rule decides; approved items publish. Settings: wpcg-approvals/config.json (F-116).
- * Version: 0.8.0
+ * Version: 0.9.0
  * Author: FRACTEDGE
  *
  * Source: gaurav-sydney/wpcg-delivery, experiments/approvals/ (branch wpcg/approval-journey-build). Design: draft PR 5,
@@ -19,13 +19,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'WPCG_APPR_VERSION', '0.8.0' );
-define( 'WPCG_APPR_DB', '2' );
+define( 'WPCG_APPR_VERSION', '0.9.0' );
+define( 'WPCG_APPR_DB', '3' );
 define( 'WPCG_APPR_DIR', __DIR__ . '/wpcg-approvals/' );
 
 require_once WPCG_APPR_DIR . 'config.php';
 require_once WPCG_APPR_DIR . 'approvers.php';
 require_once WPCG_APPR_DIR . 'core.php';
+require_once WPCG_APPR_DIR . 'hold.php';
 require_once WPCG_APPR_DIR . 'types.php';
 require_once WPCG_APPR_DIR . 'notify.php';
 require_once WPCG_APPR_DIR . 'agent.php';

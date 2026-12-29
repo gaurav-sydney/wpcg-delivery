@@ -23,7 +23,7 @@ check( 'AC-F1 no file of the engine asks which site this is', $asks, array() );
 check( 'AC-F1 with no file, every door is closed and nobody votes', array( wpcg_appr_config_from( null, 'x.example' )['doors.open'], wpcg_appr_config_from( null, 'x.example' )['approvers.only'] ), array( array(), '' ) );
 check( 'AC-F1 so it is with a file made for another site', wpcg_appr_config_from( $live, 'copy.example' )['doors.open'], array() );
 check( 'AC-F1 and with one wrong value', wpcg_appr_config_from( array( 'voting.rule' => 'whatever I say' ) + $live, $live['site.host'] )['doors.open'], array() );
-check( 'AC-F1 the right file on its own site is used', wpcg_appr_config_from( $live, $live['site.host'] )['doors.open'], array( 'email' ) );
+check( 'AC-F1 the right file on its own site is used', wpcg_appr_config_from( $live, $live['site.host'] )['doors.open'], array( 'email', 'members' ) );
 
 // AC-F2 one schema.
 foreach ( array( 'staging', 'live', 'ci' ) as $env ) {

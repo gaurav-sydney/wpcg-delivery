@@ -242,7 +242,7 @@ function wpcg_offer_follow( $id, array $mail ) {
 		wpcg_offer_tell( $item, 'They wrote back, but it was dropped: ', 'Open it to bring it back.' );
 	} elseif ( 'needs_details' !== $item['status'] ) {
 		// Nothing in it changes what the committee settled, so a person reads it (AC-K2).
-		$is = array( 'review' => 'waiting for the vote', 'rejected' => 'not going ahead', 'taken_down' => 'off the site' )[ $item['status'] ] ?? ( 'publish' === get_post_status( (int) $item['post_id'] ) ? 'live' : 'approved' );
+		$is = array( 'review' => 'waiting for the vote', 'rejected' => 'not going ahead', 'taken_down' => 'off the site' )[ $item['status'] ] ?? ( wpcg_appr_is_held( $item ) ? 'kept as a draft' : ( 'publish' === get_post_status( (int) $item['post_id'] ) ? 'live' : 'approved' ) );
 		wpcg_offer_tell( $item, 'They wrote again: ', "This is {$is}, and their mail changed nothing by itself. Read it in the group's mailbox." );
 	} elseif ( ! $moved || is_wp_error( $moved ) ) {
 		wpcg_offer_tell_open( wpcg_appr_get( $id ), 'They wrote back' );
@@ -416,7 +416,7 @@ function wpcg_offer_own_page( array $item ) {
 function wpcg_offer_reopen( array $item, array $o, array $answers, $user_id, $why ) {
 	global $wpdb;
 	$id = (int) $item['id'];
-	if ( ! $wpdb->update( wpcg_appr_table( 'items' ), array( 'status' => 'needs_details', 'decided_at' => null, 'outcome' => '', 'reminded_at' => null, 'ballot' => null ), array( 'id' => $id, 'status' => $item['status'] ) ) ) {
+	if ( ! $wpdb->update( wpcg_appr_table( 'items' ), array( 'status' => 'needs_details', 'decided_at' => null, 'outcome' => '', 'reminded_at' => null, 'ballot' => null, 'held' => 0 ), array( 'id' => $id, 'status' => $item['status'] ) ) ) {
 		return new WP_Error( 'moved', 'This has moved on. Open it again.', array( 'status' => 409 ) );
 	}
 	$wpdb->delete( wpcg_appr_table( 'votes' ), array( 'item_id' => $id ) );
@@ -487,7 +487,7 @@ add_action( 'wpcg_appr_hourly', static function () {
 		$wpdb->update( $i, array( 'reminded_at' => current_time( 'mysql' ) ), array( 'id' => (int) $item['id'] ) );
 		wpcg_offer_tell_open( $item, 'Still to settle' );
 	}
-	foreach ( $old( 'approved', "'approved','put back'", "o.booking_state = 'waiting'" ) as $item ) {
+	foreach ( $old( 'approved', "'approved','put back','put on the site'", "o.booking_state = 'waiting' AND {$i}.held = 0" ) as $item ) {
 		wpcg_offer_locked( 'item' . $item['id'], static function () use ( $item ) {
 			$o = wpcg_offer_row( $item['id'] );
 			if ( 'waiting' !== ( $o['booking']['state'] ?? '' ) || ! empty( $o['booking']['reminded'] ) ) {
@@ -521,6 +521,13 @@ function wpcg_offer_detail( array $item, $viewer ) {
 	if ( ! $o ) {
 		return $p;
 	}
+	if ( 'taken_down' === $item['status'] && isset( $p['takenDown'] ) && null !== wpcg_offer_booked( $o ) ) {
+		$p['takenDown']['bookings'] = wpcg_offer_booked( $o );
+	}
+	if ( ! wpcg_appr_is_committee( $viewer ) ) {           // who only undoes doesn't need the organiser's own details
+		$o['offered_by'] = array();
+		$o['questions']  = array();
+	}
 	$asks = array_column( wpcg_offer_config()['needs_catalogue'], 'ask' );
 	$asks = array_combine( array_keys( wpcg_offer_config()['needs_catalogue'] ), $asks );
 	$open = in_array( $item['status'], array( 'needs_details', 'review' ), true ) ? wpcg_offer_open( $item['type'], $o['answers'] ) : array();
@@ -538,6 +545,11 @@ function wpcg_offer_detail( array $item, $viewer ) {
 	);
 }
 
+/** The committee sees every item; who only undoes sees what was approved. */
+function wpcg_offer_may_see( array $item, $viewer ) {
+	return wpcg_appr_is_committee( $viewer ) || ( wpcg_appr_undoes_alone( $viewer ) && in_array( $item['status'], array( 'approved', 'taken_down' ), true ) );
+}
+
 function wpcg_offer_list( $viewer ) {
 	global $wpdb;
 	$t    = wpcg_appr_table( 'items' );
@@ -545,11 +557,20 @@ function wpcg_offer_list( $viewer ) {
 		return array_map( static function ( $r ) use ( $viewer ) { return wpcg_offer_detail( $r, $viewer ); }, (array) $wpdb->get_results( "SELECT * FROM {$t} WHERE {$where} ORDER BY {$order} LIMIT {$n}", ARRAY_A ) ); // phpcs:ignore
 	};
 	// What is off the site or waiting for its day is listed whoever sent it, and first.
-	$held = "(status = 'taken_down' OR (status = 'approved' AND EXISTS (SELECT 1 FROM {$wpdb->posts} p WHERE p.ID = post_id AND p.post_status = 'future')))";
+	$held = "(status = 'taken_down' OR (status = 'approved' AND held = 1) OR (status = 'approved' AND EXISTS (SELECT 1 FROM {$wpdb->posts} p WHERE p.ID = post_id AND p.post_status = 'future')))";
+	$most = 10;
+	$from = "(source IN ('email','website') OR id IN (SELECT item_id FROM " . wpcg_appr_table( 'offers' ) . '))';
+	if ( wpcg_appr_undoes_alone( $viewer ) ) {            // anything approved can be undone, so anything approved is in the list
+		$most = 50;
+		$from = "(status = 'approved' OR {$from})";
+	}
+	if ( ! wpcg_appr_is_committee( $viewer ) ) {
+		return array( 'settle' => array(), 'vote' => array(), 'decided' => array_merge( $get( $held, 'decided_at DESC', 50 ), $get( "status = 'approved' AND NOT {$held}", 'decided_at DESC', $most ) ) );
+	}
 	return array(
 		'settle'  => $get( "status = 'needs_details'", 'id DESC', 50 ),
 		'vote'    => $get( "status = 'review'", 'id DESC', 50 ),
-		'decided' => array_merge( $get( $held, 'decided_at DESC', 50 ), $get( "status IN ('approved','rejected','dropped') AND (source IN ('email','website') OR id IN (SELECT item_id FROM " . wpcg_appr_table( 'offers' ) . ")) AND NOT {$held}", 'decided_at DESC', 10 ) ),
+		'decided' => array_merge( $get( $held, 'decided_at DESC', 50 ), $get( "status IN ('approved','rejected','dropped') AND {$from} AND NOT {$held}", 'decided_at DESC', $most ) ),
 	);
 }
 
@@ -559,17 +580,21 @@ add_filter( 'wpcg_appr_api_routes', static function ( $routes ) {
 			wpcg_appr_json( array( 'error' => $uid ? 'Committee members only.' : 'Please sign in.' ), $uid ? 403 : 401 );
 		}
 	};
+	$undo = static function ( $uid ) use ( $need ) {     // the doors of someone who undoes and doesn't approve
+		wpcg_appr_may_undo( $uid ) || $need( $uid );
+	};
 	$answer = static function ( $r, $uid ) {
 		is_wp_error( $r ) ? wpcg_appr_error( $r ) : wpcg_appr_json( array( 'ok' => true, 'item' => wpcg_offer_detail( $r, $uid ) ) );
 	};
 	return $routes + array(
-		'offers' => static function ( $method, $uid ) use ( $need ) {
-			$need( $uid );
+		'offers' => static function ( $method, $uid ) use ( $undo ) {
+			$undo( $uid );
 			wpcg_appr_json( wpcg_offer_list( $uid ) );
 		},
-		'offer'  => static function ( $method, $uid ) use ( $need, $answer ) {
-			$need( $uid );
+		'offer'  => static function ( $method, $uid ) use ( $undo, $answer ) {
+			$undo( $uid );
 			$item = wpcg_appr_get( (int) ( $_GET['id'] ?? 0 ) ); // phpcs:ignore
+			$item = $item && wpcg_offer_may_see( $item, $uid ) ? $item : null;
 			$answer( $item ?: new WP_Error( 'item', 'Not found.', array( 'status' => 404 ) ), $uid );
 		},
 		'settle' => static function ( $method, $uid ) use ( $need, $answer ) {
@@ -580,14 +605,20 @@ add_filter( 'wpcg_appr_api_routes', static function ( $routes ) {
 			$b = wpcg_appr_body();
 			$answer( wpcg_offer_settle( (int) ( $b['id'] ?? 0 ), (array) ( $b['answers'] ?? array() ), $uid ), $uid );
 		},
-		'move'   => static function ( $method, $uid ) use ( $need, $answer ) {
-			$need( $uid );
+		'move'   => static function ( $method, $uid ) use ( $undo, $answer ) {
+			$undo( $uid );
 			if ( 'POST' !== $method ) {
 				wpcg_appr_json( array( 'error' => 'Not found.' ), 404 );
 			}
 			$b = wpcg_appr_body();
 			$id = (int) ( $b['id'] ?? 0 );
 			$to = (string) ( $b['to'] ?? '' );
+			if ( 'put_on_site' === $to ) {
+				$answer( wpcg_appr_put_on_site( $id, $uid ), $uid );
+			}
+			if ( 'again' === $to && ! wpcg_appr_is_committee( $uid ) ) {
+				$answer( new WP_Error( 'committee', 'Only committee members can do this.', array( 'status' => 403 ) ), $uid );
+			}
 			if ( 'vote_again' === $to ) {
 				$answer( wpcg_appr_vote_again( $id, $uid ), $uid );
 			}
@@ -603,7 +634,9 @@ add_filter( 'wpcg_appr_api_routes', static function ( $routes ) {
 			$answer( 'again' === $to ? ( wpcg_appr_get( $id ) ?: new WP_Error( 'item', 'Not found.', array( 'status' => 404 ) ) ) : $moved( $id, $to, $uid, (string) ( $b['reason'] ?? '' ) ), $uid );
 		},
 		'menu'   => static function ( $method, $uid ) {
-			wpcg_appr_json( array( 'tiles' => $uid && wpcg_appr_is_committee( $uid ) ? array_values( (array) apply_filters( 'wpcg_appr_menu', wpcg_offer_menu(), $uid ) ) : array() ) );
+			// 'me' is what the app's More tab goes by: whether this person may send, and may vote (AC-I3).
+			$me = $uid ? array( 'me' => array( 'signedIn' => true, 'committee' => wpcg_appr_is_committee( $uid ), 'types' => wpcg_appr_door( 'members' ) ? array_map( static function ( $t ) { return array( 'id' => $t['id'] ); }, wpcg_appr_types_for( $uid ) ) : array() ) ) : array();
+			wpcg_appr_json( $me + array( 'tiles' => $uid && wpcg_appr_is_committee( $uid ) ? array_values( (array) apply_filters( 'wpcg_appr_menu', wpcg_offer_menu(), $uid ) ) : ( $uid && wpcg_appr_undoes_alone( $uid ) ? array( array( 'title' => 'Offers', 'line' => 'Undo something approved', 'path' => 'offers', 'count' => 0 ) ) : array() ) ) );
 		},
 		'amend'  => static function ( $method, $uid ) use ( $need, $answer ) {
 			$need( $uid );
@@ -613,12 +646,14 @@ add_filter( 'wpcg_appr_api_routes', static function ( $routes ) {
 			$b = wpcg_appr_body();
 			$answer( wpcg_offer_amend( (int) ( $b['id'] ?? 0 ), array_intersect_key( $b, array( 'title' => 1, 'capacity' => 1 ) ), $uid ), $uid );
 		},
-		'booked' => static function ( $method, $uid ) use ( $need, $answer ) {
-			$need( $uid );
+		'booked' => static function ( $method, $uid ) use ( $undo, $answer ) {
+			$undo( $uid );
 			if ( 'POST' !== $method ) {
 				wpcg_appr_json( array( 'error' => 'Not found.' ), 404 );
 			}
-			$answer( wpcg_offer_count( (int) ( wpcg_appr_body()['id'] ?? 0 ) ), $uid );
+			$booked = (int) ( wpcg_appr_body()['id'] ?? 0 );
+			$is     = wpcg_appr_get( $booked );
+			$answer( $is && ! wpcg_offer_may_see( $is, $uid ) ? new WP_Error( 'item', 'Not found.', array( 'status' => 404 ) ) : wpcg_offer_count( $booked ), $uid );
 		},
 		'rebook' => static function ( $method, $uid ) use ( $need, $answer ) {
 			$need( $uid );
@@ -650,7 +685,7 @@ add_action( 'init', static function () {
 
 function wpcg_offer_screen( $id, $base ) {
 	$uid  = get_current_user_id();
-	$role = ! $uid ? 'visitor' : ( wpcg_appr_is_committee( $uid ) ? 'committee' : 'other' );
+	$role = ! $uid ? 'visitor' : ( wpcg_appr_is_committee( $uid ) ? 'committee' : ( wpcg_appr_undoes_alone( $uid ) ? 'undo' : 'other' ) );
 	$boot = array(
 		'role'  => $role,
 		'base'  => $base . '/app/',
@@ -658,9 +693,11 @@ function wpcg_offer_screen( $id, $base ) {
 		'login' => wp_login_url( wpcg_appr_app_url( 'offers' . ( $id ? '/' . $id : '' ) ) ),
 		'test'  => wpcg_appr_config( 'test.marked' ),
 		'today' => wp_date( 'Y-m-d' ),
+		'holds' => wpcg_appr_holding(),
 	);
-	if ( 'committee' === $role ) {
+	if ( in_array( $role, array( 'committee', 'undo' ), true ) ) {
 		$item          = $id ? wpcg_appr_get( $id ) : null;
+		$item          = $item && wpcg_offer_may_see( $item, $uid ) ? $item : null;
 		$boot['lists'] = $item ? null : wpcg_offer_list( $uid );
 		$boot['item']  = $item ? wpcg_offer_detail( $item, $uid ) : null;
 		$boot['gone']  = $id && ! $item;

@@ -370,6 +370,9 @@ function wpcg_photos_reconcile() {
 	$items = $wpdb->get_results( 'SELECT DISTINCT i.id, i.status FROM ' . wpcg_appr_table( 'items' ) . ' i JOIN ' . wpcg_photos_table() . " p ON p.item_id = i.id WHERE i.type = 'event_photo' AND i.status IN ('approved','rejected') AND p.status = 'private'", ARRAY_A ); // phpcs:ignore
 	$done  = 0;
 	foreach ( $items as $it ) {
+		if ( function_exists( 'wpcg_appr_is_held' ) && wpcg_appr_is_held( (int) $it['id'] ) ) {
+			continue;       // approved and kept as a draft (F-124): the photos stay private until a person puts them on the site
+		}
 		$done += wpcg_photos_settle_item( (int) $it['id'], $it['status'] );
 		wpcg_appr_log( (int) $it['id'], 'photos', 'backstop: ' . ( 'approved' === $it['status'] ? 'gallery: published web copies' : 'kept private (rejected; Drive original left in pending)' ), 0 );
 	}
@@ -393,6 +396,23 @@ add_filter(
 	},
 	10,
 	2
+);
+// Engine 0.9.0: undone (F-113). The web copies go and the photos are private again; putting it back makes new copies from the
+// originals, which never moved out of the private store. A photo that was taken down on its own stays down.
+add_action(
+	'wpcg_appr_undone',
+	static function ( $item ) {
+		global $wpdb;
+		if ( 'event_photo' !== $item['type'] ) {
+			return;
+		}
+		foreach ( $wpdb->get_results( $wpdb->prepare( 'SELECT id, attachment_id FROM ' . wpcg_photos_table() . " WHERE item_id = %d AND status = 'published'", (int) $item['id'] ), ARRAY_A ) as $p ) { // phpcs:ignore
+			if ( $p['attachment_id'] ) {
+				wp_delete_attachment( (int) $p['attachment_id'], true );
+			}
+			$wpdb->update( wpcg_photos_table(), array( 'status' => 'private', 'attachment_id' => 0 ), array( 'id' => (int) $p['id'] ) );
+		}
+	}
 );
 add_filter(
 	'wpcg_appr_reject_gallery',
