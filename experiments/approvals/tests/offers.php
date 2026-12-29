@@ -132,7 +132,7 @@ check( 'AC-J1 a class sent in the app gets its page too', array( array_column( w
 
 // F-112 (#60): what is open on live is in its config, and nothing else is.
 $open_live = json_decode( (string) file_get_contents( __DIR__ . '/../config/live.json' ), true )['doors.open'];
-check( 'AC-L1 live opens only the committee and the mail door', $open_live, array( 'email' ) );
+check( 'AC-L1 live opens only the committee, the mail door and sending from the app', $open_live, array( 'email', 'members' ) );
 
 // F-115 (#80): the same words read the same, whatever the mail app did to them (AC-K1).
 $m    = $mails['01']['mail'];

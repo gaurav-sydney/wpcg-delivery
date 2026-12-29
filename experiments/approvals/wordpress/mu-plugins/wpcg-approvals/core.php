@@ -50,6 +50,8 @@ function wpcg_appr_install() {
 		outcome varchar(255) NOT NULL DEFAULT '',
 		reminded_at datetime DEFAULT NULL,
 		ballot text DEFAULT NULL,
+		held tinyint(1) NOT NULL DEFAULT 0,
+		gave varchar(40) NOT NULL DEFAULT '',
 		PRIMARY KEY (id),
 		KEY status (status),
 		KEY submitter (submitter_id)
@@ -90,6 +92,12 @@ function wpcg_appr_install() {
 		$wpdb->query( "ALTER TABLE {$i} ADD ballot text DEFAULT NULL" );
 		foreach ( (array) $wpdb->get_col( "SELECT id FROM {$i} WHERE status = 'review'" ) as $open ) {
 			wpcg_appr_open_vote( $open );
+		}
+	}
+	// 2 to 3 (F-124, F-113): whether an approved item is kept as a draft, and the role that its approval gave.
+	foreach ( array( 'held' => 'tinyint(1) NOT NULL DEFAULT 0', 'gave' => "varchar(40) NOT NULL DEFAULT ''" ) as $col => $is ) {
+		if ( ! $wpdb->get_var( "SHOW COLUMNS FROM {$i} LIKE '{$col}'" ) ) {
+			$wpdb->query( "ALTER TABLE {$i} ADD {$col} {$is}" );
 		}
 	}
 	if ( ! get_role( WPCG_APPR_ROLE ) ) {
@@ -204,14 +212,24 @@ function wpcg_appr_can_submit( $user_id, $type ) {
 	if ( ! $def || ! $user_id ) {
 		return false;
 	}
+	if ( null === wpcg_appr_config_file() && ! wpcg_appr_is_committee( $user_id ) ) {
+		return false;       // a site with no settings is closed
+	}
 	return wpcg_appr_may_submit( (string) $def['who'], wpcg_appr_is_committee( $user_id ), null !== wpcg_appr_member_plan( $user_id ) );
 }
 
 /**
  * Who may send a type, from its 'who' row and what the signed-in user is. Pure. R-S1: a paid member or a committee
  * member; 'signed_in' is any signed-in user. A 'who' this engine does not know opens nothing (#49: unknown means no).
+ * While members.who says approvers, only who approves here sends, whatever the type says (AC-I3).
  */
 function wpcg_appr_may_submit( $who, $committee, $member ) {
+	// With no file at all there is no such setting, and wpcg_appr_can_submit() has said no already.
+	$who_may = null === wpcg_appr_config_file() ? apply_filters( 'wpcg_appr_config', 'members', 'members.who' ) : wpcg_appr_config( 'members.who' );
+	if ( 'members' !== $who_may ) {
+		$member = false;
+		$who    = 'signed_in' === $who ? 'committee' : $who;
+	}
 	switch ( $who ) {
 		case 'committee':
 			return (bool) $committee;
@@ -377,15 +395,17 @@ function wpcg_appr_check( $item_id ) {
 		return $item;
 	}
 	// Claim the decision first, so two votes landing together can't run it twice.
-	$claimed = $wpdb->update( wpcg_appr_table( 'items' ), array( 'status' => $outcome, 'decided_at' => current_time( 'mysql' ) ), array( 'id' => (int) $item_id, 'status' => 'review' ) );
+	$held    = 'approved' === $outcome && wpcg_appr_holding();
+	$claimed = $wpdb->update( wpcg_appr_table( 'items' ), array( 'status' => $outcome, 'decided_at' => current_time( 'mysql' ), 'held' => $held ? 1 : 0 ), array( 'id' => (int) $item_id, 'status' => 'review' ) );
 	if ( ! $claimed ) {
 		return wpcg_appr_get( $item_id );
 	}
 	$item['status'] = $outcome;
+	$item['held']   = $held ? 1 : 0;
 	// An approved item may have to wait for something from outside before it is published (a booking link). Whoever
 	// holds it says why, and publishes it later with wpcg_appr_on_approve().
 	$hold = 'approved' === $outcome ? (string) apply_filters( 'wpcg_appr_hold_publish', '', $item ) : '';
-	$done = '' !== $hold ? $hold : ( 'approved' === $outcome ? wpcg_appr_on_approve( $item ) : wpcg_appr_on_reject( $item ) );
+	$done = $held ? wpcg_appr_keep_draft( $item ) : ( '' !== $hold ? $hold : ( 'approved' === $outcome ? wpcg_appr_on_approve( $item ) : wpcg_appr_on_reject( $item ) ) );
 	$wpdb->update( wpcg_appr_table( 'items' ), array( 'outcome' => mb_substr( $done, 0, 255 ) ), array( 'id' => (int) $item_id ) );
 	wpcg_appr_log( $item_id, $outcome, $done . " ({$a} approve, {$r} reject, committee of " . count( $b['people'] ) . ')', 0 );
 	$item = wpcg_appr_get( $item_id );
@@ -393,46 +413,6 @@ function wpcg_appr_check( $item_id ) {
 	// The one place a decision is announced, whatever screen or tool the last vote came from.
 	do_action( 'wpcg_appr_decided', $item );
 	return $item;
-}
-
-/**
- * A committee member takes something published, or waiting for its day, off the site, or puts it back (F-113). $to:
- * 'take_down' needs a reason and makes the page a draft; 'put_back' publishes the same page again, and a page keeps its
- * date, so WordPress schedules it when its day is still to come. Votes and answers stay. Returns the item or WP_Error.
- */
-function wpcg_appr_move( $id, $to, $user_id, $reason = '' ) {
-	global $wpdb;
-	if ( ! wpcg_appr_is_committee( $user_id ) ) {
-		return new WP_Error( 'committee', 'Only committee members can do this.', array( 'status' => 403 ) );
-	}
-	$item = wpcg_appr_get( $id );
-	if ( ! $item ) {
-		return new WP_Error( 'item', 'No such item.', array( 'status' => 404 ) );
-	}
-	$down   = 'take_down' === $to;
-	$reason = $down ? mb_substr( trim( sanitize_textarea_field( $reason ) ), 0, 500 ) : '';
-	if ( $down && '' === $reason ) {
-		return new WP_Error( 'reason', 'Say why it is coming off the site.', array( 'status' => 422 ) );
-	}
-	$stop = $down ? '' : (string) apply_filters( 'wpcg_appr_stop', '', $item, 'put_back' );
-	if ( '' !== $stop ) {
-		return new WP_Error( 'stop', $stop, array( 'status' => 409 ) );
-	}
-	list( $from, $status, $page, $new_page ) = $down ? array( 'approved', 'taken_down', array( 'publish', 'future' ), 'draft' ) : array( 'taken_down', 'approved', array( 'draft' ), 'publish' );
-	// The claim comes first, as in wpcg_appr_check(), so two taps landing together can't do it twice.
-	if ( ! $item['post_id'] || ! in_array( get_post_status( (int) $item['post_id'] ), $page, true ) || ! $wpdb->update( wpcg_appr_table( 'items' ), array( 'status' => $status ), array( 'id' => (int) $id, 'status' => $from ) ) ) {
-		return new WP_Error( 'moved', $down ? 'This is not on the site.' : 'This has moved on. Open it again.', array( 'status' => 409 ) );
-	}
-	$done = wpcg_appr_page_status( (int) $item['post_id'], $new_page );
-	if ( is_wp_error( $done ) ) {
-		$wpdb->update( wpcg_appr_table( 'items' ), array( 'status' => $from ), array( 'id' => (int) $id ) );
-		return new WP_Error( 'page', 'The page could not be changed. Try again.', array( 'status' => 500 ) );
-	}
-	if ( ! $down ) {
-		wpcg_appr_sync_event( (int) $item['post_id'] );
-	}
-	wpcg_appr_log( $id, $down ? 'taken down' : 'put back', $reason, $user_id );
-	return wpcg_appr_get( $id );
 }
 
 /** Changes a page's status and nothing else: WordPress would also filter its words by what the person asking may write. */
@@ -488,6 +468,7 @@ function wpcg_appr_public( array $item, $viewer = 0 ) {
 		'test'       => (bool) $item['is_test'],
 		'submitted'  => $item['created_at'],
 		'decided'    => $item['decided_at'],
+		'held'       => wpcg_appr_is_held( $item ),
 		'outcome'    => $item['outcome'],
 		'approvals'  => $a,
 		'rejections' => $r,
@@ -503,8 +484,13 @@ function wpcg_appr_public( array $item, $viewer = 0 ) {
 		$out['mayVote'] = in_array( (int) $viewer, wpcg_appr_voters( $item ), true );
 		$out['stuck']   = wpcg_appr_stuck( $item );
 	}
-	if ( 'taken_down' === $item['status'] && $viewer && wpcg_appr_is_committee( $viewer ) ) {
-		$out['takenDown'] = wpcg_appr_taken_down( $item['id'] );
+	if ( $viewer && wpcg_appr_may_undo( $viewer ) ) {
+		$out['mayUndo']   = 'approved' === $item['status'];
+		$out['undoAlone'] = wpcg_appr_undoes_alone( $viewer );
+		$out['mayPut']    = $out['held'] && ! wpcg_appr_holding() && wpcg_appr_is_committee( $viewer );
+		if ( 'taken_down' === $item['status'] ) {
+			$out['takenDown'] = wpcg_appr_taken_down( $item['id'] );
+		}
 	}
 	return apply_filters( 'wpcg_appr_public', $out, $item, $viewer );
 }

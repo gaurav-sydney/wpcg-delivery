@@ -15,8 +15,10 @@ states:
   review:    {view: list, actor: wpcg_admin, step: {tool: wpcg/list-pending}, next: voting}
   voting:    {view: changes, actor: wpcg_admin, step: {tool: wpcg/vote, confirm: true}, next: decided, exits: {rejected: kept_private}}
   decided:   {view: none, actor: wpcg_connector, step: {job: decision-outbox}, next: published, leaf: {event: community.submission.decided, alert: submitter_mail},
-              exits: {booking_link_wanted: booking}}
+              exits: {booking_link_wanted: booking, publishing_held: held}}
   booking:   {view: none, actor: wpcg_connector, step: {tool: wpcg/attach-booking, confirm: true}, next: published}
   published: {view: event page, step: {job: offer-publish}, end: true, leaf: {event: community.event.published, alert: event_new}}
+  held:      {view: detail, actor: wpcg_admin, step: {job: offer-hold}, next: published, exits: {undone: undone}}
+  undone:    {view: detail, actor: administrator, step: {job: offer-undo}, end: true}
   kept_private: {view: detail, actor: wpcg_admin, end: true}
   ignored:   {view: none, end: true}

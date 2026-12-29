@@ -143,7 +143,8 @@ function wpcg_appr_route( $route ) {
 					'nonce'     => $uid ? wp_create_nonce( 'wpcg_appr' ) : '',
 					'loginUrl'  => wp_login_url( wpcg_appr_app_url( 'submit' ) ),
 					'loginCommitteeUrl' => wp_login_url( wpcg_appr_app_url( 'approvals' ) ),
-					'plans'     => wpcg_appr_door( 'members' ) ? wpcg_appr_join_plans() : array(),
+					'open'      => wpcg_appr_door( 'members' ) && 'members' === wpcg_appr_config( 'members.who' ),
+					'plans'     => wpcg_appr_door( 'members' ) && 'members' === wpcg_appr_config( 'members.who' ) ? wpcg_appr_join_plans() : array(),
 					'fileMaxMb' => (int) wpcg_appr_config( 'members.file_mb' ),
 					'agent'     => wpcg_appr_door( 'members' ) && wpcg_appr_agent_available(),
 					'staging'   => wpcg_appr_config( 'test.marked' ),
@@ -179,7 +180,7 @@ function wpcg_appr_route( $route ) {
 			$out  = array();
 			foreach ( (array) $rows as $r ) {
 				$p     = wpcg_appr_public( $r );
-				$out[] = array_intersect_key( $p, array_flip( array( 'id', 'typeLabel', 'title', 'status', 'submitted', 'decided', 'link', 'test' ) ) );
+				$out[] = array_intersect_key( $p, array_flip( array( 'id', 'typeLabel', 'title', 'status', 'submitted', 'decided', 'link', 'test', 'held' ) ) );
 			}
 			wpcg_appr_json( array( 'items' => $out ) );
 		case 'pending':
@@ -189,7 +190,7 @@ function wpcg_appr_route( $route ) {
 			global $wpdb;
 			$t       = wpcg_appr_table( 'items' );
 			$review  = $wpdb->get_results( "SELECT * FROM {$t} WHERE status = 'review' ORDER BY id ASC LIMIT 50", ARRAY_A ); // phpcs:ignore
-			$decided = $wpdb->get_results( "SELECT * FROM {$t} WHERE status IN ('approved','rejected') ORDER BY decided_at DESC LIMIT 20", ARRAY_A ); // phpcs:ignore
+			$decided = $wpdb->get_results( "SELECT * FROM {$t} WHERE status IN ('approved','rejected','taken_down') ORDER BY decided_at DESC LIMIT 20", ARRAY_A ); // phpcs:ignore
 			$map     = static function ( $r ) use ( $uid ) {
 				return wpcg_appr_public( $r, $uid );
 			};

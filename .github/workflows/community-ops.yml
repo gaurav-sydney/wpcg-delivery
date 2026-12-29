@@ -56,6 +56,7 @@ jobs:
         with: {node-version: "22"}
       - name: Kit and browser
         run: |
+          (cd experiments/pwa/app && npm ci)   # the app's evals run in this suite (AC-I2, AC-I3)
           cd vendor/factory/acceptance-kit && npm ci
           npx playwright@1.55.0 install --with-deps chromium
           echo "CHROME=$(node -e "import('playwright-core').then(p=>console.log(p.chromium.executablePath()))")" >> "$GITHUB_ENV"
@@ -73,7 +74,7 @@ jobs:
           node tests/acceptance/community-ops/twin/screens.mjs
       - name: The offers screen and website form as staging serves them, at 390 px (#52, #57)
         if: always()
-        run: node experiments/approvals/tests/screens.mjs
+        run: node experiments/approvals/tests/screens.mjs && node experiments/approvals/tests/look.mjs
       - name: Print the screenshots to the log (base64), for sessions that can read logs but not artifacts
         if: always()
         run: |

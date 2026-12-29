@@ -90,6 +90,13 @@ final class Access {
 			return false;
 		}
 	}
+	/**
+	 * AC-G7: where a site names the accounts that have the tools, only they keep their roles here; anyone else has none, so
+	 * every tool refuses them. An empty list names nobody, and the roles decide alone.
+	 */
+	public static function named( array $roles, string $email, array $accounts ): array {
+		return ! $accounts || ( '' !== $email && in_array( strtolower( $email ), array_map( 'strtolower', $accounts ), true ) ) ? $roles : array();
+	}
 	/** AC-T3: an assistant key opens only its own server. Returns the scope tenant, or null for an unscoped role. */
 	public static function key_scope( array $roles, array $design_roles ): ?string {
 		foreach ( $roles as $r ) {
@@ -137,6 +144,10 @@ final class Rules {
 			}
 		}
 		return $out;
+	}
+	/** AC-G8: while the site keeps what is approved as a draft, no tool makes a page public or gives it a day to go public. */
+	public static function may_be_public( array $given, string $publish_to ): bool {
+		return 'site' === $publish_to || ! in_array( $given['status'] ?? '', array( 'publish', 'future' ), true );
 	}
 	/** R-D2: ending a deal makes yesterday its last day, so it leaves the current deals today. */
 	public static function end_deal( string $today ): array {

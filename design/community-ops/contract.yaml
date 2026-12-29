@@ -153,6 +153,8 @@ background:        # work no screen shows (screen contract: background work)
   - {name: app-index-refresh, trigger: "every 15 minutes and on a stale read", owner: wpcg-app (PR 2/8), reads: [post, event, listing, deal, photo]}
   - {name: gallery-publish, trigger: "community.submission.decided, approved, type event_photo", owner: wpcg-approvals (event_photo publish action), reads: [photo]}
   - {name: offer-publish, trigger: "community.submission.decided, approved, type class; or attach-booking when a booking link was wanted", owner: wpcg-approvals (event publish action), reads: [submission_detail]}
+  - {name: offer-hold, trigger: "community.submission.decided, approved, while the site's setting publish.to says draft (F-124)", owner: wpcg-approvals, reads: [submission_detail]}
+  - {name: offer-undo, trigger: "an administrator named in the setting undo.who, or whoever approves, undoes an approved item (F-113)", owner: wpcg-approvals, reads: [submission_detail]}
   - {name: decision-outbox, trigger: "community.submission.decided", owner: community-ops outbox (posts submission.decided/1 to n8n), reads: [submission_detail]}
   - {name: notice-sync, trigger: "domain event, then every 15 minutes", owner: wpcg-app notify.php, reads: [post, event, listing, deal]}
   - {name: approvals-mail, trigger: community.submission.decided, owner: wpcg-approvals (PR 6)}
