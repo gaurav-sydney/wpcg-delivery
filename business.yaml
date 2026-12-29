@@ -27,3 +27,34 @@ memory:
   - {id: facts, paths: ["context/memory/*.yaml"], read: facts}
   - {id: specs, paths: ["specs/**/*.md"], read: sections}
   - {id: runbooks, paths: ["context/runbooks/*.md", "context/skills/*/SKILL.md"], read: sections}
+# What WPCG is made of, said once, here. A file nobody made yet is left out, so that the list shows it as missing.
+composition:
+  factory: site
+  platform: wordpress
+  style: cms
+  core: {kind: packaged, runtime: wordpress}
+  archetype: community-group
+  extensions:
+    - {type: newsletter, provider: sendfox, features: [nl-mvp]}
+  identity: {journeys: journeys.yaml}
+  operating:
+    - capabilities/engagement
+    - capabilities/directory
+    - capabilities/events
+    - capabilities/communications
+    - capabilities/content
+    - capabilities/sponsorship
+    - capabilities/treasury
+  environment: environment/SYSTEMS.yaml
+  parent: any-app@0.1.0
+  files:
+    domain:    {place: design/community-ops/domain.yaml}
+    prd:       {place: specs/community-ops/L1.md}
+    journeys:  {place: "design/community-ops/journeys/*.flow.yaml"}
+    brand-kit: {place: experiments/pwa/app/pack/wpcg.json}
+    skin:      {place: "design/community-ops/wireframes/kit/*.css"}
+    screens:   {place: "design/community-ops/wireframes/*.html"}
+    actions:   {place: design/community-ops/contract.yaml}
+    settings:  {place: "experiments/approvals/config/*.json"}
+    stories:   {place: "specs/community-ops/*.md"}
+    start:     {skipped: "the start record is a comment on each issue"}
