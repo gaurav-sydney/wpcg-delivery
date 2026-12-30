@@ -11,7 +11,7 @@
   "approvers.sheet_silent_hours": 24,
   "voting.rule": "more_than_half",
   "voting.number": 2,
-  "publish.to": "draft",
+  "publish.to": "site",
   "undo.who": ["@president"],
   "tools.accounts": ["@president"],
   "mail.from_name": "WPCG (staging test)",
