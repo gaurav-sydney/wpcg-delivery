@@ -1,0 +1,37 @@
+# Which moves stay out of a picture, and shorter words for some. Everything else in a picture comes from the machine. The table under it keeps every move.
+# states: only these. hide: a move, or move:state to leave out one arrow of it. say: the word on the arrow ("" = none).
+publish:
+  - title: From offer to answer
+    states: [none, details, vote, agreed, not_accepted, dropped]
+    hide: ["change:vote>details", "change:agreed>details", withdraw, bring_back]
+    say: {send_in: in the app, send_photos: "", assistant_sends: assistant (new), by_form: web form, by_mail: mail, complete: all settled, drop: drop, "no": "no"}
+    edge: {"vote>agreed": "yes, no page"}
+  - title: After a yes
+    states: [vote, draft, booking, its_day, on_site]
+    hide: ["put_on_site:draft>booking", "put_on_site:draft>its_day"]
+    say: {put_on_site: put it up, booked: ready, day_comes: its day}
+    edge: {"vote>draft": drafts only, "vote>booking": a class, "vote>its_day": a later day, "vote>on_site": "yes"}
+  - title: Once it is up
+    states: [none, details, on_site, off_site, over]
+    hide: [by_form, by_mail, "change:off_site>details"]
+    say: {post_own: our own post, take_down: take it off, put_back: put it back, change: change it, day_changed: "", end_deal: "", passes: its last day}
+join:
+  - hide: ["run_out:active>lapsed", "stop:to_pay>stopped", "stop:ending>stopped", ask_premium]
+    say: {choose: pick a plan, invoice: an invoice, pay: pay, mark_paid: "", card_fails: card fails, near_end: a month to go, renew: renew, run_out: time's up, stop: stop, come_back: pay again}
+place:
+  - title: A stall or a job
+    states: [none, asked, waiting, to_finish, confirmed, turned_down]
+    hide: [book, "give_job:waiting>confirmed", "turn_down:waiting>turned_down"]
+    say: {ask: stall or help, offer: a stall, give_job: a job, none_free: nothing free, turn_down: "no", all_in: all in}
+  - title: Once it is theirs
+    states: [none, confirmed, came, not_coming]
+    hide: [called_off]
+    say: {book: book a class, pull_out: pull out, day_passes: the day}
+run:
+  - hide: ["call_off:idea>off", "call_off:preparing>off", "call_off:gap>off"]
+    say: {propose: propose it, go_ahead: committee agrees, falls_short: not there yet, sorted: sorted, open_up: page up, day_comes: the day, recap: recap, call_off: call it off}
+month:
+  - say: {first_comes: the 1st, short: doesn't add up, explain: explain it, put_together: put together, not_yet: not yet, send: send or close}
+all:
+  main: publish
+  say: {"join>publish": paid up, "publish>join": a sponsor's yes, "publish>place": class or helper, "publish>run": a proposal's yes, "run>place": stalls, "run>publish": photos, "publish>month": the month's news, "join>month": fees}

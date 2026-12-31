@@ -1,0 +1,84 @@
+# LinkML types for WPCG's own core-workflow map. Same method as HomeBase's map (Flow, State, Transition, Step on FRACTEDGE-platform #847), none of its content.
+id: https://fractedge.example/wpcg-core-workflows
+name: wpcg_core_workflows
+prefixes: {linkml: https://w3id.org/linkml/, cw: https://fractedge.example/wpcg-core-workflows/}
+default_prefix: cw
+default_range: string
+imports: [linkml:types]
+enums:
+  Phase: {permissible_values: {generated: , planned: , prepared: , ready: , needs_input: , waiting_external: , done: , closed: , skipped: , failed: , cancelled: }}
+  By: {permissible_values: {person: {description: "Whoever offers, joins, comes or helps"}, committee: , admin: , assistant: , system: }}
+  Changes: {permissible_values: {state: , value: {description: The entry stays and a detail changes}, extra: {description: "Only a message goes out"}}}
+  Standing:
+    permissible_values:
+      runs: {description: "In the code on main, or in a product WPCG uses. Not a claim that it is on live"}
+      drawn: {description: "Only in a design, a mock flow or a draft pull request"}
+      new: {description: Nowhere yet}
+  Placing: {permissible_values: {workflow: , view: , setting: }}
+classes:
+  Map:
+    tree_root: true
+    attributes:
+      project: {required: true}
+      read_at: {required: true, multivalued: true}
+      decided_by: {multivalued: true}
+      workflows: {range: Workflow, multivalued: true, inlined_as_list: true}
+      hands_on: {range: HandOn, multivalued: true, inlined_as_list: true}
+      left_out: {range: LeftOut, multivalued: true, inlined_as_list: true}
+      journeys: {range: Journey, multivalued: true, inlined_as_list: true}
+      misfits: {range: Misfit, multivalued: true, inlined_as_list: true}
+  Workflow:
+    attributes:
+      id: {identifier: true}
+      name: {required: true}
+      starts: {required: true}
+      ends: {required: true}
+      entries: {range: Entry, multivalued: true, inlined_as_list: true, required: true}
+      who_ends_it: {required: true}
+      today: {required: true, description: What runs it now}
+      path: {multivalued: true, required: true, description: The usual way through}
+      states: {range: State, multivalued: true, inlined_as_list: true}
+      moves: {range: Move, multivalued: true, inlined_as_list: true}
+      looks: {range: Look, multivalued: true, inlined_as_list: true, description: "Reading only, no state changes"}
+  Entry: {attributes: {name: {required: true}, type: {description: The engine's own name for the kind}, standing: {range: Standing, required: true}, note: }}
+  State:
+    attributes:
+      id: {required: true}
+      label: {required: true}
+      phase: {range: Phase, required: true}
+      end: {range: boolean}
+      is: {multivalued: true, description: "The engine's own word, as store.status"}
+      when: {description: "What tells it apart where the engine keeps one word for several states"}
+      source: {description: "Where a drawn state comes from"}
+      standing: {range: Standing, required: true}
+  Move:
+    attributes:
+      id: {required: true}
+      label: {required: true}
+      by: {range: By, required: true}
+      from: {multivalued: true, required: true, description: "none = it makes a new entry"}
+      to: {multivalued: true, description: "left out = the entry stays. Several = a choice, each with its condition in when"}
+      when: {multivalued: true}
+      changes: {range: Changes, required: true}
+      code: {multivalued: true, description: "Function on main. pr12: = only on that branch. A product's name in capitals = the product does it"}
+      api: {multivalued: true, description: "Endpoint. pr12: = only on that branch"}
+      mcp: {multivalued: true, description: "The MCP tool on main, or pr12:tool"}
+      mcp_plan: {description: "Specified, not built: the issue"}
+      by_hand: {description: "Why no MCP tool should do it"}
+      source: {description: "Where a drawn move comes from"}
+      standing: {range: Standing, required: true}
+  Look: {attributes: {label: {required: true}, api: , mcp: , mcp_plan: }}
+  HandOn: {attributes: {from: {required: true}, to: {required: true}, what: {required: true}, standing: {range: Standing, required: true}}}
+  LeftOut: {attributes: {is: {required: true}, why: {required: true}}}
+  Journey:
+    attributes:
+      id: {identifier: true, description: capability/journey as in the business view}
+      name: {required: true}
+      who: {required: true}
+      placing: {range: Placing, required: true}
+      runs_on: {range: Workflow, inlined: false}
+      also: {range: Workflow, multivalued: true, inlined: false}
+      steps_from: {required: true, description: "The repo file the steps are read from, or mine"}
+      steps: {multivalued: true, required: true, description: "step = workflow.state. or = another ending. new = a new entry. -view, -setting, -rule, -outside = no state"}
+      note:
+  Misfit: {attributes: {id: {identifier: true}, what: {required: true}, pick: {required: true}, costs: , his_choice: {range: boolean, required: true}}}

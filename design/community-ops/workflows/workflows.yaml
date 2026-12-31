@@ -1,0 +1,289 @@
+# WPCG's own core workflows, their states, and where each journey sits. A map on paper, 31 Dec 2026. Nothing on staging or live was changed.
+# Asked for by Gaurav, 31 Dec 2026: "core workflows first and state design"; "core workflows are more for per project".
+# These are WPCG's. They are no workflow engine and no shared library (SAY-1231-611), and none comes from HomeBase.
+# Change this file first. scripts/machines.mjs makes the XState machines from it, and the pictures come from the machines.
+project: wpcg
+read_at: ["gaurav-sydney/wpcg-delivery main 4e2f71a", "wpcg/listing-tiers (draft PR 12)", "FRACTEDGE-platform main d92e82a, capability-view/streams/wpcg.yaml"]
+decided_by: [SAY-1231-611, SAY-1227-20, SAY-1227-28, SAY-1228-9, SAY-1231-609, d.one-engine]
+
+workflows:
+  - id: publish
+    name: Interest to publish
+    starts: someone offers WPCG something
+    ends: it is on the site, or they have an answer
+    who_ends_it: the committee, by its voting rule
+    today: "The approvals engine runs it on staging. On live, the engine isn't released yet"
+    entries:
+      - {name: class, type: class, standing: runs}
+      - {name: event, type: whats_on, standing: runs}
+      - {name: article, type: guest_post, standing: runs}
+      - {name: business listing, type: listing, standing: runs}
+      - {name: deal, type: deal, standing: runs}
+      - {name: event photos, type: event_photo, standing: runs}
+      - {name: volunteer, type: eoi, standing: runs}
+      - {name: committee proposal, type: proposal, standing: runs}
+      - {name: change to a listing, standing: drawn, note: "The page stays up while the committee votes"}
+      - {name: social post, standing: drawn, note: "Built as a flow of its own that stops at a draft"}
+      - {name: sponsor's offer, standing: drawn, note: "A row in the draft list of workflows"}
+    path: [details, vote, on_site, over]
+    states:
+      - {id: details, label: Details to settle, phase: needs_input, is: [items.needs_details], standing: runs}
+      - {id: vote, label: Committee votes, phase: needs_input, is: [items.review, photos.private], standing: runs}
+      - {id: draft, label: Kept as a draft, phase: prepared, is: [items.approved, booking.held], when: held = 1, standing: runs}
+      - {id: booking, label: Waits for its booking page, phase: waiting_external, is: [items.approved, booking.waiting], when: a class with no open booking page, standing: runs}
+      - {id: its_day, label: Waits for its day, phase: planned, is: [items.approved], when: its page is scheduled, standing: runs}
+      - {id: on_site, label: On the site, phase: done, is: [items.approved, booking.attached, photos.published], when: its page is public, standing: runs}
+      - {id: agreed, label: "Agreed, nothing to publish", phase: done, end: true, is: [items.approved], when: "a volunteer or a proposal, which have no page", standing: runs}
+      - {id: over, label: Over, phase: closed, end: true, is: [items.approved], when: its last day has passed, standing: runs}
+      - {id: not_accepted, label: Not accepted, phase: cancelled, end: true, is: [items.rejected, photos.rejected], standing: runs}
+      - {id: dropped, label: Dropped, phase: skipped, end: true, is: [items.dropped], standing: runs}
+      - {id: off_site, label: Off the site, phase: cancelled, end: true, is: [items.taken_down, booking.withdrawn, photos.removed], standing: runs}
+    moves:
+      - {id: send_in, label: Send it from the app, by: person, from: [none], to: [vote], changes: state, code: [wpcg_appr_submit], api: [POST /app/api/approvals/submit], mcp: [wpcg/submit], standing: runs}
+      - {id: send_photos, label: Send event photos, by: person, from: [none], to: [vote], changes: state, code: [wpcg_photos_submit], api: [POST /app/api/photos/submit], mcp: [wpcg/submit-photos], standing: runs}
+      - {id: by_form, label: Fill in the website form, by: person, from: [none], to: [details], changes: state, code: [wpcg_offer_create], api: [POST /wp-json/wpcg-offers/v1/form], by_hand: "It is the website's own door. An assistant uses submit", standing: runs}
+      - {id: by_mail, label: A mail comes in, by: system, from: [none], to: [details], changes: state, code: [wpcg_offer_mail_in], api: [POST /wp-json/wpcg-offers/v1/intake], mcp: [wpcg/intake], standing: runs}
+      - {id: assistant_sends, label: "The assistant sends it, with your yes", by: assistant, from: [none], to: [vote], changes: state, mcp_plan: "#125, #126", standing: new}
+      - {id: post_own, label: Post our own news, by: admin, from: [none], to: [on_site], changes: state, code: [], api: [POST /wp-json/wpcg/mcp], mcp: [wpcg/save-post, wpcg/save-event, wpcg/save-deal], standing: runs}
+      - {id: they_reply, label: Their reply fills a gap, by: system, from: [details], changes: value, code: [wpcg_offer_follow], api: [POST /wp-json/wpcg-offers/v1/intake], mcp: [wpcg/intake], standing: runs}
+      - {id: settle, label: Settle a detail, by: committee, from: [details], changes: value, code: [wpcg_offer_settle], api: [POST /app/api/approvals/settle], mcp: [wpcg/settle], standing: runs}
+      - {id: complete, label: Nothing left open, by: system, from: [details], to: [vote], changes: state, code: [wpcg_offer_advance], standing: runs}
+      - {id: drop, label: Drop it, by: committee, from: [details], to: [dropped], changes: state, code: [wpcg_offer_move], api: [POST /app/api/approvals/move], standing: runs}
+      - {id: bring_back, label: Bring it back, by: committee, from: [dropped], to: [details], changes: state, code: [wpcg_offer_move], api: [POST /app/api/approvals/move], standing: runs}
+      - {id: withdraw, label: They take their offer back, by: person, from: [details, vote], to: [dropped], changes: state, standing: new}
+      - {id: cast_vote, label: Vote, by: committee, from: [vote], changes: value, code: [wpcg_appr_vote], api: [POST /app/api/approvals/vote], mcp: [wpcg/vote], standing: runs}
+      - {id: vote_again, label: "Vote again, too few could finish it", by: committee, from: [vote], changes: value, code: [wpcg_appr_vote_again], api: [POST /app/api/approvals/move], standing: runs}
+      - id: "yes"
+        label: Enough say yes
+        by: system
+        from: [vote]
+        to: [draft, booking, its_day, on_site, agreed]
+        when: [the site keeps drafts, it is a class, it has a later day, it has a page, it has no page]
+        changes: state
+        code: [wpcg_appr_check, wpcg_appr_keep_draft, wpcg_offer_start, wpcg_appr_on_approve]
+        standing: runs
+      - {id: "no", label: Enough say no, by: system, from: [vote], to: [not_accepted], changes: state, code: [wpcg_appr_check, wpcg_appr_on_reject], standing: runs}
+      - {id: nudge, label: One reminder after 48 hours, by: system, from: [details, vote, booking], changes: extra, code: [wpcg_appr_notify_reminder], standing: runs}
+      - {id: put_on_site, label: Put it on the site, by: committee, from: [draft], to: [booking, its_day, on_site], when: [it is a class, it has a later day, anything else], changes: state, code: [wpcg_appr_put_on_site], api: [POST /app/api/approvals/move], standing: runs}
+      - {id: check_hours, label: "Set the hours in TidyCal, check again", by: committee, from: [booking], changes: value, code: [wpcg_offer_book], api: [POST /app/api/approvals/rebook], standing: runs}
+      - {id: booked, label: Its booking page is ready, by: system, from: [booking], to: [on_site], changes: state, code: [wpcg_offer_book], mcp: [wpcg/attach-booking], standing: runs}
+      - {id: day_comes, label: Its day comes, by: system, from: [its_day], to: [on_site], changes: state, code: [WORDPRESS], standing: runs}
+      - {id: correct_class, label: Correct a class's name or places, by: committee, from: [on_site], changes: value, code: [wpcg_offer_amend], api: [POST /app/api/approvals/amend], standing: runs}
+      - {id: edit, label: "Correct a listing, deal, event or article", by: admin, from: [on_site], changes: value, api: [POST /wp-json/wpcg/mcp], mcp: [wpcg/save-listing, wpcg/save-deal, wpcg/save-event, wpcg/save-post], standing: runs}
+      - {id: change, label: Change what was agreed, by: committee, from: [vote, draft, booking, its_day, on_site, agreed, off_site], to: [details], changes: state, code: [wpcg_offer_reopen], api: [POST /app/api/approvals/move], standing: runs}
+      - {id: day_changed, label: Its day was changed on the website, by: system, from: [on_site], to: [details], changes: state, code: [wpcg_offer_sync], standing: runs}
+      - {id: ask_down, label: Ask for a photo to come down, by: person, from: [on_site], changes: extra, code: [wpcg_photos_report], api: [POST /app/api/photos/report], standing: runs}
+      - {id: take_down, label: Take it off the site, by: committee, from: [draft, booking, its_day, on_site, agreed], to: [off_site], changes: state, code: [wpcg_appr_undo, wpcg_photos_move], api: [POST /app/api/approvals/move, POST /app/api/photos/remove], standing: runs}
+      - {id: put_back, label: Put it back, by: committee, from: [off_site], to: [draft, booking, on_site], when: [the site keeps drafts, "a class that was never out", anything else], changes: state, code: [wpcg_appr_put_back, wpcg_photos_move], api: [POST /app/api/approvals/move, POST /app/api/photos/restore], standing: runs}
+      - {id: end_deal, label: End a deal, by: admin, from: [on_site], to: [over], changes: state, api: [POST /wp-json/wpcg/mcp], mcp: [wpcg/end-deal], standing: runs}
+      - {id: passes, label: Its last day passes, by: system, from: [on_site], to: [over], changes: state, code: [wpcg_offer_over], standing: runs}
+    looks:
+      - {label: What waits for the committee, api: GET /app/api/approvals/pending, mcp: wpcg/list-pending}
+      - {label: One offer with what is open, api: GET /app/api/approvals/offer, mcp: wpcg/get-submission}
+      - {label: What I sent, api: GET /app/api/approvals/mine, mcp: wpcg/my-submissions}
+      - {label: What can be offered and what each needs, mcp_plan: "#125"}
+
+  - id: join
+    name: Join and renew
+    starts: someone picks a yearly plan
+    ends: they renew, or it lapses
+    who_ends_it: whoever pays
+    today: "ProfilePress with Stripe sells the two plans on live. The premium page is in draft PR 12"
+    entries:
+      - {name: member's year, standing: runs}
+      - {name: local business's year, standing: runs}
+      - {name: premium page, standing: drawn}
+      - {name: sponsor's package, standing: drawn}
+    path: [to_pay, active, ending, active]
+    states:
+      - {id: to_pay, label: To pay, phase: needs_input, is: [plan.pending, tier.premium_pending], standing: runs}
+      - {id: failed, label: Payment failed, phase: failed, source: "specs/membership-and-portal/L1.md AC-M2 (draft PR 1)", standing: runs}
+      - {id: active, label: Paid up, phase: done, is: [plan.active, tier.premium_active], standing: runs}
+      - {id: ending, label: Ends soon, phase: needs_input, is: [tier.premium_ending], source: "draft PR 12, for a premium page that was cancelled", standing: drawn}
+      - {id: lapsed, label: Lapsed, phase: skipped, end: true, is: [plan.expired, tier.expired], standing: runs}
+      - {id: stopped, label: Stopped, phase: cancelled, end: true, is: [plan.cancelled], standing: runs}
+    moves:
+      - {id: choose, label: Choose a plan, by: person, from: [none], to: [to_pay], changes: state, code: [PROFILEPRESS], by_hand: "The assistant gives the page. Choosing and paying are the person's", standing: runs}
+      - {id: ask_premium, label: Ask for the premium page, by: person, from: [none, lapsed], to: [to_pay], changes: state, code: ["pr12:wpcg_lt_create_pending"], api: ["pr12:POST /wp-json/wpcg/v1/listings/<id>/tier/premium/request"], mcp: ["pr12:wpcg-listings/premium-request"], standing: drawn}
+      - {id: invoice, label: Send an invoice, by: admin, from: [none], to: [to_pay], changes: state, source: capabilities/directory/listing-invoice/process.yaml, standing: drawn}
+      - {id: pay, label: Pay by card, by: person, from: [to_pay, failed], to: [active], changes: state, code: [PROFILEPRESS], by_hand: "Card details never pass through WPCG or an assistant", standing: runs}
+      - {id: card_fails, label: The card fails, by: system, from: [to_pay], to: [failed], changes: state, code: [PROFILEPRESS], standing: runs}
+      - {id: mark_paid, label: The treasurer sees it's paid, by: committee, from: [to_pay], to: [active], changes: state, api: ["pr12:POST /wp-json/wpcg/v1/listings/<id>/tier/premium/payment"], mcp: ["pr12:wpcg-listings/premium-record-payment"], source: capabilities/directory/renew-listing/process.yaml, standing: drawn}
+      - {id: near_end, label: A month before its end, by: system, from: [active], to: [ending], changes: state, standing: new}
+      - {id: remind, label: Remind them, by: system, from: [to_pay, ending], changes: extra, standing: new}
+      - {id: renew, label: "Renews, by itself or by paying", by: person, from: [ending], to: [active], changes: state, code: [PROFILEPRESS], by_hand: "As for the first payment", standing: runs}
+      - {id: come_back, label: Pay again after a gap, by: person, from: [lapsed], to: [to_pay], changes: state, code: [PROFILEPRESS], by_hand: "As for the first payment", standing: runs}
+      - {id: run_out, label: The year runs out, by: system, from: [active, ending], to: [lapsed], changes: state, code: [PROFILEPRESS], standing: runs}
+      - {id: stop, label: Stop it, by: person, from: [to_pay, active, ending], to: [stopped], changes: state, code: [PROFILEPRESS], api: ["pr12:POST /wp-json/wpcg/v1/listings/<id>/tier/premium/cancel"], mcp: ["pr12:wpcg-listings/premium-cancel"], standing: runs}
+    looks:
+      - {label: A listing's plan, mcp: wpcg/tier-get}
+      - {label: Who is paid up}
+
+  - id: place
+    name: Take a place
+    starts: someone wants to come, sell or help
+    ends: they came
+    who_ends_it: the day itself
+    today: "TidyCal takes class bookings on live. Stalls and volunteer jobs are drawn on made-up data"
+    entries:
+      - {name: place in a class, standing: runs}
+      - {name: stall at an event, standing: drawn}
+      - {name: volunteer's job, standing: drawn}
+    path: [asked, to_finish, confirmed, came]
+    states:
+      - {id: asked, label: Asked, phase: needs_input, source: "vendor-participation/design/lifecycle.yaml eoi_received", standing: drawn}
+      - {id: waiting, label: No spot yet, phase: waiting_external, source: "volunteer.flow WAITING_FOR_OPPORTUNITY", standing: drawn}
+      - {id: to_finish, label: Fee and papers to come, phase: needs_input, source: "vendor-participation/design/kernel.py", standing: drawn}
+      - {id: confirmed, label: Place is theirs, phase: ready, is: [tidycal.booked], standing: runs}
+      - {id: came, label: They came, phase: done, end: true, source: "vendor-participation/design/lifecycle.yaml event_closed", standing: drawn}
+      - {id: not_coming, label: Not coming, phase: cancelled, end: true, is: [tidycal.cancelled], standing: runs}
+      - {id: turned_down, label: Turned down, phase: cancelled, end: true, source: "vendor-participation/design/kernel.py declined", standing: drawn}
+    moves:
+      - {id: book, label: Book a class, by: person, from: [none], to: [confirmed], changes: state, code: [TIDYCAL], standing: runs}
+      - {id: ask, label: "Ask for a stall, or to help", by: person, from: [none], to: [asked], changes: state, source: vendor-participation/design/lifecycle.yaml, standing: drawn}
+      - {id: offer, label: Offer a spot and its fee, by: committee, from: [asked, waiting], to: [to_finish], changes: state, source: vendor-participation/design/lifecycle.yaml, standing: drawn}
+      - {id: give_job, label: Give them a job, by: committee, from: [asked, waiting], to: [confirmed], changes: state, source: volunteer.flow, standing: drawn}
+      - {id: none_free, label: Nothing free yet, by: committee, from: [asked], to: [waiting], changes: state, source: volunteer.flow, standing: drawn}
+      - {id: turn_down, label: Turn it down, by: committee, from: [asked, waiting], to: [turned_down], changes: state, source: vendor-participation/design/kernel.py, standing: drawn}
+      - {id: hand_in, label: "Pay, or send papers and a logo", by: person, from: [to_finish], changes: value, source: vendor-participation/design/lifecycle.yaml, standing: drawn}
+      - {id: chase, label: Ask for what is missing, by: system, from: [to_finish], changes: extra, source: vendor-participation/design/lifecycle.yaml, standing: drawn}
+      - {id: all_in, label: All in and checked, by: committee, from: [to_finish], to: [confirmed], changes: state, source: vendor-participation/design/lifecycle.yaml, standing: drawn}
+      - {id: tell, label: "Send arrival details, or that it moved", by: system, from: [confirmed], changes: extra, source: vendor-participation/design/lifecycle.yaml, standing: drawn}
+      - {id: pull_out, label: Pull out, by: person, from: [asked, waiting, to_finish, confirmed], to: [not_coming], changes: state, code: [TIDYCAL], standing: runs}
+      - {id: called_off, label: It is called off, by: system, from: [asked, waiting, to_finish, confirmed], to: [not_coming], changes: state, standing: new}
+      - {id: day_passes, label: The day passes, by: system, from: [confirmed], to: [came], changes: state, source: vendor-participation/design/lifecycle.yaml, standing: drawn}
+    looks:
+      - {label: How many have booked, api: POST /app/api/approvals/booked}
+
+  - id: run
+    name: Run an event
+    starts: someone on the committee has an idea
+    ends: it happened, and people can see how it went
+    who_ends_it: the committee
+    today: "Drawn on made-up data. Only the event's page and its alerts run"
+    entries:
+      - {name: WPCG's own event, standing: drawn}
+    path: [idea, preparing, open, held, wrapped]
+    states:
+      - {id: idea, label: Idea, phase: planned, source: "community_event.flow PLANNING", standing: drawn}
+      - {id: preparing, label: Getting ready, phase: prepared, source: "community_event.flow prepare_event", standing: drawn}
+      - {id: gap, label: Something is missing, phase: needs_input, source: "community_event.flow READINESS_GAP", standing: drawn}
+      - {id: open, label: Open to join, phase: ready, source: "community_event.flow REGISTRATION_OPEN", standing: drawn}
+      - {id: held, label: It happened, phase: done, source: "community_event.flow close_event", standing: drawn}
+      - {id: wrapped, label: Photos and recap up, phase: closed, end: true, source: "community_event.flow COMPLETED", standing: drawn}
+      - {id: "off", label: Called off, phase: cancelled, end: true, standing: new}
+    moves:
+      - {id: propose, label: Propose it, by: committee, from: [none], to: [idea], changes: state, source: journeys.yaml community_event, standing: drawn}
+      - {id: go_ahead, label: The committee agrees, by: system, from: [idea], to: [preparing], changes: state, source: journeys.yaml community_event, standing: drawn}
+      - {id: tick_off, label: "Tick off venue, partners or page", by: committee, from: [preparing, gap], changes: value, source: community_event.flow, standing: drawn}
+      - {id: falls_short, label: Something isn't there in time, by: system, from: [preparing], to: [gap], changes: state, source: community_event.flow, standing: drawn}
+      - {id: sorted, label: Sorted, by: committee, from: [gap], to: [preparing], changes: state, source: community_event.flow, standing: drawn}
+      - {id: open_up, label: Put its page up, by: committee, from: [preparing], to: [open], changes: state, api: [POST /wp-json/wpcg/mcp], mcp: [wpcg/save-event], source: community_event.flow, standing: drawn}
+      - {id: reschedule, label: Change its day or place, by: committee, from: [open], changes: value, api: [POST /wp-json/wpcg/mcp], mcp: [wpcg/save-event], standing: runs}
+      - {id: day_comes, label: The day comes, by: system, from: [open], to: [held], changes: state, source: community_event.flow, standing: drawn}
+      - {id: recap, label: Post the recap, by: committee, from: [held], to: [wrapped], changes: state, api: [POST /wp-json/wpcg/mcp], mcp: [wpcg/save-post], source: community_event.flow, standing: drawn}
+      - {id: call_off, label: Call it off, by: committee, from: [idea, preparing, gap, open], to: ["off"], changes: state, standing: new}
+    looks:
+      - {label: What is coming up, mcp: wpcg/list-events}
+
+  - id: month
+    name: Wrap up the month
+    starts: the 1st comes round
+    ends: a person checked it, and it is out or closed
+    who_ends_it: the editor, the treasurer or the committee
+    today: "Drawn on made-up data. The newsletter's schedule is there, switched off"
+    entries:
+      - {name: newsletter issue, standing: drawn}
+      - {name: month's books, standing: drawn}
+      - {name: report of the group's work, standing: drawn}
+    path: [gathering, to_check, out]
+    states:
+      - {id: gathering, label: Gathering, phase: generated, source: "monthly_reconciliation.flow EVIDENCE_COLLECTED", standing: drawn}
+      - {id: gap, label: Something is missing, phase: needs_input, source: "monthly_reconciliation.flow EXCEPTIONS_OPEN", standing: drawn}
+      - {id: to_check, label: Ready to check, phase: needs_input, source: "monthly_reconciliation.flow CLOSE_READY", standing: drawn}
+      - {id: out, label: "Out, or closed", phase: done, end: true, source: "newsletter issue.flow send", standing: drawn}
+    moves:
+      - {id: first_comes, label: The 1st comes, by: system, from: [none], to: [gathering], changes: state, source: capabilities/communications/newsletter/orchestration/monthly_issue.schedule.yaml, standing: drawn}
+      - {id: add, label: "Add a statement, a receipt or a story", by: committee, from: [gathering, gap], changes: value, source: capabilities/treasury/monthly-reconciliation/integrations/activepieces/process.yaml, standing: drawn}
+      - {id: short, label: It doesn't add up yet, by: system, from: [gathering], to: [gap], changes: state, source: monthly_reconciliation.flow, standing: drawn}
+      - {id: explain, label: Fill it or explain it, by: committee, from: [gap], to: [gathering], changes: state, source: monthly_reconciliation.flow, standing: drawn}
+      - {id: put_together, label: Put it together, by: assistant, from: [gathering], to: [to_check], changes: state, mcp_plan: "#68 for the newsletter, #24 for the books", source: monthly_reconciliation.flow, standing: drawn}
+      - {id: put_right, label: Put a line right, by: committee, from: [to_check], changes: value, standing: new}
+      - {id: not_yet, label: Not right yet, by: committee, from: [to_check], to: [gap], changes: state, standing: new}
+      - {id: send, label: "Send it, or close the month", by: committee, from: [to_check], to: [out], changes: state, source: monthly_reconciliation.flow, standing: drawn}
+      - {id: late, label: Say it is late, by: system, from: [gathering, gap, to_check], changes: extra, standing: new}
+
+hands_on:
+  - {from: join.active, to: publish.vote, what: A paid business may send its listing and deals, standing: runs}
+  - {from: join.lapsed, to: publish.off_site, what: A listing comes off when its year lapses, standing: new}
+  - {from: publish.agreed, to: join.to_pay, what: A sponsor the committee agreed to gets an invoice, standing: new}
+  - {from: publish.agreed, to: place.asked, what: A volunteer the committee said yes to gets a job, standing: new}
+  - {from: publish.agreed, to: run.preparing, what: A proposal with a yes becomes an event, standing: new}
+  - {from: publish.on_site, to: place.confirmed, what: A class on the site takes bookings, standing: runs}
+  - {from: run.open, to: place.asked, what: An open event takes stalls and helpers, standing: drawn}
+  - {from: run.held, to: publish.vote, what: Guests send their photos, standing: runs}
+  - {from: publish.on_site, to: month.gathering, what: What went on the site fills the newsletter, standing: drawn}
+  - {from: join.active, to: month.gathering, what: Fees go into the month's books, standing: drawn}
+
+left_out:
+  - {is: tier.basic, why: "A listing with no plan of its own"}
+  - {is: tier.featured, why: "A switch on a listing, not a stage"}
+  - {is: tier.premium_manual, why: "A box ticked by hand for one demo"}
+  - {is: photos.removing, why: "Lasts for the length of one call"}
+  - {is: photos.restoring, why: "Lasts for the length of one call"}
+  - {is: flow.pnc-publish-event, why: "The P&C's own, another group on the same site"}
+  - {is: flow.pnc-publish-news, why: "The P&C's own"}
+  - {is: flow.pnc-remove-item, why: "The P&C's own"}
+  - {is: flow.pnc-review-changes, why: "The P&C's own"}
+  - {is: flow.pnc-review-donations, why: "The P&C's own"}
+  - {is: flow.event-gallery, why: "A view: people look at the gallery"}
+  - {is: flow.visitor-discover, why: "A view: people browse and ask"}
+  - {is: flow.wpcg-review-changes, why: "A view: the log of changes"}
+  - {is: flow.wpcg-manage-listing, why: "The moves edit and set-listing-featured on something that is on the site"}
+  - {is: flow.wpcg-manage-deal, why: "The moves post_own and end_deal"}
+  - {is: flow.wpcg-publish-content, why: "The move post_own"}
+
+journeys:
+  - {id: assistant/ask, name: Ask about the area, who: Resident, placing: view, steps_from: mine, steps: [ask = -view, answer = -view]}
+  - {id: assistant/ask-form, name: Send a form from the chat, who: Resident, placing: workflow, runs_on: publish, steps_from: mine, steps: [fill it in = -outside, it arrives = publish.details, settled = publish.vote, or it is a question = -outside], note: "Today it sends one mail and nothing starts"}
+  - {id: news/read-news, name: Read what's new, who: Resident, placing: view, steps_from: mine, steps: [read = -view]}
+  - {id: news/news-alert, name: Get an alert on the phone, who: Resident, placing: view, steps_from: mine, steps: [turn alerts on = -setting, something goes on the site = publish.on_site, the phone shows it = -view]}
+  - {id: news/social-post, name: Post to Facebook and Instagram, who: Committee, placing: workflow, runs_on: publish, steps_from: capabilities/content/social-publishing/integrations/activepieces/process.yaml, steps: [clarification = publish.details, draft_ready = publish.vote, committed = publish.draft, or rejected = publish.not_accepted, or error = -rule]}
+  - {id: newsletter/get-newsletter, name: Get the newsletter, who: Resident, placing: workflow, runs_on: month, steps_from: mine, steps: [sign up = -setting, the month's stories = month.gathering, the editor checks = month.to_check, it arrives = month.out]}
+  - {id: newsletter/read-issue, name: Read a past issue, who: Resident, placing: view, steps_from: mine, steps: [read = -view]}
+  - {id: newsletter/welcome-reader, name: Be welcomed as a new reader, who: Resident, placing: setting, steps_from: journeys.yaml#community_onboarding, steps: [capture_or_receive_contact = -setting, welcome = -setting, introduce_social_channels = -setting, present_contribution_options = -setting, route_selected_journey = -view], note: "A mail series set once in SendFox"}
+  - {id: directory/find-business, name: Find a local business, who: Resident, placing: view, steps_from: mine, steps: [search = -view, open it = -view]}
+  - {id: directory/get-listed, name: Get my business listed, who: Business, placing: workflow, runs_on: publish, also: [join], steps_from: journeys.yaml#business_listing, steps: [submit_listing = publish.vote, validate_listing = -rule, create_reviewable_draft = -rule, review = publish.vote, or branch_approve_reject = publish.not_accepted, publish_listing = publish.on_site, onboarding_or_featured_offer = new join.to_pay]}
+  - {id: directory/change-listing, name: Change my listing, who: Business, placing: workflow, runs_on: publish, steps_from: capabilities/directory/update-listing/process.yaml, steps: [current = -view, approval = publish.vote, or decide = publish.not_accepted, update = publish.on_site]}
+  - {id: directory/renew-listing, name: Pay and renew my listing, who: Business, placing: workflow, runs_on: join, steps_from: capabilities/directory/renew-listing/process.yaml, steps: [current = join.ending, invoice = join.ending, or payment = join.to_pay, or decide = join.lapsed, extend = join.active, show = -rule]}
+  - {id: directory/go-premium, name: Upgrade to a premium page, who: Business, placing: workflow, runs_on: join, steps_from: "mine, from draft PR 12", steps: [ask for it = join.to_pay, pay = join.active, or it ends = join.lapsed]}
+  - {id: membership/join-member, name: Join as a member, who: Resident, placing: workflow, runs_on: join, steps_from: mine, steps: [choose the plan = join.to_pay, or the card fails = join.failed, pay = join.active]}
+  - {id: membership/join-business, name: Join as a local business, who: Business, placing: workflow, runs_on: join, also: [publish], steps_from: mine, steps: [choose the plan = join.to_pay, pay = join.active, send the listing = publish.vote]}
+  - {id: membership/renew-member, name: Renew each year, who: Member, placing: workflow, runs_on: join, steps_from: mine, steps: [paid up = join.active, a month to go = join.ending, renew = join.active, or let it go = join.lapsed]}
+  - {id: events/find-event, name: Find an event and go, who: Resident, placing: view, steps_from: mine, steps: [look = -view, go = -outside]}
+  - {id: events/run-event, name: Run an event, who: Committee, placing: workflow, runs_on: run, also: [publish], steps_from: journeys.yaml#community_event, steps: [propose_event = run.idea, define_activities_and_capacity = run.preparing, confirm_partners_venue = run.preparing, create_event_content = run.preparing, open_registration = run.open, monitor_capacity = run.open, deliver_event = run.held, collect_photos_feedback = new publish.vote, publish_recap = run.wrapped, capture_learning = -outside]}
+  - {id: events/event-stall, name: Take a stall at an event, who: Vendor, placing: workflow, runs_on: place, steps_from: capabilities/events/vendor-participation/design/lifecycle.yaml, steps: [eoi_received = place.asked, offer_decision = place.to_finish, vendor_reply_or_upload = place.to_finish, payment_event = place.to_finish, human_review = place.confirmed, due_check = -rule, publicity_request = -rule, record_or_event_changed = place.confirmed, or withdrawal = place.not_coming, event_closed = place.came]}
+  - {id: classes/book-class, name: Book a class, who: Resident, placing: workflow, runs_on: place, steps_from: mine, steps: [pick a class = -view, book = place.confirmed, come = place.came, or cancel = place.not_coming]}
+  - {id: deals/use-deal, name: Use a local deal, who: Resident, placing: view, steps_from: mine, steps: [look = -view, use it = -outside]}
+  - {id: interest-to-publish/offer-class, name: Offer a class, who: Organiser, placing: workflow, runs_on: publish, steps_from: design/community-ops/journeys/offer-by-email.flow.yaml, steps: [received = publish.details, open = publish.details, settling = publish.details, review = publish.vote, voting = publish.vote, decided = -rule, booking = publish.booking, published = publish.on_site, or held = publish.draft, or undone = publish.off_site, or kept_private = publish.not_accepted, or ignored = -outside]}
+  - {id: interest-to-publish/offer-event, name: Offer an event, who: Organiser, placing: workflow, runs_on: publish, steps_from: mine, steps: [send it = publish.details, settled = publish.vote, on the calendar = publish.on_site, it has been = publish.over, or a no = publish.not_accepted]}
+  - {id: interest-to-publish/send-article, name: Send in an article, who: Resident, placing: workflow, runs_on: publish, steps_from: design/community-ops/journeys/guest-author-submission.flow.yaml, steps: [draft = -outside, submitted = publish.vote, review = publish.vote, voting = publish.vote, decided = publish.its_day, or end = -view]}
+  - {id: interest-to-publish/submit-deal, name: Submit a deal, who: Business, placing: workflow, runs_on: publish, also: [join], steps_from: mine, steps: [paid up = join.active, send it = publish.vote, members see it = publish.on_site, its last day passes = publish.over]}
+  - {id: interest-to-publish/event-photos, name: Share event photos, who: Guest, placing: workflow, runs_on: publish, steps_from: design/community-ops/journeys/event-photo-upload.flow.yaml, steps: [event = -view, signin = -outside, gallery = -view, pick = -outside, submitted = publish.vote, mine = publish.on_site]}
+  - {id: interest-to-publish/decide, name: Decide on what came in, who: Committee, placing: workflow, runs_on: publish, steps_from: design/community-ops/journeys/event-photo-review.flow.yaml, steps: [review = publish.vote, photos = publish.vote, voting = publish.vote, or decided = publish.not_accepted, published = publish.on_site]}
+  - {id: interest-to-publish/take-down, name: Take something off the site, who: Committee, placing: workflow, runs_on: publish, steps_from: mine, steps: [it is up = publish.on_site, say why = publish.off_site, or put it back = publish.on_site]}
+  - {id: volunteering/offer-help, name: Offer to help, who: Resident, placing: workflow, runs_on: publish, also: [place], steps_from: journeys.yaml#volunteer, steps: [submit_interest = publish.vote, capture_skills_interests = -rule, qualify_or_route = publish.agreed, assign_opportunity = place.asked, confirm_participation = place.confirmed, follow_up = place.came]}
+  - {id: sponsorship/become-sponsor, name: Become a sponsor, who: Sponsor, placing: workflow, runs_on: join, also: [publish], steps_from: journeys.yaml#sponsorship, steps: [capture_lead = publish.details, qualify = publish.vote, discuss_package = -outside, agree_scope = publish.agreed, invoice_or_payment = join.to_pay, activate_benefits = join.active, track_delivery = join.active, report_value = join.ending, renew_or_close = join.active]}
+  - {id: treasury/close-month, name: Close the month's books, who: Treasurer, placing: workflow, runs_on: month, steps_from: capabilities/treasury/monthly-reconciliation/orchestration/windmill/monthly_reconciliation.flow/flow.yaml, steps: [collect_period_evidence = month.gathering, reconcile_evidence = month.gathering, close_decision = -rule, or open_exceptions = month.gap, close_ready = month.to_check]}
+  - {id: reporting/council-report, name: Report the group's work, who: Committee, placing: workflow, runs_on: month, steps_from: mine, steps: [the month's hours and events = month.gathering, or hours are missing = month.gap, the committee checks = month.to_check, it goes to the council = month.out]}
+
+misfits:
+  - {id: one-year, what: A listing could be charged twice, pick: "The local business's year is the listing's year. It renews once, and the listing comes off if it lapses", costs: "The separate listing invoice and renewal, drawn in November and never run, would go", his_choice: true}
+  - {id: own-posts, what: Our own news never meets the vote, pick: "Keep it that way. One committee member's yes is enough, on the site and on social media, and it gets the same undo", costs: "Who says yes becomes a setting for each kind. Today it is one setting for the whole site", his_choice: true}
+  - {id: volunteer-job, what: A volunteer's yes only gives them a website role, pick: "The yes puts them on Take a place, so someone gives them a job", costs: "The committee has to list the jobs it needs done", his_choice: true}
+  - {id: chat-forms, what: The chat's two forms send a mail and nothing starts, pick: "They start an offer. A question stays a mail", his_choice: false}
+  - {id: listing-change, what: A change to a listing would take its page off, pick: "It becomes a kind of offer of its own, and the page stays up until the yes", his_choice: false}
+  - {id: moved-class, what: People who booked aren't told when a class moves, pick: "The tell move on Take a place does it", his_choice: false}
+  - {id: withdraw, what: Someone can't take back their own offer, pick: "One new move, up to the vote", his_choice: false}
+  - {id: sponsor, what: A sponsor needs a yes and then a yearly payment, pick: "The yes sits on Interest to publish, the year on Join and renew", his_choice: false}
+  - {id: not-listed, what: "Two things are built and on no journey list: a committee proposal and our own posts", pick: "Both join the list", his_choice: false}

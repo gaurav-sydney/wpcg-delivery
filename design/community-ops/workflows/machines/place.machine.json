@@ -1,0 +1,253 @@
+{
+ "id": "place",
+ "initial": "none",
+ "states": {
+  "none": {
+   "meta": {
+    "label": "New"
+   },
+   "on": {
+    "book": {
+     "target": "confirmed",
+     "meta": {
+      "label": "Book a class",
+      "by": "person",
+      "standing": "runs"
+     }
+    },
+    "ask": {
+     "target": "asked",
+     "meta": {
+      "label": "Ask for a stall, or to help",
+      "by": "person",
+      "standing": "drawn"
+     }
+    }
+   }
+  },
+  "asked": {
+   "meta": {
+    "label": "Asked",
+    "phase": "needs_input",
+    "standing": "drawn",
+    "end": false
+   },
+   "on": {
+    "offer": {
+     "target": "to_finish",
+     "meta": {
+      "label": "Offer a spot and its fee",
+      "by": "committee",
+      "standing": "drawn"
+     }
+    },
+    "give_job": {
+     "target": "confirmed",
+     "meta": {
+      "label": "Give them a job",
+      "by": "committee",
+      "standing": "drawn"
+     }
+    },
+    "none_free": {
+     "target": "waiting",
+     "meta": {
+      "label": "Nothing free yet",
+      "by": "committee",
+      "standing": "drawn"
+     }
+    },
+    "turn_down": {
+     "target": "turned_down",
+     "meta": {
+      "label": "Turn it down",
+      "by": "committee",
+      "standing": "drawn"
+     }
+    },
+    "pull_out": {
+     "target": "not_coming",
+     "meta": {
+      "label": "Pull out",
+      "by": "person",
+      "standing": "runs"
+     }
+    },
+    "called_off": {
+     "target": "not_coming",
+     "meta": {
+      "label": "It is called off",
+      "by": "system",
+      "standing": "new"
+     }
+    }
+   }
+  },
+  "waiting": {
+   "meta": {
+    "label": "No spot yet",
+    "phase": "waiting_external",
+    "standing": "drawn",
+    "end": false
+   },
+   "on": {
+    "offer": {
+     "target": "to_finish",
+     "meta": {
+      "label": "Offer a spot and its fee",
+      "by": "committee",
+      "standing": "drawn"
+     }
+    },
+    "give_job": {
+     "target": "confirmed",
+     "meta": {
+      "label": "Give them a job",
+      "by": "committee",
+      "standing": "drawn"
+     }
+    },
+    "turn_down": {
+     "target": "turned_down",
+     "meta": {
+      "label": "Turn it down",
+      "by": "committee",
+      "standing": "drawn"
+     }
+    },
+    "pull_out": {
+     "target": "not_coming",
+     "meta": {
+      "label": "Pull out",
+      "by": "person",
+      "standing": "runs"
+     }
+    },
+    "called_off": {
+     "target": "not_coming",
+     "meta": {
+      "label": "It is called off",
+      "by": "system",
+      "standing": "new"
+     }
+    }
+   }
+  },
+  "to_finish": {
+   "meta": {
+    "label": "Fee and papers to come",
+    "phase": "needs_input",
+    "standing": "drawn",
+    "end": false
+   },
+   "on": {
+    "hand_in": {
+     "meta": {
+      "label": "Pay, or send papers and a logo",
+      "by": "person",
+      "standing": "drawn"
+     }
+    },
+    "chase": {
+     "meta": {
+      "label": "Ask for what is missing",
+      "by": "system",
+      "standing": "drawn"
+     }
+    },
+    "all_in": {
+     "target": "confirmed",
+     "meta": {
+      "label": "All in and checked",
+      "by": "committee",
+      "standing": "drawn"
+     }
+    },
+    "pull_out": {
+     "target": "not_coming",
+     "meta": {
+      "label": "Pull out",
+      "by": "person",
+      "standing": "runs"
+     }
+    },
+    "called_off": {
+     "target": "not_coming",
+     "meta": {
+      "label": "It is called off",
+      "by": "system",
+      "standing": "new"
+     }
+    }
+   }
+  },
+  "confirmed": {
+   "meta": {
+    "label": "Place is theirs",
+    "phase": "ready",
+    "standing": "runs",
+    "end": false
+   },
+   "on": {
+    "tell": {
+     "meta": {
+      "label": "Send arrival details, or that it moved",
+      "by": "system",
+      "standing": "drawn"
+     }
+    },
+    "pull_out": {
+     "target": "not_coming",
+     "meta": {
+      "label": "Pull out",
+      "by": "person",
+      "standing": "runs"
+     }
+    },
+    "called_off": {
+     "target": "not_coming",
+     "meta": {
+      "label": "It is called off",
+      "by": "system",
+      "standing": "new"
+     }
+    },
+    "day_passes": {
+     "target": "came",
+     "meta": {
+      "label": "The day passes",
+      "by": "system",
+      "standing": "drawn"
+     }
+    }
+   }
+  },
+  "came": {
+   "meta": {
+    "label": "They came",
+    "phase": "done",
+    "standing": "drawn",
+    "end": true
+   },
+   "type": "final"
+  },
+  "not_coming": {
+   "meta": {
+    "label": "Not coming",
+    "phase": "cancelled",
+    "standing": "runs",
+    "end": true
+   },
+   "type": "final"
+  },
+  "turned_down": {
+   "meta": {
+    "label": "Turned down",
+    "phase": "cancelled",
+    "standing": "drawn",
+    "end": true
+   },
+   "type": "final"
+  }
+ }
+}

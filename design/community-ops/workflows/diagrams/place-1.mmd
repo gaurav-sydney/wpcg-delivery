@@ -1,0 +1,23 @@
+stateDiagram-v2
+  direction TB
+  state "Asked" as asked_
+  state "No spot yet" as waiting_
+  state "Fee and papers to come" as to_finish_
+  state "Place is theirs" as confirmed_
+  state "Turned down" as turned_down_
+  [*] --> asked_: stall or help
+  asked_ --> to_finish_: a stall
+  asked_ --> confirmed_: a job
+  asked_ --> waiting_: nothing free
+  asked_ --> turned_down_: no
+  waiting_ --> to_finish_: a stall
+  to_finish_ --> confirmed_: all in
+  classDef ask fill:#ede1a0,color:#3b3208,stroke:#b39b2f
+  classDef done fill:#2e3975,color:#ffffff,stroke:#2e3975
+  classDef away fill:#ffffff,color:#4d5a70,stroke:#a9b4c6
+  classDef wait fill:#e4edf7,color:#11223d,stroke:#8fb2d6
+  class asked_ ask
+  class waiting_ wait
+  class to_finish_ ask
+  class confirmed_ ask
+  class turned_down_ away

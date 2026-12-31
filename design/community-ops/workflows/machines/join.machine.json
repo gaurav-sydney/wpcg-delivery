@@ -1,0 +1,214 @@
+{
+ "id": "join",
+ "initial": "none",
+ "states": {
+  "none": {
+   "meta": {
+    "label": "New"
+   },
+   "on": {
+    "choose": {
+     "target": "to_pay",
+     "meta": {
+      "label": "Choose a plan",
+      "by": "person",
+      "standing": "runs"
+     }
+    },
+    "ask_premium": {
+     "target": "to_pay",
+     "meta": {
+      "label": "Ask for the premium page",
+      "by": "person",
+      "standing": "drawn"
+     }
+    },
+    "invoice": {
+     "target": "to_pay",
+     "meta": {
+      "label": "Send an invoice",
+      "by": "admin",
+      "standing": "drawn"
+     }
+    }
+   }
+  },
+  "to_pay": {
+   "meta": {
+    "label": "To pay",
+    "phase": "needs_input",
+    "standing": "runs",
+    "end": false
+   },
+   "on": {
+    "pay": {
+     "target": "active",
+     "meta": {
+      "label": "Pay by card",
+      "by": "person",
+      "standing": "runs"
+     }
+    },
+    "card_fails": {
+     "target": "failed",
+     "meta": {
+      "label": "The card fails",
+      "by": "system",
+      "standing": "runs"
+     }
+    },
+    "mark_paid": {
+     "target": "active",
+     "meta": {
+      "label": "The treasurer sees it's paid",
+      "by": "committee",
+      "standing": "drawn"
+     }
+    },
+    "remind": {
+     "meta": {
+      "label": "Remind them",
+      "by": "system",
+      "standing": "new"
+     }
+    },
+    "stop": {
+     "target": "stopped",
+     "meta": {
+      "label": "Stop it",
+      "by": "person",
+      "standing": "runs"
+     }
+    }
+   }
+  },
+  "failed": {
+   "meta": {
+    "label": "Payment failed",
+    "phase": "failed",
+    "standing": "runs",
+    "end": false
+   },
+   "on": {
+    "pay": {
+     "target": "active",
+     "meta": {
+      "label": "Pay by card",
+      "by": "person",
+      "standing": "runs"
+     }
+    }
+   }
+  },
+  "active": {
+   "meta": {
+    "label": "Paid up",
+    "phase": "done",
+    "standing": "runs",
+    "end": false
+   },
+   "on": {
+    "near_end": {
+     "target": "ending",
+     "meta": {
+      "label": "A month before its end",
+      "by": "system",
+      "standing": "new"
+     }
+    },
+    "run_out": {
+     "target": "lapsed",
+     "meta": {
+      "label": "The year runs out",
+      "by": "system",
+      "standing": "runs"
+     }
+    },
+    "stop": {
+     "target": "stopped",
+     "meta": {
+      "label": "Stop it",
+      "by": "person",
+      "standing": "runs"
+     }
+    }
+   }
+  },
+  "ending": {
+   "meta": {
+    "label": "Ends soon",
+    "phase": "needs_input",
+    "standing": "drawn",
+    "end": false
+   },
+   "on": {
+    "remind": {
+     "meta": {
+      "label": "Remind them",
+      "by": "system",
+      "standing": "new"
+     }
+    },
+    "renew": {
+     "target": "active",
+     "meta": {
+      "label": "Renews, by itself or by paying",
+      "by": "person",
+      "standing": "runs"
+     }
+    },
+    "run_out": {
+     "target": "lapsed",
+     "meta": {
+      "label": "The year runs out",
+      "by": "system",
+      "standing": "runs"
+     }
+    },
+    "stop": {
+     "target": "stopped",
+     "meta": {
+      "label": "Stop it",
+      "by": "person",
+      "standing": "runs"
+     }
+    }
+   }
+  },
+  "lapsed": {
+   "meta": {
+    "label": "Lapsed",
+    "phase": "skipped",
+    "standing": "runs",
+    "end": true
+   },
+   "on": {
+    "ask_premium": {
+     "target": "to_pay",
+     "meta": {
+      "label": "Ask for the premium page",
+      "by": "person",
+      "standing": "drawn"
+     }
+    },
+    "come_back": {
+     "target": "to_pay",
+     "meta": {
+      "label": "Pay again after a gap",
+      "by": "person",
+      "standing": "runs"
+     }
+    }
+   }
+  },
+  "stopped": {
+   "meta": {
+    "label": "Stopped",
+    "phase": "cancelled",
+    "standing": "runs",
+    "end": true
+   },
+   "type": "final"
+  }
+ }
+}

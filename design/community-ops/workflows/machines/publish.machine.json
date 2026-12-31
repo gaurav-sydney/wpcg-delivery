@@ -1,0 +1,535 @@
+{
+ "id": "publish",
+ "initial": "none",
+ "states": {
+  "none": {
+   "meta": {
+    "label": "New"
+   },
+   "on": {
+    "send_in": {
+     "target": "vote",
+     "meta": {
+      "label": "Send it from the app",
+      "by": "person",
+      "standing": "runs"
+     }
+    },
+    "send_photos": {
+     "target": "vote",
+     "meta": {
+      "label": "Send event photos",
+      "by": "person",
+      "standing": "runs"
+     }
+    },
+    "by_form": {
+     "target": "details",
+     "meta": {
+      "label": "Fill in the website form",
+      "by": "person",
+      "standing": "runs"
+     }
+    },
+    "by_mail": {
+     "target": "details",
+     "meta": {
+      "label": "A mail comes in",
+      "by": "system",
+      "standing": "runs"
+     }
+    },
+    "assistant_sends": {
+     "target": "vote",
+     "meta": {
+      "label": "The assistant sends it, with your yes",
+      "by": "assistant",
+      "standing": "new"
+     }
+    },
+    "post_own": {
+     "target": "on_site",
+     "meta": {
+      "label": "Post our own news",
+      "by": "admin",
+      "standing": "runs"
+     }
+    }
+   }
+  },
+  "details": {
+   "meta": {
+    "label": "Details to settle",
+    "phase": "needs_input",
+    "standing": "runs",
+    "end": false
+   },
+   "on": {
+    "they_reply": {
+     "meta": {
+      "label": "Their reply fills a gap",
+      "by": "system",
+      "standing": "runs"
+     }
+    },
+    "settle": {
+     "meta": {
+      "label": "Settle a detail",
+      "by": "committee",
+      "standing": "runs"
+     }
+    },
+    "complete": {
+     "target": "vote",
+     "meta": {
+      "label": "Nothing left open",
+      "by": "system",
+      "standing": "runs"
+     }
+    },
+    "drop": {
+     "target": "dropped",
+     "meta": {
+      "label": "Drop it",
+      "by": "committee",
+      "standing": "runs"
+     }
+    },
+    "withdraw": {
+     "target": "dropped",
+     "meta": {
+      "label": "They take their offer back",
+      "by": "person",
+      "standing": "new"
+     }
+    },
+    "nudge": {
+     "meta": {
+      "label": "One reminder after 48 hours",
+      "by": "system",
+      "standing": "runs"
+     }
+    }
+   }
+  },
+  "vote": {
+   "meta": {
+    "label": "Committee votes",
+    "phase": "needs_input",
+    "standing": "runs",
+    "end": false
+   },
+   "on": {
+    "withdraw": {
+     "target": "dropped",
+     "meta": {
+      "label": "They take their offer back",
+      "by": "person",
+      "standing": "new"
+     }
+    },
+    "cast_vote": {
+     "meta": {
+      "label": "Vote",
+      "by": "committee",
+      "standing": "runs"
+     }
+    },
+    "vote_again": {
+     "meta": {
+      "label": "Vote again, too few could finish it",
+      "by": "committee",
+      "standing": "runs"
+     }
+    },
+    "yes": [
+     {
+      "target": "draft",
+      "guard": "the site keeps drafts",
+      "meta": {
+       "label": "Enough say yes",
+       "by": "system",
+       "standing": "runs"
+      }
+     },
+     {
+      "target": "booking",
+      "guard": "it is a class",
+      "meta": {
+       "label": "Enough say yes",
+       "by": "system",
+       "standing": "runs"
+      }
+     },
+     {
+      "target": "its_day",
+      "guard": "it has a later day",
+      "meta": {
+       "label": "Enough say yes",
+       "by": "system",
+       "standing": "runs"
+      }
+     },
+     {
+      "target": "on_site",
+      "guard": "it has a page",
+      "meta": {
+       "label": "Enough say yes",
+       "by": "system",
+       "standing": "runs"
+      }
+     },
+     {
+      "target": "agreed",
+      "guard": "it has no page",
+      "meta": {
+       "label": "Enough say yes",
+       "by": "system",
+       "standing": "runs"
+      }
+     }
+    ],
+    "no": {
+     "target": "not_accepted",
+     "meta": {
+      "label": "Enough say no",
+      "by": "system",
+      "standing": "runs"
+     }
+    },
+    "nudge": {
+     "meta": {
+      "label": "One reminder after 48 hours",
+      "by": "system",
+      "standing": "runs"
+     }
+    },
+    "change": {
+     "target": "details",
+     "meta": {
+      "label": "Change what was agreed",
+      "by": "committee",
+      "standing": "runs"
+     }
+    }
+   }
+  },
+  "draft": {
+   "meta": {
+    "label": "Kept as a draft",
+    "phase": "prepared",
+    "standing": "runs",
+    "end": false
+   },
+   "on": {
+    "put_on_site": [
+     {
+      "target": "booking",
+      "guard": "it is a class",
+      "meta": {
+       "label": "Put it on the site",
+       "by": "committee",
+       "standing": "runs"
+      }
+     },
+     {
+      "target": "its_day",
+      "guard": "it has a later day",
+      "meta": {
+       "label": "Put it on the site",
+       "by": "committee",
+       "standing": "runs"
+      }
+     },
+     {
+      "target": "on_site",
+      "guard": "anything else",
+      "meta": {
+       "label": "Put it on the site",
+       "by": "committee",
+       "standing": "runs"
+      }
+     }
+    ],
+    "change": {
+     "target": "details",
+     "meta": {
+      "label": "Change what was agreed",
+      "by": "committee",
+      "standing": "runs"
+     }
+    },
+    "take_down": {
+     "target": "off_site",
+     "meta": {
+      "label": "Take it off the site",
+      "by": "committee",
+      "standing": "runs"
+     }
+    }
+   }
+  },
+  "booking": {
+   "meta": {
+    "label": "Waits for its booking page",
+    "phase": "waiting_external",
+    "standing": "runs",
+    "end": false
+   },
+   "on": {
+    "nudge": {
+     "meta": {
+      "label": "One reminder after 48 hours",
+      "by": "system",
+      "standing": "runs"
+     }
+    },
+    "check_hours": {
+     "meta": {
+      "label": "Set the hours in TidyCal, check again",
+      "by": "committee",
+      "standing": "runs"
+     }
+    },
+    "booked": {
+     "target": "on_site",
+     "meta": {
+      "label": "Its booking page is ready",
+      "by": "system",
+      "standing": "runs"
+     }
+    },
+    "change": {
+     "target": "details",
+     "meta": {
+      "label": "Change what was agreed",
+      "by": "committee",
+      "standing": "runs"
+     }
+    },
+    "take_down": {
+     "target": "off_site",
+     "meta": {
+      "label": "Take it off the site",
+      "by": "committee",
+      "standing": "runs"
+     }
+    }
+   }
+  },
+  "its_day": {
+   "meta": {
+    "label": "Waits for its day",
+    "phase": "planned",
+    "standing": "runs",
+    "end": false
+   },
+   "on": {
+    "day_comes": {
+     "target": "on_site",
+     "meta": {
+      "label": "Its day comes",
+      "by": "system",
+      "standing": "runs"
+     }
+    },
+    "change": {
+     "target": "details",
+     "meta": {
+      "label": "Change what was agreed",
+      "by": "committee",
+      "standing": "runs"
+     }
+    },
+    "take_down": {
+     "target": "off_site",
+     "meta": {
+      "label": "Take it off the site",
+      "by": "committee",
+      "standing": "runs"
+     }
+    }
+   }
+  },
+  "on_site": {
+   "meta": {
+    "label": "On the site",
+    "phase": "done",
+    "standing": "runs",
+    "end": false
+   },
+   "on": {
+    "correct_class": {
+     "meta": {
+      "label": "Correct a class's name or places",
+      "by": "committee",
+      "standing": "runs"
+     }
+    },
+    "edit": {
+     "meta": {
+      "label": "Correct a listing, deal, event or article",
+      "by": "admin",
+      "standing": "runs"
+     }
+    },
+    "change": {
+     "target": "details",
+     "meta": {
+      "label": "Change what was agreed",
+      "by": "committee",
+      "standing": "runs"
+     }
+    },
+    "day_changed": {
+     "target": "details",
+     "meta": {
+      "label": "Its day was changed on the website",
+      "by": "system",
+      "standing": "runs"
+     }
+    },
+    "ask_down": {
+     "meta": {
+      "label": "Ask for a photo to come down",
+      "by": "person",
+      "standing": "runs"
+     }
+    },
+    "take_down": {
+     "target": "off_site",
+     "meta": {
+      "label": "Take it off the site",
+      "by": "committee",
+      "standing": "runs"
+     }
+    },
+    "end_deal": {
+     "target": "over",
+     "meta": {
+      "label": "End a deal",
+      "by": "admin",
+      "standing": "runs"
+     }
+    },
+    "passes": {
+     "target": "over",
+     "meta": {
+      "label": "Its last day passes",
+      "by": "system",
+      "standing": "runs"
+     }
+    }
+   }
+  },
+  "agreed": {
+   "meta": {
+    "label": "Agreed, nothing to publish",
+    "phase": "done",
+    "standing": "runs",
+    "end": true
+   },
+   "on": {
+    "change": {
+     "target": "details",
+     "meta": {
+      "label": "Change what was agreed",
+      "by": "committee",
+      "standing": "runs"
+     }
+    },
+    "take_down": {
+     "target": "off_site",
+     "meta": {
+      "label": "Take it off the site",
+      "by": "committee",
+      "standing": "runs"
+     }
+    }
+   }
+  },
+  "over": {
+   "meta": {
+    "label": "Over",
+    "phase": "closed",
+    "standing": "runs",
+    "end": true
+   },
+   "type": "final"
+  },
+  "not_accepted": {
+   "meta": {
+    "label": "Not accepted",
+    "phase": "cancelled",
+    "standing": "runs",
+    "end": true
+   },
+   "type": "final"
+  },
+  "dropped": {
+   "meta": {
+    "label": "Dropped",
+    "phase": "skipped",
+    "standing": "runs",
+    "end": true
+   },
+   "on": {
+    "bring_back": {
+     "target": "details",
+     "meta": {
+      "label": "Bring it back",
+      "by": "committee",
+      "standing": "runs"
+     }
+    }
+   }
+  },
+  "off_site": {
+   "meta": {
+    "label": "Off the site",
+    "phase": "cancelled",
+    "standing": "runs",
+    "end": true
+   },
+   "on": {
+    "change": {
+     "target": "details",
+     "meta": {
+      "label": "Change what was agreed",
+      "by": "committee",
+      "standing": "runs"
+     }
+    },
+    "put_back": [
+     {
+      "target": "draft",
+      "guard": "the site keeps drafts",
+      "meta": {
+       "label": "Put it back",
+       "by": "committee",
+       "standing": "runs"
+      }
+     },
+     {
+      "target": "booking",
+      "guard": "a class that was never out",
+      "meta": {
+       "label": "Put it back",
+       "by": "committee",
+       "standing": "runs"
+      }
+     },
+     {
+      "target": "on_site",
+      "guard": "anything else",
+      "meta": {
+       "label": "Put it back",
+       "by": "committee",
+       "standing": "runs"
+      }
+     }
+    ]
+   }
+  }
+ }
+}

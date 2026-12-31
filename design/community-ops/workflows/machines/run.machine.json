@@ -1,0 +1,190 @@
+{
+ "id": "run",
+ "initial": "none",
+ "states": {
+  "none": {
+   "meta": {
+    "label": "New"
+   },
+   "on": {
+    "propose": {
+     "target": "idea",
+     "meta": {
+      "label": "Propose it",
+      "by": "committee",
+      "standing": "drawn"
+     }
+    }
+   }
+  },
+  "idea": {
+   "meta": {
+    "label": "Idea",
+    "phase": "planned",
+    "standing": "drawn",
+    "end": false
+   },
+   "on": {
+    "go_ahead": {
+     "target": "preparing",
+     "meta": {
+      "label": "The committee agrees",
+      "by": "system",
+      "standing": "drawn"
+     }
+    },
+    "call_off": {
+     "target": "off",
+     "meta": {
+      "label": "Call it off",
+      "by": "committee",
+      "standing": "new"
+     }
+    }
+   }
+  },
+  "preparing": {
+   "meta": {
+    "label": "Getting ready",
+    "phase": "prepared",
+    "standing": "drawn",
+    "end": false
+   },
+   "on": {
+    "tick_off": {
+     "meta": {
+      "label": "Tick off venue, partners or page",
+      "by": "committee",
+      "standing": "drawn"
+     }
+    },
+    "falls_short": {
+     "target": "gap",
+     "meta": {
+      "label": "Something isn't there in time",
+      "by": "system",
+      "standing": "drawn"
+     }
+    },
+    "open_up": {
+     "target": "open",
+     "meta": {
+      "label": "Put its page up",
+      "by": "committee",
+      "standing": "drawn"
+     }
+    },
+    "call_off": {
+     "target": "off",
+     "meta": {
+      "label": "Call it off",
+      "by": "committee",
+      "standing": "new"
+     }
+    }
+   }
+  },
+  "gap": {
+   "meta": {
+    "label": "Something is missing",
+    "phase": "needs_input",
+    "standing": "drawn",
+    "end": false
+   },
+   "on": {
+    "tick_off": {
+     "meta": {
+      "label": "Tick off venue, partners or page",
+      "by": "committee",
+      "standing": "drawn"
+     }
+    },
+    "sorted": {
+     "target": "preparing",
+     "meta": {
+      "label": "Sorted",
+      "by": "committee",
+      "standing": "drawn"
+     }
+    },
+    "call_off": {
+     "target": "off",
+     "meta": {
+      "label": "Call it off",
+      "by": "committee",
+      "standing": "new"
+     }
+    }
+   }
+  },
+  "open": {
+   "meta": {
+    "label": "Open to join",
+    "phase": "ready",
+    "standing": "drawn",
+    "end": false
+   },
+   "on": {
+    "reschedule": {
+     "meta": {
+      "label": "Change its day or place",
+      "by": "committee",
+      "standing": "runs"
+     }
+    },
+    "day_comes": {
+     "target": "held",
+     "meta": {
+      "label": "The day comes",
+      "by": "system",
+      "standing": "drawn"
+     }
+    },
+    "call_off": {
+     "target": "off",
+     "meta": {
+      "label": "Call it off",
+      "by": "committee",
+      "standing": "new"
+     }
+    }
+   }
+  },
+  "held": {
+   "meta": {
+    "label": "It happened",
+    "phase": "done",
+    "standing": "drawn",
+    "end": false
+   },
+   "on": {
+    "recap": {
+     "target": "wrapped",
+     "meta": {
+      "label": "Post the recap",
+      "by": "committee",
+      "standing": "drawn"
+     }
+    }
+   }
+  },
+  "wrapped": {
+   "meta": {
+    "label": "Photos and recap up",
+    "phase": "closed",
+    "standing": "drawn",
+    "end": true
+   },
+   "type": "final"
+  },
+  "off": {
+   "meta": {
+    "label": "Called off",
+    "phase": "cancelled",
+    "standing": "new",
+    "end": true
+   },
+   "type": "final"
+  }
+ }
+}

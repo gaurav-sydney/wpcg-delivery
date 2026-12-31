@@ -1,0 +1,142 @@
+{
+ "id": "month",
+ "initial": "none",
+ "states": {
+  "none": {
+   "meta": {
+    "label": "New"
+   },
+   "on": {
+    "first_comes": {
+     "target": "gathering",
+     "meta": {
+      "label": "The 1st comes",
+      "by": "system",
+      "standing": "drawn"
+     }
+    }
+   }
+  },
+  "gathering": {
+   "meta": {
+    "label": "Gathering",
+    "phase": "generated",
+    "standing": "drawn",
+    "end": false
+   },
+   "on": {
+    "add": {
+     "meta": {
+      "label": "Add a statement, a receipt or a story",
+      "by": "committee",
+      "standing": "drawn"
+     }
+    },
+    "short": {
+     "target": "gap",
+     "meta": {
+      "label": "It doesn't add up yet",
+      "by": "system",
+      "standing": "drawn"
+     }
+    },
+    "put_together": {
+     "target": "to_check",
+     "meta": {
+      "label": "Put it together",
+      "by": "assistant",
+      "standing": "drawn"
+     }
+    },
+    "late": {
+     "meta": {
+      "label": "Say it is late",
+      "by": "system",
+      "standing": "new"
+     }
+    }
+   }
+  },
+  "gap": {
+   "meta": {
+    "label": "Something is missing",
+    "phase": "needs_input",
+    "standing": "drawn",
+    "end": false
+   },
+   "on": {
+    "add": {
+     "meta": {
+      "label": "Add a statement, a receipt or a story",
+      "by": "committee",
+      "standing": "drawn"
+     }
+    },
+    "explain": {
+     "target": "gathering",
+     "meta": {
+      "label": "Fill it or explain it",
+      "by": "committee",
+      "standing": "drawn"
+     }
+    },
+    "late": {
+     "meta": {
+      "label": "Say it is late",
+      "by": "system",
+      "standing": "new"
+     }
+    }
+   }
+  },
+  "to_check": {
+   "meta": {
+    "label": "Ready to check",
+    "phase": "needs_input",
+    "standing": "drawn",
+    "end": false
+   },
+   "on": {
+    "put_right": {
+     "meta": {
+      "label": "Put a line right",
+      "by": "committee",
+      "standing": "new"
+     }
+    },
+    "not_yet": {
+     "target": "gap",
+     "meta": {
+      "label": "Not right yet",
+      "by": "committee",
+      "standing": "new"
+     }
+    },
+    "send": {
+     "target": "out",
+     "meta": {
+      "label": "Send it, or close the month",
+      "by": "committee",
+      "standing": "drawn"
+     }
+    },
+    "late": {
+     "meta": {
+      "label": "Say it is late",
+      "by": "system",
+      "standing": "new"
+     }
+    }
+   }
+  },
+  "out": {
+   "meta": {
+    "label": "Out, or closed",
+    "phase": "done",
+    "standing": "drawn",
+    "end": true
+   },
+   "type": "final"
+  }
+ }
+}

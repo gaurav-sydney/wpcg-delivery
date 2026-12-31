@@ -1,0 +1,19 @@
+stateDiagram-v2
+  direction TB
+  state "Details to settle" as details_
+  state "On the site" as on_site_
+  state "Over" as over_
+  state "Off the site" as off_site_
+  [*] --> on_site_: our own post
+  on_site_ --> details_: change it
+  on_site_ --> off_site_: take it off
+  on_site_ --> over_: its last day
+  off_site_ --> on_site_: put it back
+  classDef ask fill:#ede1a0,color:#3b3208,stroke:#b39b2f
+  classDef done fill:#2e3975,color:#ffffff,stroke:#2e3975
+  classDef away fill:#ffffff,color:#4d5a70,stroke:#a9b4c6
+  classDef wait fill:#e4edf7,color:#11223d,stroke:#8fb2d6
+  class details_ ask
+  class on_site_ done
+  class over_ done
+  class off_site_ away

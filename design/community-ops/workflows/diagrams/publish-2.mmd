@@ -1,0 +1,23 @@
+stateDiagram-v2
+  direction TB
+  state "Committee votes" as vote_
+  state "Kept as a draft" as draft_
+  state "Waits for its booking page" as booking_
+  state "Waits for its day" as its_day_
+  state "On the site" as on_site_
+  vote_ --> draft_: drafts only
+  vote_ --> booking_: a class
+  vote_ --> its_day_: a later day
+  vote_ --> on_site_: yes
+  draft_ --> on_site_: put it up
+  booking_ --> on_site_: ready
+  its_day_ --> on_site_: its day
+  classDef ask fill:#ede1a0,color:#3b3208,stroke:#b39b2f
+  classDef done fill:#2e3975,color:#ffffff,stroke:#2e3975
+  classDef away fill:#ffffff,color:#4d5a70,stroke:#a9b4c6
+  classDef wait fill:#e4edf7,color:#11223d,stroke:#8fb2d6
+  class vote_ ask
+  class draft_ wait
+  class booking_ wait
+  class its_day_ wait
+  class on_site_ done
