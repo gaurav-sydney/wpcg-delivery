@@ -1,0 +1,20 @@
+stateDiagram-v2
+  direction TB
+  state "Gathering" as gathering_
+  state "Something is missing" as gap_
+  state "Ready to check" as to_check_
+  state "Out, or closed" as out_
+  [*] --> gathering_: the 1st
+  gathering_ --> gap_: doesn't add up
+  gathering_ --> to_check_: put together
+  gap_ --> gathering_: explain it
+  to_check_ --> gap_: not yet
+  to_check_ --> out_: send or close
+  classDef ask fill:#ede1a0,color:#3b3208,stroke:#b39b2f
+  classDef done fill:#2e3975,color:#ffffff,stroke:#2e3975
+  classDef away fill:#ffffff,color:#4d5a70,stroke:#a9b4c6
+  classDef wait fill:#e4edf7,color:#11223d,stroke:#8fb2d6
+  class gathering_ wait
+  class gap_ ask
+  class to_check_ ask
+  class out_ done

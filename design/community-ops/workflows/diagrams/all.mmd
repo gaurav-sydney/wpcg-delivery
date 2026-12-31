@@ -1,0 +1,18 @@
+flowchart TB
+  publish["Interest to publish"]
+  join["Join and renew"]
+  place["Take a place"]
+  run["Run an event"]
+  month["Wrap up the month"]
+  join -->|paid up| publish
+  publish -->|a sponsor's yes| join
+  publish -->|class or helper| place
+  publish -->|a proposal's yes| run
+  run -->|stalls| place
+  run -->|photos| publish
+  publish -->|the month's news| month
+  join -->|fees| month
+  classDef w fill:#2e3975,color:#ffffff,stroke:#2e3975
+  classDef main fill:#ede1a0,color:#3b3208,stroke:#b39b2f
+  class join,place,run,month w
+  class publish main
